@@ -1902,11 +1902,10 @@ A morphism $\langle f, g, h \rangle \colon \langle m, e \rangle \to
 \langle m', e' \rangle$ of short exact sequences is a triple of morphisms such
 that the diagram
 \begin{equation}\label{eq:8.4-ses-morphism}
-\begin{array}{ccccccccc}
-  0 & \longrightarrow & A & \xrightarrow{\;m\;} & B & \xrightarrow{\;e\;} & C & \longrightarrow & 0 \\
-  & & \downarrow f & & \downarrow g & & \downarrow h & & \\
-  0 & \longrightarrow & A' & \xrightarrow{\;m'\;} & B' & \xrightarrow{\;e'\;} & C' & \longrightarrow & 0
-\end{array}
+\begin{tikzcd}
+  0 \arrow[r] & A \arrow[r, "m"] \arrow[d, "f"] & B \arrow[r, "e"] \arrow[d, "g"] & C \arrow[r] \arrow[d, "h"] & 0 \\
+  0 \arrow[r] & A' \arrow[r, "m'"] & B' \arrow[r, "e'"] & C' \arrow[r] & 0
+\end{tikzcd}
 \end{equation}
 commutes. The short exact sequences with these morphisms form a category
 $\mathbf{Ses}\,A$. This category is additive.
@@ -2018,11 +2017,10 @@ epi. The first statement holds for pullbacks of monics in any category
 \cite[VIII.4, Proposition 2]{MacLane1998}
 Consider a pullback square
 \[
-  \begin{array}{ccc}
-    S & \xrightarrow{\;f'\;} & B \\
-    \downarrow g' & & \downarrow g \\
-    A & \xrightarrow{\;f\;} & C
-  \end{array}
+  \begin{tikzcd}
+    S \arrow[r, "f'"] \arrow[d, "g'"] & B \arrow[d, "g"] \\
+    A \arrow[r, "f"] & C
+  \end{tikzcd}
 \]
 in an abelian category. If $f$ is epi, then $f'$ is epi. Also, the kernel
 $k$ of $f$ factors as $k = g' \circ k'$ for a morphism $k'$ that is the kernel
@@ -2465,14 +2463,13 @@ Here is an example of a diagram chase with these rules.
 \cite[VIII.4, Lemma 4]{MacLane1998}
 In a commutative diagram
 \[
-  \begin{array}{ccccccccc}
-    a_1 & \xrightarrow{g_1} & a_2 & \xrightarrow{g_2} & a_3 &
-    \xrightarrow{g_3} & a_4 & \xrightarrow{g_4} & a_5 \\
-    \downarrow f_1 & & \downarrow f_2 & & \downarrow f_3 & &
-    \downarrow f_4 & & \downarrow f_5 \\
-    b_1 & \xrightarrow{h_1} & b_2 & \xrightarrow{h_2} & b_3 &
-    \xrightarrow{h_3} & b_4 & \xrightarrow{h_4} & b_5
-  \end{array}
+  \begin{tikzcd}
+    a_1 \arrow[r, "g_1"] \arrow[d, "f_1"] & a_2 \arrow[r, "g_2"] \arrow[d, "f_2"] &
+    a_3 \arrow[r, "g_3"] \arrow[d, "f_3"] & a_4 \arrow[r, "g_4"] \arrow[d, "f_4"] &
+    a_5 \arrow[d, "f_5"] \\
+    b_1 \arrow[r, "h_1"] & b_2 \arrow[r, "h_2"] & b_3 \arrow[r, "h_3"] &
+    b_4 \arrow[r, "h_4"] & b_5
+  \end{tikzcd}
 \]
 with exact rows, if $f_1, f_2, f_4, f_5$ are isomorphisms, then $f_3$ is an
 isomorphism.
@@ -2729,17 +2726,13 @@ are morphisms of short exact sequences as in \eqref{eq:8.4-ses-morphism}.
 \begin{exercise}[Three by three lemma]\label{ex:8.4.5}
 A $3 \times 3$ diagram is one of the following form, bordered by zeros:
 \[
-  \begin{array}{ccccccccc}
-    & & 0 & & 0 & & 0 & & \\
-    & & \downarrow & & \downarrow & & \downarrow & & \\
-    0 & \longrightarrow & A_1 & \longrightarrow & A_2 & \longrightarrow & A_3 & \longrightarrow & 0 \\
-    & & \downarrow & & \downarrow & & \downarrow & & \\
-    0 & \longrightarrow & B_1 & \longrightarrow & B_2 & \longrightarrow & B_3 & \longrightarrow & 0 \\
-    & & \downarrow & & \downarrow & & \downarrow & & \\
-    0 & \longrightarrow & C_1 & \longrightarrow & C_2 & \longrightarrow & C_3 & \longrightarrow & 0 \\
-    & & \downarrow & & \downarrow & & \downarrow & & \\
-    & & 0 & & 0 & & 0 & &
-  \end{array}
+  \begin{tikzcd}
+    & 0 \arrow[d] & 0 \arrow[d] & 0 \arrow[d] & \\
+    0 \arrow[r] & A_1 \arrow[r] \arrow[d] & A_2 \arrow[r] \arrow[d] & A_3 \arrow[r] \arrow[d] & 0 \\
+    0 \arrow[r] & B_1 \arrow[r] \arrow[d] & B_2 \arrow[r] \arrow[d] & B_3 \arrow[r] \arrow[d] & 0 \\
+    0 \arrow[r] & C_1 \arrow[r] \arrow[d] & C_2 \arrow[r] \arrow[d] & C_3 \arrow[r] \arrow[d] & 0 \\
+    & 0 & 0 & 0 &
+  \end{tikzcd}
 \]
 \begin{enumerate}[label=(\alph*)]
   \item Give a direct proof of the $3 \times 3$ lemma. If a $3 \times 3$

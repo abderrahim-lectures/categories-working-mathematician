@@ -2279,11 +2279,10 @@ $\mathcal{C}$ has a limit, namely $F(s)$. Dualize.
 In any category, prove that $f \colon a \to b$ is epi if and only if the
 square
 \[
-\begin{CD}
-  a @>{f}>> b \\
-  @V{f}VV @VV{1_b}V \\
-  b @>>{1_b}> b
-\end{CD}
+\begin{tikzcd}
+  a \arrow[r, "f"] \arrow[d, "f"'] & b \arrow[d, "1_b"] \\
+  b \arrow[r, "1_b"] & b
+\end{tikzcd}
 \]
 is a pushout.
 \end{exercise}

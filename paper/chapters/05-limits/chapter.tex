@@ -1718,11 +1718,10 @@ the explicit constructions.
 \label{ex:5.6.3}
 Given a pullback square in $\Cat$
 \[
-\begin{array}{ccc}
-\mathcal{A}' & \xrightarrow{H'} & \mathcal{A}\\
-\scriptstyle G'\downarrow & & \downarrow\scriptstyle G\\
-\mathcal{X}' & \xrightarrow{H} & \mathcal{X},
-\end{array}
+\begin{tikzcd}
+\mathcal{A}' \arrow[r, "H'"] \arrow[d, "G'"'] & \mathcal{A} \arrow[d, "G"] \\
+\mathcal{X}' \arrow[r, "H"] & \mathcal{X}
+\end{tikzcd},
 \]
 suppose that $H$ creates limits and $G$ preserves them. Prove that $H'$
 creates them.

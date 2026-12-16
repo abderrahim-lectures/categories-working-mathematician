@@ -122,17 +122,15 @@ end CategoriesBook.Ch4
 Naturality of $\varphi$ means that for all morphisms $k \colon a \to a'$ and
 $h \colon x' \to x$ the two diagrams
 \[
-\begin{array}{ccc}
-  \mathcal{A}(Fx,a) & \xrightarrow{\varphi} & \mathcal{X}(x,Ga) \\
-  \downarrow{\scriptstyle k_*} && \downarrow{\scriptstyle (Gk)_*} \\
-  \mathcal{A}(Fx,a') & \xrightarrow{\varphi} & \mathcal{X}(x,Ga')
-\end{array}
+\begin{tikzcd}
+  \mathcal{A}(Fx,a) \arrow[r, "\varphi"] \arrow[d, "k_*"] & \mathcal{X}(x,Ga) \arrow[d, "(Gk)_*"] \\
+  \mathcal{A}(Fx,a') \arrow[r, "\varphi"] & \mathcal{X}(x,Ga')
+\end{tikzcd}
 \qquad
-\begin{array}{ccc}
-  \mathcal{A}(Fx,a) & \xrightarrow{\varphi} & \mathcal{X}(x,Ga) \\
-  \downarrow{\scriptstyle (Fh)^*} && \downarrow{\scriptstyle h^*} \\
-  \mathcal{A}(Fx',a) & \xrightarrow{\varphi} & \mathcal{X}(x',Ga)
-\end{array}
+\begin{tikzcd}
+  \mathcal{A}(Fx,a) \arrow[r, "\varphi"] \arrow[d, "(Fh)^*"] & \mathcal{X}(x,Ga) \arrow[d, "h^*"] \\
+  \mathcal{A}(Fx',a) \arrow[r, "\varphi"] & \mathcal{X}(x',Ga)
+\end{tikzcd}
 \]
 commute. Here $k_*$ denotes postcomposition with $k$, and $h^*$ denotes
 precomposition with $h$. Equivalently, for $f \colon Fx \to a$,
@@ -1871,27 +1869,23 @@ a \emph{map of adjunctions} from the first to the second is a pair of functors
 $K \colon \mathcal{A} \to \mathcal{A}'$ and
 $L \colon \mathcal{X} \to \mathcal{X}'$. The two squares of functors
 \[
-\begin{array}{ccc}
-  \mathcal{A} & \xrightarrow{G} & \mathcal{X} \\
-  \downarrow{\scriptstyle K} && \downarrow{\scriptstyle L} \\
-  \mathcal{A}' & \xrightarrow{G'} & \mathcal{X}'
-\end{array}
+\begin{tikzcd}
+  \mathcal{A} \arrow[r, "G"] \arrow[d, "K"] & \mathcal{X} \arrow[d, "L"] \\
+  \mathcal{A}' \arrow[r, "G'"] & \mathcal{X}'
+\end{tikzcd}
 \qquad
-\begin{array}{ccc}
-  \mathcal{X} & \xrightarrow{F} & \mathcal{A} \\
-  \downarrow{\scriptstyle L} && \downarrow{\scriptstyle K} \\
-  \mathcal{X}' & \xrightarrow{F'} & \mathcal{A}'
-\end{array} \tag{2}
+\begin{tikzcd}
+  \mathcal{X} \arrow[r, "F"] \arrow[d, "L"] & \mathcal{A} \arrow[d, "K"] \\
+  \mathcal{X}' \arrow[r, "F'"] & \mathcal{A}'
+\end{tikzcd} \tag{2}
 \]
 commute. We also require the diagram of hom-sets
 \[
-\begin{array}{ccc}
-  \mathcal{A}(Fx,a) & \xrightarrow{\varphi} & \mathcal{X}(x,Ga) \\
-  \downarrow{\scriptstyle K} && \downarrow{\scriptstyle L} \\
-  \mathcal{A}'(KFx,Ka) & & \mathcal{X}'(Lx,LGa) \\
-  \parallel && \parallel \\
-  \mathcal{A}'(F'Lx,Ka) & \xrightarrow{\varphi'} & \mathcal{X}'(Lx,G'Ka)
-\end{array} \tag{3}
+\begin{tikzcd}
+  \mathcal{A}(Fx,a) \arrow[r, "\varphi"] \arrow[d, "K"] & \mathcal{X}(x,Ga) \arrow[d, "L"] \\
+  \mathcal{A}'(KFx,Ka) \arrow[d, equal] & \mathcal{X}'(Lx,LGa) \arrow[d, equal] \\
+  \mathcal{A}'(F'Lx,Ka) \arrow[r, "\varphi'"] & \mathcal{X}'(Lx,G'Ka)
+\end{tikzcd} \tag{3}
 \]
 to commute for all $x \in \mathcal{X}$ and $a \in \mathcal{A}$. In (3), the
 left vertical map sends $f$ to $Kf$. The right vertical map sends $g$ to $Lg$.
@@ -1939,11 +1933,10 @@ $\langle F',G',\varphi',\eta',\varepsilon' \rangle$ between the same
 categories. Natural transformations $\sigma \colon F \to F'$ and
 $\tau \colon G' \to G$ are \emph{conjugate} when the square
 \[
-\begin{array}{ccc}
-  \mathcal{A}(F'x,a) & \cong & \mathcal{X}(x,G'a) \\
-  \downarrow{\scriptstyle (\sigma_x)^*} && \downarrow{\scriptstyle (\tau_a)_*} \\
-  \mathcal{A}(Fx,a) & \cong & \mathcal{X}(x,Ga)
-\end{array} \tag{4}
+\begin{tikzcd}
+  \mathcal{A}(F'x,a) \arrow[r, "\cong"] \arrow[d, "(\sigma_x)^*"] & \mathcal{X}(x,G'a) \arrow[d, "(\tau_a)_*"] \\
+  \mathcal{A}(Fx,a) \arrow[r, "\cong"] & \mathcal{X}(x,Ga)
+\end{tikzcd} \tag{4}
 \]
 commutes for every $x$ and $a$. Explicitly, for
 $f \colon F'x \to a$,
@@ -2191,11 +2184,10 @@ functors $\mathcal{X} \to \mathcal{A}$. By Theorem~\ref{thm:4.7.2}, there is
 a unique natural transformation $G(h,-) \colon G(p',-) \to G(p,-)$ conjugate
 to $F(-,h)$. Conjugacy says that the square
 \[
-\begin{array}{ccc}
-  \hom(F(x,p'),a) & \cong & \hom(x,G(p',a)) \\
-  \downarrow{\scriptstyle F(x,h)^*} && \downarrow{\scriptstyle G(h,a)_*} \\
-  \hom(F(x,p),a) & \cong & \hom(x,G(p,a))
-\end{array}
+\begin{tikzcd}
+  \hom(F(x,p'),a) \arrow[r, "\cong"] \arrow[d, "{F(x,h)^*}"] & \hom(x,G(p',a)) \arrow[d, "{G(h,a)_*}"] \\
+  \hom(F(x,p),a) \arrow[r, "\cong"] & \hom(x,G(p,a))
+\end{tikzcd}
 \]
 commutes for all $x$ and $a$. This is exactly naturality of (8) in $p$. For
 composable morphisms $h \colon p \to p'$ and $h' \colon p' \to p''$, the
@@ -2312,14 +2304,10 @@ An adjoint square is an array of categories, functors, adjunctions and natural
 transformations $\sigma \colon F'H \to KF$ and $\tau \colon HG \to G'K$.
 The diagram of hom-sets
 \[
-\begin{array}{ccccc}
-  \mathcal{A}(Fx,a) & \xrightarrow{K} & \mathcal{A}'(KFx,Ka) &
-  \xrightarrow{(\sigma_x)^*} & \mathcal{A}'(F'Hx,Ka) \\
-  \downarrow{\scriptstyle\varphi} & & & &
-  \downarrow{\scriptstyle\varphi'} \\
-  \mathcal{X}(x,Ga) & \xrightarrow{H} & \mathcal{X}'(Hx,HGa) &
-  \xrightarrow{(\tau_a)_*} & \mathcal{X}'(Hx,G'Ka)
-\end{array}
+\begin{tikzcd}
+  \mathcal{A}(Fx,a) \arrow[r, "K"] \arrow[d, "\varphi"] & \mathcal{A}'(KFx,Ka) \arrow[r, "(\sigma_x)^*"] & \mathcal{A}'(F'Hx,Ka) \arrow[d, "\varphi'"] \\
+  \mathcal{X}(x,Ga) \arrow[r, "H"] & \mathcal{X}'(Hx,HGa) \arrow[r, "(\tau_a)_*"] & \mathcal{X}'(Hx,G'Ka)
+\end{tikzcd}
 \]
 commutes for all $x$ and $a$. Express this condition in terms of the units and
 counits, and prove that each of $\sigma$, $\tau$ determines the other.
@@ -2475,13 +2463,10 @@ conjugate pair for the composite adjunctions.
 \begin{proof}
 Consider the diagram of hom-sets
 \[
-\begin{array}{ccccc}
-  \mathcal{D}(\bar F'F'x,d) & \cong & \mathcal{A}(F'x,\bar G'd)
-  & \cong & \mathcal{X}(x,G'\bar G'd) \\
-  \downarrow && \downarrow && \downarrow \\
-  \mathcal{D}(\bar F Fx,d) & \cong & \mathcal{A}(Fx,\bar G d)
-  & \cong & \mathcal{X}(x,G\bar G d).
-\end{array}
+\begin{tikzcd}
+  \mathcal{D}(\bar F'F'x,d) \arrow[r, "\cong"] \arrow[d] & \mathcal{A}(F'x,\bar G'd) \arrow[r, "\cong"] \arrow[d] & \mathcal{X}(x,G'\bar G'd) \arrow[d] \\
+  \mathcal{D}(\bar F Fx,d) \arrow[r, "\cong"] & \mathcal{A}(Fx,\bar G d) \arrow[r, "\cong"] & \mathcal{X}(x,G\bar G d).
+\end{tikzcd}
 \]
 The left vertical map is precomposition with $(\bar\sigma\sigma)_x$. The
 middle vertical map sends $f$ to $\bar\tau_d\circ f\circ\sigma_x$. The right
@@ -2596,11 +2581,10 @@ The inclusion $\{0\} \subset \{0,1\}$ represents the simplest nontrivial
 subset. Every subset $S \subseteq X$ arises as the pullback of
 $\{0\} \to \{0,1\}$ along $\psi_S$:
 \[
-\begin{array}{ccc}
-  S & \longrightarrow & \{0\} \\
-  \downarrow && \downarrow \\
-  X & \xrightarrow{\psi_S} & \{0,1\}.
-\end{array} \tag{2}
+\begin{tikzcd}
+  S \arrow[r] \arrow[d] & \{0\} \arrow[d] \\
+  X \arrow[r, "\psi_S"] & \{0,1\}.
+\end{tikzcd} \tag{2}
 \]
 Thus the monomorphism $t \colon \{0\} \to \{0,1\}$ is a subobject classifier
 for the category of sets. Characteristic functions of this kind are common in
@@ -2663,11 +2647,10 @@ object $1$ is a monomorphism $t \colon 1 \to \Omega$. Every monomorphism
 $m \colon S \to X$ in $\mathcal{C}$ is a pullback of $t$ in a unique way.
 Thus each monomorphism $m$ gives a unique pullback square
 \[
-\begin{array}{ccc}
-  S & \longrightarrow & 1 \\
-  \downarrow && \downarrow{t} \\
-  X & \xrightarrow{\psi} & \Omega.
-\end{array} \tag{3}
+\begin{tikzcd}
+  S \arrow[r] \arrow[d] & 1 \arrow[d, "t"] \\
+  X \arrow[r, "\psi"] & \Omega.
+\end{tikzcd} \tag{3}
 \]
 The top morphism is the unique map to $1$. The lower morphism $\psi$ is the
 characteristic function of the subobject $S$. We call

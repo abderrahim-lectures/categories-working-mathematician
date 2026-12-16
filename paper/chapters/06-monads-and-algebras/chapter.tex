@@ -2002,11 +2002,12 @@ Since both morphisms correspond to the same morphism, $k_{a'} = \varepsilon_{M a
 For a morphism $f \colon a' \to b'$ in $A'$, naturality of $\varepsilon$ and
 $\varepsilon'$ shows that the two squares
 \[
-  \begin{array}{ccc}
-    F G' F' G' a' & \rightrightarrows & F G' a' \\
-    \downarrow{\scriptstyle F G' F' G' f} & & \downarrow{\scriptstyle F G' f} \\
-    F G' F' G' b' & \rightrightarrows & F G' b'
-  \end{array}
+  \begin{tikzcd}
+    F G' F' G' a' \arrow[r, shift left] \arrow[r, shift right] \arrow[d, "{\scriptstyle F G' F' G' f}"]
+    & F G' a' \arrow[d, "{\scriptstyle F G' f}"] \\
+    F G' F' G' b' \arrow[r, shift left] \arrow[r, shift right]
+    & F G' b'
+  \end{tikzcd}
 \]
 commute.
 So $k_{b'} \circ F G' f$ equalizes the parallel pair for $a'$.
@@ -2220,11 +2221,12 @@ $\langle \Omega, E \rangle$-algebras whose underlying functions have an absolute
 Take an $n$-ary operator $\omega \in \Omega$, with actions $\omega_A$ and $\omega_B$.
 The left square in the diagram
 \[
-\begin{array}{ccccc}
-  A^n & \xrightarrow{f^n} & B^n & \xrightarrow{e^n} & X^n \\
-  \downarrow{\omega_A} & & \downarrow{\omega_B} & & \downarrow{\omega_X} \\
-  A & \xrightarrow{f} & B & \xrightarrow{e} & X
-\end{array}
+\begin{tikzcd}
+  A^n \arrow[r, "f^n"] \arrow[d, "\omega_A"]
+  & B^n \arrow[r, "e^n"] \arrow[d, "\omega_B"]
+  & X^n \arrow[d, "\omega_X"] \\
+  A \arrow[r, "f"] & B \arrow[r, "e"] & X
+\end{tikzcd}
 \]
 commutes because $f$ is a morphism of algebras.
 The square with $g^n$ in place of $f^n$ commutes as well.

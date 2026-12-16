@@ -13,11 +13,10 @@ object $c$ of $\mathcal{C}$ a morphism $\tau_c=\tau c\colon Sc\to Tc$ of
 $\mathcal{D}$. Every morphism $f\colon c\to c'$ in $\mathcal{C}$ gives a
 diagram
 \[
-\begin{CD}
-  Sc @>{\tau c}>> Tc \\
-  @V{Sf}VV @VV{Tf}V \\
-  Sc' @>>{\tau c'}> Tc'
-\end{CD}
+\begin{tikzcd}
+  Sc \arrow[r, "\tau c"] \arrow[d, "Sf"] & Tc \arrow[d, "Tf"] \\
+  Sc' \arrow[r, "\tau c'"] & Tc'
+\end{tikzcd}
 \]
 that commutes. That is, $Tf\circ\tau_c=\tau_{c'}\circ Sf$.
 \end{definition}
@@ -123,11 +122,11 @@ $\Grp$. The determinant has the same definition for every ring $K$. Hence
 each morphism $f\colon K\to K'$ of commutative rings gives a commutative
 diagram
 \[
-\begin{CD}
-  \operatorname{GL}_n(K) @>{\det_K}>> K^\times \\
-  @V{\operatorname{GL}_n f}VV @VV{f^\times}V \\
-  \operatorname{GL}_n(K') @>>{\det_{K'}}> K'^\times .
-\end{CD}
+\begin{tikzcd}
+  \operatorname{GL}_n(K) \arrow[r, "\det_K"] \arrow[d, "\operatorname{GL}_n f"] &
+  K^\times \arrow[d, "f^\times"] \\
+  \operatorname{GL}_n(K') \arrow[r, "\det_{K'}"] & K'^\times .
+\end{tikzcd}
 \]
 Here $f^\times\colon K^\times\to K'^\times$ is the map induced by $f$.
 This says that the transformation
@@ -143,11 +142,10 @@ $\Grp\to\Ab\to\Grp$. This transformation is natural. A group
 homomorphism $f\colon G\to H$ induces a homomorphism
 $f'\colon G/[G,G]\to H/[H,H]$ with $f'p_G=p_Hf$. Thus the diagram
 \[
-\begin{CD}
-  G @>{p_G}>> G/[G,G] \\
-  @V{f}VV @VV{f'}V \\
-  H @>>{p_H}> H/[H,H]
-\end{CD}
+\begin{tikzcd}
+  G \arrow[r, "p_G"] \arrow[d, "f"] & G/[G,G] \arrow[d, "f'"] \\
+  H \arrow[r, "p_H"] & H/[H,H]
+\end{tikzcd}
 \]
 commutes.
 \end{example}
@@ -221,11 +219,10 @@ $f\colon X\to Y$ between finite sets, define a function
 $\#f\colon\#X\to\#Y$ between ordinals by
 $\#f=\theta_Y\circ f\circ\theta_X^{-1}$. Then the diagram
 \[
-\begin{CD}
-  X @>{\theta_X}>> \#X \\
-  @V{f}VV @VV{\#f}V \\
-  Y @>>{\theta_Y}> \#Y
-\end{CD}
+\begin{tikzcd}
+  X \arrow[r, "\theta_X"] \arrow[d, "f"] & \#X \arrow[d, "\#f"] \\
+  Y \arrow[r, "\theta_Y"] & \#Y
+\end{tikzcd}
 \]
 commutes. This makes $\#$ a functor $\Set_f\to\mathbf{Finord}$. If $X$ is
 itself an ordinal number, we may take $\theta_X$ to be the identity. Then

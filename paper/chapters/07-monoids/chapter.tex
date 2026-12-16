@@ -126,15 +126,10 @@ isomorphism is
 \end{equation}
 and it is natural in $a,b,c\in\mathbf{B}$. The pentagon
 \begin{equation}
-\begin{CD}
-a\tensor(b\tensor(c\tensor d)) @>{\alpha_{a,b,c\tensor d}}>>
-  (a\tensor b)\tensor(c\tensor d) @>{\alpha_{a\tensor b,c,d}}>>
-  ((a\tensor b)\tensor c)\tensor d\\
-@V{1_a\tensor\alpha_{b,c,d}}VV @. @| \\
-a\tensor((b\tensor c)\tensor d) @>{\alpha_{a,b\tensor c,d}}>>
-  (a\tensor(b\tensor c))\tensor d @>{\alpha_{a,b,c}\tensor 1_d}>>
-  ((a\tensor b)\tensor c)\tensor d
-\end{CD}
+\begin{tikzcd}
+a\tensor(b\tensor(c\tensor d)) \arrow[r, "{\alpha_{a,b,c\tensor d}}"] \arrow[d, "{1_a\tensor\alpha_{b,c,d}}"] & (a\tensor b)\tensor(c\tensor d) \arrow[r, "{\alpha_{a\tensor b,c,d}}"] & ((a\tensor b)\tensor c)\tensor d \arrow[d, equal] \\
+a\tensor((b\tensor c)\tensor d) \arrow[r, "{\alpha_{a,b\tensor c,d}}"] & (a\tensor(b\tensor c))\tensor d \arrow[r, "{\alpha_{a,b,c}\tensor 1_d}"] & ((a\tensor b)\tensor c)\tensor d
+\end{tikzcd}
 \label{eq:7.1-pentagon}
 \end{equation}
 commutes for all $a,b,c,d\in\mathbf{B}$. The left and right unit
@@ -146,11 +141,10 @@ isomorphisms are
 \end{equation}
 and they are natural in $a\in\mathbf{B}$. The triangle
 \begin{equation}
-\begin{CD}
-a\tensor(e\tensor c) @>{\alpha_{a,e,c}}>> (a\tensor e)\tensor c\\
-@V{1_a\tensor\lambda_c}VV @VV{\varrho_a\tensor 1_c}V\\
-a\tensor c @= a\tensor c
-\end{CD}
+\begin{tikzcd}
+a\tensor(e\tensor c) \arrow[r, "{\alpha_{a,e,c}}"] \arrow[d, "{1_a\tensor\lambda_c}"] & (a\tensor e)\tensor c \arrow[d, "{\varrho_a\tensor 1_c}"'] \\
+a\tensor c \arrow[r, equal] & a\tensor c
+\end{tikzcd}
 \label{eq:7.1-triangle}
 \end{equation}
 commutes for all $a,c\in\mathbf{B}$, and
@@ -206,17 +200,15 @@ end CategoriesBook.Ch7
 The pentagon and the triangle give two more commuting diagrams
 (Exercise~\ref{ex:7.1.1}):
 \begin{equation}
-\begin{CD}
-e\tensor(b\tensor c) @>{\alpha_{e,b,c}}>> (e\tensor b)\tensor c\\
-@V{\lambda_{b\tensor c}}VV @VV{\lambda_b\tensor 1_c}V\\
-b\tensor c @= b\tensor c
-\end{CD}
+\begin{tikzcd}
+e\tensor(b\tensor c) \arrow[r, "{\alpha_{e,b,c}}"] \arrow[d, "{\lambda_{b\tensor c}}"] & (e\tensor b)\tensor c \arrow[d, "{\lambda_b\tensor 1_c}"'] \\
+b\tensor c \arrow[r, equal] & b\tensor c
+\end{tikzcd}
 \qquad
-\begin{CD}
-a\tensor(b\tensor e) @>{\alpha_{a,b,e}}>> (a\tensor b)\tensor e\\
-@V{1_a\tensor\varrho_b}VV @VV{\varrho_{a\tensor b}}V\\
-a\tensor b @= a\tensor b .
-\end{CD}
+\begin{tikzcd}
+a\tensor(b\tensor e) \arrow[r, "{\alpha_{a,b,e}}"] \arrow[d, "{1_a\tensor\varrho_b}"] & (a\tensor b)\tensor e \arrow[d, "{\varrho_{a\tensor b}}"'] \\
+a\tensor b \arrow[r, equal] & a\tensor b .
+\end{tikzcd}
 \label{eq:7.1-extra}
 \end{equation}
 
@@ -834,22 +826,18 @@ $c\in\mathbf{B}$ together with morphisms
 \]
 such that the following diagrams commute:
 \begin{equation}
-\begin{CD}
-c\tensor(c\tensor c) @>{\alpha_{c,c,c}}>> (c\tensor c)\tensor c
-  @>{\mu\tensor 1_c}>> c\tensor c\\
-@V{1_c\tensor\mu}VV @. @VV{\mu}V\\
-c\tensor c @>{\mu}>> c @= c
-\end{CD}
+\begin{tikzcd}
+c\tensor(c\tensor c) \arrow[r, "{\alpha_{c,c,c}}"] \arrow[d, "{1_c\tensor\mu}"] & (c\tensor c)\tensor c \arrow[r, "{\mu\tensor 1_c}"] & c\tensor c \arrow[d, "\mu"'] \\
+c\tensor c \arrow[r, "\mu"] & c \arrow[r, equal] & c
+\end{tikzcd}
 \label{eq:7.3-assoc}
 \end{equation}
 and
 \begin{equation}
-\begin{CD}
-e\tensor c @>{\eta\tensor 1_c}>> c\tensor c
-  @<{1_c\tensor\eta}<< c\tensor e\\
-@V{\lambda_c}VV @V{\mu}VV @VV{\varrho_c}V\\
-c @= c @= c .
-\end{CD}
+\begin{tikzcd}
+e\tensor c \arrow[r, "{\eta\tensor 1_c}"] \arrow[d, "\lambda_c"] & c\tensor c \arrow[d, "\mu"] & c\tensor e \arrow[l, "{1_c\tensor\eta}"] \arrow[d, "\varrho_c"'] \\
+c \arrow[r, equal] & c \arrow[r, equal] & c .
+\end{tikzcd}
 \label{eq:7.3-unit}
 \end{equation}
 \end{definition}
@@ -1524,13 +1512,10 @@ $a^m\tensor a^n\cong a^{m+n}$ of Corollary~\ref{cor:7.2-can}. Write this
 isomorphism as $\kappa_{m,n}$. Formally, $\mu$ is the unique morphism in the
 commutative diagram
 \[
-\begin{CD}
-(\coprod_m a^m)\tensor(\coprod_n a^n)
-  @>{\psi}>> \coprod_{m,n} (a^m\tensor a^n)
-  @<{j_{m,n}}<< a^m\tensor a^n\\
-@. @V{\varphi}VV @VV{\kappa_{m,n}}V\\
-@. \coprod_k a^k @<{i_{n+m}}<< a^{m+n}
-\end{CD}
+\begin{tikzcd}
+(\coprod_m a^m)\tensor(\coprod_n a^n) \arrow[r, "\psi"] & \coprod_{m,n} (a^m\tensor a^n) \arrow[d, "\varphi"] & a^m\tensor a^n \arrow[l, "{j_{m,n}}"] \arrow[d, "{\kappa_{m,n}}"'] \\
+& \coprod_k a^k & a^{m+n} \arrow[l, "{i_{n+m}}"]
+\end{tikzcd}
 \]
 Here $j_{m,n}$ is the coproduct injection of the summand
 $a^m\tensor a^n$. The map $\varphi$ is the unique morphism on
@@ -1695,21 +1680,18 @@ actions as follows.
 A \emph{left action} of a monoid $\langle c,\mu,\eta\rangle$ on an object
 $a\in\mathbf{B}$ is a morphism $\nu \colon c\tensor a\to a$ such that
 \begin{equation}
-\begin{CD}
-c\tensor(c\tensor a) @>{\alpha_{c,c,a}}>> (c\tensor c)\tensor a
-  @>{\mu\tensor 1_a}>> c\tensor a @>{\nu}>> a\\
-@V{1_c\tensor\nu}VV @. @. @VV{=}V\\
-c\tensor a @>{\nu}>> a @= a @= a
-\end{CD}
+\begin{tikzcd}
+c\tensor(c\tensor a) \arrow[r, "{\alpha_{c,c,a}}"] \arrow[d, "{1_c\tensor\nu}"] & (c\tensor c)\tensor a \arrow[r, "{\mu\tensor 1_a}"] & c\tensor a \arrow[r, "\nu"] & a \arrow[d, "="'] \\
+c\tensor a \arrow[r, "\nu"] & a \arrow[r, equal] & a \arrow[r, equal] & a
+\end{tikzcd}
 \label{eq:7.4-assoc}
 \end{equation}
 and
 \begin{equation}
-\begin{CD}
-e\tensor a @>{\eta\tensor 1_a}>> c\tensor a\\
-@V{\lambda_a}VV @VV{\nu}V\\
-a @= a
-\end{CD}
+\begin{tikzcd}
+e\tensor a \arrow[r, "{\eta\tensor 1_a}"] \arrow[d, "\lambda_a"] & c\tensor a \arrow[d, "\nu"'] \\
+a \arrow[r, equal] & a
+\end{tikzcd}
 \label{eq:7.4-unit}
 \end{equation}
 commute.
@@ -2728,13 +2710,10 @@ natural in $a,b\in\mathbf{B}$, such that
 \end{equation}
 and the diagram
 \begin{equation}
-\begin{CD}
-a\tensor(b\tensor c) @>{\alpha}>> (a\tensor b)\tensor c
-  @>{\gamma}>> c\tensor(a\tensor b)\\
-@V{1\tensor\gamma}VV @. @VV{\alpha}V\\
-a\tensor(c\tensor b) @>{\alpha}>> (a\tensor c)\tensor b
-  @>{\gamma\tensor 1}>> (c\tensor a)\tensor b
-\end{CD}
+\begin{tikzcd}
+a\tensor(b\tensor c) \arrow[r, "\alpha"] \arrow[d, "{1\tensor\gamma}"] & (a\tensor b)\tensor c \arrow[r, "\gamma"] & c\tensor(a\tensor b) \arrow[d, "\alpha"'] \\
+a\tensor(c\tensor b) \arrow[r, "\alpha"] & (a\tensor c)\tensor b \arrow[r, "{\gamma\tensor 1}"] & (c\tensor a)\tensor b
+\end{tikzcd}
 \label{eq:7.7-hexagon}
 \end{equation}
 commutes.

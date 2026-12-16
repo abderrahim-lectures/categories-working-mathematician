@@ -656,11 +656,10 @@ object of $(K n \downarrow K)$. Thus $\lambda$ has a component
 $\lambda_{1_{K n}} \colon R K n \to T n$. Call it $\varepsilon_n$. For a
 morphism $h \colon n \to n'$ in $M$, the square
 \[
-  \begin{CD}
-    R K n @>{\varepsilon_n}>> T n \\
-    @V{R K h}VV @VV{T h}V \\
-    R K n' @>>{\varepsilon_{n'}}> T n'
-  \end{CD}
+  \begin{tikzcd}
+    R K n \arrow[r, "\varepsilon_n"] \arrow[d, "R K h"] & T n \arrow[d, "T h"] \\
+    R K n' \arrow[r, "\varepsilon_{n'}"] & T n'
+  \end{tikzcd}
 \]
 commutes. Both composites in this square equal $\lambda_{K h}$. Apply the
 definition of $R(K h)$ to $f' = 1_{K n'}$ to get

@@ -3,7 +3,7 @@
 **A complete undergraduate rewrite of Saunders Mac Lane's *Categories for the Working Mathematician*, in the style and rigor of Rotman's *An Introduction to Homological Algebra*, with a Lean 4 companion for every chapter.**
 
 Author: Abderrahim Adrabi, Faculty of Sciences and Faculty of Educational Sciences, Mohammed V University in Rabat, Morocco.  
-Current version: **v0.5**.  
+Current version: **v0.6**.  
 PDF: [`pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf`](pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf)
 
 Supported by [Open Math OS](https://www.openmathmodel.org/).
@@ -64,7 +64,7 @@ Corrections, LaTeX changes and Lean contributions are welcome. See [`CONTRIBUTIN
   title     = {Categories for the Working Mathematician: An Undergraduate Rewrite},
   publisher = {GitHub},
   year      = {2026},
-  version   = {v0.5},
+  version   = {v0.6},
   url       = {https://github.com/abderrahim-lectures/categories-working-mathematician}
 }
 ```
@@ -79,6 +79,7 @@ This is an independent rewrite. It is not affiliated with or endorsed by Springe
 
 One entry per released version, newest first. Each version is also a tag of this repository.
 
+- **v0.6** (2026-12-16): all 40 commutative diagrams converted to `tikz-cd`; how-to-read line break fixed
 - **v0.5** (2026-12-16): audit fixes: resolved label numbers in Lean comments, Unicode notation note in Chapter 2, Mac Lane citations, `\ref` for Chapter 11, how-to-read wording
 - **v0.4** (2026-12-16): B2 US English, self-contained commented Lean snippets with line numbers and kind captions, three.js + KaTeX front and back covers, license, contributing guide, public repository
 - **v0.3** (2026-12-16): fidelity pass, proof and notation audit, corrections to Mac Lane's original text, 380-page PDF

@@ -658,12 +658,12 @@ gives a unique natural transformation $\eta\colon v\to w$ built from
 $\alpha$, $\lambda$, and $\rho$. Induction on the words shows that the
 diagram
 \[
-  \begin{array}{ccc}
-    v(Fa_1,\dots,Fa_n) & \xrightarrow{F_v} & Fv(a_1,\dots,a_n)\\
-    \downarrow{\scriptstyle \eta(Fa_1,\dots,Fa_n)}
-      && \downarrow{\scriptstyle F\eta}\\
-    w(Fa_1,\dots,Fa_n) & \xrightarrow{F_w} & Fw(a_1,\dots,a_n)
-  \end{array}
+  \begin{tikzcd}
+    v(Fa_1,\dots,Fa_n) \arrow[r, "F_v"] \arrow[d, "{\scriptstyle \eta(Fa_1,\dots,Fa_n)}"]
+      & Fv(a_1,\dots,a_n) \arrow[d, "F\eta"] \\
+    w(Fa_1,\dots,Fa_n) \arrow[r, "F_w"]
+      & Fw(a_1,\dots,a_n)
+  \end{tikzcd}
 \]
 commutes. This extends the defining conditions to arbitrary words. Let
 $\theta\colon F\to G$ be a monoidal natural transformation and let $v$ be a
@@ -884,11 +884,12 @@ By induction on words, the natural transformations $G_v$ and $G_w$ of
 \S 11.2 are therefore isomorphisms. The word coherence of \S 11.2 for $G$
 says that the diagram
 \[
-  \begin{array}{ccc}
-    v(Ga_1,\dots,Ga_n) & \xrightarrow{\theta_S} & w(Ga_1,\dots,Ga_n)\\
-    \downarrow G_v && \downarrow G_w\\
-    Gv(a_1,\dots,a_n) & \xrightarrow{G\theta_M} & Gw(a_1,\dots,a_n)
-  \end{array}
+  \begin{tikzcd}
+    v(Ga_1,\dots,Ga_n) \arrow[r, "\theta_S"] \arrow[d, "G_v"]
+      & w(Ga_1,\dots,Ga_n) \arrow[d, "G_w"] \\
+    Gv(a_1,\dots,a_n) \arrow[r, "G\theta_M"]
+      & Gw(a_1,\dots,a_n)
+  \end{tikzcd}
 \]
 commutes. The same diagram with $\theta'$ in place of $\theta$ also
 commutes. Here $\theta_S$ is short for $\theta(Ga_1,\dots,Ga_n)$, and

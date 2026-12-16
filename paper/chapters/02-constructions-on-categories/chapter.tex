@@ -380,11 +380,10 @@ end CategoriesBook.Ch2
 
 For morphisms $g\colon a\to a'$ and $k\colon b\to b'$, the diagram
 \[
-\begin{CD}
-  \mathcal{C}(a',b) @>{g^*}>> \mathcal{C}(a,b) \\
-  @V{k_*}VV @VV{k_*}V \\
-  \mathcal{C}(a',b') @>>{g^*}> \mathcal{C}(a,b')
-\end{CD}
+\begin{tikzcd}
+  \mathcal{C}(a',b) \arrow[r, "{g^*}"] \arrow[d, "{k_*}"] & \mathcal{C}(a,b) \arrow[d, "{k_*}"'] \\
+  \mathcal{C}(a',b') \arrow[r, "{g^*}"] & \mathcal{C}(a,b')
+\end{tikzcd}
 \]
 commutes in $\Set$. Both paths send $f$ to $kfg$.
 
@@ -1311,11 +1310,10 @@ $f\colon a\to b$ of $\mathcal{B}$. A morphism from $f\colon a\to b$ to
 $f'\colon a'\to b'$ is a pair $\langle h,k\rangle$ of morphisms of
 $\mathcal{B}$ such that the square
 \[
-\begin{CD}
-  a @>{f}>> b \\
-  @V{h}VV @VV{k}V \\
-  a' @>>{f'}> b'
-\end{CD}
+\begin{tikzcd}
+  a \arrow[r, "f"] \arrow[d, "h"] & b \arrow[d, "k"'] \\
+  a' \arrow[r, "f'"] & b'
+\end{tikzcd}
 \]
 commutes, that is, $f'\circ h=k\circ f$.
 \end{example}

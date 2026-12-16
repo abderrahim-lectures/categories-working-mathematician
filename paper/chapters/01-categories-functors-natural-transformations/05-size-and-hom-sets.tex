@@ -352,14 +352,13 @@ In particular, we can state the associativity axiom again as the
 requirement that the following diagram commutes. Each morphism in the diagram is given
 by composition in the obvious way:
 \[
-\begin{array}{ccc}
+\begin{tikzcd}
   \operatorname{hom}(c,d)\times\operatorname{hom}(b,c)\times
-  \operatorname{hom}(a,b) & \longrightarrow &
-  \operatorname{hom}(b,d)\times\operatorname{hom}(a,b) \\[2pt]
-  \downarrow & & \downarrow \\[2pt]
-  \operatorname{hom}(c,d)\times\operatorname{hom}(a,c) & \longrightarrow &
+  \operatorname{hom}(a,b) \arrow[r] \arrow[d] &
+  \operatorname{hom}(b,d)\times\operatorname{hom}(a,b) \arrow[d] \\
+  \operatorname{hom}(c,d)\times\operatorname{hom}(a,c) \arrow[r] &
   \operatorname{hom}(a,d).
-\end{array}
+\end{tikzcd}
 \]
 
 This definition of a category is equivalent to the original definition of
@@ -381,13 +380,12 @@ functions
 namely the functions $f\mapsto Tf$ for $f\in\mathcal{C}(c,c')$. These
 functions satisfy $T_{c,c}(1_c)=1_{Tc}$. Also every diagram
 \[
-\begin{array}{ccc}
-  \mathcal{C}(c',c'')\times\mathcal{C}(c,c') & \longrightarrow &
-  \mathcal{C}(c,c'') \\[2pt]
-  \downarrow & & \downarrow \\[2pt]
-  \mathcal{B}(Tc',Tc'')\times\mathcal{B}(Tc,Tc') & \longrightarrow &
+\begin{tikzcd}
+  \mathcal{C}(c',c'')\times\mathcal{C}(c,c') \arrow[r] \arrow[d] &
+  \mathcal{C}(c,c'') \arrow[d] \\
+  \mathcal{B}(Tc',Tc'')\times\mathcal{B}(Tc,Tc') \arrow[r] &
   \mathcal{B}(Tc,Tc'')
-\end{array}
+\end{tikzcd}
 \]
 commutes. The top and bottom horizontal morphisms are composition in
 $\mathcal{C}$ and in $\mathcal{B}$. The left vertical morphism is
