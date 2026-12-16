@@ -126,3 +126,36 @@ where it first appears, and this list serves as an index for the reader.
 Mac Lane's Table of Standard Categories prints ``Commutatative rings'' for
 $\mathbf{CRng}$. The correct spelling is ``commutative''.
 \end{remark}
+
+\section*{Lean symbols}
+
+The Lean 4 listings use the standard notations of Mathlib's category theory
+library. This table gives the symbols that appear in the book.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{4.4in}@{}}
+\hline
+Lean symbol & Meaning \\
+\hline
+\texttt{X ⟶ Y} & the type of morphisms from $X$ to $Y$ (an arrow $X\to Y$) \\
+\texttt{f ≫ g} & the composite of $f\colon X\to Y$ and $g\colon Y\to Z$: first $f$, then $g$ \\
+\texttt{F ⋙ G} & the composite functor: first $F$, then $G$ \\
+\texttt{𝟙 X} & the identity morphism of $X$ \\
+\texttt{F ⥤ D} & a functor from $\mathcal{C}$ to $\mathcal{D}$ \\
+\texttt{F ⊣ G} & $F$ is left adjoint to $G$ \\
+\texttt{X ≅ Y} & an isomorphism between $X$ and $Y$ \\
+\texttt{X ≃ Y} & an equivalence of types or of categories \\
+\texttt{X ⊗ Y} & the tensor product in a monoidal category \\
+\texttt{X ⊕ Y} & a biproduct or a direct sum \\
+\texttt{⟨a, b⟩} & the pair $(a,b)$, or a general anonymous constructor \\
+\texttt{f ∘ g} & function composition: first $g$, then $f$ \\
+\texttt{∀ x, P x} & for every $x$, the statement $P(x)$ \\
+\texttt{∃ x, P x} & there exists an $x$ with $P(x)$ \\
+\texttt{x ↦ e} & the map that sends $x$ to $e$ \\
+\texttt{x⁻¹} & the inverse of $x$ \\
+\texttt{-- ...} & a line comment in Lean code \\
+\texttt{/-- ... -/} & a documentation comment above a declaration \\
+\hline
+\end{tabular}
+\end{center}

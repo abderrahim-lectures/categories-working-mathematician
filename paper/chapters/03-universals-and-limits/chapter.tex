@@ -477,7 +477,9 @@ This is the naturality square for $g'$.
 
 Conversely, let $\varphi$ be a natural isomorphism (1). For each object $d$
 we have a bijection
-$\varphi_d \colon \mathcal{D}(r, d) \to \mathcal{C}(c, S d)$.
+\[
+  \varphi_d \colon \mathcal{D}(r, d) \to \mathcal{C}(c, S d).
+\]
 Take $d = r$ and set $u = \varphi_r(1_r) \colon c \to S r$.
 Let $f' \colon r \to d$ be any morphism. Naturality of $\varphi$ for $f'$
 says that
@@ -2750,7 +2752,7 @@ end
 \end{leancode}
 
 The equation in Definition~\ref{def:3.6.2} suggests that $\zeta$ sends each
-$x \in c$ to its right inverse. In Lean, Mathlib's `GrpObj` records the
+$x \in c$ to its right inverse. In Lean, Mathlib's \texttt{GrpObj} records the
 multiplication, unit, and inverse together with both inverse laws. In a
 category with finite products these formulations are equivalent. Similar
 diagrams define rings in $\mathcal{C}$, lattices in $\mathcal{C}$, and
@@ -3096,10 +3098,13 @@ Thus $\theta' = \theta$. Therefore the cone to $K$ is colimiting.
 \end{proof}
 
 The companion file proves this theorem with Mathlib's category of
-elements. Mathlib's `shrinkCoyoneda` is a small copy of the covariant
-hom-functor $\hom(d, -)$, naturally isomorphic to `coyoneda`. The theorem
-below is Mathlib's proof that every functor to types is a colimit of these
-representable functors.
+elements. Mathlib's declaration
+\[
+  \texttt{shrinkCoyoneda}
+\]
+is a small copy of the covariant hom-functor $\hom(d, -)$, naturally
+isomorphic to \texttt{coyoneda}. The theorem below is Mathlib's proof that
+every functor to types is a colimit of these representable functors.
 \lean{CategoriesBook.Ch3.colimit_of_representables}
 \leancaption{Lean proof of Theorem~\ref{thm:3.7.1} (every functor is a colimit of representable functors)}
 \begin{leancode}

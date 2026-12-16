@@ -616,6 +616,8 @@ end CategoriesBook.Ch4
 \end{leancode}
 
 \begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lll}
 Diagonal functor & Adjoint & Unit or counit \\ \hline
 $\Delta \colon \mathcal{C} \to \mathcal{C} \times \mathcal{C}$ &
@@ -2150,8 +2152,10 @@ conjugate pairs.
 \begin{example}[Parameter in $\Set$]
 \label{ex:4.7.3}
 For a fixed set $T$, the bijection
-$\hom(S \times T,R) \cong \hom(S,\hom(T,R))$ is an adjunction with a
-parameter $T$. A function $t \colon T \to T'$ gives a natural transformation
+\[
+  \hom(S \times T,R) \cong \hom(S,\hom(T,R))
+\]
+is an adjunction with a parameter $T$. A function $t \colon T \to T'$ gives a natural transformation
 $- \times t \colon - \times T \to - \times T'$. Its conjugate is
 $\hom(t,-) \colon \hom(T',-) \to \hom(T,-)$.
 \end{example}

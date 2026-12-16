@@ -2528,8 +2528,7 @@ This theorem is due to Par\'e \cite[VI.9]{MacLane1998}.
 
 \begin{theorem}[Compact Hausdorff spaces are monadic]
 \label{thm:6.9}
-The standard forgetful functor
-$G \colon \mathbf{Cmpt\,Haus} \to \Set$ is monadic.
+The forgetful functor $G$ from compact Hausdorff spaces to $\Set$ is monadic.
 It sends each small compact Hausdorff space to its underlying set.
 \end{theorem}
 \lean{CategoriesBook.Ch6.compactum_forget_monadic}
@@ -2580,9 +2579,9 @@ end CategoriesBook.Ch6
 \end{leancode}
 
 The Lean statement uses the ultrafilter monad.
-The category `Compactum` of algebras for the ultrafilter monad is equivalent to
+The category \texttt{Compactum} of algebras for the ultrafilter monad is equivalent to
 $\mathbf{Cmpt\,Haus}$.
-The comparison functor for `Compactum.forget` is an isomorphism of categories.
+The comparison functor for \texttt{Compactum.forget} is an isomorphism of categories.
 So it is monadic in the strict sense of Definition~\ref{def:6.6}.
 Thus the theorem has the same content as Mac Lane's statement.
 
