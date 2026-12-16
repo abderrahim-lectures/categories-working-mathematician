@@ -130,32 +130,145 @@ $\mathbf{CRng}$. The correct spelling is ``commutative''.
 \section*{Lean symbols}
 
 The Lean 4 listings use the standard notations of Mathlib's category theory
-library. This table gives the symbols that appear in the book.
+library. The tables below list every non-ASCII symbol that appears in the Lean
+code, with the LaTeX command, the Unicode code point, the Lean input escape
+where Mathlib documents one, and the meaning. In the Lean editor, Greek
+letters are typed by their names (for example \verb|\alpha|), and the input
+escapes in the tables are typed after a backslash; any symbol can also be
+pasted from its Unicode code point.
+
+\subsection*{Arrows, composition and category theory}
 
 \begin{center}
-\small
-\begin{tabular}{@{}lp{4.4in}@{}}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllp{2.45in}@{}}
 \hline
-Lean symbol & Meaning \\
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
 \hline
-\texttt{X ⟶ Y} & the type of morphisms from $X$ to $Y$ (an arrow $X\to Y$) \\
-\texttt{f ≫ g} & the composite of $f\colon X\to Y$ and $g\colon Y\to Z$: first $f$, then $g$ \\
-\texttt{F ⋙ G} & the composite functor: first $F$, then $G$ \\
-\texttt{𝟙 X} & the identity morphism of $X$ \\
-\texttt{F ⥤ D} & a functor from $\mathcal{C}$ to $\mathcal{D}$ \\
-\texttt{F ⊣ G} & $F$ is left adjoint to $G$ \\
-\texttt{X ≅ Y} & an isomorphism between $X$ and $Y$ \\
-\texttt{X ≃ Y} & an equivalence of types or of categories \\
-\texttt{X ⊗ Y} & the tensor product in a monoidal category \\
-\texttt{X ⊕ Y} & a biproduct or a direct sum \\
-\texttt{⟨a, b⟩} & the pair $(a,b)$, or a general anonymous constructor \\
-\texttt{f ∘ g} & function composition: first $g$, then $f$ \\
-\texttt{∀ x, P x} & for every $x$, the statement $P(x)$ \\
-\texttt{∃ x, P x} & there exists an $x$ with $P(x)$ \\
-\texttt{x ↦ e} & the map that sends $x$ to $e$ \\
-\texttt{x⁻¹} & the inverse of $x$ \\
-\texttt{-- ...} & a line comment in Lean code \\
-\texttt{/-- ... -/} & a documentation comment above a declaration \\
+\texttt{⟶} & \verb|\longrightarrow| & U+27F6 & \verb|\hom| & the type of morphisms $X \longrightarrow Y$ \\
+\texttt{→} & \verb|\to| & U+2192 & --- & function type or implication \\
+\texttt{←} & \verb|\leftarrow| & U+2190 & --- & arrow in the opposite direction \\
+\texttt{↔} & \verb|\leftrightarrow| & U+2194 & --- & logical equivalence \\
+\texttt{⇔} & \verb|\Leftrightarrow| & U+21D4 & --- & ``if and only if'' in comments \\
+\texttt{⇉} & \verb|\rightrightarrows| & U+21C9 & --- & a pair of parallel morphisms \\
+\texttt{↦} & \verb|\mapsto| & U+21A6 & --- & the map $x \mapsto e$ \\
+\texttt{↓} & \verb|\downarrow| & U+2193 & \verb|\downarrow| & downward arrow or projection \\
+\texttt{↾} & \verb|\restriction| & U+21BE & --- & restriction of a function \\
+\texttt{⊣} & \verb|\dashv| & U+22A3 & --- & $F \dashv G$: $F$ is left adjoint to $G$ \\
+\texttt{⊢} & \verb|\vdash| & U+22A2 & --- & goal marker in a tactic proof \\
+\texttt{⊤} & \verb|\top| & U+22A4 & --- & $\top_C$: the terminal object \\
+\texttt{⊥} & \verb|\bot| & U+22A5 & --- & $\bot_C$: the initial object \\
+\texttt{≫} & \verb|\gg| & U+226B & \verb|\gg| & composition: first left, then right \\
+\texttt{⋙} & \verb|\ggg| & U+22D9 & --- & functor composition: first left, then right \\
+\texttt{∘} & \verb|\circ| & U+2218 & --- & composition of functions \\
+\texttt{≅} & \verb|\cong| & U+2245 & \verb|\cong| or \verb|\iso| & isomorphism \\
+\texttt{≃} & \verb|\simeq| & U+2243 & --- & equivalence of types or categories \\
+\texttt{≌} & --- & U+224C & --- & equivalence of categories (Mathlib's \texttt{≌}) \\
+\texttt{⊗} & \verb|\otimes| & U+2297 & \verb|\ot| & tensor product \\
+\texttt{⊗ₘ} & --- & U+2297 U+2098 & --- & tensor product of morphisms \\
+\texttt{⨿} & \verb|\amalg| & U+2A3F & --- & binary coproduct \\
+\texttt{⨯} & --- & U+2A2F & --- & binary product \\
+\texttt{⊕} & \verb|\oplus| & U+2295 & --- & biproduct or direct sum \\
+\texttt{□} & \verb|\square| & U+25A1 & --- & product of binary words in the coherence proof \\
+\texttt{◁} & \verb|\triangleleft| & U+25C1 & --- & left whiskering, $c \triangleleft f$ \\
+\texttt{▷} & \verb|\triangleright| & U+25B7 & --- & right whiskering, $f \triangleright c$ \\
+\texttt{◫} & --- & U+25EB & --- & horizontal composition of natural transformations \\
+\texttt{𝟙} & --- & U+1D7D9 & \verb|\b1| & the identity morphism \\
+\texttt{𝟭} & --- & U+1D7ED & \verb|\sb1| & the identity functor \\
+\texttt{ᵒᵖ} & \verb|$^{\mathrm{op}}$| & U+1D52 U+1D56 & \verb|\op| & opposite category or opposite functor \\
+\texttt{⟨} \texttt{⟩} & \verb|\langle| \verb|\rangle| & U+27E8 U+27E9 & --- & pair or anonymous constructor \\
+\texttt{⦃} \texttt{⦄} & --- & U+2983 U+2984 & --- & strict implicit binder \\
+\texttt{⦋} \texttt{⦌} & --- & U+298B U+298C & --- & Mathlib's double-bracket notation for an object of the simplex category \\
+\texttt{·} & \verb|\cdot| & U+00B7 & --- & focusing dot: one case of a proof \\
+\texttt{̄} & \verb|\bar| & U+0304 & --- & bar above a letter, as in $\bar{\eta}$ \\
+\texttt{⁻¹} & \verb|$^{-1}$| & U+207B U+00B9 & --- & inverse \\
+\texttt{⁺} & \verb|$^{+}$| & U+207A & --- & positive part, as in $\Delta^+$ \\
+\texttt{₀} \texttt{₁} \texttt{₂} \texttt{₃} & \verb|$_0$| \verb|$_1$| & U+2080--U+2083 & --- & subscripts: $e_0$, $f_1$, $f_2$, $f_3$ \\
+\texttt{ₘ} & \verb|$_m$| & U+2098 & --- & subscript $m$, as in $\otimes_m$ \\
+\texttt{ℕ} & \verb|\mathbb{N}| & U+2115 & --- & the natural numbers \\
+\texttt{Δ} & \verb|\Delta| & U+0394 & \verb|\Delta| & the simplex category or the diagonal functor \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{Logic and relations}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllp{2.45in}@{}}
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\texttt{∀} & \verb|\forall| & U+2200 & \verb|\forall| & for all \\
+\texttt{∃} & \verb|\exists| & U+2203 & \verb|\exists| & there exists \\
+\texttt{∧} & \verb|\wedge| & U+2227 & --- & and \\
+\texttt{≤} & \verb|\le| & U+2264 & --- & less than or equal \\
+\texttt{≠} & \verb|\ne| & U+2260 & --- & not equal \\
+\texttt{∈} & \verb|\in| & U+2208 & --- & element of \\
+\texttt{⊆} & \verb|\subseteq| & U+2286 & --- & subset of or equal \\
+\texttt{∪} & \verb|\cup| & U+222A & --- & union \\
+\texttt{×} & \verb|\times| & U+00D7 & --- & product of types or sets \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{Greek letters}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\hline
+Symbol & LaTeX & Lean input & Unicode & Name \\
+\hline
+\texttt{α} & \verb|\alpha| & \verb|\alpha| & U+03B1 & alpha \\
+\texttt{β} & \verb|\beta| & \verb|\beta| & U+03B2 & beta \\
+\texttt{γ} & \verb|\gamma| & \verb|\gamma| & U+03B3 & gamma \\
+\texttt{δ} & \verb|\delta| & \verb|\delta| & U+03B4 & delta \\
+\texttt{ε} & \verb|\epsilon| & \verb|\epsilon| & U+03B5 & epsilon \\
+\texttt{ζ} & \verb|\zeta| & \verb|\zeta| & U+03B6 & zeta \\
+\texttt{η} & \verb|\eta| & \verb|\eta| & U+03B7 & eta \\
+\texttt{θ} & \verb|\theta| & \verb|\theta| & U+03B8 & theta \\
+\texttt{ι} & \verb|\iota| & \verb|\iota| & U+03B9 & iota \\
+\texttt{λ} & \verb|\lambda| & \verb|\lambda| & U+03BB & lambda \\
+\texttt{μ} & \verb|\mu| & \verb|\mu| & U+03BC & mu \\
+\texttt{ν} & \verb|\nu| & \verb|\nu| & U+03BD & nu \\
+\texttt{π} & \verb|\pi| & \verb|\pi| & U+03C0 & pi \\
+\texttt{ρ} & \verb|\rho| & \verb|\rho| & U+03C1 & rho \\
+\texttt{σ} & \verb|\sigma| & \verb|\sigma| & U+03C3 & sigma \\
+\texttt{τ} & \verb|\tau| & \verb|\tau| & U+03C4 & tau \\
+\texttt{φ} & \verb|\phi| & \verb|\phi| & U+03C6 & phi \\
+\texttt{χ} & \verb|\chi| & \verb|\chi| & U+03C7 & chi \\
+\texttt{ψ} & \verb|\psi| & \verb|\psi| & U+03C8 & psi \\
+\texttt{ω} & \verb|\omega| & \verb|\omega| & U+03C9 & omega \\
+\texttt{Δ} & \verb|\Delta| & \verb|\Delta| & U+0394 & Delta \\
+\texttt{Φ} & \verb|\Phi| & \verb|\Phi| & U+03A6 & Phi \\
+\texttt{Ω} & \verb|\Omega| & \verb|\Omega| & U+03A9 & Omega \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{ASCII syntax}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lp{4.8in}@{}}
+\hline
+Syntax & Meaning \\
+\hline
+\texttt{:=} & defines a value, a function or a theorem \\
+\texttt{=>} & function arrow in \texttt{fun x => e} and in match arms \\
+\texttt{by} & starts a tactic proof \\
+\texttt{fun} & lambda abstraction \\
+\texttt{where} & introduces the fields of a structure or an instance \\
+\texttt{\_} & placeholder for a term that Lean infers \\
+\texttt{--} & line comment \\
+\texttt{/-- ... -/} & documentation comment above a declaration \\
+\texttt{/- ... -/} & block comment \\
+\texttt{\#check} & asks Lean for the type of a term \\
 \hline
 \end{tabular}
 \end{center}

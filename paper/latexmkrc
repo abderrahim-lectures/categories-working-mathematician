@@ -4,4 +4,4 @@ $bibtex_use = 0;
 @default_files = ('book.tex');
 $clean_ext = 'aux log out toc bbl blg run.xml';
 $out_dir = 'build';
-$jobname = 'categories-working-mathematician-v0.7';
+$jobname = 'categories-working-mathematician-v0.8';

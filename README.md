@@ -3,7 +3,7 @@
 **A complete undergraduate rewrite of Saunders Mac Lane's *Categories for the Working Mathematician*, in the style and rigor of Rotman's *An Introduction to Homological Algebra*, with a Lean 4 companion for every chapter.**
 
 Author: Abderrahim Adrabi, Faculty of Sciences and Faculty of Educational Sciences, Mohammed V University in Rabat, Morocco.  
-Current version: **v0.7**.  
+Current version: **v0.8**.  
 PDF: [`Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf)
 
 Supported by [Open Math OS](https://www.openmathmodel.org/).
@@ -80,7 +80,7 @@ Corrections, LaTeX changes and Lean contributions are welcome. See [`CONTRIBUTIN
   title     = {Categories for the Working Mathematician: An Undergraduate Rewrite},
   publisher = {GitHub},
   year      = {2026},
-  version   = {v0.7},
+  version   = {v0.8},
   url       = {https://github.com/abderrahim-lectures/categories-working-mathematician}
 }
 ```
@@ -95,6 +95,7 @@ This is an independent rewrite. It is not affiliated with or endorsed by Springe
 
 One entry per released version, newest first. Each version is also a tag of this repository.
 
+- **v0.8** (2026-12-16): complete Lean symbols tables in the Notation chapter (LaTeX, Unicode, Lean input, meaning)
 - **v0.7** (2026-12-16): all overfull margins fixed, how-to-read Lean line on its own display, Lean symbols table in the Notation chapter, prose backticks to `\texttt`
 - **v0.6** (2026-12-16): all 40 commutative diagrams converted to `tikz-cd`; how-to-read line break fixed
 - **v0.5** (2026-12-16): audit fixes: resolved label numbers in Lean comments, Unicode notation note in Chapter 2, Mac Lane citations, `\ref` for Chapter 11, how-to-read wording
