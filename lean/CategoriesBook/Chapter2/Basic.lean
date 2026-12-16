@@ -151,7 +151,7 @@ def productCategory
     (B C : Type u)
     [Category.{v} B]
     [Category.{v} C] :
-    Category.{max v v} (B × C) :=
+    Category.{v} (B × C) :=
   inferInstance
 
 -- Lean definition: product category and projections.

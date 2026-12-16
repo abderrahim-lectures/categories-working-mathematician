@@ -7,12 +7,12 @@ variables. Functor categories and comma categories collect functors and morphism
 into new categories. A graph generates a free category. A relation on hom-sets
 gives a quotient category. We follow Mac Lane \cite[II]{MacLane1998}.
 
-The printed excerpts write Lean code in ASCII. For example,
-\texttt{Functor C D} is the functor type, and \texttt{Quiver.Hom X Y} is the
-morphism type. Also, \texttt{CategoryStruct.comp} is composition,
-\texttt{CategoryStruct.id} is an identity, \texttt{Prod} is a product, and
-\texttt{Opposite} is an opposite category. The Lean file uses the standard
-notation.
+The listings use Lean's standard notation. For example, \texttt{Functor C D}
+is the functor type, and \texttt{Quiver.Hom X Y} is the morphism type.
+Also, \texttt{CategoryStruct.comp} is composition, \texttt{CategoryStruct.id}
+is an identity, \texttt{Prod} is a product, and \texttt{Opposite} is an
+opposite category. The listings print Lean's Unicode symbols, such as
+\texttt{⟶} for a morphism and \texttt{≫} for composition.
 
 \section{Duality}
 \label{sec:2.1}
@@ -481,7 +481,7 @@ def productCategory
     (B C : Type u)
     [Category.{v} B]
     [Category.{v} C] :
-    Category.{max v v} (B × C) :=
+    Category.{v} (B × C) :=
   inferInstance
 
 /-- The first projection `B × C ⥤ B`. -/

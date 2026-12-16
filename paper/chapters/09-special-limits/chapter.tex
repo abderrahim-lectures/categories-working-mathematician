@@ -197,7 +197,7 @@ We do not need this restriction.
 Two facts remain useful.
 The first is the interchange formula of Section~\ref{sec:9.2}.
 The second is that all colimits come from finite coproducts, coequalizers, and colimits over directed preorders.
-Coproducts and coequalizers give all colimits (the dual of Theorem V.2.1).
+Coproducts and coequalizers give all colimits (the dual of Mac Lane's Theorem V.2.1).
 The following result therefore completes the reduction.
 
 \begin{theorem}
@@ -323,7 +323,7 @@ f(st)=f(\mu_i(g'_jg'_k))=\nu_i(g'_jg'_k)
 The same calculation shows that $f$ preserves units.
 Therefore $\mu$ is a colimiting cone in $\Grp$.
 \end{proof}
-The same argument works for the category $\mathbf{Alg}_\tau$ of algebras of a fixed type $\tau$ from Section V.6.
+The same argument works for the category $\mathbf{Alg}_\tau$ of algebras of a fixed type $\tau$ from Mac Lane's Section V.6.
 The same remark applies to the next corollary.
 \lean{CategoriesBook.Ch9.forget_grp_preserves_filtered_colimits}
 \leancaption{Lean proof of Proposition~\ref{prop:9.1.5}}
@@ -393,7 +393,7 @@ Use the adjoint functor theorem to prove in one step that $\Grp$ has all small c
 
 \begin{exercise}
 \label{ex:9.1.2}
-Prove that the category $\mathbf{Alg}_\tau$ of Section V.6 has all small colimits.
+Prove that the category $\mathbf{Alg}_\tau$ of Mac Lane's Section V.6 has all small colimits.
 Describe its initial object in each case, and say when this object is empty.
 \end{exercise}
 
@@ -423,7 +423,7 @@ The colimiting cones
 \label{eq:9.2.1}
 \mu_{p,j}\colon F(p,j)\longrightarrow \operatorname{Colim}_j F(p,j)
 \end{equation}
-are natural in $p$ by Theorem V.3.1.
+are natural in $p$ by Mac Lane's Theorem V.3.1.
 As in Section~\ref{sec:9.8}, colimits commute with colimits:
 \begin{equation}
 \label{eq:9.2.2}
@@ -528,7 +528,7 @@ Then the canonical morphism $\kappa$ is an isomorphism.
 \end{theorem}
 
 \begin{proof}
-We use the construction of colimits from coproducts and coequalizers (the dual of Theorem V.2.2 for filtered $J$):
+We use the construction of colimits from coproducts and coequalizers (the dual of Mac Lane's Theorem V.2.2 for filtered $J$):
 \[
 \operatorname{Colim}_j F(p,j)=\Big(\coprod_j F(p,j)\Big)/E.
 \]
@@ -1199,7 +1199,7 @@ Let $F\colon X\times P\to A$ and $G\colon P\op\times A\to X$ be functors with a 
 A(F(x,p),a)\cong X(x,G(p,a))
 \]
 that is natural in $x$, $p$, and $a$.
-This is an adjunction with parameter $p$ (Theorem IV.7.3).
+This is an adjunction with parameter $p$ (Mac Lane's Theorem IV.7.3).
 Its counit has components $\varepsilon_{p,a}\colon F(G(p,a),p)\to a$.
 These components are natural in $a$ and dinatural in $p$. Evaluation is a special case.
 
@@ -1891,7 +1891,7 @@ T\square_P S=\int^P (Tp)\square(Sp),
 \]
 an object of $B$.
 
-The simplicial category $\Delta$ of Section VII.5 has a functor $\Delta\colon\Delta\to\Top$.
+The simplicial category $\Delta$ of Mac Lane's Section VII.5 has a functor $\Delta\colon\Delta\to\Top$.
 It realizes each ordinal $n+1$ by the $n$-dimensional affine simplex.
 A functor $S\colon\Delta\op\to\Set$ is a simplicial set.
 The copower $S\cdot X$ of a set $S$ and a space $X$ is the disjoint union $\coprod_{s\in S} X$ of $S$ copies of $X$.
@@ -1903,7 +1903,7 @@ The coend
 is the usual geometric realization of the simplicial set $S$ (Lamotke 1968, p.~34; May 1967, p.~55).
 It starts with the disjoint union of affine $n$-simplices, one for each $t\in S n$.
 It joins them by the face and degeneracy operations that the morphisms of $\Delta$ give.
-There is a similar description of the Stasheff--Milgram classifying space of a topological monoid (in $\mathbf{CGHaus}$ of Section VII.8; see Mac Lane 1970).
+There is a similar description of the Stasheff--Milgram classifying space of a topological monoid (in $\mathbf{CGHaus}$ of Mac Lane's Section VII.8; see Mac Lane 1970).
 
 \subsection*{Exercises}
 
@@ -1917,7 +1917,7 @@ Compare with the explicit description of a limit in $\Set$ as a set of cones.
 \begin{exercise}
 \label{ex:9.6.2}
 Show directly, without using limits, that a category $X$ with all small products and with equalizers has all small ends.
-Compare with the corresponding proof for limits in Section V.2.
+Compare with the corresponding proof for limits in Mac Lane's Section V.2.
 \end{exercise}
 
 \begin{exercise}
@@ -2459,7 +2459,7 @@ end CategoriesBook.Ch9
 
 The Lean declarations make the same assumption as the theorem: each $T(p,-,-)$ has an end.
 They record the functor $U$, the naturality of the components $(\omega_p)_c$ in $p$, and the uniqueness of $U$.
-The theorem can also be stated wholly in terms of the functor category $X^P$, as for limits in Theorem V.3.1.
+The theorem can also be stated wholly in terms of the functor category $X^P$, as for limits in Mac Lane's Theorem V.3.1.
 
 \subsection*{Exercises}
 
@@ -2476,12 +2476,12 @@ State and prove the parameter theorem for coends.
 
 \begin{exercise}
 \label{ex:9.7.3}
-If $X$ is small-complete and $C$ is small, use Proposition~\ref{prop:9.7.1} to prove that $\operatorname{Lim}\colon X^C\to X$ is a functor (cf. Exercise V.2.3).
+If $X$ is small-complete and $C$ is small, use Proposition~\ref{prop:9.7.1} to prove that $\operatorname{Lim}\colon X^C\to X$ is a functor (cf. Mac Lane's Exercise V.2.3).
 \end{exercise}
 
 \begin{exercise}
 \label{ex:9.7.4}
-For any categories $X$ and $P$, show that the functor $X^P\to X^{|P|}$ induced by the inclusion of the discrete subcategory $|P|$ creates ends and coends (cf. Theorem V.3.2).
+For any categories $X$ and $P$, show that the functor $X^P\to X^{|P|}$ induced by the inclusion of the discrete subcategory $|P|$ creates ends and coends (cf. Mac Lane's Theorem V.3.2).
 \end{exercise}
 
 \paragraph{Selected answers.}

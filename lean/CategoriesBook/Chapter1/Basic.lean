@@ -77,7 +77,7 @@ section MonicsEpis
 variable {C : Type u} [CategoryTheory.Category.{v} C]
 variable {X Y Z : C}
 
--- Lean proof of Definition def:iso (uniqueness of the inverse).
+-- Lean proof of Definition 1.30 (uniqueness of the inverse).
 /-- Two inverses of the same arrow are equal. -/
 theorem inverse_unique
     {f : X ⟶ Y}
@@ -95,7 +95,7 @@ theorem inverse_unique
     _ = 𝟙 Y ≫ h := by rw [hg']
     _ = h := Category.id_comp h
 
--- Lean proof of Proposition prop:mono-epi-composite (composite of two monics).
+-- Lean proof of Proposition 1.32 (composite of two monics).
 /-- The composite of two monics is monic (the Mac Lane Exercise 2, mono part). -/
 theorem mono_comp
     {f : X ⟶ Y}
@@ -113,7 +113,7 @@ theorem mono_comp
       Mono.right_cancellation (a ≫ f) (b ≫ f) h1
     exact Mono.right_cancellation a b h2
 
--- Lean proof of Proposition prop:mono-epi-composite (first factor of a monic composite is monic).
+-- Lean proof of Proposition 1.32 (first factor of a monic composite is monic).
 /-- If a composite `f ≫ g` is monic, then `f` is monic (Exercise 3). -/
 theorem mono_of_comp_mono
     {f : X ⟶ Y}
@@ -129,7 +129,7 @@ theorem mono_of_comp_mono
       _ = (b ≫ f) ≫ g := by rw [hab]
       _ = b ≫ (f ≫ g) := Category.assoc b f g
 
--- Lean proof of Proposition prop:section-retraction (left inverse gives monic).
+-- Lean proof of Proposition 1.34 (left inverse gives monic).
 /-- An arrow with a left inverse (a retraction) is monic. -/
 theorem mono_of_retraction
     {f : X ⟶ Y}
@@ -147,7 +147,7 @@ theorem mono_of_retraction
       _ = v ≫ 𝟙 X := by rw [h]
       _ = v := Category.comp_id v
 
--- Lean proof of Proposition prop:section-retraction (right inverse gives epi).
+-- Lean proof of Proposition 1.34 (right inverse gives epi).
 /-- An arrow with a right inverse (a section) is epi. -/
 theorem epi_of_section
     {f : X ⟶ Y}
