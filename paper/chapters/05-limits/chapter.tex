@@ -1,0 +1,2555 @@
+\chapter{Limits}
+\label{chap:5}
+
+Limits generalize products, intersections and inverse limits. They also give a
+single language for universal constructions. In this chapter we follow Mac
+Lane's treatment in Chapter V \cite[V]{MacLane1998}. We construct limits in
+sets and groups, express them by products and equalizers, and study which
+functors preserve them. We then prove Freyd's adjoint functor theorems and
+apply them to topology.
+
+\section{Creation of Limits}
+\label{sec:5.1}
+
+We follow Mac Lane \cite[V.1]{MacLane1998}. A small diagram in a category
+$\mathcal{C}$ is a functor $F\colon J\to\mathcal{C}$ from a small category
+$J$. We say that $\mathcal{C}$ is \emph{small-complete}, or simply
+\emph{complete}, when every small diagram in $\mathcal{C}$ has a limit.
+
+\begin{definition}[Small-complete category]
+\label{def:5.1.1}
+A category $\mathcal{C}$ is \emph{small-complete} when every functor
+$F\colon J\to\mathcal{C}$ from a small category $J$ has a limit in
+$\mathcal{C}$.
+\end{definition}
+\lean{CategoriesBook.Ch5.SmallComplete}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.SmallComplete
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def SmallComplete (C : Type u) [Category.{v} C] : Prop :=
+  HasLimits C
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+Let us first see how to build a limit in $\Set$. Let $\omega$ be the linearly
+ordered set of finite ordinals. It is the free category on the graph
+\[
+  0\to 1\to 2\to 3\to\cdots .
+\]
+A functor $F\colon\omega^{\mathrm{op}}\to\Set$ gives sets $F_n$ and functions
+$f_n\colon F_{n+1}\to F_n$. Form the product set $\prod_n F_n$. Its elements
+are strings $x=(x_0,x_1,x_2,\dots)$ with $x_n\in F_n$. Take the subset $L$ of
+strings that match under the maps $f_n$:
+\[
+  f_n(x_{n+1})=x_n \quad\text{for all } n .
+\]
+The projections $\mu_n\colon L\to F_n$, $\mu_n(x)=x_n$, satisfy
+$f_n\mu_{n+1}=\mu_n$. Thus $\mu\colon L\to F$ is a cone from $L$ to $F$.
+Given any cone $\tau\colon M\to F$, each $m\in M$ gives the matching string
+$\{\tau_n(m)\}$. This defines a function $g\colon M\to L$ with $\mu_n g=\tau_n$.
+The function $g$ is unique. Hence $L$ is the limit of $F$.
+
+A matching string is the same object as a cone $x\colon *\to F$ from the
+one-point set $*$. So the limit above is the set $\operatorname{Cone}(*,F)$ of
+all cones from $*$ to $F$. The same construction works over any small domain
+category.
+
+\begin{theorem}[Completeness of $\Set$]
+\label{thm:5.1.1}
+Let $J$ be a small category and let $F\colon J\to\Set$ be a functor. The set
+$\operatorname{Cone}(*,F)$ of all cones $\sigma\colon *\to F$ from the
+one-point set $*$ is a limit of $F$. Its limiting cone $\nu$ has components
+\[
+  \nu_j\colon \operatorname{Cone}(*,F)\to F_j,\qquad \sigma\mapsto \sigma_j .
+\]
+\end{theorem}
+
+\begin{proof}
+Since $J$ is small, $\operatorname{Cone}(*,F)$ is a small set. Hence it is an
+object of $\Set$. Let $u\colon j\to k$ be an arrow (morphism) of $J$ and let $\sigma$ be
+a cone from $*$ to $F$. The cone condition says $F_u(\sigma_j)=\sigma_k$.
+Hence the components $\nu_j\colon\sigma\mapsto\sigma_j$ form a cone $\nu$
+from $\operatorname{Cone}(*,F)$ to $F$. Now let $\tau\colon X\to F$ be any
+cone from a set $X$. For each $x\in X$ define a cone $\sigma^x$ from $*$ to
+$F$ by $\sigma^x_j=\tau_j(x)$. This gives a function $h\colon X\to
+\operatorname{Cone}(*,F)$ with $h(x)=\sigma^x$. For every $j$ we have
+$(\nu_j h)(x)=\sigma^x_j=\tau_j(x)$. Thus $\nu_j h=\tau_j$ for all $j$. If
+$h'$ is another function with $\nu_j h'=\tau_j$ for every $j$, then for each
+$x$ the cone $h'(x)$ has components $\tau_j(x)=\sigma^x_j$. Hence
+$h'(x)=\sigma^x=h(x)$, so $h'=h$. Therefore $\nu$ is a limiting cone.
+\end{proof}
+\lean{CategoriesBook.Ch5.set_complete}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Types.Limits
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def SmallComplete (C : Type u) [Category.{v} C] : Prop :=
+  HasLimits C
+
+theorem set_complete : SmallComplete (Type u) := by
+  change HasLimitsOfSize.{u, u} (Type u)
+  infer_instance
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+The proof uses the bijection
+\[
+  \operatorname{Cone}(X,F)\cong
+  \Set\bigl(X,\operatorname{Cone}(*,F)\bigr),
+  \qquad \tau\mapsto h .
+\]
+A cone is a natural transformation. Thus we may rewrite the bijection as the
+adjunction
+\[
+  \operatorname{Nat}(\Delta X,F)\cong
+  \Set\bigl(X,\operatorname{Cone}(*,F)\bigr).
+\]
+By the definition of a limit, this yields $\operatorname{Lim}F\cong
+\operatorname{Cone}(*,F)$.
+
+Limits in $\Grp$ have the same shape. Let $F\colon\omega^{\mathrm{op}}\to\Grp$
+be a diagram. Each $F_n$ is a group, and the set $L$ of matching strings is a
+group under pointwise multiplication,
+\[
+  (xy)_n=x_n y_n .
+\]
+Each projection $\mu_n\colon L\to F_n$ is a group homomorphism. So
+$\mu\colon L\to F$ is a limiting cone in $\Grp$. The next theorem states the
+general construction for groups.
+
+\begin{theorem}[Limits in $\Grp$]
+\label{thm:5.1.2}
+Let $U\colon\Grp\to\Set$ be the forgetful functor. Let $H\colon J\to\Grp$ be a
+functor such that $UH$ has a limit $L$ with limiting cone
+$\nu\colon L\to UH$ in $\Set$. Then there is exactly one group structure on the
+set $L$ for which every morphism $\nu_j\colon L\to UH_j$ is a group homomorphism.
+With this structure and the cone $\nu$, the group $L$ is a limit of $H$ in
+$\Grp$.
+\end{theorem}
+
+\begin{proof}
+Limits are unique up to a unique isomorphism in any category. Thus we may identify
+the given limit of $UH$ with the set $L=\operatorname{Cone}(*,UH)$ from
+Theorem~\ref{thm:5.1.1}. For two cones $\sigma,\tau$ define a product by
+$(\sigma\tau)_j=\sigma_j\tau_j$. Define an inverse by
+$(\sigma^{-1})_j=\sigma_j^{-1}$. Both operations use the group operations in
+$H_j$. They preserve the cone condition because each $H_u$ is a group
+homomorphism. Hence $L$ is a group. Each component $\nu_j\colon\sigma\mapsto
+\sigma_j$ is a homomorphism, since $\nu_j(\sigma\tau)=\sigma_j\tau_j
+=\nu_j(\sigma)\nu_j(\tau)$. Suppose $L$ has group operations and every $\nu_j$
+is a homomorphism. For each $j$ then $\nu_j(\sigma\tau)
+=\nu_j(\sigma)\nu_j(\tau)$. This forces the components of $\sigma\tau$, so
+the group structure is unique.
+
+Let $G$ be a group and let $\lambda\colon G\to H$ be a cone in $\Grp$. Then
+$U\lambda$ is a cone in $\Set$. Thus there is a unique function
+$h\colon UG\to L$ with $(U\nu)h=U\lambda$. In components this says
+$\nu_j(h(g))=\lambda_j(g)$ for every $j$. For $g_1,g_2\in G$ and each $j$ we
+have
+\[
+  \bigl(h(g_1g_2)\bigr)_j
+  =\nu_j\bigl(h(g_1g_2)\bigr)
+  =\lambda_j(g_1g_2)
+  =\lambda_j(g_1)\lambda_j(g_2)
+  =\nu_j\bigl(h(g_1)\bigr)\nu_j\bigl(h(g_2)\bigr)
+  =\bigl(h(g_1)h(g_2)\bigr)_j .
+\]
+Thus $h$ is a group homomorphism. The same comparison shows that $h$ is the
+unique homomorphism with $(U\nu)h=U\lambda$. Hence $L$ with $\nu$ is a limit
+of $H$ in $\Grp$.
+\end{proof}
+
+The same argument works for $\Rng$, $\Ab$, $R\text{-}\mathbf{Mod}$ and other
+algebraic categories. The proof uses only the forgetful functor to $\Set$. We now
+name the property of this functor.
+
+\begin{definition}[Creates limits]
+\label{def:5.1.2}
+A functor $V\colon\mathcal{A}\to\mathcal{X}$ \emph{creates limits} for a
+functor $F\colon J\to\mathcal{A}$ when the following two conditions hold.
+\begin{enumerate}[label=(\roman*)]
+  \item To every limiting cone $\tau\colon x\to VF$ in $\mathcal{X}$ there is
+        exactly one pair $\langle a,\sigma\rangle$. Here $a$ is an object of
+        $\mathcal{A}$ with $Va=x$, and $\sigma\colon a\to F$ is a cone with
+        $V\sigma=\tau$.
+  \item This cone $\sigma\colon a\to F$ is a limiting cone in $\mathcal{A}$.
+\end{enumerate}
+We say that $V$ creates products when $J$ is discrete. It creates finite
+limits when $J$ is finite, and creates colimits when we reverse all morphisms
+in the cones. The phrase ``$V$ creates limits'' means that $V$ creates limits for
+each functor $F$ whose composite $VF$ has a limit.
+\end{definition}
+\lean{CategoriesBook.Ch5.CreatesLimitsFor}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Creates
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def CreatesLimitsFor {A X : Type u} [Category.{v} A] [Category.{v} X]
+    {J : Type u} [Category.{v} J] (F : Functor J A) (V : Functor A X) :=
+  CategoryTheory.CreatesLimit F V
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\begin{theorem}
+\label{thm:5.1.3}
+The forgetful functor $U\colon\Grp\to\Set$ creates limits.
+\end{theorem}
+
+\begin{proof}
+Let $F\colon J\to\Grp$ be a functor and let $\tau\colon x\to UF$ be a limiting
+cone in $\Set$. By Theorem~\ref{thm:5.1.2} the set $x$ has exactly one group
+structure for which every component $\tau_j\colon x\to UF_j$ is a group
+homomorphism. With this structure $\tau$ is a cone $\sigma$ in $\Grp$ with
+$U\sigma=\tau$. Theorem~\ref{thm:5.1.2} also says that $\sigma$ is a limiting
+cone in $\Grp$. Thus the only pair $\langle a,\sigma\rangle$ with $Va=x$ and
+$V\sigma=\tau$ is $a=x$ with this group structure and $\sigma=\tau$. This
+pair satisfies both conditions of Definition~\ref{def:5.1.2}.
+\end{proof}
+\lean{CategoriesBook.Ch5.grp_forget_creates_limits}
+\begin{leancode}
+import Mathlib.Algebra.Category.Grp.Limits
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+@[instance_reducible]
+noncomputable def grp_forget_creates_limits :
+    CategoryTheory.CreatesLimits (forget GrpCat.{u}) := by
+  infer_instance
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\begin{example}[The $p$-adic integers]
+\label{ex:5.1-padic}
+Let $p$ be a prime. Let $F\colon\omega^{\mathrm{op}}\to\Rng$ have
+$F_n=\mathbf{Z}/p^n\mathbf{Z}$. Let $F_{n+1}\to F_n$ be the canonical
+projection. Then $\operatorname{Lim}F$ exists by the same argument as for
+groups. An element $\lambda$ of
+$\operatorname{Lim}F$ is a cone from $*$ to $F$. It is a sequence
+$\{\lambda_n\}$ of integers with
+\[
+  \lambda_{n+1}\equiv\lambda_n \pmod{p^n}
+\]
+for all $n$. Two such sequences define the same element when
+$\lambda_n\equiv\lambda'_n\pmod{p^n}$ for all $n$. Addition and multiplication
+are defined termwise:
+\[
+  (\lambda+\mu)_n=\lambda_n+\mu_n,\qquad
+  (\lambda\mu)_n=\lambda_n\mu_n .
+\]
+These operations make $\mathbf{Z}_p=\operatorname{Lim}F$ the ring of $p$-adic
+integers. This description is shorter than the classical definition by
+$p$-adic valuations and Cauchy sequences.
+\end{example}
+
+Formal power series rings also arise as limits
+(Exercise~\ref{ex:5.1.7}).
+
+\begin{example}[The $p$-adic solenoid]
+\label{ex:5.1-solenoid}
+In $\Top$ let $F_n=S^1$ be the circle. Let $f_n\colon S^1\to S^1$ wrap the
+circle uniformly $p$ times around its codomain. The same limit set $L$
+becomes a topological space when we put on $L$ the smallest topology that
+makes all projections $\mu_n\colon L\to S^1$ continuous. This $L$ is the
+limit in $\Top$. It is called the $p$-adic solenoid.
+\end{example}
+
+The categories $\Grp$, $\Ab$ and many other categories of algebras are
+small-complete.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:5.1.1}
+Prove that the projection $(x\downarrow\mathcal{C})\to\mathcal{C}$ from a
+comma category creates limits.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.1.2}
+Let $\mathbf{CompHaus}$ be the full subcategory of compact Hausdorff spaces in
+$\Top$. Show that the forgetful functor $\mathbf{CompHaus}\to\Set$ creates
+limits.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.1.3}
+For any category $\mathcal{X}$, show that the projection
+$\mathcal{X}^{2}\to\mathcal{X}\times\mathcal{X}$ sending a morphism
+$f\colon x\to y$ to the pair $\langle x,y\rangle$ creates limits.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.1.4}
+Prove that the category of all small finite sets is finitely complete.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.1.5}
+Prove that $\Cat$ is small-complete.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.1.6}
+Let $\lambda$ be a $p$-adic integer. Show that $\lambda$ is determined by a
+string of integers $a_i$ with $a_i\in\{0,1,\dots,p-1\}$. Show also that
+\[
+  \lambda_n\equiv a_0+a_1p+\dots+a_{n-1}p^{n-1}\pmod{p^n}.
+\]
+Show that addition and multiplication of $p$-adic integers agree with the
+usual operations on infinite base-$p$ decimals extending to the left.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.1.7}
+Let $K$ be a commutative ring. Let $F\colon\omega^{\mathrm{op}}\to\Rng$ have
+$F_n=K[x]/(x^n)$ with the obvious projections, where $(x^n)$ is the principal
+ideal generated by $x^n$. Prove that $\operatorname{Lim}F$ is the ring of
+formal power series in $x$ with coefficients in $K$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.1.8}
+Show that the category $\Set$ is cocomplete.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:5.1.1}: a cone in the comma category is a cone in
+        $\mathcal{C}$ with a compatible morphism from the fixed object. Lifting
+        the cone and the morphism gives the unique lift.
+  \item \ref{ex:5.1.4}: use Theorem~\ref{thm:5.2.1} and
+        Corollary~\ref{cor:5.2.1}. Finite sets have finite products, and
+        equalizers of maps between finite sets are finite.
+  \item \ref{ex:5.1.7}: a cone is a compatible sequence of polynomials modulo
+        $x^n$. The inverse limit is the ring of formal power series. The
+        projection to $K[x]/(x^n)$ cuts off all terms of degree at least $n$.
+  \item \ref{ex:5.1.8}: coproducts and coequalizers in $\Set$ exist. The dual
+        of Theorem~\ref{thm:5.2.1} gives all small colimits.
+\end{itemize}
+
+\section{Limits by Products and Equalizers}
+\label{sec:5.2}
+
+We follow Mac Lane \cite[V.2]{MacLane1998}. In $\Set$ we can make a limit in
+two steps. First take the product $\prod_j F_j$ with projections $p_j$. Then
+restrict to the elements $x$ that satisfy $(Fu)(x_j)=x_k$ for every arrow (morphism)
+$u\colon j\to k$ in $J$. This condition says that $x$ lies in an equalizer of
+two maps
+\[
+  (Fu)p_j,\ p_k\colon \prod_j F_j\to F_k .
+\]
+The general theorem has the same two steps.
+
+\begin{theorem}
+\label{thm:5.2.1}
+Let $\mathcal{C}$ and $J$ be categories. Suppose that $\mathcal{C}$ has
+equalizers of all pairs of morphisms and products indexed by the sets
+$\operatorname{obj}(J)$ and $\operatorname{arr}(J)$, the sets of objects and
+morphisms of $J$. Then every functor $F\colon J\to\mathcal{C}$ has a limit in
+$\mathcal{C}$.
+\end{theorem}
+
+\begin{proof}
+Form the products
+\[
+  \prod_{i\in\operatorname{obj}(J)} F_i,\qquad
+  \prod_{u\in\operatorname{arr}(J)} F_{\operatorname{cod}u}.
+\]
+Let the second product range over all morphisms $u$ of $J$, with value
+$F_{\operatorname{cod}u}$ at $u$. Let $p_i$ and $p_u$ be the projections.
+There is a unique morphism
+$f\colon\prod_i F_i\to\prod_u F_{\operatorname{cod}u}$ with
+$p_u f=p_{\operatorname{cod}u}$ for every $u$. There is also a unique morphism
+$g$ with
+\[
+  p_u g=F_u\,p_{\operatorname{dom}u}.
+\]
+Let $e\colon d\to\prod_i F_i$ be an equalizer of $f$ and $g$. Set
+$\mu_i=p_i e\colon d\to F_i$. Take a morphism $u\colon j\to k$ of $J$. Then
+\[
+  F_u\mu_j=F_u p_j e=p_u g e=p_u f e=p_k e=\mu_k .
+\]
+The second equality uses $p_u g=F_u p_{\operatorname{dom}u}=F_u p_j$. The
+third uses $ge=fe$, and the fourth uses $p_u f=p_{\operatorname{cod}u}=p_k$.
+Thus $\mu\colon\Delta d\to F$ is a cone from $d$ to $F$.
+
+Let $\tau\colon c\to F$ be any cone to $F$. The morphisms $\tau_i$ combine to a
+unique morphism $h\colon c\to\prod_i F_i$ with $p_i h=\tau_i$. For every
+$u\colon j\to k$, the cone condition on $\tau$ gives $F_u\tau_j=\tau_k$.
+Then
+\[
+  p_u f h=p_k h=\tau_k=F_u\tau_j=F_u p_j h=p_u g h .
+\]
+The projections $p_u$ are jointly monic, so $fh=gh$. Since $e$ equalizes $f$
+and $g$, there is a unique morphism $h'\colon c\to d$ with $e h'=h$. For each
+$i$ we have $\mu_i h'=p_i e h'=p_i h=\tau_i$. Thus $\tau$ factors through
+$\mu$ as $\tau=\mu h'$. If $h''$ also satisfies $\mu h''=\tau$, then
+$e h''=h$, so $h''=h'$ by uniqueness. Therefore $d$ with $\mu$ is a limit of
+$F$.
+\end{proof}
+\lean{CategoriesBook.Ch5.limits_from_products_and_equalizers}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+theorem limits_from_products_and_equalizers {C : Type u} [Category.{v} C]
+    [HasProducts.{w} C] [HasEqualizers C] : HasLimitsOfSize.{w, w} C :=
+  CategoryTheory.Limits.has_limits_of_hasEqualizers_and_products
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\begin{theorem}[Limits by products and equalizers, continued]
+\label{thm:5.2.2}
+The limit of $F\colon J\to\mathcal{C}$ is the equalizer $e$ of the two maps
+\[
+  f,g\colon\prod_i F_i\longrightarrow
+  \prod_{u\in\operatorname{arr}J}F_{\operatorname{cod}u},
+\]
+where $p_u f=p_{\operatorname{cod}u}$ and
+$p_u g=F_u p_{\operatorname{dom}u}$. The limiting cone is $\mu_j=p_j e$.
+\end{theorem}
+
+\begin{corollary}
+\label{cor:5.2.1}
+If a category $\mathcal{C}$ has a terminal object, equalizers of all pairs of
+morphisms, and products of all pairs of objects, then $\mathcal{C}$ has all finite
+limits.
+\end{corollary}
+\lean{CategoriesBook.Ch5.finite_limits_from_products_and_equalizers}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+theorem finite_limits_from_products_and_equalizers {C : Type u} [Category.{v} C]
+    [HasFiniteProducts C] [HasEqualizers C] : HasFiniteLimits C :=
+  CategoryTheory.Limits.hasFiniteLimits_of_hasEqualizers_and_finite_products
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+Here a finite limit is a limit of a functor $J\to\mathcal{C}$ with $J$ finite.
+
+\begin{corollary}
+\label{cor:5.2.2}
+If a category $\mathcal{C}$ has equalizers of all pairs of morphisms and all
+small products, then $\mathcal{C}$ is small-complete.
+\end{corollary}
+
+For example, this gives another proof that $\Set$ is small-complete. The
+notion of completeness is most useful for large categories and for preorders.
+In a preorder $P$, a product of objects $a_j$ is an object $d$ with $d\le a_j$
+for all $j$. It also has the property that $c\le a_j$ for all $j$ implies
+$c\le d$. Thus a product is a greatest lower bound, or meet, of the factors
+$a_j$. Dually, a coproduct is a least upper bound, or join.
+
+\begin{proposition}[Freyd]
+\label{prop:5.2.3}
+A small category $\mathcal{C}$ that is small-complete is a preorder in which
+every small set of elements has a greatest lower bound.
+\end{proposition}
+
+\begin{proof}
+Suppose $\mathcal{C}$ is not a preorder. Then there are objects $a,b$ and
+distinct morphisms $f\ne g\colon a\to b$. Let $J$ be a small set. Form the product
+$\prod_{j\in J} b_j$ with every factor $b_j$ equal to $b$. A morphism
+$h\colon a\to\prod_j b_j$ is determined by its components. Each component can
+be $f$ or $g$. Hence there are at least $2^{|J|}$ such morphisms. Choose a small
+set $J$ with $|J|>|\operatorname{arr}\mathcal{C}|$. Then the hom-set
+$\mathcal{C}(a,\prod_j b_j)$ has at least $2^{|J|}>|\operatorname{arr}
+\mathcal{C}|$ elements. This contradicts the smallness of $\mathcal{C}$.
+Therefore $\mathcal{C}$ is a preorder. Products in a preorder are greatest
+lower bounds.
+\end{proof}
+\lean{CategoriesBook.Ch5.small_complete_is_thin}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.SmallComplete
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+theorem small_complete_is_thin {C : Type u} [SmallCategory C] [HasLimits C] :
+    Quiver.IsThin C := by
+  infer_instance
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:5.2.1}
+A parallel pair $f,g\colon a\to b$ in $\mathcal{C}$ has a common left inverse
+$h$ when $hf=1=hg$.
+\begin{enumerate}[label=(\alph*)]
+  \item Prove that a category with all small products and with equalizers for
+        all parallel pairs with a common left inverse is small-complete.
+        (Hint: the parallel pair used in the proof of
+        Theorem~\ref{thm:5.2.1} has a common left inverse.)
+  \item In $\Set$, show that $f,g\colon X\to Y$ have a common right inverse if
+        and only if the image of $(f,g)\colon X\to Y\times Y$ contains the
+        diagonal.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.2.2}
+Prove that if $\mathcal{C}_1$ and $\mathcal{C}_2$ are complete (or
+cocomplete), then the product category $\mathcal{C}_1\times\mathcal{C}_2$ is
+complete (or cocomplete).
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.2.3}
+Let $F,F'\colon J\to\mathcal{C}$ have limiting cones $\mu,\mu'$ (or
+colimiting cones $\nu,\nu'$). Show that each natural transformation
+$\beta\colon F\to F'$ determines a unique morphism
+$\operatorname{Lim}\beta\colon\operatorname{Lim}F\to\operatorname{Lim}F'$
+with $\mu'\circ\operatorname{Lim}\beta=\beta\circ\mu$. Dually, for colimits
+there is a unique morphism $\operatorname{Colim}\beta$ with
+$\operatorname{Colim}\beta\circ\nu=\nu'\circ\beta$. Conclude that when
+$\mathcal{C}$ is complete, $\operatorname{Lim}$ (or $\operatorname{Colim}$)
+is a functor $\mathcal{C}^{J}\to\mathcal{C}$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.2.4}
+Given composable functors $J'\xrightarrow{W}J\xrightarrow{F}\mathcal{C}
+\xrightarrow{H}\mathcal{C}'$, let $\nu$ be a limiting cone for $F$ and
+$\nu'$ a limiting cone for $HFW$. Observe that
+$\Delta_{J'}(Hc)=H\circ\Delta_Jc\circ W$. Show that there is a unique
+canonical morphism $t\colon H\operatorname{Lim}F\to\operatorname{Lim}HFW$ with
+$\nu'\circ\Delta_{J'}(t)=H\nu W$. Dually, for colimiting cones, construct
+the canonical morphism $\operatorname{Colim}HFW\to H\operatorname{Colim}F$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.2.5}
+\begin{enumerate}[label=(\alph*)]
+  \item Let $(\Cat\downarrow\mathcal{C})$ be the comma category of
+        functors $F\colon J\to\mathcal{C}$. Interpret $W$ of
+        Exercise~\ref{ex:5.2.4} (with $H=1_{\mathcal{C}}$ and $F'=FW$) as an
+        morphism in $(\Cat\downarrow\mathcal{C})$. Show that for
+        complete $\mathcal{C}$ this gives a functor
+        $\operatorname{Lim}\colon(\Cat\downarrow\mathcal{C})^{\mathrm{op}}
+        \to\mathcal{C}$.
+  \item Let the super-comma category have objects $F\colon J\to\mathcal{C}$
+        and morphisms $\langle\beta,W\rangle\colon F'\to F$. Here
+        $W\colon J'\to J$ is a functor and $\beta\colon FW\to F'$ is a natural
+        transformation. Combine Exercises~\ref{ex:5.2.3}
+        and~\ref{ex:5.2.4} to show that for complete $\mathcal{C}$ the limit
+        is a functor from the opposite of the super-comma category to
+        $\mathcal{C}$. Dualize.
+\end{enumerate}
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:5.2.1}(a): the pair $f,g$ of Theorem~\ref{thm:5.2.1} has a
+        common left inverse. Use the identity morphisms $1_i\colon i\to i$ of $J$
+        to define $h\colon\prod_u F_{\operatorname{cod}u}\to\prod_i F_i$ by
+        $p_i h=p_{1_i}$. Then $p_i h f=p_i$ and $p_i h g=p_i$ for all $i$.
+        Hence $hf=1$ and $hg=1$, and only equalizers of pairs with a common
+        left inverse are needed.
+  \item \ref{ex:5.2.3}: apply the universal property of $\mu'$ to the cone
+        $\beta\mu\colon\Delta\operatorname{Lim}F\to F'$. This gives the
+        unique morphism $\operatorname{Lim}\beta$. Functoriality follows from
+        uniqueness.
+  \item \ref{ex:5.2.4}: apply the universal property of $\nu'$ to the cone
+        $H\nu W$ to get $t$. For colimits, apply the universal property of
+        the colimit of $HFW$ to $H\nu W$.
+  \item \ref{ex:5.2.5}: part (a) is Exercise~\ref{ex:5.2.4} with $H=1$ and
+        $F'=FW$. Part (b) combines Exercises~\ref{ex:5.2.3}
+        and~\ref{ex:5.2.4}.
+\end{itemize}
+
+\section{Limits with Parameters}
+\label{sec:5.3}
+
+We follow Mac Lane \cite[V.3]{MacLane1998}. Let $T\colon J\times P\to
+\mathcal{X}$ be a bifunctor. Suppose that for each parameter $p\in P$ the
+functor $T(-,p)\colon J\to\mathcal{X}$ has a limit
+$\operatorname{Lim}_j T(j,p)$. These limits form the object function of a
+functor $P\to\mathcal{X}$.
+
+We prove this by passing to the functor category $\mathcal{X}^P$. The functor
+$T\colon J\times P\to\mathcal{X}$ corresponds to its adjunct
+$S\colon J\to\mathcal{X}^P$ under the adjunction
+\[
+  \Cat(J\times P,\mathcal{X})\cong\Cat(J,\mathcal{X}^P).
+\]
+For each object $p\in P$ let $E_p\colon\mathcal{X}^P\to\mathcal{X}$ be
+evaluation at $p$. On an object $H$ and a natural transformation $\sigma$ it
+is given by
+\[
+  E_pH=H_p,\qquad E_p\sigma=\sigma_p\colon H_p\to H'_p . \tag{1}
+\]
+
+\begin{theorem}
+\label{thm:5.3.1}
+Let $S\colon J\to\mathcal{X}^P$ be a functor. Suppose that for each $p\in P$
+the composite $E_pS\colon J\to\mathcal{X}$ has a limit $L_p$ with limiting
+cone $\tau_p\colon L_p\to E_pS$. Then there is a unique functor
+$L\colon P\to\mathcal{X}$ with object function $p\mapsto L_p$. The family
+$p\mapsto\tau_p$ is a natural transformation
+$\tau\colon\Delta L=\Delta_JL\to S$. Moreover, $\tau$ is a limiting cone from
+the vertex $L\in\mathcal{X}^P$ to $S$.
+\end{theorem}
+
+\begin{proof}
+Let $h\colon p\to q$ be an arrow (morphism) of $P$. For $j\in J$, write $S(j)$ for the
+functor $P\to\mathcal{X}$ that is the value of $S$ at $j$. Its value at $p$
+is $E_pS(j)$, and its value at $q$ is $E_qS(j)$. The morphism $S(j)(h)$ goes
+from $E_pS(j)$ to $E_qS(j)$. Consider the family of morphisms
+$S(j)(h)\circ\tau_{p,j}\colon L_p\to E_qS(j)$. This family is a cone from
+$L_p$ to $E_qS$. For a morphism $u\colon j\to k$ of $J$, naturality of the
+transformation $S(u)\colon S(j)\to S(k)$ at $h$ gives
+\[
+  S(k)(h)\circ E_pS(u)=E_qS(u)\circ S(j)(h).
+\]
+The cone condition for $\tau_p$ then gives
+\[
+  E_qS(u)\circ S(j)(h)\circ\tau_{p,j}
+  =S(k)(h)\circ E_pS(u)\circ\tau_{p,j}
+  =S(k)(h)\circ\tau_{p,k}.
+\]
+Since $\tau_q$ is a limiting cone for $E_qS$, there is a unique morphism
+$L_h\colon L_p\to L_q$ with
+\[
+  \tau_{q,j}\circ L_h=S(j)(h)\circ\tau_{p,j}
+\]
+for all $j\in J$.
+
+This assignment makes $L$ a functor. For $h=1_p$, the right side is
+$\tau_{p,j}$, so uniqueness gives $L_{1_p}=1_{L_p}$. For $h\colon p\to q$
+and $k\colon q\to r$, compute
+\[
+  \tau_{r,j}\circ L_k\circ L_h
+  =S(j)(k)\circ\tau_{q,j}\circ L_h
+  =S(j)(k)\circ S(j)(h)\circ\tau_{p,j}
+  =S(j)(kh)\circ\tau_{p,j}.
+\]
+By uniqueness, $L_{kh}=L_k\circ L_h$. The defining equations for $L_h$ say
+exactly that $\tau\colon\Delta L\to S$ is natural.
+
+Now let $\sigma\colon M\to S$ be another cone. For each $p\in P$, the
+components $(\sigma_j)_p\colon M_p\to E_pS(j)$ form a cone from $M_p$ to
+$E_pS$. Since $L_p$ is a limit of $S_p$, there is a unique morphism
+$\alpha_p\colon M_p\to L_p$ with
+$\tau_{p,j}\circ\alpha_p=(\sigma_j)_p$ for all $j\in J$. For $h\colon p\to q$
+and each $j\in J$, naturality of $\sigma_j$ at $h$ gives
+\[
+  \tau_{q,j}\circ\alpha_q\circ M_h
+  =(\sigma_j)_q\circ M_h
+  =S(j)(h)\circ(\sigma_j)_p
+  =S(j)(h)\circ\tau_{p,j}\circ\alpha_p
+  =\tau_{q,j}\circ L_h\circ\alpha_p.
+\]
+Since $\tau_q$ is limiting, $\alpha_q\circ M_h=L_h\circ\alpha_p$. Hence
+$\alpha\colon M\to L$ is a natural transformation and $\tau\alpha=\sigma$.
+If $\alpha'\colon M\to L$ also satisfies $\tau\alpha'=\sigma$, then
+$\tau_{p,j}\circ\alpha'_p=(\sigma_j)_p$ for every $p$ and $j$. Uniqueness of
+$\alpha_p$ gives $\alpha'_p=\alpha_p$, so $\alpha'=\alpha$. Therefore $\tau$
+is a limiting cone.
+\end{proof}
+\lean{CategoriesBook.Ch5.limits_with_parameters}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def limits_with_parameters {X : Type u} [Category.{v} X] {P : Type v} [Category.{v} P]
+    {J : Type v} [Category.{v} J] (S : Functor J (Functor P X))
+    (L : ∀ p : P, LimitCone (S.flip.obj p)) :
+    IsLimit (combineCones S L) :=
+  combinedIsLimit S L
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+The conclusion of the theorem says
+\[
+  E_p(\operatorname{Lim}S)=\operatorname{Lim}(E_pS).
+\]
+Thus limits in a functor category are computed pointwise, provided the
+pointwise limits exist.
+
+\begin{corollary}
+\label{cor:5.3.1}
+If $\mathcal{X}$ is small-complete, then every functor category
+$\mathcal{X}^P$ is small-complete.
+\end{corollary}
+\lean{CategoriesBook.Ch5.functor_category_smallComplete}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def SmallComplete (C : Type u) [Category.{v} C] : Prop :=
+  HasLimits C
+
+theorem functor_category_smallComplete {X : Type u} [Category.{v} X]
+    {P : Type v} [Category.{v} P] (hX : SmallComplete X) :
+    SmallComplete (Functor P X) := by
+  have : HasLimits X := hX
+  change HasLimitsOfSize.{v, v} (Functor P X)
+  infer_instance
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+Let $|P|$ be the discrete subcategory of $P$ with all objects and identity
+morphisms. The next theorem turns the result into a case of creation of limits.
+
+\begin{theorem}
+\label{thm:5.3.2}
+For categories $\mathcal{X}$ and $P$, the inclusion functor
+$i\colon |P|\to P$ induces the functor
+$i^*=\mathcal{X}^i\colon\mathcal{X}^P\to\mathcal{X}^{|P|}$, and $i^*$
+creates limits.
+\end{theorem}
+
+\section{Preservation of Limits}
+\label{sec:5.4}
+
+We follow Mac Lane \cite[V.4]{MacLane1998}. A functor
+$H\colon\mathcal{C}\to\mathcal{D}$ \emph{preserves} the limit of a functor
+$F\colon J\to\mathcal{C}$ when every limiting cone $\nu\colon b\to F$ in
+$\mathcal{C}$ gives a limiting cone $H\nu\colon Hb\to HF$ in $\mathcal{D}$.
+This condition concerns both the limit object and the limiting cone. A functor
+is \emph{continuous} when it preserves all small limits.
+
+\begin{definition}[Preservation and continuous functors]
+\label{def:5.4.1}
+A functor $H\colon\mathcal{C}\to\mathcal{D}$ preserves the limit of
+$F\colon J\to\mathcal{C}$ when it sends every limiting cone of $F$ to a
+limiting cone of $HF$. The functor $H$ is \emph{continuous} when it preserves
+all small limits.
+\end{definition}
+\lean{CategoriesBook.Ch5.ContinuousFunctor}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Preserves.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def ContinuousFunctor {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+    (H : Functor C D) : Prop :=
+  PreservesLimits H
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\begin{theorem}
+\label{thm:5.4.1}
+Let $\mathcal{C}$ be a category with small hom-sets. Then each hom-functor
+$\mathcal{C}(c,-)\colon\mathcal{C}\to\Set$ preserves all limits, and in
+particular all small limits.
+\end{theorem}
+
+\begin{proof}
+Let $J$ be a category and let $F\colon J\to\mathcal{C}$ have a limiting cone
+$\nu\colon\operatorname{Lim}F\to F$. Apply $\mathcal{C}(c,-)$ to get a cone
+$\nu_*=\mathcal{C}(c,\nu)$ in $\Set$. Let $\tau\colon X\to
+\mathcal{C}(c,F-)$ be another cone. For each $x\in X$ the family
+$\tau_i(x)\colon c\to F_i$ is a cone in $\mathcal{C}$. Hence there is a unique
+arrow (morphism) $h_x\colon c\to\operatorname{Lim}F$ with
+$\nu_i h_x=\tau_i(x)$. Setting $k(x)=h_x$ defines a function, and
+$\nu_{*i}k=\tau_i$ for all $i$. The function $k$ is unique with this property.
+Thus $\nu_*$ is a limiting cone in $\Set$.
+\end{proof}
+\lean{CategoriesBook.Ch5.hom_functor_preserves_limits}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Yoneda
+universe u v w
+open CategoryTheory CategoryTheory.Limits Opposite
+
+namespace CategoriesBook.Ch5
+
+theorem hom_functor_preserves_limits {C : Type u} [Category.{v} C] (c : C) :
+    PreservesLimits (coyoneda.obj (op c) : Functor C (Type v)) := by
+  change PreservesLimitsOfSize.{v, v} (coyoneda.obj (op c))
+  infer_instance
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+The same proof works for a more general result. Suppose that $\mathcal{C}$ has
+hom-sets in a category $\mathbf{Ens}$ of sets. Here
+$\mathbf{Ens}(X,Y)$ consists of all functions from $X$ to $Y$. Then each
+hom-functor $\mathcal{C}(c,-)\colon\mathcal{C}\to\mathbf{Ens}$ preserves all
+limits that exist in $\mathcal{C}$. We may restate the calculation with cones.
+A cone $\lambda\colon c\to F$ in $\mathcal{C}$ is the
+same as a cone $*\to\mathcal{C}(c,F-)$ in $\Set$. Using the bijection from
+Section~\ref{sec:5.1}, we get
+\[
+\begin{aligned}
+  \operatorname{Cone}\bigl(X,\mathcal{C}(c,F-)\bigr)
+  &\cong\Set\bigl(X,\operatorname{Cone}(*,\mathcal{C}(c,F-))\bigr)\\
+  &=\Set\bigl(X,\operatorname{Cone}(c,F)\bigr)
+  \cong\Set\bigl(X,\mathcal{C}(c,\operatorname{Lim}F)\bigr).
+\end{aligned}
+\]
+Thus
+\[
+  \operatorname{Lim}\mathcal{C}(c,F-)\cong
+  \mathcal{C}(c,\operatorname{Lim}F). \tag{1}
+\]
+Some authors use this equation to define limits in $\mathcal{C}$ from limits
+in $\Set$. For example, the product of objects $a_i$ in $\mathcal{C}$ is
+defined by
+\[
+  \prod_i\mathcal{C}(c,a_i)\cong\mathcal{C}\bigl(c,\prod_i a_i\bigr). \tag{2}
+\]
+
+The contravariant hom-functor may be written as
+$\mathcal{C}(-,c)=\mathcal{C}^{\mathrm{op}}(c,-)\colon\mathcal{C}^{\mathrm{op}}
+\to\Set$. The theorem shows that $\mathcal{C}(-,c)$ carries small colimits to
+limits. For example, the definition of a small coproduct gives
+\[
+  \mathcal{C}\bigl(\coprod_j a_j,c\bigr)\cong
+  \prod_j\mathcal{C}(a_j,c).
+\]
+More generally, the colimit of $F\colon J\to\mathcal{C}$ is determined by
+\[
+  \mathcal{C}(\operatorname{Colim}F,c)\cong
+  \operatorname{Lim}\mathcal{C}(F-,c). \tag{3}
+\]
+
+Creation and preservation are related.
+
+\begin{theorem}
+\label{thm:5.4.2}
+Let $V\colon\mathcal{A}\to\mathcal{X}$ create limits for
+$F\colon J\to\mathcal{A}$. Suppose that the composite $VF$ has a limit. Then
+$V$ preserves the limit of $F$.
+\end{theorem}
+
+\begin{proof}
+Let $\tau\colon a\to F$ and $\sigma\colon x\to VF$ be limiting cones in
+$\mathcal{A}$ and $\mathcal{X}$. Since $V$ creates limits, there is a unique
+cone $\varrho\colon b\to F$ in $\mathcal{A}$ with $Vb=x$ and
+$V\varrho=\sigma$. Moreover, $\varrho$ is a limiting cone. Since $\tau$ is
+limiting, the cone $\varrho$ factors uniquely as $\tau\theta=\varrho$ for an
+morphism $\theta\colon b\to a$. Since $\varrho$ is limiting, the cone $\tau$
+factors uniquely as $\varrho\varphi=\tau$ for a morphism $\varphi\colon a\to b$.
+Then $\tau(\theta\varphi)=\tau$, so uniqueness of factorization through $\tau$
+gives $\theta\varphi=1_a$. Similarly $\varrho(\varphi\theta)=\varrho$ gives
+$\varphi\theta=1_b$. Thus $\theta$ is an isomorphism.
+
+Now $V\theta\colon Vb=x\to Va$ is an isomorphism, and
+$V\tau\circ V\theta=V\varrho=\sigma$. Let $\gamma\colon y\to VF$ be any cone
+in $\mathcal{X}$. Since $\sigma$ is limiting, there is a unique morphism
+$h\colon y\to x$ with $\sigma h=\gamma$. Hence
+$\gamma=V\tau\circ(V\theta\circ h)$. If also
+$\gamma=V\tau\circ k$, then $\gamma=\sigma(V\theta^{-1}k)$, so uniqueness of
+$h$ gives $V\theta^{-1}k=h$, or $k=V\theta h$. Thus $V\tau$ is a limiting
+cone, and $V$ preserves the limit of $F$.
+\end{proof}
+\lean{CategoriesBook.Ch5.preserves_limit_of_creates}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Creates
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+theorem preserves_limit_of_creates {A X : Type u} [Category.{v} A] [Category.{v} X]
+    {J : Type u} [Category.{v} J] {F : Functor J A} {V : Functor A X}
+    [CreatesLimit F V] [HasLimit (Functor.comp F V)] : PreservesLimit F V :=
+  CategoryTheory.preservesLimit_of_createsLimit_and_hasLimit F V
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+In particular, if $V$ creates all small limits and $\mathcal{X}$ is
+small-complete, then $\mathcal{A}$ is small-complete and $V$ is continuous.
+
+\begin{definition}[Projective object]
+\label{def:5.4.2}
+An object $p$ of a category $\mathcal{C}$ is \emph{projective} when every
+morphism $h\colon p\to c$ factors through every epi $g\colon b\to c$. That is,
+there is a morphism $h'\colon p\to b$ with $g h'=h$.
+\end{definition}
+\lean{CategoriesBook.Ch5.IsProjective}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Preserves.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def IsProjective {C : Type u} [Category.{v} C] (p : C) : Prop :=
+  forall {b c : C} (g : Quiver.Hom b c) [Epi g] (h : Quiver.Hom p c),
+    exists (h' : Quiver.Hom p b), CategoryStruct.comp h' g = h
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+Equivalently, for every epi $g$, the map
+$\mathcal{C}(p,g)\colon\mathcal{C}(p,b)\to\mathcal{C}(p,c)$ is epi in $\Set$.
+So $p$ is projective exactly when $\mathcal{C}(p,-)$ preserves epis. Dually,
+an object $q$ is \emph{injective} when $\mathcal{C}(-,q)$ carries monics to
+epis. These notions are useful in $R\text{-}\mathbf{Mod}$ and other
+Ab-categories. In $R\text{-}\mathbf{Mod}$ the projectives are the direct
+summands of free modules.
+
+\begin{definition}[Injective object]
+\label{def:5.4.3}
+An object $q$ of a category $\mathcal{C}$ is \emph{injective} when every morphism
+$h\colon a\to q$ factors through every mono $m\colon a\to b$. That is, there
+is a morphism $h'\colon b\to q$ with $h' m=h$.
+\end{definition}
+\lean{CategoriesBook.Ch5.IsInjective}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Preserves.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def IsInjective {C : Type u} [Category.{v} C] (q : C) : Prop :=
+  forall {a b : C} (m : Quiver.Hom a b) [Mono m] (h : Quiver.Hom a q),
+    exists (h' : Quiver.Hom b q), CategoryStruct.comp m h' = h
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:5.4.1}
+Prove that the composite of two continuous functors is continuous.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.4.2}
+Let $\mathcal{C}$ be complete. Suppose that $H\colon\mathcal{C}\to\mathcal{D}$
+preserves all small products and all equalizers of parallel pairs. Prove that
+$H$ is continuous.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.4.3}
+Show that the functor $F\colon\Set\to\Ab$ sending a set $X$ to the free
+abelian group generated by $X$ is not continuous.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.4.4}
+For a small set $X$, show that the functor $X\times-\colon\Set\to\Set$
+preserves all colimits.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.4.5}
+Given $H\colon\mathcal{C}\to\mathcal{C}'$ and $F\colon J\to\mathcal{C}$ with
+limits of $F$ and $HF$, consider the canonical morphism
+$H\operatorname{Lim}F\to\operatorname{Lim}HF$ of Exercise~\ref{ex:5.2.4}.
+Show that $H$ preserves the limit of $F$ if and only if this morphism is an
+isomorphism.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:5.4.1}: the composite of two functors sends every limiting cone
+        to a limiting cone in two steps.
+  \item \ref{ex:5.4.2}: by Theorem~\ref{thm:5.2.1} every limit is made from
+        products and equalizers. A functor that preserves both preserves the
+        construction of the limit.
+  \item \ref{ex:5.4.3}: the free abelian functor does not preserve binary
+        products. The set $1\times1$ has one point, so its free abelian group
+        is $\mathbf{Z}$. The product $\mathbf{Z}\times\mathbf{Z}$ is not
+        isomorphic to $\mathbf{Z}$.
+  \item \ref{ex:5.4.5}: apply the universal property of both limits to the
+        limiting cone of $F$.
+\end{itemize}
+
+\section{Adjoints on Limits}
+\label{sec:5.5}
+
+We follow Mac Lane \cite[V.5]{MacLane1998}. Right adjoints preserve limits.
+This is one of the most useful properties of adjoint functors.
+
+\begin{theorem}
+\label{thm:5.5.1}
+Let $G\colon\mathcal{A}\to\mathcal{X}$ be a functor with a left adjoint. Let
+$T\colon J\to\mathcal{A}$ have a limiting cone $\tau\colon a\to T$ in
+$\mathcal{A}$. Then $GT$ has the limiting cone $G\tau\colon Ga\to GT$ in
+$\mathcal{X}$.
+\end{theorem}
+
+\begin{proof}
+By composition, $G\tau$ is a cone from $Ga$ to $GT$. Let $F$ be a left
+adjoint to $G$. The adjunction gives, for every object $y$ and every object
+$b$, a bijection $\mathcal{X}(y,Gb)\cong\mathcal{A}(Fy,b)$, written
+$k\mapsto k^\flat$ with inverse $l\mapsto l^\sharp$. Let
+$\sigma\colon x\to GT$ be a cone. For each $j\in J$, put
+$\sigma^\flat_j=(\sigma_j)^\flat\colon Fx\to Tj$. Let $u\colon j\to k$ be an
+arrow (morphism) of $J$. The cone condition says $GTu\circ\sigma_j=\sigma_k$. By
+naturality of the adjunction,
+\[
+  \sigma^\flat_k=(GTu\circ\sigma_j)^\flat
+  =Tu\circ\sigma_j^\flat .
+\]
+Thus the morphisms $\sigma^\flat_j$ form a cone
+$\sigma^\flat\colon Fx\to T$. Since $\tau$ is universal among cones to $T$,
+there is a unique morphism $h\colon Fx\to a$ with $\tau h=\sigma^\flat$. Taking
+adjuncts gives a morphism $h^\sharp\colon x\to Ga$. We have
+$(G\tau\circ h^\sharp)^\flat=\tau\circ(h^\sharp)^\flat=\tau h
+=\sigma^\flat$. The adjunction bijection is injective, so
+$G\tau\circ h^\sharp=\sigma$. If $k\colon x\to Ga$ also satisfies
+$G\tau\circ k=\sigma$, then $\tau\circ k^\flat=(G\tau\circ k)^\flat
+=\sigma^\flat$. Uniqueness of $h$ gives $k^\flat=h$, so $k=h^\sharp$.
+Therefore $G\tau$ is a limiting cone.
+\end{proof}
+\lean{CategoriesBook.Ch5.right_adjoint_preserves_limits}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Limits
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+theorem right_adjoint_preserves_limits {C D : Type u} [Category.{v} C] [Category.{v} D]
+    {F : Functor C D} {G : Functor D C} (adj : Adjunction F G) :
+    PreservesLimits G := by
+  change PreservesLimitsOfSize.{v, v} G
+  exact adj.rightAdjoint_preservesLimits
+
+end CategoriesBook.Ch5
+\end{leancode}
+\lean{CategoriesBook.Ch5.right_adjoint_preserves_limit_cone}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Limits
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+theorem right_adjoint_preserves_limits {C D : Type u} [Category.{v} C] [Category.{v} D]
+    {F : Functor C D} {G : Functor D C} (adj : Adjunction F G) :
+    PreservesLimits G := by
+  change PreservesLimitsOfSize.{v, v} G
+  exact adj.rightAdjoint_preservesLimits
+
+noncomputable def right_adjoint_preserves_limit_cone {C D : Type u} [Category.{v} C] [Category.{v} D]
+    {F : Functor C D} {G : Functor D C} (adj : Adjunction F G)
+    {J : Type v} [Category.{v} J] {T : Functor J D}
+    (tau : Cone T) (h : IsLimit tau) : IsLimit (G.mapCone tau) := by
+  haveI : PreservesLimits G := right_adjoint_preserves_limits adj
+  exact isLimitOfPreserves G h
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+The proof has a second form. An adjunction
+$\langle F,G,\eta,\varepsilon\rangle\colon\mathcal{X}\to\mathcal{A}$ gives an
+adjunction on functor categories
+\[
+  \langle F^J,G^J,\eta^J,\varepsilon^J\rangle\colon
+  \mathcal{X}^J\to\mathcal{A}^J .
+\]
+The diagonal functors $\Delta$ satisfy $F^J\Delta=\Delta F$. Thus the diagram
+of left adjoints commutes. Compositions of adjoints are adjoints. Hence
+$\operatorname{Lim}\circ G^J$ and $G\circ\operatorname{Lim}$ are both right
+adjoints to the same functor $\Delta\circ F$. Right adjoints are unique up to
+natural isomorphism. It follows that
+\[
+  \operatorname{Lim}\circ G^J\cong G\circ\operatorname{Lim}.
+\]
+For a functor $T\colon J\to\mathcal{A}$ with limit $a$, this gives
+\[
+  Ga=G\operatorname{Lim}T\cong\operatorname{Lim}G^JT
+  =\operatorname{Lim}GT.
+\]
+A similar square with units and counits shows directly that $G$ sends a
+limiting cone to a limiting cone. This is the content of the first proof.
+
+The dual statement is equally useful. A functor with a right adjoint
+preserves colimits. Thus a left adjoint preserves coproducts, coequalizers
+and other colimits. This explains why the coproduct of two free groups is a
+free group. The coproduct is the free product of the groups, and its set of
+generators is the disjoint union of the two generating sets.
+
+All the usual forgetful functors in algebra preserve products, kernels,
+equalizers and other limits. For example, the product of two groups has the
+product of the underlying sets as its underlying set. This follows from the
+theorem. The theorem also shows that some functors have no adjoint.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:5.5.1}
+Show that for a set $X$, the functor $X\times-\colon\Set\to\Set$ cannot have
+a left adjoint unless $X$ is a one-point set.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.5.2}
+For the dual functor
+$D\colon\mathbf{Vect}_K^{\mathrm{op}}\to\mathbf{Vect}_K$ of
+Example~\ref{ex:4.2.1}, show that $D$ has no right adjoint. In particular,
+$D$ is not the left adjoint of $D^{\mathrm{op}}$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.5.3}
+Let $\mathcal{C}$ be a full reflective subcategory of a small-cocomplete
+category $\mathcal{D}$. Prove that $\mathcal{C}$ is small-cocomplete.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.5.4}
+Prove that $\Set^{\mathrm{op}}$ is not cartesian closed.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:5.5.1}: if $X\times-$ had a left adjoint, then $X\times-$
+        would be a right adjoint. A right adjoint preserves terminal objects.
+        Thus $X\times1\cong1$, and $X$ has one element.
+  \item \ref{ex:5.5.2}: if $D$ had a right adjoint, then $D$ would be a left
+        adjoint and would preserve colimits of $\mathbf{Vect}_K^{\mathrm{op}}$.
+        Such a colimit is a limit in $\mathbf{Vect}_K$, for example a product
+        $\prod_n V_n$. Over a field $K$, take $V_n=K$ for all $n$. Then
+        $D(\prod_n K)=(\prod_n K)^*$ is not isomorphic to the coproduct
+        $\bigoplus_n K$ for countably many copies of $K$.
+  \item \ref{ex:5.5.3}: let $F\colon J\to\mathcal{C}$ be a small diagram and
+        let $c$ be a colimit of $i\circ F$ in $\mathcal{D}$, where
+        $i\colon\mathcal{C}\to\mathcal{D}$ is the inclusion. The reflector
+        $L$ is left adjoint to $i$, so for $c'\in\mathcal{C}$,
+        \[
+          \mathcal{C}(Lc,c')\cong\mathcal{D}(c,ic')
+          \cong\lim_j\mathcal{D}(iFj,ic')
+          =\lim_j\mathcal{C}(Fj,c').
+        \]
+        Hence $Lc$ is a colimit of $F$ in $\mathcal{C}$.
+\end{itemize}
+
+\section{Freyd's Adjoint Functor Theorem}
+\label{sec:5.6}
+
+We follow Mac Lane \cite[V.6]{MacLane1998}. We first give a criterion for the
+existence of an initial object. We then apply it to a comma category to get a
+criterion for the existence of a left adjoint.
+
+\begin{definition}[Solution set condition for a category]
+\label{def:5.6.1}
+A category $\mathcal{D}$ satisfies the \emph{solution set condition} when
+there is a small set $I$ and an $I$-indexed family $k_i$ of objects of
+$\mathcal{D}$ with the following property. For every $d\in\mathcal{D}$ there
+is an index $i\in I$ and an arrow (morphism) $k_i\to d$.
+\end{definition}
+
+\begin{theorem}[Existence of an initial object]
+\label{thm:5.6.1}
+Let $\mathcal{D}$ be a small-complete category with small hom-sets. Then
+$\mathcal{D}$ has an initial object if and only if it satisfies the solution
+set condition.
+\end{theorem}
+
+\begin{proof}
+If $\mathcal{D}$ has an initial object $k$, then the family indexed by a
+one-point set, with $k_1=k$, works. For every $d\in\mathcal{D}$ there is the
+unique morphism $k\to d$.
+
+Conversely, assume the solution set condition. Let $\{k_i\}_{i\in I}$ be the
+given family. Form the product $w=\prod_i k_i$. For $d\in\mathcal{D}$ the
+solution set condition gives an index $i$ and a morphism $k_i\to d$. Compose the
+projection $w\to k_i$ with this morphism to get a morphism $w\to d$. The hom-set
+$\mathcal{D}(w,w)$ is small by hypothesis. Since $\mathcal{D}$ is
+small-complete, the equalizer $e\colon v\to w$ of the small family of all
+endomorphisms of $w$ exists. Composing $v\to w$ with morphisms $w\to d$ gives an
+morphism $v\to d$ for every $d$.
+
+Suppose $f,g\colon v\to d$ are two morphisms. Let $e_1\colon u\to v$ be their
+equalizer. The family $\{k_i\}$ is a solution set, so for the object $u$ there
+is an index $i$ and a morphism $k_i\to u$. Composing with the projection
+$w\to k_i$ gives a morphism $s\colon w\to u$. Then $ee_1s$ is an endomorphism
+of $w$. The equalizer $e$ equalizes all endomorphisms of $w$, and $1_w$ is
+one of them. Hence $(ee_1s)e=1_we$. This says
+$e\circ(e_1se)=e\circ1_v$. The morphism $e$ is monic because every equalizer is
+monic. Canceling $e$ on the left gives $e_1se=1_v$. Thus $e_1$ has a right
+inverse. The morphism $e_1$ is also monic, since it is an equalizer. Hence $e_1$
+is an isomorphism. Since $e_1$ equalizes $f$ and $g$, we have
+$fe_1=ge_1$. Composing with $e_1^{-1}$ gives $f=g$. Thus there is at most
+one morphism $v\to d$ for each $d$. We already have one, so $v$ is initial in
+$\mathcal{D}$.
+\end{proof}
+
+\begin{definition}[Solution set condition for a functor]
+\label{def:5.6.2}
+Let $G\colon\mathcal{A}\to\mathcal{X}$ be a functor. We say that $G$ satisfies
+the \emph{solution set condition} when each object $x\in\mathcal{X}$ has a small
+set $I$ and a family of morphisms $f_i\colon x\to Ga_i$, indexed by $i\in I$.
+The condition is that every morphism $h\colon x\to Ga$ can be written as
+$h=Gt\circ f_i$ for some index $i$ and some morphism $t\colon a_i\to a$.
+\end{definition}
+\lean{CategoriesBook.Ch5.SolutionSetCondition}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def SolutionSetCondition {C D : Type u} [Category.{v} C] [Category.{v} D]
+    (G : Functor D C) : Prop :=
+  CategoryTheory.SolutionSetCondition.{v} G
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\begin{theorem}[Freyd adjoint functor theorem]
+\label{thm:5.6.2}
+Let $\mathcal{A}$ be a small-complete category with small hom-sets. Let
+$G\colon\mathcal{A}\to\mathcal{X}$ be a functor. Then $G$ has a left adjoint
+if and only if $G$ preserves all small limits and satisfies the solution set
+condition.
+\end{theorem}
+
+\begin{proof}
+Suppose $G$ has a left adjoint $F$. Then $G$ preserves all small limits by
+Theorem~\ref{thm:5.5.1}. For $x\in\mathcal{X}$, the unit
+$\eta_x\colon x\to GFx$ is universal from $x$ to $G$. Thus every morphism
+$h\colon x\to Ga$ has the form $Gt\circ\eta_x$ for a unique
+$t\colon Fx\to a$. Taking $I$ to be a one-point set and $f_1=\eta_x$ gives the
+solution set condition.
+\end{proof}
+
+\begin{lemma}
+\label{lem:5.6.1}
+Let $G\colon\mathcal{A}\to\mathcal{X}$ preserve all small products (or all
+equalizers). Then for each $x\in\mathcal{X}$ the projection
+\[
+  Q\colon(x\downarrow G)\to\mathcal{A},\quad
+  \langle x\xrightarrow{s}Ga,a\rangle\mapsto a,
+\]
+creates all small products (or all equalizers).
+\end{lemma}
+
+\begin{proof}
+For products, let $J$ be a discrete category. Let $f_j\colon x\to Ga_j$ be a
+$J$-indexed family of objects of $(x\downarrow G)$, and suppose that a product
+diagram $p_j\colon\prod a_j\to a_j$ exists in $\mathcal{A}$. Since $G$
+preserves products, the morphisms $Gp_j\colon G\prod a_j\to Ga_j$ form a product
+diagram in $\mathcal{X}$. Hence there is a unique morphism
+$f\colon x\to G\prod a_j$ with $(Gp_j)f=f_j$ for all $j$. Each $p_j$ is an
+morphism in $(x\downarrow G)$ from $f$ to $f_j$, because $Gp_j\circ f=f_j$.
+
+Let $h_j\colon f'\to f_j$ be another cone in $(x\downarrow G)$ with vertex
+$f'\colon x\to Gb$. The underlying morphisms $h_j\colon b\to a_j$ form a cone
+$\{h_j\}$ to the product $\prod a_j$ in $\mathcal{A}$. Thus there is a unique
+morphism $h\colon b\to\prod a_j$ with $p_j h=h_j$ for all $j$. We check that $h$
+is a morphism in $(x\downarrow G)$ from $f'$ to $f$. For each $j$,
+$h_j$ is a morphism $f'\to f_j$, so $Gh_j\circ f'=f_j$. Therefore
+\[
+  Gp_j\circ(Gh\circ f')=G(p_j h)\circ f'=Gh_j\circ f'=f_j .
+\]
+By uniqueness of $f$, we get $Gh\circ f'=f$. Thus $h$ is a morphism
+$f'\to f$ in $(x\downarrow G)$, and it is unique by uniqueness of $h$ in
+$\mathcal{A}$. Hence the cone $\{p_j\}$ is a product in $(x\downarrow G)$ and
+is the unique lift of the given product cone. Thus $Q$ creates products.
+
+For equalizers, let $s,t\colon f\to g$ be two morphisms in $(x\downarrow G)$, with
+$f\colon x\to Ga$, $g\colon x\to Gb$, and underlying morphisms $s,t\colon a\to b$
+in $\mathcal{A}$. Let $e\colon k\to a$ be an equalizer of $s$ and $t$ in
+$\mathcal{A}$. Since $G$ preserves equalizers, $Ge$ is an equalizer of $Gs$
+and $Gt$. The defining condition for $s,t\colon f\to g$ gives $Gsf=Gtf$.
+Hence there is a unique morphism $h\colon x\to Gk$ with $Ge\circ h=f$. Then $e$
+is a morphism $h\to f$ in $(x\downarrow G)$.
+
+Let $r\colon f'\to f$ be another morphism in $(x\downarrow G)$ with underlying
+morphism $r\colon d\to a$, and suppose $sr=tr$ in $(x\downarrow G)$. Then
+$sr=tr$ in $\mathcal{A}$. Since $e$ is an equalizer of $s,t$, there is a
+unique morphism $r'\colon d\to k$ with $er'=r$. We check that $r'$ is a morphism
+$f'\to h$ in $(x\downarrow G)$, where $f'\colon x\to Gd$. Compute
+\[
+  Ge\circ(Gr'\circ f')=G(er')\circ f'=Gr\circ f'=f.
+\]
+By the uniqueness of $h$, this gives $Gr'\circ f'=h$. So $r'$ is a morphism
+$f'\to h$ in $(x\downarrow G)$ with $er'=r$, and it is unique because
+underlying morphisms determine it. Hence $e$ is an equalizer in
+$(x\downarrow G)$. Thus $Q$ creates equalizers.
+\end{proof}
+
+\begin{proof}
+Conversely, assume that $G$ preserves all small limits and satisfies the
+solution set condition. For each $x\in\mathcal{X}$ we construct a universal
+morphism from $x$ to $G$. Such a morphism is an initial object in the comma
+category $(x\downarrow G)$. We verify the hypotheses of
+Theorem~\ref{thm:5.6.1} for this category.
+
+First, the solution set condition for $x$ gives a small family of objects
+$f_i\colon x\to Ga_i$ in $(x\downarrow G)$ such that every object $h\colon
+x\to Ga$ receives a morphism from some $f_i$. Indeed, $h=Gt\circ f_i$ says
+exactly that $t\colon a_i\to a$ is a morphism $f_i\to h$ in $(x\downarrow G)$.
+Thus $(x\downarrow G)$ satisfies the solution set condition.
+
+Second, a morphism in $(x\downarrow G)$ from $f\colon x\to Ga$ to
+$h\colon x\to Gb$ is a morphism $t\colon a\to b$ in $\mathcal{A}$ with
+$Gt\circ f=h$. The collection of such morphisms is a subset of the small set
+$\mathcal{A}(a,b)$. Hence $(x\downarrow G)$ has small hom-sets.
+
+Third, $G$ preserves all small products and all equalizers. By
+Lemma~\ref{lem:5.6.1}, the projection $Q$ creates small products and
+equalizers. Since $\mathcal{A}$ is small-complete, it has these limits.
+Therefore $(x\downarrow G)$ has all small products and all equalizers. By
+Theorem~\ref{thm:5.2.1} it is small-complete.
+
+Theorem~\ref{thm:5.6.1} now gives an initial object in $(x\downarrow G)$, that
+is, a universal arrow from $x$ to $G$. This holds for every
+$x\in\mathcal{X}$. The pointwise construction of adjoints now gives a left
+adjoint to $G$.
+\end{proof}
+\lean{CategoriesBook.Ch5.freyd_adjoint_functor_theorem}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def SolutionSetCondition {C D : Type u} [Category.{v} C] [Category.{v} D]
+    (G : Functor D C) : Prop :=
+  CategoryTheory.SolutionSetCondition.{v} G
+
+theorem freyd_adjoint_functor_theorem {C D : Type u} [Category.{v} C] [Category.{v} D]
+    [HasLimits D] [LocallySmall.{v} D] (G : Functor D C) :
+    G.IsRightAdjoint ↔ PreservesLimits G ∧ SolutionSetCondition G := by
+  constructor
+  · intro h
+    exact ⟨inferInstance, CategoryTheory.solutionSetCondition_of_isRightAdjoint G⟩
+  · rintro ⟨hP, hS⟩
+    exact CategoryTheory.isRightAdjoint_of_preservesLimits_of_solutionSetCondition G hS
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\begin{theorem}[Representability theorem]
+\label{thm:5.6.3}
+Let $\mathcal{D}$ be a small-complete category with small hom-sets. A functor
+$K\colon\mathcal{D}\to\Set$ is representable if and only if $K$ preserves all
+small limits and satisfies the following condition. There is a small set $S$
+of objects of $\mathcal{D}$ with the following property. For every
+$d\in\mathcal{D}$ and every $x\in Kd$, there are an $s\in S$, a $y\in Ks$
+and a morphism $f\colon s\to d$ with $(Kf)(y)=x$.
+\end{theorem}
+
+\begin{proof}
+A representation of $K$ is a universal arrow from the one-point set $*$ to
+$K$. Such a morphism is a pair $(d,y)$ with $d\in\mathcal{D}$ and $y\in Kd$
+such that every $x\in Kd'$ has the form $x=(Kf)(y)$ for a unique
+$f\colon d\to d'$. This is exactly an initial object in the comma category
+$(*\downarrow K)$.
+
+Suppose first that $K$ preserves all small limits and satisfies the solution
+set condition in the statement. The projection $(*\downarrow K)\to\mathcal{D}$
+creates small products and equalizers by Lemma~\ref{lem:5.6.1}. Since
+$\mathcal{D}$ is small-complete, it follows as in the proof of
+Theorem~\ref{thm:5.6.2} that $(*\downarrow K)$ is small-complete. The
+hom-sets of $(*\downarrow K)$ are small because $\mathcal{D}$ has small
+hom-sets. The given small set $S$ and the elements $y\in Ks$ for $s\in S$
+form a small solution set in $(*\downarrow K)$. Indeed, for every object
+$(d,x)$ the condition gives $s\in S$, $y\in Ks$ and $f\colon s\to d$ with
+$(Kf)(y)=x$. This is a morphism $(s,y)\to(d,x)$ in $(*\downarrow K)$.
+Theorem~\ref{thm:5.6.1} now gives an initial object in $(*\downarrow K)$, and
+hence a representation of $K$.
+
+Conversely, suppose that $K$ is representable. Then $K\cong\mathcal{D}(d,-)$
+for some object $d\in\mathcal{D}$. By Theorem~\ref{thm:5.4.1} the hom-functor
+$\mathcal{D}(d,-)$ preserves all small limits. Therefore $K$ preserves all
+small limits. For the solution set condition, take $S=\{d\}$ and let $y\in Kd$
+correspond to $1_d$ under the isomorphism $K\cong\mathcal{D}(d,-)$. Every
+$x\in Kd'$ then has the form $x=(Kf)(y)$ for the unique $f\colon d\to d'$
+that corresponds to $x$.
+\end{proof}
+
+\begin{remark}[Correction to the original]
+The original proof of the converse states only that a representable functor is
+continuous. It does not verify the solution set condition; the sentence above
+supplies it.
+\end{remark}
+
+The solution set condition is necessary in all three theorems. Let $\mathbf{Ord}$
+be the ordered set of all small ordinal numbers. Let $\mathcal{D}$ be
+$\mathbf{Ord}^{\mathrm{op}}$. It is small-complete, because a product is a
+least upper bound of ordinals. The functor $K\colon\mathbf{Ord}^{\mathrm{op}}
+\to\Set$ with $K\alpha=*$ is continuous. It is not representable. If
+$K\alpha\cong\mathbf{Ord}^{\mathrm{op}}(\beta,\alpha)$, then
+$\alpha\le\beta$ for every ordinal $\alpha$. No largest small ordinal exists.
+
+Complete Boolean algebras give another example. For a countable set $D$ one
+can build complete Boolean algebras of arbitrarily large size generated by
+$D$. This was shown by Solovay. Hence there is no free complete Boolean
+algebra on $D$. The category $\mathbf{CompBool}$ of complete Boolean algebras
+is small-complete, and its forgetful functor to $\Set$ is continuous. However,
+this forgetful functor has no left adjoint.
+
+The theorem has many applications. For example, take the forgetful functor
+$U\colon\Grp\to\Set$. It creates limits by Theorem~\ref{thm:5.1.3}. Thus
+$\Grp$ is small-complete and $U$ is continuous. For a set $X$ and a function
+$f\colon X\to UG$, let $S$ be the subgroup of $G$ generated by the elements
+$fx$. Each element of $S$ is a finite product of such generators and their
+inverses. Thus the cardinal of $S$ is bounded in terms of $X$. Taking one copy of each
+isomorphism class of these groups, together with all functions $X\to US$,
+gives a small solution set. Hence $U$ has a left adjoint. It sends a set $X$
+to the free group $FX$.
+
+The usual explicit construction of free groups also shows that the
+universal arrow $X\to UFX$ is injective. We can also obtain this from general
+arguments. Choose a group $H$ with two distinct elements $h\ne k$. For
+distinct $x,y\in X$ let $f\colon X\to UH$ satisfy $f(x)=h$ and $f(y)=k$.
+Since $f$ must factor through the universal arrow $X\to UFX$, the universal
+morphism separates $x$ and $y$. Indeed, if the universal arrow took the same
+value at $x$ and $y$, then applying the factorization of $f$ would give
+$h=f(x)=f(y)=k$, a contradiction. Thus the universal arrow is
+injective.
+
+The same construction works for varieties of algebras. We recall the
+definition.
+
+\begin{definition}[Algebraic system of type $\tau$]
+\label{def:5.6.3}
+A type $\tau$ consists of a graded set $\Omega$ of operators and a set $E$ of
+identities. The grading assigns to each $\omega\in\Omega$ a natural number
+$n$, its \emph{arity}. From $\Omega$ one forms the set of \emph{derived
+operators}. Composing an operator $\omega$ of arity $n$ with derived
+operators $\lambda_1,\dots,\lambda_n$ of arities $m_1,\dots,m_n$ gives a
+derived operator $\omega(\lambda_1,\dots,\lambda_n)$ of arity
+$m_1+\cdots+m_n$. Substituting variables in a derived operator $\lambda$ of
+arity $n$ along a function $f\colon\{1,\dots,n\}\to\{1,\dots,m\}$ gives a
+derived operator $\theta$ of arity $m$ with
+$\theta(x_1,\dots,x_m)=\lambda(x_{f(1)},\dots,x_{f(n)})$. The set $E$
+consists of ordered pairs $\langle\lambda,\mu\rangle$ of derived operators of
+the same arity.
+
+An $\langle\Omega,E\rangle$-algebra $A$ is a set $S$ with an operation
+$\omega_A\colon S^n\to S$ for each operator $\omega\in\Omega$ of arity $n$.
+These operations satisfy all identities in $E$; that is, $\lambda_A=\mu_A$
+for each $\langle\lambda,\mu\rangle\in E$. A morphism $g\colon A\to A'$ is a
+function $g\colon S\to S'$ that preserves all operations:
+$g(\omega_A(a_1,\dots,a_n))=\omega_{A'}(ga_1,\dots,ga_n)$. The category of
+all small $\langle\Omega,E\rangle$-algebras is denoted
+$\langle\Omega,E\rangle\text{-}\mathbf{Alg}$. It is also called a variety or
+an equational class. This includes the familiar cases $\Grp$, $\Rng$ and
+$\Ab$. For example, $\Grp$ uses operators of arities $2$, $1$ and $0$ for
+product, inverse and identity, with axioms for identity, inverse and
+associativity.
+\end{definition}
+
+For any variety of algebras, the adjoint functor theorem gives a left adjoint
+to the forgetful functor to $\Set$. The solution set comes from the subalgebra
+generated by the image of a map from the given set. This produces free rings,
+free abelian groups and free $R$-modules. It does not produce free fields. The
+inverse operation in a field is not defined everywhere, so fields are not
+algebras in this sense. Indeed, free fields do not exist.
+
+Another application is the forgetful functor
+$V\colon\mathbf{CompHaus}\to\Set$. Products of compact Hausdorff spaces are
+compact by Tychonoff's theorem, and they are Hausdorff. The product topology
+is the smallest topology making all projections continuous. Suppose that
+$Y'$ is another compact topology on the product set $Y$ making all
+projections continuous. Then the identity $Y'\to Y$ is a continuous bijection
+from a compact space to a Hausdorff space, hence a homeomorphism. Thus $V$
+creates products. A similar argument shows that $V$ creates equalizers.
+For a set $S$, it is enough to consider functions $f\colon S\to VX$ with
+dense image in a compact Hausdorff space $X$. Indeed, we may replace $X$ by
+the closure of $f(S)$. For $x\in X$ put
+\[
+  L_x=\{D\subset S\mid x\in\overline{f(D)}\}.
+\]
+If $x\ne x'$ are separated by disjoint open sets $U$ and $U'$, then
+$f^{-1}(U)\in L_x$ but $f^{-1}(U)\notin L_{x'}$. Thus $x\mapsto L_x$ is an
+injection from $X$ into the double power set of $S$. Taking all subsets of
+this double power set, all topologies on them and all maps from $S$ gives a
+small solution set. Hence the adjoint functor theorem gives a left adjoint to
+$V$. It sends a set $S$ to the Stone-\v{C}ech compactification of the discrete
+space on $S$.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:5.6.1}
+For a continuous functor $G\colon\mathcal{A}\to\mathcal{X}$, show that the
+projection $(x\downarrow G)\to\mathcal{A}$ creates all small limits.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.6.2}
+Use the adjoint functor theorem to find a left adjoint to each forgetful
+functor $\Rng\to\Set$, $\Rng\to\Ab$ and $\Cat\to\mathbf{Grph}$. Compare with
+the explicit constructions.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.6.3}
+Given a pullback square in $\Cat$
+\[
+\begin{array}{ccc}
+\mathcal{A}' & \xrightarrow{H'} & \mathcal{A}\\
+\scriptstyle G'\downarrow & & \downarrow\scriptstyle G\\
+\mathcal{X}' & \xrightarrow{H} & \mathcal{X},
+\end{array}
+\]
+suppose that $H$ creates limits and $G$ preserves them. Prove that $H'$
+creates them.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.6.4}
+Use the previous exercise and the fact that $(x\downarrow\mathcal{X})\to
+\mathcal{X}$ creates limits to give a new proof of Exercise~\ref{ex:5.6.1}.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:5.6.1}: use Lemma~\ref{lem:5.6.1}. Products and equalizers
+        lift uniquely, and this gives all small limits.
+  \item \ref{ex:5.6.2}: the free ring and free abelian group come from the
+        generated subring and subgroup. The free category on a graph has paths
+        as morphisms.
+  \item \ref{ex:5.6.4}: a pullback of a limit-creating functor along a
+        limit-preserving functor also creates limits. Apply this to the
+        projection to the codomain.
+\end{itemize}
+
+\section{Subobjects and Generators}
+\label{sec:5.7}
+
+We follow Mac Lane \cite[V.7]{MacLane1998}. We treat subrings, subspaces and
+subgroups with arrow (morphism) notation. For example, a subgroup $S$ of a group $G$ is the
+monomorphism $S\to G$ given by insertion.
+
+Let $\mathcal{A}$ be a category. Let $u\colon s\to a$ and $v\colon t\to a$ be
+monics with common codomain $a$. Write $u\le v$ when $u$ factors through $v$.
+That is, $u=vu'$ for some morphism $u'$. This morphism $u'$ is then monic. When both
+$u\le v$ and $v\le u$, write $u\equiv v$. This is an equivalence relation on
+the monics with codomain $a$. Its equivalence classes are the \emph{subobjects}
+of $a$. We often identify a subobject with a monic $u\colon s\to a$.
+
+\begin{definition}[Subobject]
+\label{def:5.7.1}
+A \emph{subobject} of an object $a$ in a category $\mathcal{A}$ is an
+equivalence class of monics $u\colon s\to a$. Two monics $u$ and $v$ are
+equivalent when each factors through the other. The class of $u$ is written
+$[u]$, and we often write $u\colon s\to a$ for the subobject itself.
+\end{definition}
+
+In familiar large categories such as $\Rng$, $\Grp$, $\Ab$ and
+$R\text{-}\mathbf{Mod}$ these subobjects agree with the usual ones defined by
+elements. In $\Top$ they do not.
+
+The subobjects of $a$ are partly ordered by $[u]\le[v]$ when $u$ factors
+through $v$. Suppose that $u\colon s\to a$ and $v\colon t\to a$ are two
+subobjects and $\mathcal{A}$ has pullbacks. The pullback of $u$ and $v$ gives
+another monic $w\colon p\to a$. It satisfies $w\le u$ and $w\le v$, and it is
+the greatest lower bound of $u$ and $v$. It is the \emph{intersection} of the
+subobjects. For a small family $u_i\colon s_i\to a$, the pullback of all
+morphisms, when it exists, gives the intersection of the $u_i$. The union, or
+join, needs extra hypotheses.
+
+Dually, two epis $r,s$ with domain $a$ are equivalent when $r=\theta s$ for an
+invertible $\theta$. Their equivalence classes are the \emph{quotient objects}
+of $a$. They are ordered by $r\le s$ when $r$ factors through $s$ as
+$r=r's$. This agrees with the usual definition in categories where epis are
+onto, for example in $\Grp$. In $\Grp$, every quotient object of $G$ is
+represented by a projection $G\to G/N$ for a normal subgroup $N$. The order
+satisfies $G/M\le G/N$ if and only if $M\supset N$. A smaller quotient object
+divides out more of the group.
+
+\begin{definition}[Well-powered category]
+\label{def:5.8.1}
+A category $\mathcal{A}$ is \emph{well-powered} when the subobjects of each
+object $a\in\mathcal{A}$ can be indexed by a small set. Dually,
+$\mathcal{A}$ is \emph{co-well-powered} when the quotient objects of each
+object can be indexed by a small set.
+\end{definition}
+\lean{CategoriesBook.Ch5.WellPoweredCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Subobject.WellPowered
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def WellPoweredCategory (C : Type u) [Category.{v} C] [LocallySmall.{v} C] : Prop :=
+  WellPowered.{v} C
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\begin{lemma}
+\label{lem:5.7.1}
+In any pullback square, the pullback of a monic is monic. More precisely, if
+$f\colon X\to Z$ is monic, then the pullback projection $f'$ of $f$ is monic.
+The same holds for the other projection when $g$ is monic.
+\end{lemma}
+
+\begin{proof}
+Take a pullback square with morphisms $f\colon X\to Z$ and $g\colon Y\to Z$.
+Write the pullback projections as $g'\colon P\to X$ and $f'\colon P\to Y$, so
+$fg'=gf'$. Let $h,k\colon T\to P$ satisfy $f'h=f'k$. Then
+$gf'h=gf'k$. By the square, $fg'h=fg'k$. Since $f$ is monic, we get
+$g'h=g'k$. Together with $f'h=f'k$, the universal property of the pullback
+gives $h=k$. Therefore $f'$ is monic. Interchanging $f$ and $g$ shows that
+$g'$ is monic when $g$ is monic.
+\end{proof}
+\lean{CategoriesBook.Ch5.mono_pullback_fst}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Mono
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+theorem mono_pullback_fst {C : Type u} [Category.{v} C] {X Y Z : C}
+    {f : Quiver.Hom X Z} {g : Quiver.Hom Y Z} [HasPullback f g] [Mono g] :
+    Mono (pullback.fst f g) :=
+  inferInstance
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+A set $S$ of objects of a category $\mathcal{C}$ \emph{generates}
+$\mathcal{C}$ when the following condition holds. For any parallel pair
+$h,h'\colon c\to d$ with $h\ne h'$, there is an $s\in S$ and a morphism
+$f\colon s\to c$ with $hf\ne h'f$. The word ``separates'' describes the notion better. The definition also allows
+a single object $s$ to generate $\mathcal{C}$. For example, any one-point set generates $\Set$. The group
+$\mathbf{Z}$ generates $\Ab$ and $\Grp$. The ring $R$ generates
+$R\text{-}\mathbf{Mod}$. The set of finite cyclic groups generates the
+category of all finite abelian groups and the category of all torsion abelian
+groups.
+
+Dually, a set $Q$ of objects is a \emph{cogenerating set} for $\mathcal{C}$
+when the following condition holds. For every parallel pair
+$h\ne h'\colon a\to b$, there is a $q\in Q$ and a morphism $g\colon b\to q$ with
+$gh\ne gh'$. A single object $q$ is a cogenerator when $\{q\}$ is a
+cogenerating set. For example, any two-point set is a cogenerator in $\Set$.
+
+\begin{definition}[Generator]
+\label{def:5.7.2}
+An object $S$ of a category $\mathcal{C}$ \emph{generates} $\mathcal{C}$ when
+for all parallel morphisms $f,g\colon X\to Y$ with $f\ne g$, there is a morphism
+$h\colon S\to X$ with $fh\ne gh$.
+\end{definition}
+\lean{CategoriesBook.Ch5.IsGenerator}
+\begin{leancode}
+import Mathlib.CategoryTheory.Generator.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def IsGenerator {C : Type u} [Category.{v} C] (S : C) : Prop :=
+  forall {X Y : C} (f g : Quiver.Hom X Y), Not (f = g) ->
+    exists (h : Quiver.Hom S X),
+      Not (CategoryStruct.comp h f = CategoryStruct.comp h g)
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\begin{definition}[Cogenerator]
+\label{def:5.7.3}
+An object $Q$ of a category $\mathcal{C}$ \emph{cogenerates} $\mathcal{C}$
+when for all parallel morphisms $f,g\colon X\to Y$ with $f\ne g$, there is an
+morphism $h\colon Y\to Q$ with $hf\ne hg$.
+\end{definition}
+\lean{CategoriesBook.Ch5.IsCogenerator}
+\begin{leancode}
+import Mathlib.CategoryTheory.Generator.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def IsCogenerator {C : Type u} [Category.{v} C] (Q : C) : Prop :=
+  forall {X Y : C} (f g : Quiver.Hom X Y), Not (f = g) ->
+    exists (h : Quiver.Hom Y Q),
+      Not (CategoryStruct.comp f h = CategoryStruct.comp g h)
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\begin{remark}
+In the terminology of Mathlib, a generator is a \emph{separator} and a
+cogenerator is a \emph{coseparator}. The following two declarations show that
+the definitions agree.
+\end{remark}
+\lean{CategoriesBook.Ch5.isGenerator_iff_isSeparator}
+\begin{leancode}
+import Mathlib.CategoryTheory.Generator.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def IsGenerator {C : Type u} [Category.{v} C] (S : C) : Prop :=
+  forall {X Y : C} (f g : Quiver.Hom X Y), Not (f = g) ->
+    exists (h : Quiver.Hom S X),
+      Not (CategoryStruct.comp h f = CategoryStruct.comp h g)
+
+theorem isGenerator_iff_isSeparator {C : Type u} [Category.{v} C] (S : C) :
+    Iff (IsGenerator S) (IsSeparator S) := by
+  rw [isSeparator_def]
+  exact Iff.intro
+    (fun h X Y f g hfg =>
+      Classical.byContradiction fun hne =>
+        Exists.elim (h f g hne) fun k hk => hk (hfg k))
+    (fun h X Y f g hne =>
+      Classical.byContradiction fun hmiss =>
+        hne (h f g fun k =>
+          Classical.byContradiction fun hk => hmiss (Exists.intro k hk)))
+
+end CategoriesBook.Ch5
+\end{leancode}
+\lean{CategoriesBook.Ch5.isCogenerator_iff_isCoseparator}
+\begin{leancode}
+import Mathlib.CategoryTheory.Generator.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def IsCogenerator {C : Type u} [Category.{v} C] (Q : C) : Prop :=
+  forall {X Y : C} (f g : Quiver.Hom X Y), Not (f = g) ->
+    exists (h : Quiver.Hom Y Q),
+      Not (CategoryStruct.comp f h = CategoryStruct.comp g h)
+
+theorem isCogenerator_iff_isCoseparator {C : Type u} [Category.{v} C] (Q : C) :
+    Iff (IsCogenerator Q) (IsCoseparator Q) := by
+  rw [isCoseparator_def]
+  exact Iff.intro
+    (fun h X Y f g hfg =>
+      Classical.byContradiction fun hne =>
+        Exists.elim (h f g hne) fun k hk => hk (hfg k))
+    (fun h X Y f g hne =>
+      Classical.byContradiction fun hmiss =>
+        hne (h f g fun k =>
+          Classical.byContradiction fun hk => hmiss (Exists.intro k hk)))
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+We use subobjects to examine solution sets. Let $G\colon\mathcal{A}\to
+\mathcal{X}$ be a functor and let $f\colon x\to Ga$ be a morphism. We say that
+$f$ \emph{spans} $a$ when there is no proper monomorphism $u\colon s\to a$ such
+that $f$ factors through $Gu$.
+
+\begin{definition}[Spanning arrow]
+\label{def:5.7.4}
+A morphism $f\colon x\to Ga$ spans $a$ when for every monomorphism
+$u\colon s\to a$ that is not an isomorphism, there is no morphism
+$h\colon x\to Gs$ with $(Gu)h=f$.
+\end{definition}
+\lean{CategoriesBook.Ch5.Spans}
+\begin{leancode}
+import Mathlib.CategoryTheory.Generator.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+def Spans {A X : Type u} [Category.{v} A] [Category.{v} X] (G : Functor A X)
+    {x : X} {a : A} (f : Quiver.Hom x (G.obj a)) : Prop :=
+  forall (s : A) (u : Quiver.Hom s a), Mono u -> Not (IsIso u) ->
+    Not (exists (h : Quiver.Hom x (G.obj s)),
+      CategoryStruct.comp h (G.map u) = f)
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\begin{lemma}
+\label{lem:5.7.2}
+Let $G\colon\mathcal{A}\to\mathcal{X}$ be a functor. Suppose that
+$\mathcal{A}$ is well-powered, that every set of subobjects of each
+$a\in\mathcal{A}$ has a pullback, and that $G$ preserves all these pullbacks.
+Then every morphism $h\colon x\to Ga$ factors through a morphism $f\colon x\to Gb$
+that spans $b$.
+\end{lemma}
+
+\begin{proof}
+Consider the set of all subobjects $u_j\colon s_j\to a$ through which $h$
+factors. For each $j$ choose a morphism $h_j\colon x\to Gs_j$ with
+$h=Gu_j\circ h_j$. Let $v\colon b\to a$ be the pullback of all the $u_j$,
+with projections $s'_j\colon b\to s_j$ satisfying $u_js'_j=v$. Since $G$
+preserves these pullbacks, $Gv$ is a pullback of the morphisms $Gu_j$, with
+projections $Gs'_j$.
+
+The morphisms $h_j$ form a cone over the family $Gu_j$ with vertex $x$. By the
+universal property of the pullback $Gv$, there is a unique morphism
+$f\colon x\to Gb$ with $Gs'_j\circ f=h_j$ for every $j$. Then
+\[
+  Gv\circ f=Gu_j\circ Gs'_j\circ f=Gu_j\circ h_j=h
+\]
+for each $j$. Thus $h$ factors through $Gv$.
+
+We show that $f$ spans $b$. Suppose $u\colon s\to b$ is a monomorphism and
+$f=(Gu)f'$ for some $f'\colon x\to Gs$. Then $vu\colon s\to a$ is monic, and
+\[
+  h=(Gv)f=G(vu)f' .
+\]
+Thus $vu$ is a monic through which $h$ factors. Its subobject is one of the
+subobjects used to form the pullback $v$. Hence $v$ factors through $vu$. That
+is, $v=v\circ(u\theta)$ for some $\theta\colon b\to s$. The pullback
+projection $v$ is monic by Lemma~\ref{lem:5.7.1}, so we may cancel it and
+obtain $1_b=u\theta$. Therefore $u$ has a right inverse. Since $u$ is also
+monic, $u$ is an isomorphism. Hence $f$ spans $b$.
+\end{proof}
+
+\begin{remark}[Correction to the original]
+The original text assumes only that every set of subobjects has a pullback.
+The proof takes the pullback of the set of all subobjects of $a$ through which
+$h$ factors. This collection need not be a small set. The hypothesis that
+$\mathcal{A}$ is well-powered is missing. For example, in
+$\mathbf{Ord}^{\mathrm{op}}$ every set of subobjects has a pullback, but the
+subobjects of $0$ form a proper class. For the constant functor to the
+one-point set and $x=*$, no morphism $x\to Ga$ spans $a$.
+\end{remark}
+
+This lemma says that a solution set for $x$ can be the set of all morphisms from
+$x$ that span.
+
+Consider algebras of a given type $\tau$. For a morphism
+$f\colon S\to GA$, the algebra $A$ has a subalgebra $A_f$ generated by the
+elements of $f(S)$ under the operators. The cardinal of $A_f$ is bounded by
+the cardinal of $S$ and that of $\Omega$. Since $f$ factors through
+$S\to GA_f$, these morphisms from $S$ form a small solution set for the forgetful
+functor. They are spanning arrows, provided a subobject is redefined as a
+morphism $u\colon s\to a$ for which $Gu$ is injective in $\Set$.
+
+Another example is the tensor product of modules. Let $A$ and $B$ be modules
+over a commutative ring $K$. Let $\operatorname{Bilin}(A,B;C)$ be the set of
+bilinear functions $A\times B\to C$ for a third $K$-module $C$. This is the
+value at $C$ of a functor
+$\operatorname{Bilin}(A,B;-)\colon K\text{-}\mathbf{Mod}\to\Set$, and this
+functor is continuous. A tensor product is a universal element of this
+functor. It consists of an object $C$ and a bilinear map
+$\beta\colon A\times B\to C$ such that every bilinear map
+$\gamma\colon A\times B\to C'$ has the form $\gamma=g\circ\beta$ for a unique
+$K$-linear map $g\colon C\to C'$.
+
+To get a solution set for $A$ and $B$, consider only bilinear maps $\beta$
+that span $C$. Then $C$ consists of all finite sums $\sum\beta(a_i,b_i)$, so
+the solution set condition holds. The explicit construction of the tensor
+product is not needed, since its properties follow from universality. Since
+$K\text{-}\mathbf{Mod}$ is small-complete and $\operatorname{Bilin}$ is
+continuous, Theorem~\ref{thm:5.6.3} shows that $A\otimes B$ exists.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:5.7.1}
+Use the adjoint functor theorem to construct the coproduct in $\Grp$, the free
+product. Using the product $G\times H$, show that the injections
+$G\to G\amalg H$ and $H\to G\amalg H$ are monic. Show also that their images
+intersect in the identity subgroup.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.7.2}
+Make a similar construction for the coproduct of rings.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.7.3}
+Let $R$ be a ring, $A$ a right $R$-module and $B$ a left $R$-module. Use the
+adjoint functor theorem to construct $A\otimes_RB$. This abelian group has a
+biadditive map $(a,b)\mapsto a\otimes b$ with $ar\otimes b=a\otimes rb$ that
+is universal with these properties. Prove that the elements $a\otimes b$
+span $A\otimes_RB$. If $s\colon S\to R$ is a ring map, examine the relation
+of $A\otimes_SB$ to $A\otimes_RB$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.7.4}
+Construct coequalizers in $\mathbf{Alg}$ by the adjoint functor theorem.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:5.7.1}: the free product is the coproduct. The map to the
+        product is injective on each factor. Intersection of the images
+        consists only of the identity.
+  \item \ref{ex:5.7.3}: apply the theorem to the functor $C\mapsto
+        \operatorname{Bilin}(A,B;C)$. The spanning maps give the solution set.
+        Every element is a finite sum of tensors.
+\end{itemize}
+
+\section{The Special Adjoint Functor Theorem}
+\label{sec:5.8}
+
+We follow Mac Lane \cite[V.8]{MacLane1998}. We now give another existence
+theorem for adjoints. It avoids the solution set condition by assuming a small
+set of objects that cogenerates.
+
+\begin{theorem}[Special initial-object theorem]
+\label{thm:5.8.1}
+Let $\mathcal{D}$ be a small-complete, well-powered category with small
+hom-sets and a small cogenerating set $Q$. Suppose that every set of subobjects
+of each object $d\in\mathcal{D}$ has an intersection. Then $\mathcal{D}$ has
+an initial object.
+\end{theorem}
+
+\begin{proof}
+Form the product $q_0=\prod_{q\in Q}q$ over the small cogenerating set $Q$.
+Let $r\to q_0$ be the intersection of all subobjects of $q_0$. This
+intersection is a subobject of $q_0$, so $r\to q_0$ is monic.
+
+First we show that for any object $d$ there is at most one arrow (morphism) $r\to d$.
+Suppose $f\ne g\colon r\to d$ are two morphisms. Let $e\colon s\to r$ be their
+equalizer. Then $e$ is monic. It is not an isomorphism, because $fe=ge$ and
+$f\ne g$. The composite $(r\to q_0)\circ e$ is a monic into $q_0$. Since $r$
+is the intersection of all subobjects of $q_0$, the subobject $r\to q_0$
+factors through this smaller subobject. Thus $r\to q_0=(r\to q_0)\circ e\theta$
+for some $\theta\colon r\to s$. Since $r\to q_0$ is monic, cancellation gives
+$1_r=e\theta$. Then $e$ is an isomorphism, a contradiction.
+
+It remains to build a morphism $r\to d$ for each $d$. Let $H$ be the set of all
+morphisms $h\colon d\to q$ with $q\in Q$. Form the product
+$\prod_{h\in H}q$. Here $H$ is a set, so this product exists. Let
+$j\colon d\to\prod_{h\in H}q$ be the morphism with components $h$. That is,
+$p_h\circ j=h$ for every projection $p_h$. We show that $j$ is monic. Let
+$u,v\colon c\to d$ satisfy $ju=jv$. For every $h\colon d\to q$ in $H$ we
+have $hu=p_hju=p_hjv=hv$. Since $Q$ cogenerates, this forces $u=v$. Hence $j$
+is monic.
+
+Let $P=\prod_{h\in H}q$. Let $k\colon q_0\to P$ be the morphism whose component
+at $h\colon d\to q$ is the projection $p_q\colon q_0\to q$. Thus
+$p_h\circ k=p_q$. Form the pullback of $j\colon d\to P$ along
+$k\colon q_0\to P$, and let $c$ be the pullback object. Write $j'\colon c\to
+q_0$ and $k'\colon c\to d$ for the two projections, so $kj'=jk'$. Since $j$
+is monic, the pullback projection $j'$ is monic by Lemma~\ref{lem:5.7.1}.
+Thus $c$ with $j'$ is a subobject of $q_0$. Since $r$ is the intersection of
+all subobjects of $q_0$, the morphism $r\to q_0$ factors through $j'$:
+$r\to q_0=j'\psi$ for some $\psi\colon r\to c$. The composite
+$k'\psi\colon r\to d$ is the desired morphism. Therefore there is exactly one
+morphism from $r$ to each object $d$, so $r$ is initial in $\mathcal{D}$.
+\end{proof}
+
+\begin{remark}[Correction to the original]
+The hypothesis that $\mathcal{D}$ is well-powered is missing in the original
+text. The proof takes the intersection of all subobjects of $q_0$. This
+requires these subobjects to form a small set. Without the hypothesis the
+statement fails. Take $\mathcal{D}=\mathbf{Ord}^{\mathrm{op}}$. Every set of
+subobjects has an intersection, and the category is small-complete with small
+hom-sets. The set $\{0\}$ is a small cogenerating set. However,
+$\mathcal{D}$ has no initial object.
+\end{remark}
+\lean{CategoriesBook.Ch5.special_initial_object_theorem}
+\begin{leancode}
+import Mathlib.CategoryTheory.Generator.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+theorem special_initial_object_theorem {C : Type u} [Category.{v} C] [LocallySmall.{v} C]
+    [WellPowered.{v} C] [HasLimits C] {P : ObjectProperty C} [ObjectProperty.Small.{v} P]
+    (hP : P.IsCoseparating) : HasInitial C :=
+  CategoryTheory.hasInitial_of_isCoseparating hP
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+\begin{theorem}[Special adjoint functor theorem]
+\label{thm:5.8.2}
+Let $\mathcal{A}$ be a small-complete, well-powered category with small
+hom-sets and a small cogenerating set $Q$. Suppose that every set of subobjects
+of each $a\in\mathcal{A}$ has a pullback, and hence has an intersection. Let
+$\mathcal{X}$ have small hom-sets. Then a functor
+$G\colon\mathcal{A}\to\mathcal{X}$ has a left adjoint if and only if $G$
+preserves all small limits and all pullbacks of families of monics.
+\end{theorem}
+
+\begin{lemma}
+\label{lem:5.8.1}
+Let $\mathcal{A}$ be small-complete and let $G\colon\mathcal{A}\to\mathcal{X}$
+preserve all small limits. A morphism
+$h\colon\langle f\colon x\to Ga,a\rangle\to
+\langle f'\colon x\to Ga',a'\rangle$ in $(x\downarrow G)$ is monic if and
+only if $h\colon a\to a'$ is monic in $\mathcal{A}$.
+\end{lemma}
+
+\begin{proof}
+Suppose first that $h\colon a\to a'$ is monic in $\mathcal{A}$. Let
+$s,t\colon\langle g,b\rangle\to\langle f,a\rangle$ be two morphisms in
+$(x\downarrow G)$ with $hs=ht$. Their underlying morphisms $s,t\colon b\to a$
+satisfy $hs=ht$, so $s=t$. Hence $h$ is monic in $(x\downarrow G)$.
+
+Conversely, suppose that $h$ is monic in $(x\downarrow G)$. A morphism is monic
+exactly when its kernel pair is the diagonal pair $(1,1)$. Since
+$\mathcal{A}$ is small-complete, it has pullbacks and hence kernel pairs. The
+projection $Q\colon(x\downarrow G)\to\mathcal{A}$ creates all small limits.
+Indeed, $G$ preserves all small products and equalizers, so
+Lemma~\ref{lem:5.6.1} says that $Q$ creates small products and equalizers.
+Carrying out the construction of Theorem~\ref{thm:5.2.1} in $(x\downarrow G)$
+with these lifted limits shows that $Q$ creates all small limits. Thus $Q$
+creates the kernel pair of $h$. The kernel pair of $h$ in $(x\downarrow G)$
+is $(1_a,1_a)$, because $h$ is monic. Applying $Q$, the kernel pair of
+$h\colon a\to a'$ in $\mathcal{A}$ is $(1_a,1_a)$. A morphism with diagonal
+kernel pair is monic: if $hs=ht$, the pair $(s,t)$ factors through
+$(1_a,1_a)$, so $s=t$. Hence $h$ is monic in $\mathcal{A}$.
+\end{proof}
+
+\begin{proof}
+A right adjoint preserves all limits, and therefore all pullbacks of families
+of monics. For the converse, suppose that $G$ preserves all small limits and
+all pullbacks of families of monics. It suffices to build for each
+$x\in\mathcal{X}$ an initial object in the comma category $(x\downarrow G)$.
+We show that this category satisfies the hypotheses of
+Theorem~\ref{thm:5.8.1}.
+
+First, $(x\downarrow G)$ is small-complete. Since $G$ preserves all small
+products and equalizers, Lemma~\ref{lem:5.6.1} shows that the projection
+$Q\colon(x\downarrow G)\to\mathcal{A}$ creates small products and equalizers.
+The category $\mathcal{A}$ is small-complete, so these limits exist in
+$\mathcal{A}$. Hence they exist in $(x\downarrow G)$. By
+Theorem~\ref{thm:5.2.1}, the category $(x\downarrow G)$ has all small limits.
+Its hom-sets are small: a morphism from $\langle f,a\rangle$ to
+$\langle f',a'\rangle$ is a morphism $a\to a'$ in $\mathcal{A}$ satisfying
+$Gh\circ f=f'$, and $\mathcal{A}(a,a')$ is small. It is well-powered: by
+Lemma~\ref{lem:5.8.1}, a subobject of $\langle f,a\rangle$ is a monic
+$h\colon a'\to a$ in $\mathcal{A}$ together with a morphism $f'\colon x\to Ga'$
+satisfying $Gh\circ f'=f$. Since $\mathcal{A}$ is well-powered and
+$\mathcal{X}$ has small hom-sets, these form a small set.
+
+Next, let $Q'$ be the set of all objects $k\colon x\to Gq$ with $q\in Q$.
+This set is small because $\mathcal{X}$ has small hom-sets. We show that $Q'$
+cogenerates $(x\downarrow G)$. Let $s,t\colon\langle f,a\rangle\to
+\langle f',a'\rangle$ be distinct arrows in $(x\downarrow G)$. Their
+underlying morphisms $s,t\colon a\to a'$ are distinct. Since $Q$ cogenerates
+$\mathcal{A}$, there are $q_0\in Q$ and a morphism $h\colon a'\to q_0$ with
+$hs\ne ht$. Put $f_0=Gh\circ f'$. Then $\langle f_0,q_0\rangle$ is an object
+of $Q'$, and $h$ is a morphism $\langle f',a'\rangle\to\langle f_0,q_0\rangle$
+in $(x\downarrow G)$, because $Gh\circ f'=f_0$. This morphism separates $s$ and
+$t$. Thus $Q'$ cogenerates $(x\downarrow G)$.
+
+Finally, let $h_i\colon\langle f_i,a_i\rangle\to\langle f,a\rangle$ be a set
+of subobjects in $(x\downarrow G)$. By Lemma~\ref{lem:5.8.1}, the underlying
+morphisms $h_i\colon a_i\to a$ are monic in $\mathcal{A}$. By hypothesis they
+have a pullback in $\mathcal{A}$. Write it as $h\colon b\to a$ with
+projections $s_i\colon b\to a_i$, so $h_i s_i=h$ for every $i$. Since $G$
+preserves this pullback, $Gh\colon Gb\to Ga$ is a pullback of the morphisms
+$Gh_i\colon Ga_i\to Ga$, with projections $Gs_i$. For each $i$ we have
+$Gh_i\circ f_i=f$. Hence the morphisms $f_i\colon x\to Ga_i$ form a cone over
+the family $Gh_i$ with vertex $x$. By the pullback property there is a unique
+morphism $f_0\colon x\to Gb$ with
+\[
+  Gs_i\circ f_0=f_i
+\]
+for every $i$. Then $Gh\circ f_0=G(h_i s_i)\circ f_0=Gh_i\circ f_i=f$, so
+$h$ is a morphism $\langle f_0,b\rangle\to\langle f,a\rangle$ in
+$(x\downarrow G)$. The projection $Q$ sends this square to the pullback square
+in $\mathcal{A}$. Since $Q$ creates limits, the square is a pullback in
+$(x\downarrow G)$. This pullback is the required intersection of the $h_i$.
+
+Theorem~\ref{thm:5.8.1} now gives an initial object in $(x\downarrow G)$, that
+is, a universal arrow from $x$ to $G$. This holds for every
+$x\in\mathcal{X}$. The pointwise construction of adjoints gives a left
+adjoint to $G$.
+\end{proof}
+
+\begin{remark}[Correction to the original]
+The hypothesis that $\mathcal{A}$ is well-powered is missing in the original
+text. Without it the theorem fails. Take
+$\mathcal{A}=\mathbf{Ord}^{\mathrm{op}}$, $\mathcal{X}=\mathbf{Set}$, and
+$G$ the constant functor to the one-point set. Then $\mathcal{A}$ is
+small-complete, has small hom-sets, and $\{0\}$ is a small cogenerating set.
+Every set of subobjects has a pullback. However, $G$ has no left adjoint. A
+left adjoint would give an initial object of $\mathbf{Ord}^{\mathrm{op}}$,
+that is, a largest small ordinal. With well-powered added, the proof applies
+Theorem~\ref{thm:5.8.1} to $(x\downarrow G)$. This category is well-powered
+because $\mathcal{A}$ is well-powered and $\mathcal{X}$ has small hom-sets.
+\end{remark}
+\lean{CategoriesBook.Ch5.special_adjoint_functor_theorem}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+theorem special_adjoint_functor_theorem {A X : Type u} [Category.{v} A] [Category.{v} X]
+    [HasLimits A] [LocallySmall.{v} A] [LocallySmall.{v} X] [WellPowered.{v} A]
+    {P : ObjectProperty A} [ObjectProperty.Small.{v} P] (hP : P.IsCoseparating)
+    (G : Functor A X) : G.IsRightAdjoint ↔ PreservesLimits G := by
+  constructor
+  · intro h
+    infer_instance
+  · intro h
+    exact CategoryTheory.isRightAdjoint_of_preservesLimits_of_isCoseparating hP G
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+Many familiar large categories are well-powered. Examples are $\Top$, $\Grp$
+and $R\text{-}\mathbf{Mod}$. If $\mathcal{A}$ is well-powered and
+small-complete, then every set of subobjects of $a\in\mathcal{A}$ has an
+intersection. It is formed by the usual pullback. So the special adjoint
+functor theorem takes the following form.
+
+\begin{corollary}
+\label{cor:5.8.1}
+Let $\mathcal{A}$ be small-complete, well-powered, with small hom-sets and a
+small cogenerating set. Let $\mathcal{X}$ have small hom-sets. Then a functor
+$G\colon\mathcal{A}\to\mathcal{X}$ has a left adjoint if and only if it is
+continuous. In particular, every continuous functor
+$K\colon\mathcal{A}\to\Set$ is representable.
+\end{corollary}
+
+This form is often called the special adjoint functor theorem. Some authors
+omit the small hom-set hypothesis. Some authors use the phrase ``locally
+small category'' for a well-powered category. Other authors use it for a
+category with small hom-sets. We avoid this phrase.
+
+A typical example is the inclusion
+\[
+  G\colon\mathbf{CompHaus}\subset\Top
+\]
+of the full subcategory of compact Hausdorff spaces into $\Top$. The category
+$\mathbf{CompHaus}$ is small-complete, well-powered and has small hom-sets.
+The Urysohn
+lemma states that for two distinct points $x\ne y$ in a compact Hausdorff
+space $X$ there is a continuous function $f\colon X\to I$ with $fx=0$ and
+$fy=1$. Thus the unit interval $I$ is a cogenerator for $\mathbf{CompHaus}$.
+The special adjoint functor theorem gives a left adjoint to $G$. This left
+adjoint is the Stone-\v{C}ech compactification (or sometimes its restriction
+to completely regular spaces). This includes the case of a discrete space, as
+in Section~\ref{sec:5.6}.
+
+Another example is Watts's theorem. Any ring $R$ is a generator in
+$R\text{-}\mathbf{Mod}$. Hence $R$ is a cogenerator in
+$(R\text{-}\mathbf{Mod})^{\mathrm{op}}$. Let
+$T\colon(R\text{-}\mathbf{Mod})^{\mathrm{op}}\to\Ab$ be a contravariant
+additive functor that takes small colimits to limits. By the special adjoint
+functor theorem, $T$ has a left adjoint $F$. Since $T$ is additive, the
+adjunction
+\[
+  \Ab(G,TA)\cong\hom_R(A,FG)
+\]
+is an isomorphism of abelian groups. Put $G=\mathbf{Z}$. Then
+\[
+  TA\cong\Ab(\mathbf{Z},TA)\cong\hom_R(A,F\mathbf{Z}).
+\]
+Thus $T$ is representable by the $R$-module $F\mathbf{Z}$.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:5.8.1}
+Let $K\colon\mathcal{A}\to\Set$ be a functor. If $K$ has a left adjoint,
+prove that $K$ is representable. Conversely, suppose that $\mathcal{A}$ has
+all small copowers and $K\cong\mathcal{A}(a,-)$ for some $a\in\mathcal{A}$.
+Prove that $K$ has a left adjoint, assigning to each set $X$ the copower
+$X\cdot a$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.8.2}
+Let $A$ be a left $R$-module, $B$ a right $R$-module and $G$ an abelian group.
+\begin{enumerate}[label=(\alph*)]
+  \item Establish the adjunctions
+  \[
+    \hom_R\bigl(A,\hom_{\mathbf{Z}}(B,G)\bigr)
+    \cong\hom_{\mathbf{Z}}(B\otimes_RA,G)
+    \cong\hom_R\bigl(B,\hom_{\mathbf{Z}}(A,G)\bigr),
+  \]
+  where $\hom_{\mathbf{Z}}(B,G)$ has the suitable left or right $R$-module
+  structure. Here $\hom_R$ is the hom-set in $R\text{-}\mathbf{Mod}$ and
+  $\hom_{\mathbf{Z}}$ is the hom-set in $\Ab$.
+  \item The additive group $\mathbf{Q}/\mathbf{Z}$ is an injective cogenerator
+  of $\Ab$. Use part (a) to show that
+  $\hom_{\mathbf{Z}}(R,\mathbf{Q}/\mathbf{Z})$ is an injective cogenerator
+  of $R\text{-}\mathbf{Mod}$. Here ``injective'' is the notion of
+  Section~\ref{sec:5.4}.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.8.3}
+Use Exercise~\ref{ex:5.8.2} and the special adjoint functor theorem to prove
+that any continuous additive functor
+$T\colon R\text{-}\mathbf{Mod}\to\Ab$ is representable. This is Watts's
+theorem.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.8.4}
+Let $X$ be a completely regular topological space. Show that the universal
+morphism $X\to GFX$ for the left adjoint to the inclusion
+$\mathbf{CompHaus}\subset\Top$ is an injection. Use the Urysohn lemma: for
+$x\ne y$ in $X$ there is a continuous function $f\colon X\to I$ with
+$fx\ne fy$, where $I$ is the unit interval.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:5.8.1}: if $K$ has a left adjoint $F\colon\Set\to\mathcal{A}$,
+        then $KA\cong\Set(1,KA)\cong\mathcal{A}(F1,A)$ for every $A$, so $K$
+        is representable by $F1$. Conversely, if
+        $K\cong\mathcal{A}(a,-)$ and copowers exist, then
+        $\Set(X,\mathcal{A}(a,A))\cong\mathcal{A}(X\cdot a,A)$, so
+        $X\mapsto X\cdot a$ is left adjoint to $K$.
+  \item \ref{ex:5.8.2}: the first adjunction is the tensor-hom adjunction.
+        The second uses the $R$-module structure on the hom-groups. The
+        injectivity of $\mathbf{Q}/\mathbf{Z}$ gives the result by duality.
+  \item \ref{ex:5.8.4}: for $x\ne y$ in a completely regular space there is a
+        continuous function $f\colon X\to I$ with $fx\ne fy$. The universal
+        map separates $x$ and $y$, so it is injective.
+\end{itemize}
+
+\section{Adjoints in Topology}
+\label{sec:5.9}
+
+We follow Mac Lane \cite[V.9]{MacLane1998}. The category $\Top$ has all small
+topological spaces as objects and continuous maps as arrows (morphisms). Its standard
+forgetful functor
+\[
+  G\colon\Top\to\Set
+\]
+sends a space $X$ to its set of points. It is faithful. It has a left adjoint
+$D$ that gives each set $S$ the discrete topology. It also has a right
+adjoint $D'$ that gives each set $S$ the indiscrete topology. Thus $G$
+preserves all limits and all colimits that exist in $\Top$. For example, the
+underlying set of a product of spaces is the product of their underlying sets.
+Dually, the coproduct of spaces is formed by putting a topology on the
+disjoint union of the underlying sets.
+
+\lean{CategoriesBook.Ch5.top_forget_has_left_adjoint}
+\begin{leancode}
+import Mathlib.Topology.Category.TopCat.Adjunctions
+universe u v w
+open CategoryTheory
+
+namespace CategoriesBook.Ch5
+
+theorem top_forget_has_left_adjoint :
+    (forget TopCat.{u}).IsRightAdjoint :=
+  inferInstance
+
+end CategoriesBook.Ch5
+\end{leancode}
+\lean{CategoriesBook.Ch5.top_forget_has_right_adjoint}
+\begin{leancode}
+import Mathlib.Topology.Category.TopCat.Adjunctions
+universe u v w
+open CategoryTheory
+
+namespace CategoriesBook.Ch5
+
+theorem top_forget_has_right_adjoint :
+    (forget TopCat.{u}).IsLeftAdjoint :=
+  inferInstance
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+Now fix a space $X$. The functor $G$ induces a functor on comma categories
+\[
+  G\downarrow X\colon(\Top\downarrow X)\to(\Set\downarrow GX).
+\]
+An object $f\colon Y\to X$ of $(\Top\downarrow X)$ maps to
+$Gf\colon GY\to GX$. This functor has a right adjoint $L$. An object
+$t\colon S\to GX$ of $(\Set\downarrow GX)$ is a set $S$ with a function to
+$GX$. Put on $S$ the topology whose open sets are all $t^{-1}U$ for $U$ open
+in $X$. Let $LS$ be the resulting space. Then $t$ gives a continuous map
+$Lt\colon LS\to X$. If $S$ is a subset of $GX$, then $LS$ is $S$ with the
+subspace topology.
+
+This topology has the following universal property. Let $f\colon Y\to X$ be a
+continuous map and suppose $Gf=t\circ s$ in $\Set$. Then
+$s\colon Y\to LS$ is continuous. This property is the adjunction
+\[
+  \hom(Gf,t)\cong\hom(f,Lt).
+\]
+Observe that $(G\downarrow X)\circ L$ is the identity. Thus $L$ is a
+right-adjoint-right-inverse to $G\downarrow X$. The universal property of the
+subspace topology uses all spaces $Y$ and all continuous maps $f\colon Y\to X$
+whose image lies in $S$.
+
+\begin{proposition}
+\label{prop:5.9.1}
+Let $G\colon\mathcal{C}\to\mathcal{D}$ be a faithful functor. Suppose that
+$\mathcal{D}$ has equalizers. Suppose also that for each $x\in\mathcal{C}$,
+the functor $(G\downarrow x)\colon(\mathcal{C}\downarrow x)\to
+(\mathcal{D}\downarrow Gx)$ has a right-adjoint-right-inverse $L$. Then
+$\mathcal{C}$ has equalizers.
+\end{proposition}
+
+\begin{proof}
+Let $f,f'\colon x\to y$ be a parallel pair in $\mathcal{C}$. Apply $G$ and
+take the equalizer $t\colon s\to Gx$ of $Gf,Gf'\colon Gx\to Gy$ in
+$\mathcal{D}$. The object $t$ lies in $(\mathcal{D}\downarrow Gx)$. Apply the
+functor $L$ to get an object $Lt\colon Ls\to x$ of $(\mathcal{C}\downarrow
+x)$.
+
+Let $g\colon z\to x$ be a morphism in $\mathcal{C}$ with $fg=f'g$. Then $Gg\colon
+Gz\to Gx$ satisfies $Gf\circ Gg=Gf'\circ Gg$. Since $t$ is an equalizer,
+there is a unique morphism $u\colon Gz\to s$ in $\mathcal{D}$ with $tu=Gg$.
+This says exactly that $u$ is a morphism from $(G\downarrow x)(g)=Gg$ to $t$ in
+$(\mathcal{D}\downarrow Gx)$. The adjunction $(G\downarrow x)\dashv L$ gives
+a bijection between such morphisms $u$ and morphisms $h\colon z\to Ls$ in
+$\mathcal{C}$ with $Lt\circ h=g$. Therefore there is a unique such $h$ for
+each $g$ that equalizes $f$ and $f'$. Hence $Lt\colon Ls\to x$ is an
+equalizer of $f$ and $f'$ in $\mathcal{C}$.
+\end{proof}
+
+This proof is an element-free version of the usual construction. Given two
+continuous maps $f,f'\colon X\to Y$, one takes the set $S$ of points $x$ with
+$fx=f'x$ and gives it the subspace topology. The adjunction explains the
+choice of topology.
+
+Products in $\Top$ are made in the same way. Let $X_i$ be a family of spaces.
+Take the product $\prod_i GX_i$ of the underlying sets. Put on it the smallest
+topology for which all projections $\prod_i GX_i\to GX_i$ are continuous. This
+topology is the product topology. The same construction applies to a set $S$
+and functions $t_i\colon S\to GX_i$. There is a smallest topology on $S$ that
+makes all $t_i$ continuous.
+
+Now $\Top$ is complete. It has equalizers by Proposition~\ref{prop:5.9.1} and
+small products by the construction above. Theorem~\ref{thm:5.2.1} gives all
+small limits.
+\lean{CategoriesBook.Ch5.top_complete}
+\begin{leancode}
+import Mathlib.Topology.Category.TopCat.Limits.Basic
+universe u v w
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoriesBook.Ch5
+
+theorem top_complete : HasLimits TopCat.{u} :=
+  inferInstance
+
+end CategoriesBook.Ch5
+\end{leancode}
+
+Colimits are treated dually. For a space $X$, the functor
+\[
+  X\downarrow G\colon(X\downarrow\Top)\to(GX\downarrow\Set)
+\]
+has a left adjoint $M$. An object of $(GX\downarrow\Set)$ is a function
+$t\colon GX\to S$ to a set $S$. Put on $S$ the topology whose open sets are
+the subsets $V\subset S$ with $t^{-1}V$ open in $X$. This is the quotient
+topology when $t$ is surjective. Let $MS$ denote the resulting space. Then
+$t$ gives a continuous map $Mt\colon X\to MS$. If $f\colon X\to Y$ is
+continuous and $Gf=k\circ t$ for a function $k$, then $k\colon MS\to Y$ is
+continuous. Thus
+\[
+  (X\downarrow\Top)(Mt,f)\cong(GX\downarrow\Set)(t,Gf)
+\]
+with identity unit. So $M$ is left-adjoint-right-inverse to $X\downarrow G$.
+The dual of Proposition~\ref{prop:5.9.1} then gives coequalizers in $\Top$.
+Similar constructions give coproducts and all small colimits in $\Top$.
+
+Colimits in $\Top$ often describe gluing. Let $\{U_i\mid i\in J\}$ be an open
+cover of a space $X$. Each continuous map $f\colon X\to Y$ determines
+restrictions $f|U_i\colon U_i\to Y$. Conversely, a family of continuous maps
+$f_i\colon U_i\to Y$ gives a continuous map $f\colon X\to Y$ when
+\[
+  f_i|(U_i\cap U_j)=f_j|(U_i\cap U_j)
+\]
+for all $i,j$. This statement says that
+\[
+  \Top(X,Y)\to\prod_i\Top(U_i,Y)\rightrightarrows
+  \prod_{i,j}\Top(U_i\cap U_j,Y)
+\]
+is an equalizer. Equivalently, $X$ is the colimit in $\Top$ of the diagram of
+the $U_i$ and their intersections, with inclusions as structure maps. Here the
+index category has objects the pairs $\langle i,j\rangle$ and the single
+indices $\langle i\rangle$. Its non-identity morphisms are
+$\langle i,j\rangle\to\langle i\rangle$ and
+$\langle i,j\rangle\to\langle j\rangle$, and the functor sends them to the
+inclusions $U_i\cap U_j\to U_i$ and $U_i\cap U_j\to U_j$.
+
+Another coequalizer is the space $X/A$ obtained by collapsing a subset
+$A\subset X$ to a point. It is the coequalizer of all maps from a one-point
+space $*$ to the points $a\in A$. In the category $\Top^{(2)}$ of pairs
+$\langle X,A\rangle$, the functor $\langle X,A\rangle\mapsto X/A$ is left
+adjoint to the functor $Y\mapsto\langle Y,*\rangle$ on pointed spaces.
+
+\begin{proposition}
+\label{prop:5.9.2}
+The full subcategory $\mathbf{Haus}$ of Hausdorff spaces in $\Top$ is
+complete and cocomplete. The inclusion $\mathbf{Haus}\to\Top$ has a left
+adjoint $H$. The forgetful functor $\mathbf{Haus}\to\Set$ also has a left
+adjoint.
+\end{proposition}
+
+\begin{proof}
+Products of Hausdorff spaces and subspaces of Hausdorff spaces are Hausdorff.
+Hence $\mathbf{Haus}$ is complete, and the inclusion preserves small limits.
+We check the solution set condition for each topological space $X$. Any
+continuous map from $X$ to a Hausdorff space $Y$ factors through its image. The
+image is a subspace of $Y$, hence Hausdorff. It is a quotient set of $X$ with
+some topology. Thus there is at most a small set of non-isomorphic surjections
+$X\to Y$ with $Y$ Hausdorff. The adjoint functor theorem gives a left adjoint
+$H$. It sends $X$ to a Hausdorff space $HX$ with a universal continuous map
+$\eta\colon X\to HX$.
+
+We claim that $\eta$ is surjective. Let $I=\eta(X)$ with the subspace
+topology. The space $I$ is Hausdorff because it is a subspace of $HX$. The map
+$\eta$ factors as $\eta=i\circ\eta'$, where $i\colon I\to HX$ is the
+inclusion and $\eta'\colon X\to I$ is continuous. By universality of $\eta$,
+there is a continuous map $s\colon HX\to I$ with $s\circ\eta=\eta'$. Then
+$i\circ s\circ\eta=i\circ\eta'=\eta=1_{HX}\circ\eta$. By uniqueness in the
+universal property, $i\circ s=1_{HX}$. Thus $i$ is surjective, so $I=HX$ and
+$\eta$ is surjective. Hence $HX$ is the largest Hausdorff quotient of $X$. If
+$X$ is Hausdorff, we may take $HX=X$ and $\eta=1$. Thus $H$ is a
+left-adjoint-left-inverse to the inclusion.
+
+Since $H$ is a left adjoint, it preserves colimits. To see that
+$\mathbf{Haus}$ has all small colimits, take a small diagram $F$ in
+$\mathbf{Haus}$ and a colimit $c$ of its composite with the inclusion in
+$\Top$. Then $Hc$ is a colimit of $H\circ$ (inclusion) $\circ F=F$ in
+$\mathbf{Haus}$. The coproduct in $\mathbf{Haus}$ is the coproduct in $\Top$,
+because a coproduct of Hausdorff spaces is Hausdorff. A coequalizer in
+$\mathbf{Haus}$ is the largest Hausdorff quotient of the coequalizer in
+$\Top$.
+\end{proof}
+
+The full subcategory of compactly generated Hausdorff spaces has convenient
+properties. In particular, it is cartesian closed. We meet this topic again in
+Chapter~VII.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:5.9.1}
+Let $\mathbf{LConn}$ be the full subcategory of locally connected spaces in
+$\Top$. Prove that the functor $D\colon\Set\to\mathbf{LConn}$ has a left
+adjoint $C$. It sends a space $X$ to the set of its connected components. Show
+that $C$ has no left adjoint, by its failure to preserve equalizers.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.9.2}
+Show that the right adjoint $D'\colon\Set\to\Top$ to the forgetful functor
+has no right adjoint. Use its failure to preserve coproducts.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.9.3}
+For diagonal functors $\Delta\colon\mathcal{C}\to\mathcal{C}^J$ and
+$\Delta'\colon\mathcal{D}\to\mathcal{D}^J$, and for $T\in\mathcal{C}^J$,
+each $G\colon\mathcal{C}\to\mathcal{D}$ defines
+$G_*\colon(\Delta\downarrow T)\to(\Delta'\downarrow GT)$ by
+$\langle\tau\colon\Delta c\to T\rangle\mapsto
+\langle G\tau\colon\Delta'Gc\to GT\rangle$.
+\begin{enumerate}[label=(\alph*)]
+  \item If $G_*$ has a right adjoint and $GT$ has a limit in $\mathcal{D}$,
+        prove that $T$ has a limit in $\mathcal{C}$.
+  \item For the forgetful functor $G\colon\Top\to\Set$ and discrete $J$,
+        construct a right adjoint for $G_*$. It gives on a set $S$ the weakest
+        topology making a family of functions $f_j\colon S\to GX_j$
+        continuous.
+  \item Conclude that $\Top$ has all usual products.
+\end{enumerate}
+\end{exercise}
+
+\begin{remark}[Correction to the original]
+In both parts the original text says left adjoint; it must say right adjoint.
+For part (b), a right adjoint $R\colon(\Delta'\downarrow GT)\to
+(\Delta\downarrow T)$ sends an object $t\colon\Delta'S\to GT$ with components
+$f_j\colon S\to GX_j$ to the set $S$ with the weakest topology making all
+$f_j$ continuous. The output also includes the resulting cone to $T$. The
+adjunction reads $\hom(G_*c,t)\cong\hom(c,Rt)$. The left
+adjoint in part (b) is instead the discrete topology. With a left adjoint, the
+image of a limiting cone is initial rather than terminal in
+$(\Delta\downarrow T)$.
+\end{remark}
+
+\begin{exercise}
+\label{ex:5.9.4}
+Let $\Top_n$ be the full subcategory of all $T_n$-spaces in $\Top$, where
+$T_4$ means normal, $T_3$ regular and $T_2$ Hausdorff. Construct left
+adjoints for the inclusion functors
+$\Top_{n+1}\to\Top_n$ for $n=0,1,2,3$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:5.9.5}
+Show that the inclusion $\mathbf{Haus}\to\Top$ has no right adjoint. Show that
+a coequalizer in $\Top$ of Hausdorff spaces need not be Hausdorff. Conclude
+that the forgetful functor $\mathbf{Haus}\to\Set$ has no right adjoint.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:5.9.1}: the components of a space give the left adjoint $C$.
+        If $C$ had a left adjoint, then $C$ would be a right adjoint and
+        preserve limits. But $C$ fails to preserve equalizers. Let
+        $f\colon[0,1]\to S^1$ be $f(x)=e^{2\pi ix}$ and let
+        $g\colon[0,1]\to S^1$ be the constant map with value $1$. The
+        equalizer of $f$ and $g$ is the two-point space $\{0,1\}$, which has
+        two components. The maps $C(f)$ and $C(g)$ go between one-point sets,
+        so their equalizer has one point.
+  \item \ref{ex:5.9.2}: the indiscrete topology functor does not preserve
+        coproducts. A right adjoint would have to preserve all colimits.
+  \item \ref{ex:5.9.3}(b): the right adjoint $R$ puts on $S$ the weakest
+        topology making all $f_j$ continuous. Its open sets are the unions of
+        finite intersections of sets $f_j^{-1}U_j$ with $U_j$ open in $X_j$.
+  \item \ref{ex:5.9.5}: let $H$ be a dense subgroup of $\mathbf{Q}$, for
+        example the dyadic rationals, and give $H$ the discrete topology.
+        The space $H\times\mathbf{Q}$ is Hausdorff, and the maps
+        $H\times\mathbf{Q}\to\mathbf{Q}$ sending $(h,q)$ to $q$ and to $q+h$
+        are continuous. Their coequalizer in $\Top$ is $\mathbf{Q}/H$ with
+        the quotient topology. Every nonempty open subset of $\mathbf{Q}$
+        meets every coset of $H$, so this quotient topology is indiscrete. In
+        particular, it is not Hausdorff. If the inclusion
+        $\mathbf{Haus}\to\Top$ had a right adjoint, it would be a left
+        adjoint and would preserve this coequalizer, which is impossible. For
+        the forgetful functor $\mathbf{Haus}\to\Set$, note that a coequalizer
+        in $\mathbf{Haus}$ is the largest Hausdorff quotient, whose
+        underlying set differs from the quotient set in $\Set$ in this
+        example. Thus the forgetful functor does not preserve coequalizers
+        and has no right adjoint.
+\end{itemize}
+
+\subsection*{Notes}
+Partial discoveries and special cases of the adjoint functor theorem are
+numerous, as Mac Lane records \cite[V.Notes]{MacLane1998}. Bourbaki's 1957
+condition for the existence of universal arrows was one version. It gave a
+solution set condition, but it was cumbersome because Bourbaki's notion of a
+structure did not use categorical ideas. Freyd formulated and popularized the
+present adjoint functor theorem and the special adjoint functor theorem in
+1964. The special initial-object theorem in this chapter is due to
+G.~M.~Kelly (private communication).
+

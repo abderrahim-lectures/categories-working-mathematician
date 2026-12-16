@@ -1,0 +1,73 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/bookstyle}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \directlua{luaotfload.add_fallback("leanfallback",
+    {"DejaVu Sans Mono:mode=node;", "STIX Two Math:mode=node;", "DejaVu Math TeX Gyre:mode=node;"})}
+  \setmonofont{DejaVu Sans Mono}[RawFeature={fallback=leanfallback}]
+\fi
+\usepackage[letterpaper,inner=1in,outer=1in,top=1in,bottom=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,amscd}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+% Lean 4 code listings (the listings package, with a Lean language and the
+% mono font fallback above for Unicode symbols such as ⟶ and 𝟙).
+\usepackage{listings}
+\lstdefinelanguage{Lean4}{
+  morekeywords={def,theorem,lemma,example,structure,class,instance,where,fun,let,in,by,have,show,exact,intro,apply,rw,simp,calc,induction,cases,constructor,refine,obtain,namespace,end,open,noncomputable,private,abbrev,axiom,partial,unsafe,deriving,extends,universe,variable,section,set_option,import,attribute,protected,mutual},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize,
+  numbers=left,
+  numberstyle=\tiny\color{black!45},
+  numbersep=7pt,
+  xleftmargin=2em,
+  framexleftmargin=2em,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  extendedchars=true,
+  showstringspaces=false,
+  tabsize=2,
+  frame=single,
+  rulecolor=\color{black!25},
+  backgroundcolor=\color{black!2},
+  keywordstyle=\color{blue!60!black},
+  commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{orange!60!black}
+}
+\lstnewenvironment{leancode}{\lstset{language=Lean4}}{}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{example}[definition]{Example}
+\newtheorem{exercise}{Exercise}[chapter]
+\theoremstyle{plain}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{corollary}[definition]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+\newtheorem{notation}[definition]{Notation}
+
+% The Lean companion: \lean{Name} names the declaration in the book's Lean package.
+\newcommand{\lean}[1]{\par\smallskip\noindent{\footnotesize\color{gray}Lean: \texttt{\detokenize{#1}}}}
+\newcommand{\Cat}{\mathbf{Cat}}
+\newcommand{\Set}{\mathbf{Set}}
+\newcommand{\Grp}{\mathbf{Grp}}
+\newcommand{\Ab}{\mathbf{Ab}}
+\newcommand{\Rng}{\mathbf{Rng}}
+\newcommand{\Top}{\mathbf{Top}}
+\newcommand{\op}{^{\mathrm{op}}}

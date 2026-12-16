@@ -1,0 +1,2940 @@
+\chapter{Universals and Limits}
+\label{chap:3}
+
+Universal constructions appear throughout mathematics. They include universal
+arrows to a functor, universal arrows from a functor, and universal elements of
+a set-valued functor. Each universal construction gives a representation of a
+set-valued functor by a hom-functor. The Yoneda Lemma studies these
+representations. Limits form an important class of examples: inverse limits
+(also called projective limits) and their duals, direct limits (also called
+inductive limits or colimits). This chapter defines universals and limits. It
+studies basic limits such as products, pullbacks, and equalizers. Mac Lane
+treats deeper properties in Chapter IX and the relation to adjoints in
+Chapter V \cite[III]{MacLane1998}.
+
+\section{Universal Arrows}
+\label{sec:3.1}
+
+In this chapter, the words morphism and arrow mean the same thing. We use the
+modern word morphism and keep Mac Lane's term universal arrow. We follow
+Mac Lane \cite[III.1]{MacLane1998}. Many constructions in algebra and
+topology share the same form. Here is the general concept.
+
+\begin{definition}[Universal arrow from an object to a functor]
+\label{def:3.1.1}
+Let $S \colon \mathcal{D} \to \mathcal{C}$ be a functor and let $c$ be an
+object of $\mathcal{C}$. A \emph{universal arrow from $c$ to $S$} is a pair
+$\langle r, u \rangle$. Here $r$ is an object of $\mathcal{D}$ and
+$u \colon c \to S r$ is a morphism of $\mathcal{C}$. For every object $d$ of
+$\mathcal{D}$ and every morphism $f \colon c \to S d$ of $\mathcal{C}$, there
+is a unique morphism $f' \colon r \to d$ of $\mathcal{D}$ with
+$S f' \circ u = f$.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsUniversalArrowFrom}
+\lean{CategoriesBook.Ch3.UniversalArrowFrom}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Basic
+open CategoryTheory
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+
+/-- A universal arrow from `c` to a functor `S`. -/
+def IsUniversalArrowFrom (S : D ⥤ C) (c : C) (r : D) (u : c ⟶ S.obj r) : Prop :=
+  ∀ {d : D} (f : c ⟶ S.obj d), ∃! f' : r ⟶ d, u ≫ S.map f' = f
+
+/-- A universal arrow from `c` to `S`, with its unique factorization data. -/
+structure UniversalArrowFrom (S : D ⥤ C) (c : C) where
+  r : D
+  u : c ⟶ S.obj r
+  factor : ∀ {d : D}, (c ⟶ S.obj d) → (r ⟶ d)
+  factor_comp : ∀ {d : D} (f : c ⟶ S.obj d), u ≫ S.map (factor f) = f
+  factor_unique : ∀ {d : D} (f : c ⟶ S.obj d) (f' : r ⟶ d),
+    u ≫ S.map f' = f → f' = factor f
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The equation $S f' \circ u = f$ says that every morphism $f$ to $S$
+factors through the universal arrow $u$. Equivalently, the pair
+$\langle r, u \rangle$ is an initial object in the comma category
+$(c \downarrow S)$ of Section~II.6 \cite[II.6]{MacLane1998}. As for any
+initial object, the pair $\langle r, u \rangle$ is unique up to a unique
+isomorphism.
+
+\begin{proposition}[Uniqueness of universal arrows]
+\label{prop:3.1-unique}
+Let $S \colon \mathcal{D} \to \mathcal{C}$ be a functor and let $c$ be an
+object of $\mathcal{C}$. Let $\langle r, u \rangle$ and
+$\langle r', u' \rangle$ be universal arrows from $c$ to $S$. Then there is
+a unique morphism $e \colon r \to r'$ of $\mathcal{D}$ with
+$S e \circ u = u'$. This morphism $e$ is an isomorphism.
+\end{proposition}
+
+\begin{proof}
+Apply the universal property of $\langle r, u \rangle$ to
+$u' \colon c \to S r'$. This gives a unique morphism $e \colon r \to r'$
+with $S e \circ u = u'$. Now apply the universal property of
+$\langle r', u' \rangle$ to $u$. This gives a unique morphism
+$e' \colon r' \to r$ with $S e' \circ u' = u$.
+
+We show that $e' \circ e = 1_r$. Since $S$ is a functor, it preserves
+composition. Hence
+\[
+  S(e' \circ e) \circ u = S e' \circ (S e \circ u)
+  = S e' \circ u' = u.
+\]
+The identity $1_r$ also satisfies $S(1_r) \circ u = u$, because $S$
+preserves identities. The uniqueness in the universal property of
+$\langle r, u \rangle$ now gives $e' \circ e = 1_r$.
+
+The same calculation shows that $e \circ e' = 1_{r'}$. Indeed,
+\[
+  S(e \circ e') \circ u' = S e \circ (S e' \circ u')
+  = S e \circ u = u'.
+\]
+By uniqueness for $\langle r', u' \rangle$, we get $e \circ e' = 1_{r'}$.
+Thus $e$ is an isomorphism.
+\end{proof}
+\lean{CategoriesBook.Ch3.universalArrowFrom_unique}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Basic
+import Mathlib.CategoryTheory.Iso
+open CategoryTheory
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+
+/-- A universal arrow from `c` to `S`, with its unique factorization data. -/
+structure UniversalArrowFrom (S : D ⥤ C) (c : C) where
+  r : D
+  u : c ⟶ S.obj r
+  factor : ∀ {d : D}, (c ⟶ S.obj d) → (r ⟶ d)
+  factor_comp : ∀ {d : D} (f : c ⟶ S.obj d), u ≫ S.map (factor f) = f
+  factor_unique : ∀ {d : D} (f : c ⟶ S.obj d) (f' : r ⟶ d),
+    u ≫ S.map f' = f → f' = factor f
+
+theorem universalArrowFrom_unique {S : D ⥤ C} {c : C}
+    (ua₁ ua₂ : UniversalArrowFrom S c) :
+    ∃! e : ua₁.r ≅ ua₂.r, ua₁.u ≫ S.map e.hom = ua₂.u := by
+  have hself₁ : ua₁.factor ua₁.u = 𝟙 ua₁.r := by
+    have h : ua₁.u ≫ S.map (𝟙 ua₁.r) = ua₁.u := by
+      rw [CategoryTheory.Functor.map_id, Category.comp_id]
+    exact (ua₁.factor_unique ua₁.u (𝟙 ua₁.r) h).symm
+  have hself₂ : ua₂.factor ua₂.u = 𝟙 ua₂.r := by
+    have h : ua₂.u ≫ S.map (𝟙 ua₂.r) = ua₂.u := by
+      rw [CategoryTheory.Functor.map_id, Category.comp_id]
+    exact (ua₂.factor_unique ua₂.u (𝟙 ua₂.r) h).symm
+  have hcomp₁ : ua₁.factor ua₂.u ≫ ua₂.factor ua₁.u = 𝟙 ua₁.r := by
+    have h : ua₁.u ≫ S.map (ua₁.factor ua₂.u ≫ ua₂.factor ua₁.u) = ua₁.u := by
+      rw [CategoryTheory.Functor.map_comp, ← Category.assoc,
+        ua₁.factor_comp ua₂.u, ua₂.factor_comp ua₁.u]
+    calc ua₁.factor ua₂.u ≫ ua₂.factor ua₁.u
+        = ua₁.factor ua₁.u := ua₁.factor_unique ua₁.u _ h
+      _ = 𝟙 ua₁.r := hself₁
+  have hcomp₂ : ua₂.factor ua₁.u ≫ ua₁.factor ua₂.u = 𝟙 ua₂.r := by
+    have h : ua₂.u ≫ S.map (ua₂.factor ua₁.u ≫ ua₁.factor ua₂.u) = ua₂.u := by
+      rw [CategoryTheory.Functor.map_comp, ← Category.assoc,
+        ua₂.factor_comp ua₁.u, ua₁.factor_comp ua₂.u]
+    calc ua₂.factor ua₁.u ≫ ua₁.factor ua₂.u
+        = ua₂.factor ua₂.u := ua₂.factor_unique ua₂.u _ h
+      _ = 𝟙 ua₂.r := hself₂
+  refine ⟨⟨ua₁.factor ua₂.u, ua₂.factor ua₁.u, hcomp₁, hcomp₂⟩,
+    ua₁.factor_comp ua₂.u, ?_⟩
+  intro e he
+  apply Iso.ext
+  exact ua₁.factor_unique ua₂.u e.hom he
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The notion of a universal arrow has many examples. Here are a few.
+
+\begin{example}[Bases of vector spaces]
+\label{ex:3.1-free-vector}
+Let $K$ be a field and let $X$ be a set. Let $V_X$ be the vector space of
+formal finite $K$-linear combinations of elements of $X$. Let
+$U \colon \mathbf{Vct}_K \to \Set$ send a vector space to its underlying
+set. Let $j \colon X \to U(V_X)$ send each $x \in X$ to the basis vector
+$x$. Take any vector space $W$ and any function $f \colon X \to U(W)$.
+There is exactly one linear map $f' \colon V_X \to W$ with
+$U(f') \circ j = f$. The map $f'$ sends each basis vector $x$ to $f(x)$ and
+extends by linearity. Hence $\langle V_X, j \rangle$ is a universal arrow
+from $X$ to $U$.
+\end{example}
+
+Mac Lane gives more examples.
+
+\begin{example}[Free categories and free algebraic systems]
+\label{ex:3.1-free-categories}
+Let $G$ be a graph and let $U \colon \Cat \to \mathbf{Grph}$ be the forgetful
+functor. Theorem~II.7.1 constructs a free category $F G$ on $G$ and a graph
+morphism $P \colon G \to U(F G)$. This morphism $P$ is universal from $G$ to
+$U$. The same pattern gives free monoids, free groups, free $R$-modules, and
+polynomial algebras on sets of generators.
+\end{example}
+
+\begin{example}[Fields of quotients]
+\label{ex:3.1-fields-quotients}
+Let $D$ be an integral domain. Its field of quotients $Q(D)$ comes with a
+monomorphism $j \colon D \to Q(D)$. Take any field $K$ and any
+monomorphism $f \colon D \to K$ of domains. There is a unique field
+monomorphism $f' \colon Q(D) \to K$ with $f' \circ j = f$. Hence
+$\langle Q(D), j \rangle$ is universal for the forgetful functor
+$\mathbf{Fld} \to \mathbf{Dom}_m$. Here $\mathbf{Dom}_m$ has integral domains
+as objects and monomorphisms as morphisms. A field homomorphism is always a
+monomorphism, so the restriction is automatic. Mac Lane notes that no
+universal arrow exists from every domain to a field for the larger category
+$\mathbf{Dom}$ of all domain homomorphisms. For example, the maps
+$\mathbf{Z} \to \mathbf{Z}_p$ for all primes $p$ block such a universal arrow
+from $\mathbf{Z}$.
+\end{example}
+
+\begin{example}[Complete metric spaces]
+\label{ex:3.1-completions}
+Let $\mathbf{Met}$ be the category of metric spaces and metric-preserving
+maps. Metric-preserving maps are injective. The complete metric spaces form
+a full subcategory. The completion $\bar X$ of a metric space $X$ gives a
+morphism $X \to \bar X$ that is universal for the forgetful functor from
+complete metric spaces to metric spaces.
+\end{example}
+
+Next we express universality with elements.
+
+\begin{definition}[Universal element]
+\label{def:3.1.3}
+Let $\mathcal{D}$ be a category and let $H \colon \mathcal{D} \to \Set$ be a
+functor. A \emph{universal element} of $H$ is a pair $\langle r, e \rangle$.
+Here $r$ is an object of $\mathcal{D}$ and $e \in H r$. For every object $d$
+of $\mathcal{D}$ and every element $x \in H d$, there is a unique morphism
+$f \colon r \to d$ of $\mathcal{D}$ with $(H f) e = x$.
+\end{definition}
+\lean{CategoriesBook.Ch3.UniversalElement}
+\begin{leancode}
+import Mathlib.CategoryTheory.Types.Basic
+open CategoryTheory
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {D : Type u} [Category.{v} D]
+
+/-- A universal element for a functor `H : D ⥤ Type v`. -/
+structure UniversalElement (H : D ⥤ Type v) where
+  r : D
+  e : H.obj r
+  factor : ∀ {d : D}, H.obj d → (r ⟶ d)
+  factor_eq : ∀ {d : D} (x : H.obj d), H.map (factor x) e = x
+  factor_unique : ∀ {d : D} (x : H.obj d) (f : r ⟶ d),
+    H.map f e = x → f = factor x
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{example}[Quotient sets]
+\label{ex:3.1-quotient-set}
+Let $E$ be an equivalence relation on a set $S$. Let $S/E$ be the set of
+equivalence classes and let $p \colon S \to S/E$ send each $s$ to its class.
+Let $H \colon \Set \to \Set$ send a set $X$ to the set $H X$ of functions
+$f \colon S \to X$ with $f s = f s'$ whenever $s E s'$. Take $f \in H X$.
+Then there is a unique function $f' \colon S/E \to X$ with
+$f = f' \circ p$. Hence $\langle S/E, p \rangle$ is a universal element for
+$H$.
+\end{example}
+
+\begin{example}[Quotient groups]
+\label{ex:3.1-quotient-group}
+Let $N$ be a normal subgroup of a group $G$. Let $p \colon G \to G/N$ send
+each $g$ to its coset $gN$. Let $H \colon \Grp \to \Set$ send a group $G'$
+to the set of homomorphisms $G \to G'$ that kill $N$. Every such
+homomorphism factors as $f = f' \circ p$ for a unique homomorphism
+$f' \colon G/N \to G'$. Hence $\langle G/N, p \rangle$ is a universal
+element for $H$.
+\end{example}
+
+\begin{example}[Tensor products]
+\label{ex:3.1-tensor}
+Let $V$ and $V'$ be vector spaces over a field $K$. Let
+$H \colon \mathbf{Vct}_K \to \Set$ send a vector space $W$ to the set
+$\operatorname{Bilin}(V, V'; W)$ of bilinear maps $V \times V' \to W$. The
+tensor product $V \otimes V'$ and the bilinear map
+$\otimes \colon V \times V' \to V \otimes V'$ form a universal element for
+$H$. The same statement holds for modules over a commutative ring.
+\end{example}
+
+Universal elements are a special case of universal arrows. Let $*$ be a
+one-point set. An element $e \in H r$ is a morphism $* \to H r$ in $\Set$.
+Thus a universal element $\langle r, e \rangle$ for $H$ is exactly a
+universal arrow from $*$ to $H$. Conversely, suppose that $\mathcal{C}$ has
+small hom-sets. Let $S \colon \mathcal{D} \to \mathcal{C}$ be a functor and
+let $c$ be an object of $\mathcal{C}$. Let $u \colon c \to S r$ be a
+morphism. It is a universal arrow from $c$ to $S$ exactly when
+$\langle r, u \in \mathcal{C}(c, S r) \rangle$ is a universal element of the
+functor $H \colon \mathcal{D} \to \Set$. Here $H d = \mathcal{C}(c, S d)$
+and $H h = \mathcal{C}(c, S h)$. We return to this observation in
+Section~\ref{sec:3.2}.
+
+The dual notion is useful too.
+
+\begin{definition}[Universal arrow from a functor to an object]
+\label{def:3.1.2}
+Let $S \colon \mathcal{D} \to \mathcal{C}$ be a functor and let $c$ be an
+object of $\mathcal{C}$. A \emph{universal arrow from $S$ to $c$} is a pair
+$\langle r, v \rangle$. Here $r$ is an object of $\mathcal{D}$ and
+$v \colon S r \to c$ is a morphism of $\mathcal{C}$. For every object $d$ of
+$\mathcal{D}$ and every morphism $f \colon S d \to c$, there is a unique
+morphism $f' \colon d \to r$ of $\mathcal{D}$ with $v \circ S f' = f$.
+\end{definition}
+\lean{CategoriesBook.Ch3.UniversalArrowTo}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Basic
+open CategoryTheory
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+
+structure UniversalArrowTo (S : D ⥤ C) (c : C) where
+  r : D
+  v : S.obj r ⟶ c
+  factor : ∀ {d : D}, (S.obj d ⟶ c) → (d ⟶ r)
+  factor_comp : ∀ {d : D} (f : S.obj d ⟶ c), S.map (factor f) ≫ v = f
+  factor_unique : ∀ {d : D} (f : S.obj d ⟶ c) (f' : d ⟶ r),
+    S.map f' ≫ v = f → f' = factor f
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{example}[Products as universal arrows]
+\label{ex:3.1-products}
+Let $\mathcal{C}$ have binary products, such as $\Set$, $\Grp$, or $\Cat$.
+For objects $a, b$ of $\mathcal{C}$, let $p \colon a \times b \to a$ and
+$q \colon a \times b \to b$ be the projections. Given morphisms
+$f \colon c \to a$ and $g \colon c \to b$, there is a unique morphism
+$h \colon c \to a \times b$ with $p \circ h = f$ and $q \circ h = g$. Let
+$\Delta \colon \mathcal{C} \to \mathcal{C} \times \mathcal{C}$ be the
+diagonal functor, $\Delta c = \langle c, c \rangle$. Then
+$\langle f, g \rangle$ is a morphism
+$\Delta c \to \langle a, b \rangle$ in
+$\mathcal{C} \times \mathcal{C}$. The pair $\langle p, q \rangle$ is a
+universal arrow from $\Delta$ to $\langle a, b \rangle$. The kernel of a
+homomorphism in $\mathbf{Ab}$, $\Grp$, $\mathbf{Rng}$, or $R\text{-}\mathbf{Mod}$
+is likewise universal for a suitable contravariant functor.
+\end{example}
+
+Mac Lane writes ``universal arrow to $S$'' and ``universal arrow from $S$''.
+He avoids the term ``couniversal''.
+
+\subsection*{Exercises}
+
+\begin{exercise}[Mac Lane, III.1, Exercise 1]
+\label{ex:3.1.1}
+Show that each construction is a universal arrow.
+(a) The integral group ring of a group (better, of a monoid).
+(b) The tensor algebra of a vector space.
+(c) The exterior algebra of a vector space.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.1, Exercise 2]
+\label{ex:3.1.2}
+Find a universal element for the contravariant power set functor
+$\mathcal{P} \colon \Set\op \to \Set$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.1, Exercise 3]
+\label{ex:3.1.3}
+Find universal arrows from any given object to the forgetful functors
+$\mathbf{Ab} \to \Grp$, $\mathbf{Rng} \to \mathbf{Ab}$ (forget the
+multiplication), $\Top \to \Set$, and $\Set_* \to \Set$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.1, Exercise 4]
+\label{ex:3.1.4}
+Use only universality (of projections) to prove these isomorphisms of group
+theory. (a) For normal subgroups $M, N$ of $G$ with
+$M \subset N$, $(G/M)/(N/M) \cong G/N$. (b) For a subgroup $S$ and a normal
+subgroup $N$ of $G$, with join $SN$, one has
+$SN/N \cong S/(S \cap N)$.
+\end{exercise}
+
+\begin{remark}[Correction to the original]
+The original text of Exercise~III.1.4(a) states the isomorphism
+$(G/M)/(N/M) \cong G/M$. The codomain should be $G/N$. For normal
+subgroups $M \subset N$ of $G$, the quotient $(G/M)/(N/M)$ is a
+quotient of $G/M$ by $N/M$. The map induced by $G \to G/N$ is an
+isomorphism by the universal property of quotients.
+\end{remark}
+
+\begin{exercise}[Mac Lane, III.1, Exercise 5]
+\label{ex:3.1.5}
+Show that the quotient $K$-module $A/S$ of a module $A$ by a submodule $S$
+has a description by universality. Derive the isomorphism theorems.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.1, Exercise 6]
+\label{ex:3.1.6}
+Describe quotients of a ring by a two-sided ideal by universality.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.1, Exercise 7]
+\label{ex:3.1.7}
+Show that the polynomial ring $K[x]$ in an indeterminate $x$ over a
+commutative ring $K$ is a universal construction.
+\end{exercise}
+
+\section{The Yoneda Lemma}
+\label{sec:3.2}
+
+We follow Mac Lane \cite[III.2]{MacLane1998}. First we restate universality in
+terms of hom-sets.
+
+\begin{proposition}[Mac Lane, III.2, Proposition 1]
+\label{prop:3.2.1}
+Let $S \colon \mathcal{D} \to \mathcal{C}$ be a functor and let $c$ be an
+object of $\mathcal{C}$. A pair
+$\langle r, u \colon c \to S r \rangle$ is universal from $c$ to $S$ if and
+only if the function that sends each $f' \colon r \to d$ to
+$S f' \circ u \colon c \to S d$ is a bijection of hom-sets
+\[
+  \mathcal{D}(r, d) \cong \mathcal{C}(c, S d). \tag{1}
+\]
+This bijection is natural in $d$. Conversely, fix $r$ and $c$. Any natural
+isomorphism (1) is determined in this way by a unique morphism
+$u \colon c \to S r$. For this morphism, the pair $\langle r, u \rangle$ is
+universal from $c$ to $S$.
+\end{proposition}
+
+\begin{proof}
+The pair $\langle r, u \rangle$ is universal from $c$ to $S$ exactly when,
+for every object $d$ of $\mathcal{D}$, the assignment
+$f' \mapsto S f' \circ u$ is a bijection
+$\mathcal{D}(r, d) \to \mathcal{C}(c, S d)$. This is statement (1).
+The bijection is natural in $d$. To see this, let $g' \colon d \to d'$ be a
+morphism of $\mathcal{D}$. For every $f' \colon r \to d$, functoriality of
+$S$ gives
+\[
+  S(g' \circ f') \circ u = S g' \circ (S f' \circ u).
+\]
+This is the naturality square for $g'$.
+
+Conversely, let $\varphi$ be a natural isomorphism (1). For each object $d$
+we have a bijection
+$\varphi_d \colon \mathcal{D}(r, d) \to \mathcal{C}(c, S d)$.
+Take $d = r$ and set $u = \varphi_r(1_r) \colon c \to S r$.
+Let $f' \colon r \to d$ be any morphism. Naturality of $\varphi$ for $f'$
+says that
+\[
+  \varphi_d(f') = \varphi_d(f' \circ 1_r)
+  = S f' \circ \varphi_r(1_r) = S f' \circ u.
+\]
+Since $\varphi_d$ is a bijection, every morphism $f \colon c \to S d$ has
+the form $f = S f' \circ u$ for a unique $f'$. Hence
+$\langle r, u \rangle$ is universal from $c$ to $S$.
+\end{proof}
+\lean{CategoriesBook.Ch3.homFunctorOf}
+\lean{CategoriesBook.Ch3.universalArrowFrom_iff_corepresentableBy}
+\lean{CategoriesBook.Ch3.universalArrowFromEquivCorepresentableBy}
+\begin{leancode}
+import Mathlib.CategoryTheory.Yoneda
+open CategoryTheory Opposite
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+
+/-- A universal arrow from `c` to a functor `S`. -/
+def IsUniversalArrowFrom (S : D ⥤ C) (c : C) (r : D) (u : c ⟶ S.obj r) : Prop :=
+  ∀ {d : D} (f : c ⟶ S.obj d), ∃! f' : r ⟶ d, u ≫ S.map f' = f
+
+/-- A universal arrow from `c` to `S`, with its unique factorization data. -/
+structure UniversalArrowFrom (S : D ⥤ C) (c : C) where
+  r : D
+  u : c ⟶ S.obj r
+  factor : ∀ {d : D}, (c ⟶ S.obj d) → (r ⟶ d)
+  factor_comp : ∀ {d : D} (f : c ⟶ S.obj d), u ≫ S.map (factor f) = f
+  factor_unique : ∀ {d : D} (f : c ⟶ S.obj d) (f' : r ⟶ d),
+    u ≫ S.map f' = f → f' = factor f
+
+theorem universalArrowFrom_isUniversal {S : D ⥤ C} {c : C} (ua : UniversalArrowFrom S c) :
+    IsUniversalArrowFrom S c ua.r ua.u := by
+  intro d f
+  refine ⟨ua.factor f, ua.factor_comp f, ?_⟩
+  intro f' hf
+  exact ua.factor_unique f f' hf
+
+def universalArrowFromOfIsUniversal {S : D ⥤ C} {c : C} {r : D}
+    {u : c ⟶ S.obj r} (h : IsUniversalArrowFrom S c r u) : UniversalArrowFrom S c where
+  r := r
+  u := u
+  factor f := Classical.choose (h f)
+  factor_comp f := (Classical.choose_spec (h f)).1
+  factor_unique f f' hf := (Classical.choose_spec (h f)).2 f' hf
+
+/-- The functor `d ↦ C(c, S d)` associated with a functor `S : D ⥤ C`. -/
+abbrev homFunctorOf (S : D ⥤ C) (c : C) : D ⥤ Type v :=
+  S ⋙ coyoneda.obj (op c)
+
+lemma homFunctorOf_map_app (S : D ⥤ C) (c : C) {d d' : D} (f : d ⟶ d')
+    (g : c ⟶ S.obj d) :
+    (homFunctorOf S c).map f g = g ≫ S.map f := rfl
+
+def universalArrowFromCorepresentableBy {S : D ⥤ C} {c : C}
+    (ua : UniversalArrowFrom S c) : (homFunctorOf S c).CorepresentableBy ua.r where
+  homEquiv {d} :=
+    { toFun := fun f' => ua.u ≫ S.map f'
+      invFun := fun f => ua.factor f
+      left_inv := fun f' => (ua.factor_unique (ua.u ≫ S.map f') f' rfl).symm
+      right_inv := fun f => ua.factor_comp f }
+  homEquiv_comp {Y Y'} g f := by
+    show ua.u ≫ S.map (f ≫ g) =
+      (ConcreteCategory.hom ((homFunctorOf S c).map g)) (ua.u ≫ S.map f)
+    rw [homFunctorOf_map_app, CategoryTheory.Functor.map_comp]
+    exact (Category.assoc ua.u (S.map f) (S.map g)).symm
+
+def universalArrowFromOfCorepresentableBy {S : D ⥤ C} {c : C} {r : D}
+    (ρ : (homFunctorOf S c).CorepresentableBy r) : UniversalArrowFrom S c where
+  r := r
+  u := ρ.homEquiv (𝟙 r)
+  factor {d} f := ρ.homEquiv.symm f
+  factor_comp {d} f := by
+    have h := ρ.homEquiv_comp (Y := r) (Y' := d) (ρ.homEquiv.symm f) (𝟙 r)
+    rw [Category.id_comp, Equiv.apply_symm_apply] at h
+    rw [homFunctorOf_map_app] at h
+    exact h.symm
+  factor_unique {d} f f' hf := by
+    have h := ρ.homEquiv_comp (Y := r) (Y' := d) f' (𝟙 r)
+    rw [Category.id_comp] at h
+    rw [homFunctorOf_map_app] at h
+    have h' : ρ.homEquiv f' = ρ.homEquiv (ρ.homEquiv.symm f) := by
+      rw [h, hf]
+      exact (ρ.homEquiv.apply_symm_apply f).symm
+    exact ρ.homEquiv.injective h'
+
+theorem universalArrowFrom_iff_corepresentableBy (S : D ⥤ C) (c : C) (r : D) :
+    (∃ u : c ⟶ S.obj r, IsUniversalArrowFrom S c r u) ↔
+      Nonempty ((homFunctorOf S c).CorepresentableBy r) := by
+  constructor
+  · rintro ⟨u, h⟩
+    let ua : UniversalArrowFrom S c := universalArrowFromOfIsUniversal h
+    exact ⟨universalArrowFromCorepresentableBy ua⟩
+  · rintro ⟨ρ⟩
+    let ua : UniversalArrowFrom S c := universalArrowFromOfCorepresentableBy ρ
+    exact ⟨ua.u, universalArrowFrom_isUniversal ua⟩
+
+/-- Universal arrows from `c` to `S` with object `r` correspond bijectively
+to corepresentations of `d ↦ C(c, S d)` by `r`. -/
+def universalArrowFromEquivCorepresentableBy (S : D ⥤ C) (c : C) (r : D) :
+    {u : c ⟶ S.obj r // IsUniversalArrowFrom S c r u} ≃
+      (homFunctorOf S c).CorepresentableBy r :=
+  { toFun := fun u =>
+      universalArrowFromCorepresentableBy (universalArrowFromOfIsUniversal u.2)
+    invFun := fun ρ =>
+      ⟨ρ.homEquiv (𝟙 r),
+        universalArrowFrom_isUniversal (universalArrowFromOfCorepresentableBy ρ)⟩
+    left_inv := by
+      rintro ⟨u, hu⟩
+      apply Subtype.ext
+      simp [universalArrowFromOfIsUniversal, universalArrowFromCorepresentableBy]
+    right_inv := by
+      intro ρ
+      apply Functor.CorepresentableBy.ext
+      show ρ.homEquiv (𝟙 r) ≫ S.map (𝟙 r) = ρ.homEquiv (𝟙 r)
+      rw [S.map_id, Category.comp_id] }
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+When $\mathcal{C}$ and $\mathcal{D}$ have small hom-sets, statement (1)
+says that the functor $\mathcal{C}(c, S -)$ to $\Set$ is naturally
+isomorphic to the covariant hom-functor $\mathcal{D}(r, -)$. Such an
+isomorphism has a name.
+
+\begin{definition}[Representation]
+\label{def:3.2-representation}
+Let $\mathcal{D}$ have small hom-sets. A \emph{representation} of a functor
+$K \colon \mathcal{D} \to \Set$ is a pair $\langle r, \psi \rangle$. Here
+$r$ is an object of $\mathcal{D}$ and
+\[
+  \psi \colon \mathcal{D}(r, -) \cong K \tag{2}
+\]
+is a natural isomorphism. The object $r$ is the \emph{representing object}.
+The functor $K$ is \emph{representable} when such a representation exists.
+\end{definition}
+\lean{CategoriesBook.Ch3.Representation}
+\lean{CategoriesBook.Ch3.representationEquivCorepresentableBy}
+\begin{leancode}
+import Mathlib.CategoryTheory.Yoneda
+open CategoryTheory Opposite
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {D : Type u} [Category.{v} D]
+
+/-- A representation of a functor `K : D ⥤ Set` by an object `r`. -/
+structure Representation (K : D ⥤ Type v) where
+  r : D
+  ψ : coyoneda.obj (op r) ≅ K
+
+def representationEquivCorepresentableBy (K : D ⥤ Type v) (r : D) :
+    (coyoneda.obj (op r) ≅ K) ≃ K.CorepresentableBy r :=
+  (Functor.corepresentableByEquiv (F := K) (X := r)).symm
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+Up to isomorphism, a representable functor is a covariant hom-functor
+$\mathcal{D}(r, -)$. Representations relate to universal arrows as follows.
+
+\begin{proposition}[Mac Lane, III.2, Proposition 2]
+\label{prop:3.2.2}
+Let $*$ be a one-point set and let $\mathcal{D}$ have small hom-sets. Let
+$\langle r, u \colon * \to K r \rangle$ be a universal arrow from $*$ to
+$K \colon \mathcal{D} \to \Set$. For each object $d$ of $\mathcal{D}$, send
+$f' \colon r \to d$ to $K(f')(u(*)) \in K d$. This function is a
+representation of $K$.
+Every representation of $K$ arises in this way from exactly one such
+universal arrow.
+\end{proposition}
+
+\begin{proof}
+For any set $X$, a function $f \colon * \to X$ is determined by the element
+$f(*) \in X$. The map $f \mapsto f(*)$ is a bijection
+$\Set(*, X) \to X$. It is natural in $X$: for any function $g \colon X \to
+Y$ and any $f \colon * \to X$, we have
+$(g \circ f)(*) = g(f(*))$. Applying this to the functor $K$ gives a natural
+isomorphism $\Set(*, K -) \cong K$.
+
+Let $\langle r, u \rangle$ be a universal arrow from $*$ to $K$.
+Proposition~\ref{prop:3.2.1} gives a natural isomorphism
+$\mathcal{D}(r, -) \cong \Set(*, K -)$. Compose it with the isomorphism
+$\Set(*, K -) \cong K$. This gives a natural isomorphism
+$\psi \colon \mathcal{D}(r, -) \cong K$. So $\psi$ is a representation
+of $K$.
+
+We now describe $\psi$ directly. For an object $d$ of $\mathcal{D}$, the
+component $\psi_d$ sends a morphism $f' \colon r \to d$ to
+$K(f')(u(*)) \in K d$. This is the same composite as above. For every
+$d$, the universal property of $u$ says that every element $x \in K d$ has
+the form $K(f')(u(*))$ for a unique $f'$. Hence each $\psi_d$ is a bijection.
+
+Conversely, let $\psi \colon \mathcal{D}(r, -) \cong K$ be a
+representation. Define $u \colon * \to K r$ by
+$u(*) = \psi_r(1_r) \in K r$. For any $d$ and any $f' \colon r \to d$,
+naturality of $\psi$ at $f'$ gives
+\[
+  K(f')(u(*)) = K(f')(\psi_r(1_r)) = \psi_d(f' \circ 1_r) = \psi_d(f').
+\]
+Thus the map $f' \mapsto K(f')(u(*))$ is the bijection $\psi_d$. Hence
+$\langle r, u \rangle$ is a universal arrow from $*$ to $K$. The formula
+$u(*) = \psi_r(1_r)$ shows that $\psi$ determines $u$ uniquely. Thus every
+representation comes from exactly one such universal arrow.
+\end{proof}
+\lean{CategoriesBook.Ch3.universalElementEquivRepresentation}
+\lean{CategoriesBook.Ch3.universalElement_iff_representation}
+\begin{leancode}
+import Mathlib.CategoryTheory.Yoneda
+open CategoryTheory Opposite
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {D : Type u} [Category.{v} D]
+
+/-- A universal element for a functor `H : D ⥤ Type v`. -/
+structure UniversalElement (H : D ⥤ Type v) where
+  r : D
+  e : H.obj r
+  factor : ∀ {d : D}, H.obj d → (r ⟶ d)
+  factor_eq : ∀ {d : D} (x : H.obj d), H.map (factor x) e = x
+  factor_unique : ∀ {d : D} (x : H.obj d) (f : r ⟶ d),
+    H.map f e = x → f = factor x
+
+/-- A representation of a functor `K : D ⥤ Set` by an object `r`. -/
+structure Representation (K : D ⥤ Type v) where
+  r : D
+  ψ : coyoneda.obj (op r) ≅ K
+
+def representationEquivCorepresentableBy (K : D ⥤ Type v) (r : D) :
+    (coyoneda.obj (op r) ≅ K) ≃ K.CorepresentableBy r :=
+  (Functor.corepresentableByEquiv (F := K) (X := r)).symm
+
+def UniversalElement.toCorepresentableBy {K : D ⥤ Type v}
+    (ue : UniversalElement K) : K.CorepresentableBy ue.r where
+  homEquiv {d} :=
+    { toFun := fun f => K.map f ue.e
+      invFun := ue.factor
+      left_inv := fun f => (ue.factor_unique (K.map f ue.e) f rfl).symm
+      right_inv := fun x => ue.factor_eq x }
+  homEquiv_comp {Y Y'} g f := by
+    change K.map (f ≫ g) ue.e = K.map g (K.map f ue.e)
+    rw [CategoryTheory.Functor.map_comp]
+    exact rfl
+
+def UniversalElement.toRepresentation {K : D ⥤ Type v}
+    (ue : UniversalElement K) : Representation K where
+  r := ue.r
+  ψ := Functor.corepresentableByEquiv (F := K) (X := ue.r) ue.toCorepresentableBy
+
+def representationToUniversalElement {K : D ⥤ Type v}
+    (R : Representation K) : UniversalElement K := by
+  let ρ : K.CorepresentableBy R.r := representationEquivCorepresentableBy K R.r R.ψ
+  refine
+    { r := R.r
+      e := ρ.homEquiv (𝟙 R.r)
+      factor := fun {d} x => ρ.homEquiv.symm x
+      factor_eq := ?_
+      factor_unique := ?_ }
+  · intro d x
+    have h := ρ.homEquiv_eq (f := ρ.homEquiv.symm x)
+    rw [Equiv.apply_symm_apply] at h
+    exact h.symm
+  · intro d x f hf
+    have hx := ρ.homEquiv_eq (f := f)
+    rw [hf] at hx
+    exact ρ.homEquiv.injective ((hx.trans (ρ.homEquiv.apply_symm_apply x).symm))
+
+theorem universalElement_iff_representation {K : D ⥤ Type v} :
+    Nonempty (UniversalElement K) ↔ Nonempty (Representation K) := by
+  constructor
+  · rintro ⟨ue⟩
+    exact ⟨ue.toRepresentation⟩
+  · rintro ⟨R⟩
+    exact ⟨representationToUniversalElement R⟩
+
+lemma toCorepresentableBy_representationToUniversalElement {K : D ⥤ Type v}
+    (R : Representation K) :
+    (representationToUniversalElement R).toCorepresentableBy =
+      Functor.corepresentableByEquiv.symm R.ψ := by
+  apply Functor.CorepresentableBy.ext
+  show (ConcreteCategory.hom (K.map (𝟙 R.r)))
+      ((Functor.corepresentableByEquiv.symm R.ψ).homEquiv (𝟙 R.r)) =
+    (Functor.corepresentableByEquiv.symm R.ψ).homEquiv (𝟙 R.r)
+  rw [K.map_id]
+  simp
+
+/-- Universal elements of `K` correspond bijectively to representations of `K`. -/
+def universalElementEquivRepresentation {K : D ⥤ Type v} :
+    UniversalElement K ≃ Representation K where
+  toFun := UniversalElement.toRepresentation
+  invFun := representationToUniversalElement
+  left_inv := by
+    intro ue
+    have hρ : Functor.corepresentableByEquiv.symm
+        (Functor.corepresentableByEquiv ue.toCorepresentableBy) =
+          ue.toCorepresentableBy :=
+      Equiv.symm_apply_apply _ _
+    cases ue with
+    | mk r e factor factor_eq factor_unique =>
+      simp only [UniversalElement.toRepresentation, representationToUniversalElement,
+        representationEquivCorepresentableBy, UniversalElement.toCorepresentableBy] at hρ ⊢
+      congr 1
+      refine (congrArg (fun ρ : K.CorepresentableBy r => ρ.homEquiv (𝟙 r)) hρ).trans ?_
+      show (ConcreteCategory.hom (K.map (𝟙 r))) e = e
+      rw [K.map_id]
+      simp
+  right_inv := by
+    intro R
+    simp only [UniversalElement.toRepresentation]
+    rw [toCorepresentableBy_representationToUniversalElement]
+    cases R with
+    | mk r ψ =>
+      dsimp only
+      congr 1
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The notions ``universal arrow'', ``universal element'', and ``representable
+functor'' each contain the other two. A universal arrow from $c$ to
+$S \colon \mathcal{D} \to \mathcal{C}$ is a natural isomorphism
+$\mathcal{D}(r, d) \cong \mathcal{C}(c, S d)$ by
+Proposition~\ref{prop:3.2.1}. So it is a representation of the functor
+$\mathcal{C}(c, S -) \colon \mathcal{D} \to \Set$. It is also a universal
+element of the same functor.
+
+The proof of Proposition~\ref{prop:3.2.1} used one key observation. A
+natural transformation $\varphi \colon \mathcal{D}(r, -) \to K$ is
+determined by the image $\varphi_r(1_r)$. This observation is the Yoneda
+Lemma.
+
+\begin{lemma}[Yoneda]
+\label{lem:3.2-yoneda}
+Let $\mathcal{D}$ have small hom-sets. Let $K \colon \mathcal{D} \to \Set$
+be a functor and let $r$ be an object of $\mathcal{D}$. There is a bijection
+\[
+  y \colon \operatorname{Nat}(\mathcal{D}(r, -), K) \cong K r \tag{3}
+\]
+that sends each natural transformation $\alpha$ to $\alpha_r(1_r)$, the
+image of the identity morphism $r \to r$.
+\end{lemma}
+
+\begin{proof}
+Let $\alpha \colon \mathcal{D}(r, -) \to K$ be a natural transformation,
+and let $f \colon r \to d$ be a morphism of $\mathcal{D}$. Naturality of
+$\alpha$ for $f$ gives a commutative square:
+\[
+  \alpha_d(f) = \alpha_d(\mathcal{D}(r, f)(1_r))
+  = K(f)(\alpha_r(1_r)).
+\]
+The first equality uses $\mathcal{D}(r, f)(1_r) = f \circ 1_r = f$. The
+second uses naturality:
+$\alpha_d \circ \mathcal{D}(r, f) = K(f) \circ \alpha_r$.
+So $\alpha$ is determined by the element $\alpha_r(1_r) \in K r$.
+
+Conversely, let $x \in K r$. Define $\alpha_d \colon \mathcal{D}(r, d) \to
+K d$ by $\alpha_d(f) = K(f)(x)$. This is natural in $d$. Indeed, for
+$g \colon d \to d'$ and $f \colon r \to d$, functoriality of $K$ gives
+\[
+  \alpha_{d'}(g \circ f) = K(g \circ f)(x)
+  = K(g)(K(f)(x)) = K(g)(\alpha_d(f)).
+\]
+The two assignments are inverse. Given $\alpha$, the formula above gives
+$\alpha_d(f) = K(f)(\alpha_r(1_r))$, so $\alpha$ is recovered from
+$\alpha_r(1_r)$. Given $x$, we have
+$\alpha_r(1_r) = K(1_r)(x) = x$. Thus $y$ is a bijection.
+\end{proof}
+\lean{CategoriesBook.Ch3.yoneda_lemma}
+\lean{CategoriesBook.Ch3.yoneda_lemma_apply}
+\begin{leancode}
+import Mathlib.CategoryTheory.Yoneda
+open CategoryTheory Opposite
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {D : Type u} [Category.{v} D]
+
+/-- The Yoneda lemma: natural transformations from `D(r, -)` to `K` are elements of `K r`. -/
+def yoneda_lemma {K : D ⥤ Type v} {r : D} :
+    (coyoneda.obj (op r) ⟶ K) ≃ K.obj r :=
+  coyonedaEquiv
+
+theorem yoneda_lemma_apply {K : D ⥤ Type v} {r : D}
+    (α : coyoneda.obj (op r) ⟶ K) :
+    coyonedaEquiv α = α.app r (𝟙 r) :=
+  coyonedaEquiv_apply α
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{corollary}
+\label{cor:3.2-yoneda}
+For objects $r, s$ of $\mathcal{D}$, each natural transformation
+$\mathcal{D}(r, -) \to \mathcal{D}(s, -)$ has the form
+$\mathcal{D}(h, -)$ for a unique morphism $h \colon s \to r$.
+\end{corollary}
+
+\begin{proof}
+Apply Lemma~\ref{lem:3.2-yoneda} with $K = \mathcal{D}(s, -)$. The map $y$
+gives a bijection
+\[
+  \operatorname{Nat}(\mathcal{D}(r, -), \mathcal{D}(s, -)) \to \mathcal{D}(s, r),
+\]
+sending $\alpha$ to $\alpha_r(1_r)$. Let $h \colon s \to r$ be a morphism.
+The natural transformation $\mathcal{D}(h, -) \colon \mathcal{D}(r, -) \to
+\mathcal{D}(s, -)$ is given on a morphism $f \colon r \to d$ by
+$f \mapsto f \circ h$. In particular, at $r$ it sends $1_r$ to
+$1_r \circ h = h$. Thus $y(\mathcal{D}(h, -)) = h$. Since $y$ is a
+bijection, every natural transformation $\alpha$ equals
+$\mathcal{D}(h, -)$ for the unique $h = y(\alpha)$.
+\end{proof}
+\lean{CategoriesBook.Ch3.yoneda_corollary}
+\begin{leancode}
+import Mathlib.CategoryTheory.Yoneda
+open CategoryTheory Opposite
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {D : Type u} [Category.{v} D]
+
+theorem yoneda_corollary (r s : D) (α : coyoneda.obj (op r) ⟶ coyoneda.obj (op s)) :
+    ∃! h : s ⟶ r, coyoneda.map h.op = α := by
+  let g : op r ⟶ op s := (Coyoneda.fullyFaithful (C := D)).preimage α
+  refine ⟨g.unop, ?_, ?_⟩
+  · change coyoneda.map g.unop.op = α
+    rw [Quiver.Hom.op_unop g]
+    exact (Coyoneda.fullyFaithful (C := D)).map_preimage α
+  · intro h hh
+    have hpre := (Coyoneda.fullyFaithful (C := D)).preimage_map h.op
+    rw [hh] at hpre
+    have hpre' := congrArg Quiver.Hom.unop hpre
+    rw [Quiver.Hom.unop_op] at hpre'
+    exact hpre'.symm
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The map $y$ of (3) is natural in $K$ and in $r$. To state this precisely,
+let $\Set^{\mathcal{D}}$ be the functor category. Regard both sides of (3)
+as functors on $\Set^{\mathcal{D}} \times \mathcal{D}$. The codomain is the
+evaluation functor $E$, with $E\langle K, r \rangle = K r$. The domain is
+the functor $N$, with
+$N\langle K, r \rangle = \operatorname{Nat}(\mathcal{D}(r, -), K)$. On a
+pair of morphisms $F \colon K \to K'$ and $f \colon r \to r'$, the functor
+$N$ sends $\alpha$ to the composite
+$F \circ \alpha \circ \mathcal{D}(f, -) \colon
+\mathcal{D}(r', -) \to K'$. On the same pair, the functor $E$ sends
+$x \in K r$ to $F_{r'}(K(f)(x))$. With these definitions, we have the
+following addendum.
+
+\begin{lemma}[Naturality of the Yoneda map]
+\label{lem:3.2-yoneda-natural}
+The bijection $y$ of (3) is a natural isomorphism
+$y \colon N \to E$ between the functors
+$N, E \colon \Set^{\mathcal{D}} \times \mathcal{D} \to \Set$. In
+particular, for objects $r, r'$ and a morphism $f \colon r \to r'$, the map
+$y$ is natural in $r$. For a natural transformation
+$F \colon K \to K'$, it is also natural in $K$.
+\end{lemma}
+
+\begin{proof}
+We check naturality in $r$ and in $K$. Let
+$\alpha \colon \mathcal{D}(r, -) \to K$ be a natural transformation.
+
+First, fix $K$ and let $f \colon r \to r'$ be a morphism of $\mathcal{D}$.
+Then $N(1_K, f)(\alpha) = \alpha \circ \mathcal{D}(f, -)$. By
+Lemma~\ref{lem:3.2-yoneda}, its image under $y$ is
+\[
+  (\alpha \circ \mathcal{D}(f, -))_{r'}(1_{r'})
+  = \alpha_{r'}(1_{r'} \circ f) = \alpha_{r'}(f).
+\]
+On the other side, $E(1_K, f)(y(\alpha)) = K(f)(\alpha_r(1_r))$. These two
+elements are equal by naturality of $\alpha$ for $f$.
+
+Next, fix $r$ and let $F \colon K \to K'$ be a natural transformation. Then
+$N(F, 1_r)(\alpha) = F \circ \alpha$. Its image under $y$ is
+\[
+  (F \circ \alpha)_r(1_r) = F_r(\alpha_r(1_r))
+  = F_r(y(\alpha)) = E(F, 1_r)(y(\alpha)).
+\]
+Thus $y$ is natural in each variable. Lemma~\ref{lem:3.2-yoneda} gives the
+bijection in each component. Hence $y$ is a natural isomorphism between
+$N$ and $E$.
+\end{proof}
+\lean{CategoriesBook.Ch3.yoneda_lemma_naturality}
+\lean{CategoriesBook.Ch3.yoneda_lemma_naturality_K}
+\begin{leancode}
+import Mathlib.CategoryTheory.Yoneda
+open CategoryTheory Opposite
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {D : Type u} [Category.{v} D]
+
+theorem yoneda_lemma_naturality {K : D ⥤ Type v} {r r' : D} (f : r ⟶ r')
+    (α : coyoneda.obj (op r) ⟶ K) :
+    K.map f (coyonedaEquiv α) = coyonedaEquiv (coyoneda.map f.op ≫ α) :=
+  coyonedaEquiv_naturality α f
+
+theorem yoneda_lemma_naturality_K {K K' : D ⥤ Type v} {r : D}
+    (F : K ⟶ K') (α : coyoneda.obj (op r) ⟶ K) :
+    coyonedaEquiv (α ≫ F) = F.app r (coyonedaEquiv α) :=
+  coyonedaEquiv_comp α F
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The object function $r \mapsto \mathcal{D}(r, -)$ and the map on morphisms
+$(f \colon s \to r) \mapsto \mathcal{D}(f, -)$ define a functor. Here
+$\mathcal{D}(f, -) \colon \mathcal{D}(r, -) \to \mathcal{D}(s, -)$ is the
+natural transformation given by composition with $f$.
+
+\begin{definition}[The Yoneda functor]
+\label{def:3.2-yoneda-functor}
+Let $\mathcal{D}$ have small hom-sets. The \emph{Yoneda functor}
+\[
+  Y \colon \mathcal{D}\op \to \Set^{\mathcal{D}} \tag{4}
+\]
+sends $r$ to $\mathcal{D}(r, -)$ and $f^{\mathrm{op}}$ to
+$\mathcal{D}(f, -)$. It is full and faithful. Its dual is another such
+functor
+\[
+  Y' \colon \mathcal{D} \to \Set^{\mathcal{D}\op} \tag{5}
+\]
+that sends $f \colon s \to r$ to
+$\mathcal{D}(-, f) \colon \mathcal{D}(-, s) \to \mathcal{D}(-, r)$. This
+functor is also faithful.
+\end{definition}
+\lean{CategoriesBook.Ch3.yonedaFunctor}
+\lean{CategoriesBook.Ch3.yonedaFunctor_fullyFaithful}
+\lean{CategoriesBook.Ch3.dualYonedaFunctor}
+\lean{CategoriesBook.Ch3.dualYonedaFunctor_fullyFaithful}
+\begin{leancode}
+import Mathlib.CategoryTheory.Yoneda
+open CategoryTheory Opposite
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {D : Type u} [Category.{v} D]
+
+/-- The Yoneda functor `D^op ⥤ Set^D`, sending `r` to `D(r, -)`. -/
+def yonedaFunctor : Dᵒᵖ ⥤ D ⥤ Type v := coyoneda
+
+def yonedaFunctor_fullyFaithful : (yonedaFunctor (D := D)).FullyFaithful :=
+  Coyoneda.fullyFaithful
+
+/-- The dual Yoneda functor `D ⥤ Set^{D^op}`, sending `s` to `D(-, s)`. -/
+def dualYonedaFunctor : D ⥤ Dᵒᵖ ⥤ Type v := yoneda
+
+def dualYonedaFunctor_fullyFaithful : (dualYonedaFunctor (D := D)).FullyFaithful :=
+  Yoneda.fullyFaithful
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The category $\mathcal{D}$ must have small hom-sets for these functors to be
+defined with values in $\Set$. For a larger category $\mathcal{D}$, the
+Yoneda lemmas remain valid if we replace $\Set$ by a category $\mathbf{Ens}$.
+Its objects are sets $X, Y, \ldots$ and $\mathbf{Ens}(X, Y)$ is the set of
+all functions from $X$ to $Y$. We need only that the hom-sets of
+$\mathcal{D}$ are objects of $\mathbf{Ens}$. The meaning of naturality does
+not change when we enlarge the codomain category; see
+Exercise~\ref{ex:3.2.4}.
+
+\subsection*{Exercises}
+
+\begin{exercise}[Mac Lane, III.2, Exercise 1]
+\label{ex:3.2.1}
+Let $K, K' \colon \mathcal{D} \to \Set$ have representations
+$\langle r, \psi \rangle$ and $\langle r', \psi' \rangle$. Prove that to
+each natural transformation $\tau \colon K \to K'$ there is a unique
+morphism $h \colon r' \to r$ of $\mathcal{D}$ with
+\[
+  \tau \circ \psi = \psi' \circ \mathcal{D}(h, -)
+  \colon \mathcal{D}(r, -) \to K'.
+\]
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.2, Exercise 2]
+\label{ex:3.2.2}
+State the dual of the Yoneda Lemma, with $\mathcal{D}$ replaced by
+$\mathcal{D}\op$.
+\end{exercise}
+
+\begin{exercise}[Kan's coyoneda lemma; Mac Lane, III.2, Exercise 3]
+\label{ex:3.2.3}
+Let $K \colon \mathcal{D} \to \Set$. Let $(* \downarrow K)$ be the category
+of elements, with objects the pairs $\langle d, x \rangle$ for $x \in K d$.
+Let $Q \colon (* \downarrow K) \to \mathcal{D}$ be the projection
+$\langle d, x \rangle \mapsto d$. For each object $a$ of $\mathcal{D}$, let
+$a \colon (* \downarrow K) \to \mathcal{D}$ be the diagonal functor with
+constant value $a$. Establish a natural isomorphism
+\[
+  \operatorname{Nat}(K, \mathcal{D}(a, -)) \cong
+  \operatorname{Nat}(a, Q).
+\]
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.2, Exercise 4]
+\label{ex:3.2.4}
+Let $\mathcal{E}$ be a full subcategory of $\mathcal{E}'$. Let
+$J \colon \mathcal{E} \to \mathcal{E}'$ be the inclusion. For functors
+$K, L \colon \mathcal{D} \to \mathcal{E}$, prove that
+$\operatorname{Nat}(K, L) \cong \operatorname{Nat}(J K, J L)$.
+\end{exercise}
+
+\section{Coproducts and Colimits}
+\label{sec:3.3}
+
+We follow Mac Lane \cite[III.3]{MacLane1998}. We introduce colimits through
+several special cases. Each case is a universal construction. We begin with
+an example in sets.
+
+\begin{example}[Disjoint unions]
+\label{ex:3.3-disjoint-union}
+Let $a$ and $b$ be sets. Let $a \amalg b$ be the disjoint union of copies of
+$a$ and $b$. Let $i \colon a \to a \amalg b$ and $j \colon b \to a \amalg b$
+be the inclusions. Take any set $d$ and any pair of functions
+$f \colon a \to d$ and $g \colon b \to d$. There is exactly one function
+$h \colon a \amalg b \to d$ with $h \circ i = f$ and $h \circ j = g$.
+Indeed, $h$ is fixed on the copy of $a$ by $f$, and on the copy of $b$ by
+$g$.
+\end{example}
+
+The diagonal functor $\Delta \colon \mathcal{C} \to \mathcal{C} \times
+\mathcal{C}$ sends $c$ to $\langle c, c \rangle$ and $f$ to
+$\langle f, f \rangle$. The next definition describes the universal arrow
+from $\langle a, b \rangle$ to $\Delta$.
+
+\begin{definition}[Coproduct diagram]
+\label{def:3.3.1}
+A \emph{coproduct diagram} for objects $a$ and $b$ of a category
+$\mathcal{C}$ consists of an object $c$ and a pair of morphisms
+$i \colon a \to c$ and $j \colon b \to c$. For every object $d$ of
+$\mathcal{C}$ and every pair of morphisms $f \colon a \to d$ and
+$g \colon b \to d$, there is a unique morphism $h \colon c \to d$ with
+$h \circ i = f$ and $h \circ j = g$.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsCoproductDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Basic
+open CategoryTheory
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A coproduct diagram for two objects. -/
+def IsCoproductDiagram {a b c : C} (i : a ⟶ c) (j : b ⟶ c) : Prop :=
+  ∀ (d : C) (f : a ⟶ d) (g : b ⟶ d),
+    ∃! h : c ⟶ d, i ≫ h = f ∧ j ≫ h = g
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+If a coproduct diagram exists, its object $c$ is unique up to a unique
+isomorphism by Proposition~\ref{prop:3.1-unique}. We write $c = a \amalg b$
+or $c = a + b$. The morphisms $i$ and $j$ are the \emph{injections} of the
+coproduct. They need not be injective as functions. The assignment
+$\langle f, g \rangle \mapsto h$ is a bijection
+\[
+  \mathcal{C}(a, d) \times \mathcal{C}(b, d) \cong
+  \mathcal{C}(a \amalg b, d), \tag{1}
+\]
+natural in $d$. Its inverse sends $h$ to $\langle h \circ i, h \circ j
+\rangle$. If every pair of objects $a, b$ has a coproduct, we choose one
+diagram for each pair. Then $\amalg$ becomes a bifunctor
+$\mathcal{C} \times \mathcal{C} \to \mathcal{C}$. For
+$h \colon a \to a'$ and $k \colon b \to b'$, the morphism
+$h \amalg k \colon a \amalg b \to a' \amalg b'$ is the unique morphism with
+$(h \amalg k) \circ i = i' \circ h$ and $(h \amalg k) \circ j = j' \circ k$.
+
+\begin{remark}[Lean check]
+\label{rem:3.3-coproduct-lean}
+In Lean the chosen binary coproduct satisfies Definition~\ref{def:3.3.1}.
+The proof uses the universal property of the chosen coproduct.
+\end{remark}
+\lean{CategoriesBook.Ch3.coprod_isCoproductDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A coproduct diagram for two objects. -/
+def IsCoproductDiagram {a b c : C} (i : a ⟶ c) (j : b ⟶ c) : Prop :=
+  ∀ (d : C) (f : a ⟶ d) (g : b ⟶ d),
+    ∃! h : c ⟶ d, i ≫ h = f ∧ j ≫ h = g
+
+theorem coprod_isCoproductDiagram (a b : C) [HasBinaryCoproduct a b] :
+    IsCoproductDiagram (coprod.inl : a ⟶ a ⨿ b) (coprod.inr : b ⟶ a ⨿ b) := by
+  intro d f g
+  refine ⟨coprod.desc f g, ⟨coprod.inl_desc f g, coprod.inr_desc f g⟩, ?_⟩
+  intro h hh
+  apply coprod.hom_ext
+  · rw [hh.1, coprod.inl_desc]
+  · rw [hh.2, coprod.inr_desc]
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+Two objects have a coproduct in many familiar categories. The list below is
+from Mac Lane. In $\Set$ it is the disjoint union of sets. In $\Top$ it is
+the disjoint union of spaces. In $\Top_*$ it is the wedge product, which
+joins two spaces at their base points. In $\mathbf{Ab}$ and
+$R\text{-}\mathbf{Mod}$ it is the direct sum $A \oplus B$. In $\Grp$ it is
+the free product. In $\mathbf{CRng}$ it is the tensor product
+$R \otimes S$. In a preorder $P$, a least upper bound $a \cup b$ of $a$ and
+$b$ is a coproduct of $a$ and $b$ in $P$ regarded as a category. It has two
+properties: $a \le a \cup b$ and $b \le a \cup b$; and if $a \le c$ and
+$b \le c$, then $a \cup b \le c$.
+
+\begin{definition}[Infinite coproduct]
+\label{def:3.3.2}
+Let $X$ be a set, viewed as a discrete category. Let
+$a = \{a_x \mid x \in X\}$ be an $X$-indexed family of objects of
+$\mathcal{C}$. An \emph{$X$-fold coproduct diagram} consists of an object
+$\coprod_x a_x$ and morphisms $i_x \colon a_x \to \coprod_x a_x$. For every
+object $c$ and every family of morphisms $f_x \colon a_x \to c$ with
+$x \in X$, there is a unique morphism $f \colon \coprod_x a_x \to c$ with
+$f \circ i_x = f_x$ for all $x$.
+\end{definition}
+
+This is a universal arrow from $a$ to the diagonal functor
+$\Delta \colon \mathcal{C} \to \mathcal{C}^X$. Its universal property is
+the bijection
+\[
+  \mathcal{C}\bigl(\coprod_x a_x, c\bigr) \cong
+  \prod_{x \in X} \mathcal{C}(a_x, c), \tag{2}
+\]
+natural in $c$. In $\Set$, a coproduct is an $X$-fold disjoint union.
+
+\begin{definition}[Copowers]
+\label{def:3.3.3}
+If all factors in a coproduct are equal, $a_x = b$ for all $x \in X$, the
+coproduct $\coprod_x b$ is the \emph{copower} $X \cdot b$. Its universal
+property is the natural bijection
+\[
+  \mathcal{C}(X \cdot b, c) \cong \mathcal{C}(b, c)^X, \tag{3}
+\]
+in $c$. For example, the copower $X \cdot Y$ in $\Set$ is the cartesian
+product $X \times Y$.
+\end{definition}
+
+\begin{definition}[Cokernels]
+\label{def:3.3.4}
+Let $\mathcal{C}$ have a null object $z$. For objects $b, c$ there is a zero
+morphism $0 \colon b \to z \to c$. The \emph{cokernel} of $f \colon a \to b$
+is a morphism $u \colon b \to e$ with two properties. First, $u \circ f = 0$.
+Second, if $h \colon b \to c$ has $h \circ f = 0$, then $h = h' \circ u$
+for a unique morphism $h' \colon e \to c$.
+\end{definition}
+
+In $\mathbf{Ab}$, the cokernel of $f \colon A \to B$ is the projection
+$B \to B/fA$. In many categories a cokernel is a suitable quotient object.
+Categories without a null object have no cokernels. For this reason we study
+the more general coequalizers.
+
+\begin{definition}[Coequalizer diagram]
+\label{def:3.3.5}
+Let $f, g \colon a \to b$ be morphisms with the same domain and codomain. A
+\emph{coequalizer} of $\langle f, g \rangle$ is a morphism $u \colon b \to e$
+with two properties. First, $u \circ f = u \circ g$. Second, if
+$h \colon b \to c$ satisfies $h \circ f = h \circ g$, then
+$h = h' \circ u$ for a unique morphism $h' \colon e \to c$.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsCoequalizerDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Basic
+open CategoryTheory
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A coequalizer diagram for a parallel pair. -/
+def IsCoequalizerDiagram {a b e : C} (f g : a ⟶ b) (u : b ⟶ e) : Prop :=
+  f ≫ u = g ≫ u ∧
+    ∀ {c : C} (h : b ⟶ c), f ≫ h = g ≫ h → ∃! h' : e ⟶ c, u ≫ h' = h
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+A coequalizer is a universal arrow. Let $\downarrow\downarrow$ be the
+category with two objects and two non-identity morphisms from the first
+object to the second. An object of the functor category
+$\mathcal{C}^{\downarrow\downarrow}$ is a parallel pair
+$\langle f, g \rangle \colon a \rightrightarrows b$ in $\mathcal{C}$. A
+morphism from $\langle f, g \rangle$ to $\langle f', g' \rangle$ is a pair
+$\langle h, k \rangle$ with $h \colon a \to a'$, $k \colon b \to b'$,
+$k \circ f = f' \circ h$ and $k \circ g = g' \circ h$. Let
+$\Delta \colon \mathcal{C} \to \mathcal{C}^{\downarrow\downarrow}$
+send an object $c$ to $\langle 1_c, 1_c \rangle$ and a morphism $r$ of
+$\mathcal{C}$ to $\langle r, r \rangle$. A morphism
+$h \colon b \to c$ with $h \circ f = h \circ g$ is the same as a morphism
+$\langle h \circ f, h \rangle \colon \langle f, g \rangle \to \Delta c$.
+Thus $\langle e, u \rangle$ is a coequalizer of $\langle f, g \rangle$
+exactly when it is a universal arrow from $\langle f, g \rangle$ to
+$\Delta$.
+
+\begin{remark}[Lean check]
+\label{rem:3.3-coequalizer-lean}
+In Lean the chosen coequalizer of a parallel pair satisfies
+Definition~\ref{def:3.3.5}.
+\end{remark}
+\lean{CategoriesBook.Ch3.coequalizer_isCoequalizerDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A coequalizer diagram for a parallel pair. -/
+def IsCoequalizerDiagram {a b e : C} (f g : a ⟶ b) (u : b ⟶ e) : Prop :=
+  f ≫ u = g ≫ u ∧
+    ∀ {c : C} (h : b ⟶ c), f ≫ h = g ≫ h → ∃! h' : e ⟶ c, u ≫ h' = h
+
+theorem coequalizer_isCoequalizerDiagram {a b : C} (f g : a ⟶ b) [HasCoequalizer f g] :
+    IsCoequalizerDiagram f g (coequalizer.π f g) := by
+  refine ⟨coequalizer.condition f g, ?_⟩
+  intro c h hh
+  refine ⟨coequalizer.desc h hh, coequalizer.π_desc h hh, ?_⟩
+  intro h' hh'
+  apply coequalizer.hom_ext
+  rw [hh', coequalizer.π_desc]
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+In $\mathbf{Ab}$, the coequalizer of $f, g \colon A \to B$ is the
+projection $B \to B/(f - g)A$. In $\Set$, the coequalizer of
+$f, g \colon X \to Y$ is the projection $p \colon Y \to Y/E$. Here $E$ is
+the least equivalence relation on $Y$ that contains all pairs
+$\langle f x, g x \rangle$ for $x \in X$. The same construction with the
+quotient topology gives coequalizers in $\Top$. We define coequalizers of any
+set of maps from $a$ to $b$ in the same way.
+
+\begin{definition}[Pushout diagram]
+\label{def:3.3.6}
+Let $f \colon a \to b$ and $g \colon a \to c$ be morphisms with common
+domain $a$. A \emph{pushout} of $\langle f, g \rangle$ is a commutative
+square with an object $r$ and morphisms $u \colon b \to r$ and
+$v \colon c \to r$. The square satisfies $u \circ f = v \circ g$. For every
+commutative square with morphisms $h \colon b \to s$ and $k \colon c \to s$
+satisfying $h \circ f = k \circ g$, there is a unique morphism
+$t \colon r \to s$ with $t \circ u = h$ and $t \circ v = k$.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsPushoutDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A pushout diagram for two arrows with a common domain. -/
+def IsPushoutDiagram {a b c r : C} (f : a ⟶ b) (g : a ⟶ c)
+    (u : b ⟶ r) (v : c ⟶ r) : Prop :=
+  IsPushout f g u v
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The pushout is the universal way to fill out a commutative square on the
+sides $f$ and $g$. It is also a universal arrow. Let
+$\cdot \leftarrow \cdot \rightarrow \cdot$ be the category with that
+shape. An object of $\mathcal{C}^{\cdot \leftarrow \cdot \rightarrow \cdot}$
+is a pair $\langle f, g \rangle$ with common domain. The diagonal functor
+$\Delta$ sends $c$ to $\langle 1_c, 1_c \rangle$. A commutative square
+$h \circ f = k \circ g$ is a morphism from $\langle f, g \rangle$ to
+$\Delta s$. The pushout is a universal such morphism. Its vertex $r$ is
+unique up to a unique isomorphism. It is often written
+$r = b \amalg_a c = b \amalg_{\langle f, g \rangle} c$ and called a
+fibered sum or a cocartesian square. In $\Set$ the pushout always exists.
+It is the disjoint union $b \amalg c$ with $f x$ and $g x$ identified for
+each $x \in a$. A similar construction gives pushouts in $\Top$; these
+include adjunction spaces. Pushouts exist in $\Grp$. If $f$ and $g$ are
+monic in $\Grp$, then $u$ and $v$ are also monic, and $r$ is the
+amalgamated product of $b$ and $c$.
+
+\begin{remark}[Lean check]
+\label{rem:3.3-pushout-lean}
+In Lean the chosen pushout square satisfies Definition~\ref{def:3.3.6}.
+\end{remark}
+\lean{CategoriesBook.Ch3.pushout_isPushoutDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A pushout diagram for two arrows with a common domain. -/
+def IsPushoutDiagram {a b c r : C} (f : a ⟶ b) (g : a ⟶ c)
+    (u : b ⟶ r) (v : c ⟶ r) : Prop :=
+  IsPushout f g u v
+
+theorem pushout_isPushoutDiagram {a b c : C} (f : a ⟶ b) (g : a ⟶ c)
+    [HasPushout f g] :
+    IsPushoutDiagram f g (pushout.inl f g) (pushout.inr f g) :=
+  IsPushout.of_hasPushout f g
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{definition}[Cokernel pair]
+\label{def:3.3.7}
+Let $f \colon a \to b$ be a morphism of $\mathcal{C}$. The pushout of $f$
+with $f$ is the \emph{cokernel pair} of $f$. It consists of an object $r$
+and a parallel pair $u, v \colon b \to r$. These satisfy
+$u \circ f = v \circ f$. For any parallel pair $h, k \colon b \to s$ with
+$h \circ f = k \circ f$, there is a unique $t \colon r \to s$ with
+$t \circ u = h$ and $t \circ v = k$.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsCokernelPair}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A pushout diagram for two arrows with a common domain. -/
+def IsPushoutDiagram {a b c r : C} (f : a ⟶ b) (g : a ⟶ c)
+    (u : b ⟶ r) (v : c ⟶ r) : Prop :=
+  IsPushout f g u v
+
+/-- The cokernel pair of an arrow is the pushout of the arrow with itself. -/
+def IsCokernelPair {a b r : C} (f : a ⟶ b) (u v : b ⟶ r) : Prop :=
+  IsPushoutDiagram f f u v
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The preceding cases follow one pattern. Let $\mathcal{C}$ and $\mathcal{J}$
+be categories. We usually take $\mathcal{J}$ small and often finite. The
+\emph{diagonal functor}
+\[
+  \Delta \colon \mathcal{C} \to \mathcal{C}^{\mathcal{J}}
+\]
+sends each object $c$ to the constant functor $\Delta c$. This functor has
+value $c$ at each object $i \in \mathcal{J}$ and value $1_c$ at each
+morphism of $\mathcal{J}$. If $f \colon c \to c'$ is a morphism of
+$\mathcal{C}$, then $\Delta f \colon \Delta c \to \Delta c'$ has the same
+value $f$ at each object of $\mathcal{J}$. Each functor
+$F \colon \mathcal{J} \to \mathcal{C}$ is an object of
+$\mathcal{C}^{\mathcal{J}}$.
+
+\begin{definition}[Colimit]
+\label{def:3.3.8}
+A universal arrow $\langle r, u \rangle$ from a functor
+$F \colon \mathcal{J} \to \mathcal{C}$ to the diagonal functor $\Delta$ is
+a \emph{colimit} of $F$. It is also called a direct limit or inductive
+limit. Here $r$ is an object of $\mathcal{C}$, written
+$r = \operatorname{Colim} F$ or $\underrightarrow{\operatorname{Lim}} F$. The
+morphism $u \colon F \to \Delta r$ is a natural transformation. It is
+universal among natural transformations $\tau \colon F \to \Delta c$.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsColimitCocone}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.IsLimit
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+
+/-- Mathlib's `IsColimit` is the universal property of a colimit cocone. -/
+abbrev IsColimitCocone {J : Type u} [Category.{v} J] {C' : Type u} [Category.{v} C']
+    {F : J ⥤ C'} (t : Cocone F) := IsColimit t
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+Since $\Delta c$ is the constant functor, a natural transformation
+$\tau \colon F \to \Delta c$ consists of morphisms
+$\tau_i \colon F_i \to c$ of $\mathcal{C}$, one for each object $i$ of
+$\mathcal{J}$. For each morphism $u \colon i \to j$ of $\mathcal{J}$, these
+morphisms satisfy $\tau_j \circ F u = \tau_i$. We often write
+$\tau \colon F \to c$ and omit $\Delta$. Such a $\tau$ is a \emph{cone from
+the base $F$ to the vertex $c$}. A colimit of $F$ consists of an object
+$\operatorname{Colim} F$ and a cone
+$\mu \colon F \to \operatorname{Colim} F$ with the universal property. For
+any cone $\tau \colon F \to c$, there is a unique morphism
+$t' \colon \operatorname{Colim} F \to c$ with $\tau_i = t' \circ \mu_i$ for
+every index $i \in \mathcal{J}$. We call $\mu$ the limiting cone or the
+universal cone for $F$.
+
+\begin{remark}[Uniqueness of colimits]
+\label{rem:3.3-colimit-unique}
+The object $\operatorname{Colim} F$ and its universal cone are determined by
+$F$ up to a unique isomorphism. In Lean, two colimit cocones with the same
+base have isomorphic vertices.
+\end{remark}
+\lean{CategoriesBook.Ch3.colimit_unique}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.IsLimit
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+
+/-- Mathlib's `IsColimit` is the universal property of a colimit cocone. -/
+abbrev IsColimitCocone {J : Type u} [Category.{v} J] {C' : Type u} [Category.{v} C']
+    {F : J ⥤ C'} (t : Cocone F) := IsColimit t
+
+theorem colimit_unique {J : Type u} [Category.{v} J] {C' : Type u} [Category.{v} C']
+    {F : J ⥤ C'} {t₁ t₂ : Cocone F}
+    (h₁ : IsColimitCocone t₁) (h₂ : IsColimitCocone t₂) :
+    Nonempty (t₁.pt ≅ t₂.pt) :=
+  ⟨h₁.coconePointUniqueUpToIso h₂⟩
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{example}[Unions as colimits]
+\label{ex:3.3-unions}
+Let $\omega = \{0 \to 1 \to 2 \to \cdots\}$ and let
+$F \colon \omega \to \Set$ send every morphism of $\omega$ to an inclusion.
+Then $F$ is a nested sequence of sets
+$F_0 \subset F_1 \subset F_2 \subset \cdots$. The union $U$ of all sets
+$F_n$, with the cone given by the inclusion maps $F_n \to U$, is
+$\operatorname{Colim} F$. The same description of unions as special
+colimits applies in $\Grp$, $\mathbf{Ab}$, and other familiar categories.
+For small $\mathcal{J}$, every functor $F \colon \mathcal{J} \to \Set$ has a
+colimit. Mac Lane asks the reader to prove this in Exercise~V.1.8.
+\end{example}
+
+\subsection*{Exercises}
+
+\begin{exercise}[Mac Lane, III.3, Exercise 1]
+\label{ex:3.3.1}
+In the category of commutative rings, show that
+$R \to R \otimes S \leftarrow S$, with maps $r \mapsto r \otimes 1$ and
+$s \mapsto 1 \otimes s$, is a coproduct diagram.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.3, Exercise 2]
+\label{ex:3.3.2}
+Prove that a category with binary coproducts and coequalizers also has
+pushouts. Apply this result to $\Set$, $\Grp$, and $\Top$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.3, Exercise 3]
+\label{ex:3.3.3}
+In the category $\mathbf{Matr}_K$ of Section~I.2, describe the coequalizer
+of two $m \times n$ matrices $A, B$, that is, of two morphisms
+$n \to m$ in $\mathbf{Matr}_K$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.3, Exercise 4]
+\label{ex:3.3.4}
+Describe the coproducts in $\Cat$, in $\mathbf{Mon}$, and in
+$\mathbf{Grph}$. Show that they exist.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.3, Exercise 5]
+\label{ex:3.3.5}
+Let $E$ be an equivalence relation on a set $X$. Show that the usual set
+$X/E$ of equivalence classes is a coequalizer in $\Set$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.3, Exercise 6]
+\label{ex:3.3.6}
+Prove that objects $a$ and $b$ have a coproduct in $\mathcal{C}$ if and
+only if the functor $\mathcal{C}(a, -) \times \mathcal{C}(b, -) \colon
+\mathcal{C} \to \Set$, given by $c \mapsto \mathcal{C}(a, c) \times
+\mathcal{C}(b, c)$, is representable.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.3, Exercise 7]
+\label{ex:3.3.7}
+Every abelian group is a colimit of its finitely generated subgroups. Let
+$A$ be an abelian group. Let $J_A$ be the preorder with objects all
+finitely generated subgroups $s \subset A$, ordered by inclusion. Show that
+$A$ is the colimit of the evident functor $J_A \to \mathbf{Ab}$. Generalize
+this statement.
+\end{exercise}
+
+\section{Products and Limits}
+\label{sec:3.4}
+
+We follow Mac Lane \cite[III.4]{MacLane1998}. The notion of a limit is dual
+to the notion of a colimit. Let $\mathcal{C}$ and $\mathcal{J}$ be
+categories, with diagonal functor $\Delta \colon \mathcal{C} \to
+\mathcal{C}^{\mathcal{J}}$.
+
+\begin{definition}[Limit of a functor]
+\label{def:3.4.1}
+A \emph{limit} of a functor $F \colon \mathcal{J} \to \mathcal{C}$ is a
+universal arrow $\langle r, \nu \rangle$ from $\Delta$ to $F$. Here $r$ is
+an object of $\mathcal{C}$, called the limit object and written
+$r = \operatorname{Lim} F$ or $\underleftarrow{\operatorname{Lim}} F$. The
+morphism $\nu \colon \Delta r \to F$ is a natural transformation. It is
+universal among natural transformations $\tau \colon \Delta c \to F$ for
+objects $c$ of $\mathcal{C}$.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsLimitCone}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.IsLimit
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+
+/-- Mathlib's `IsLimit` is the universal property of a limit cone. -/
+abbrev IsLimitCone {J : Type u} [Category.{v} J] {C' : Type u} [Category.{v} C']
+    {F : J ⥤ C'} (t : Cone F) := IsLimit t
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The limit object is also called the inverse limit or projective limit. Since
+$\Delta c \colon \mathcal{J} \to \mathcal{C}$ is the constant functor, a
+natural transformation $\tau \colon \Delta c \to F$ consists of morphisms
+$\tau_i \colon c \to F_i$, one for each object $i$ of $\mathcal{J}$. For
+each morphism $u \colon i \to j$ of $\mathcal{J}$, one has
+$\tau_j = F u \circ \tau_i$. We call $\tau \colon c \to F$ a \emph{cone to
+the base $F$ from the vertex $c$}. The universal property of $\nu$ is this.
+The transformation $\nu$ is a cone to $F$ from the vertex
+$\operatorname{Lim} F$. For every cone $\tau$ to $F$ from an object $c$,
+there is a unique morphism $t \colon c \to \operatorname{Lim} F$ with
+$\tau_i = \nu_i \circ t$ for all $i$. Thus the object $\operatorname{Lim} F$
+and its limiting cone $\nu$ are determined by $F$ up to a unique
+isomorphism in $\mathcal{C}$. In Lean, two limit cones with the same base
+have isomorphic vertices.
+
+\begin{remark}[Uniqueness of limits]
+\label{rem:3.4-limit-unique}
+Two limit cones for the same functor have isomorphic vertices. This is the
+dual statement of Remark~\ref{rem:3.3-colimit-unique}.
+\end{remark}
+\lean{CategoriesBook.Ch3.limit_unique}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.IsLimit
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+
+/-- Mathlib's `IsLimit` is the universal property of a limit cone. -/
+abbrev IsLimitCone {J : Type u} [Category.{v} J] {C' : Type u} [Category.{v} C']
+    {F : J ⥤ C'} (t : Cone F) := IsLimit t
+
+theorem limit_unique {J : Type u} [Category.{v} J] {C' : Type u} [Category.{v} C']
+    {F : J ⥤ C'} {t₁ t₂ : Cone F}
+    (h₁ : IsLimitCone t₁) (h₂ : IsLimitCone t₂) :
+    Nonempty (t₁.pt ≅ t₂.pt) :=
+  ⟨h₁.conePointUniqueUpToIso h₂⟩
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+When the limits exist, there are natural isomorphisms
+\[
+  \mathcal{C}(c, \operatorname{Lim} F) \cong
+  \operatorname{Nat}(\Delta c, F) = \operatorname{Cone}(c, F), \tag{1}
+\]
+\[
+  \operatorname{Cone}(F, c) = \operatorname{Nat}(F, \Delta c) \cong
+  \mathcal{C}(\operatorname{Colim} F, c). \tag{2}
+\]
+We now list the familiar special limits. They are dual to the special
+colimits of Section~\ref{sec:3.3}.
+
+\begin{definition}[Product diagram]
+\label{def:3.4.2}
+Let $a$ and $b$ be objects of $\mathcal{C}$. A \emph{product diagram} for
+$a$ and $b$ consists of an object $a \times b$ and two morphisms
+$p \colon a \times b \to a$ and $q \colon a \times b \to b$. For every
+object $d$ and every pair of morphisms $f \colon d \to a$ and
+$g \colon d \to b$, there is a unique morphism $h \colon d \to a \times b$
+with $p \circ h = f$ and $q \circ h = g$.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsProductDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Basic
+open CategoryTheory
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A product diagram for two objects. -/
+def IsProductDiagram {a b p : C} (p₁ : p ⟶ a) (p₂ : p ⟶ b) : Prop :=
+  ∀ {d : C} (f : d ⟶ a) (g : d ⟶ b),
+    ∃! h : d ⟶ p, h ≫ p₁ = f ∧ h ≫ p₂ = g
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The product object is written $a \times b$ or $a \prod b$. The morphisms $p$
+and $q$, sometimes written $\operatorname{pr}_1$ and $\operatorname{pr}_2$,
+are the \emph{projections} of the product. They form a cone from the vertex
+$a \times b$. Thus there is a natural bijection
+\[
+  \mathcal{C}(c, a \times b) \cong
+  \mathcal{C}(c, a) \times \mathcal{C}(c, b), \tag{3}
+\]
+natural in $c$. It sends each $h \colon c \to a \times b$ to the pair
+$\langle p \circ h, q \circ h \rangle$. Given morphisms
+$f \colon c \to a$ and $g \colon c \to b$, there is a unique morphism
+$h \colon c \to a \times b$ with $p \circ h = f$ and $q \circ h = g$. We
+write $h = (f, g)$ and call $h$ the morphism with components $f$ and $g$.
+The product of any two objects exists in $\Cat$, $\Grp$, $\Top$, and
+$\mathbf{Mon}$. In these cases, and in many others, it is called the direct
+product. In a preorder a product is a greatest lower bound.
+
+\begin{remark}[Lean check]
+\label{rem:3.4-product-lean}
+In Lean the chosen binary product satisfies Definition~\ref{def:3.4.2}.
+\end{remark}
+\lean{CategoriesBook.Ch3.prod_isProductDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A product diagram for two objects. -/
+def IsProductDiagram {a b p : C} (p₁ : p ⟶ a) (p₂ : p ⟶ b) : Prop :=
+  ∀ {d : C} (f : d ⟶ a) (g : d ⟶ b),
+    ∃! h : d ⟶ p, h ≫ p₁ = f ∧ h ≫ p₂ = g
+
+theorem prod_isProductDiagram (a b : C) [HasBinaryProduct a b] :
+    IsProductDiagram (prod.fst : a ⨯ b ⟶ a) (prod.snd : a ⨯ b ⟶ b) := by
+  intro d f g
+  refine ⟨prod.lift f g, ⟨prod.lift_fst f g, prod.lift_snd f g⟩, ?_⟩
+  intro h hh
+  apply prod.hom_ext
+  · rw [hh.1, prod.lift_fst]
+  · rw [hh.2, prod.lift_snd]
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{definition}[Infinite product]
+\label{def:3.4.3}
+Let $J$ be a set, viewed as a discrete category, and let
+$a = \{a_j \mid j \in J\}$ be a $J$-indexed family of objects of
+$\mathcal{C}$. A cone with vertex $c$ and base $a$ is a family of morphisms
+$f_j \colon c \to a_j$. A \emph{product} of the factors $a_j$ is an object
+$\prod_j a_j$ with projections $p_j \colon \prod_j a_j \to a_j$. For every
+family $f_j \colon c \to a_j$, there is a unique morphism
+$f \colon c \to \prod_j a_j$ with $p_j \circ f = f_j$ for all $j \in J$.
+\end{definition}
+
+The morphism $f$ is the map to the product with components $f_j$. The
+assignment $\{f_j \mid j \in J\} \mapsto f$ is a bijection
+\[
+  \prod_j \mathcal{C}(c, a_j) \cong
+  \mathcal{C}\bigl(c, \prod_j a_j\bigr), \tag{4}
+\]
+natural in $c$. The product on the right is in $\mathcal{C}$, and the
+product on the left is in $\Set$, where we assume that $\mathcal{C}$ has
+small hom-sets. Thus the hom-functor $\mathcal{C}(c, -)$ carries products
+in $\mathcal{C}$ to products in $\Set$; see Section~V.4. Products over any
+small set $J$ exist in $\Set$, $\Top$, and $\Grp$. In each case they are
+the familiar cartesian products.
+
+\begin{definition}[Powers]
+\label{def:3.4.4}
+If all factors in a product are equal, $a_j = b$ for all $j$, the product
+$\prod_j a_j = \prod_j b$ is the \emph{power} $b^J$. Its universal property
+is
+\[
+  \mathcal{C}(c, b)^J \cong \mathcal{C}(c, b^J), \tag{5}
+\]
+natural in $c$. The power on the left is taken in $\Set$. Every small power
+$X^J$ exists in $\Set$ and is the set of all functions $J \to X$.
+\end{definition}
+
+\begin{definition}[Equalizer diagram]
+\label{def:3.4.5}
+Let $f, g \colon b \to a$ be parallel morphisms of $\mathcal{C}$. An
+\emph{equalizer} of $f$ and $g$ is a limit object $d$ with a limit morphism
+$e \colon d \to b$ satisfying $f \circ e = g \circ e$. For every morphism
+$h \colon c \to b$ with $f \circ h = g \circ h$, there is a unique morphism
+$h' \colon c \to d$ with $e \circ h' = h$. The equalizer is also called a
+difference kernel.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsEqualizerDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Basic
+open CategoryTheory
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- An equalizer diagram for a parallel pair. -/
+def IsEqualizerDiagram {a b d : C} (f g : b ⟶ a) (e : d ⟶ b) : Prop :=
+  e ≫ f = e ≫ g ∧
+    ∀ {c : C} (h : c ⟶ b), h ≫ f = h ≫ g → ∃! h' : c ⟶ d, h' ≫ e = h
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+In $\Set$, the equalizer always exists. Here $d = \{x \in b \mid f x = g x\}$
+and $e \colon d \to b$ is the inclusion of this subset. In $\Top$ the
+equalizer has the same description, with the subspace topology on $d$. In
+$\mathbf{Ab}$, the equalizer of $f$ and $g$ is the usual kernel of the
+difference homomorphism $f - g \colon b \to a$. We describe equalizers of
+any set of morphisms from $b$ to $a$ in the same way. Every equalizer $e$
+is monic. Indeed, if $e \circ u = e \circ v$, then $h = e \circ u$ has
+$f \circ h = g \circ h$. Both $u$ and $v$ factor $h$ through $e$.
+Uniqueness gives $u = v$.
+
+\begin{remark}[Lean check]
+\label{rem:3.4-equalizer-lean}
+In Lean the chosen equalizer of a parallel pair satisfies
+Definition~\ref{def:3.4.5}.
+\end{remark}
+\lean{CategoriesBook.Ch3.equalizer_isEqualizerDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- An equalizer diagram for a parallel pair. -/
+def IsEqualizerDiagram {a b d : C} (f g : b ⟶ a) (e : d ⟶ b) : Prop :=
+  e ≫ f = e ≫ g ∧
+    ∀ {c : C} (h : c ⟶ b), h ≫ f = h ≫ g → ∃! h' : c ⟶ d, h' ≫ e = h
+
+theorem equalizer_isEqualizerDiagram {a b : C} (f g : b ⟶ a) [HasEqualizer f g] :
+    IsEqualizerDiagram f g (equalizer.ι f g) := by
+  refine ⟨equalizer.condition f g, ?_⟩
+  intro c h hh
+  refine ⟨equalizer.lift h hh, equalizer.lift_ι h hh, ?_⟩
+  intro h' hh'
+  apply equalizer.hom_ext
+  rw [hh', equalizer.lift_ι]
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{definition}[Pullback diagram]
+\label{def:3.4.6}
+Let $f \colon b \to a$ and $g \colon d \to a$ be morphisms of $\mathcal{C}$
+with a common codomain $a$. A \emph{pullback} of $f$ and $g$ is a
+commutative square with an object $P$, morphisms $p \colon P \to b$ and
+$q \colon P \to d$, and $f \circ p = g \circ q$. For every commutative
+square with morphisms $h \colon c \to b$ and $k \colon c \to d$ satisfying
+$f \circ h = g \circ k$, there is a unique morphism $r \colon c \to P$ with
+$p \circ r = h$ and $q \circ r = k$.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsPullbackDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A pullback diagram for two arrows with a common codomain. -/
+def IsPullbackDiagram {P X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z)
+    (p : P ⟶ X) (q : P ⟶ Y) : Prop :=
+  IsPullback p q f g
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The square formed by a universal cone is a \emph{pullback square} or a
+Cartesian square. The vertex $P = b \times_a d$ is a pullback, a fibered
+product, or a product over $a$. This construction became important first in
+$\Top$. Let $g \colon d \to a$ be a fiber map of some type with base $a$.
+Let $f \colon b \to a$ be a continuous map into the base. Then the
+projection $p$ of the pullback is the induced fiber map of the same type.
+The pullback of the pair of equal morphisms $f \colon b \to a$ and
+$f \colon b \to a$ is the kernel pair of $f$ when it exists.
+
+\begin{remark}[Lean check]
+\label{rem:3.4-pullback-lean}
+In Lean the chosen pullback square satisfies Definition~\ref{def:3.4.6}.
+\end{remark}
+\lean{CategoriesBook.Ch3.pullback_isPullbackDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A pullback diagram for two arrows with a common codomain. -/
+def IsPullbackDiagram {P X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z)
+    (p : P ⟶ X) (q : P ⟶ Y) : Prop :=
+  IsPullback p q f g
+
+theorem pullback_isPullbackDiagram {X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z)
+    [HasPullback f g] :
+    IsPullbackDiagram f g (pullback.fst f g) (pullback.snd f g) :=
+  IsPullback.of_hasPullback f g
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{definition}[Kernel pair]
+\label{def:3.4.7}
+Let $f \colon b \to a$ be a morphism of $\mathcal{C}$. The \emph{kernel
+pair} of $f$ is the pullback of $f$ with $f$. It consists of an object $d$
+and a pair of morphisms $p, q \colon d \to b$. These satisfy
+$f \circ p = f \circ q$. For every pair $h, k \colon c \to b$ with
+$f \circ h = f \circ k$, there is a unique morphism $r \colon c \to d$ with
+$p \circ r = h$ and $q \circ r = k$.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsKernelPair}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- A pullback diagram for two arrows with a common codomain. -/
+def IsPullbackDiagram {P X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z)
+    (p : P ⟶ X) (q : P ⟶ Y) : Prop :=
+  IsPullback p q f g
+
+/-- The kernel pair of an arrow is the pullback of the arrow with itself. -/
+def IsKernelPair {a b d : C} (f : b ⟶ a) (p q : d ⟶ b) : Prop :=
+  IsPullbackDiagram f f p q
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{remark}[Correction to the original]
+In the definition of the kernel pair, the original text of
+Section~III.4 says that any pair $h, k \colon c \to a$ with $f h = f k$
+factors through the kernel pair. Since $f \colon b \to a$, the morphisms $h$
+and $k$ must have codomain $b$. The statement above uses $c \to b$.
+\end{remark}
+
+Let $\mathbf{0}$ be the empty category. There is exactly one functor
+$\mathbf{0} \to \mathcal{C}$, the empty functor. A cone over this functor is
+just an object $c$ of $\mathcal{C}$, that is, a vertex. A universal cone on
+$\mathbf{0}$ is an object $t$ of $\mathcal{C}$ such that each object $c$ of
+$\mathcal{C}$ has a unique morphism $c \to t$. Thus a limit of the empty
+functor is a terminal object of $\mathcal{C}$.
+
+\begin{definition}[Terminal object as an empty limit]
+\label{def:3.4.8}
+An object $t$ of $\mathcal{C}$ is a limit of the empty functor
+$\mathbf{0} \to \mathcal{C}$ exactly when it is terminal.
+\end{definition}
+\lean{CategoriesBook.Ch3.IsTerminalLimit}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- Mathlib's `IsTerminal` is the limit of the empty diagram. -/
+abbrev IsTerminalLimit (X : C) := IsTerminal X
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+Limits are sometimes defined for diagrams rather than for functors. Let
+$U\mathcal{C}$ be the underlying graph of $\mathcal{C}$ and let $G$ be any
+graph. A diagram in $\mathcal{C}$ of shape $G$ is a graph morphism
+$D \colon G \to U\mathcal{C}$. A cone $\mu \colon c \to D$ assigns to each
+object $i \in G$ a morphism $\mu_i \colon c \to D_i$ of $\mathcal{C}$. For
+each morphism $h \colon i \to j$ of $G$ it satisfies
+$D h \circ \mu_i = \mu_j$. This is the previous definition of a cone. It
+uses composition in $\mathcal{C}$ but not in the domain of $D$. A limit for
+the diagram $D$ is now a universal cone $\lambda \colon c \to D$. This
+variation adds no new information. Let $F G$ be the free category generated
+by $G$, and let $P \colon G \to U(F G)$ be the corresponding universal
+diagram. Each diagram $D \colon G \to U\mathcal{C}$ can be written uniquely
+as $D = U D' \circ P$ for a functor $D' \colon F G \to \mathcal{C}$.
+Limits and limiting cones for $D'$ correspond exactly to those for $D$.
+
+\subsection*{Exercises}
+
+\begin{exercise}[Mac Lane, III.4, Exercise 1]
+\label{ex:3.4.1}
+In $\Set$, show that the pullback of $f \colon X \to Z$ and
+$g \colon Y \to Z$ is the set of pairs
+$\{\langle x, y \rangle \mid x \in X,\ y \in Y,\ f x = g y\}$. Describe
+pullbacks in $\Top$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.4, Exercise 2]
+\label{ex:3.4.2}
+Show that the usual cartesian product over an index set $J$, with its
+projections, is a categorical product in $\Set$ and in $\Top$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.4, Exercise 3]
+\label{ex:3.4.3}
+If the category $\mathcal{J}$ has an initial object $s$, prove that every
+functor $F \colon \mathcal{J} \to \mathcal{C}$ to any category
+$\mathcal{C}$ has a limit, namely $F(s)$. Dualize.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.4, Exercise 4]
+\label{ex:3.4.4}
+In any category, prove that $f \colon a \to b$ is epi if and only if the
+square
+\[
+\begin{CD}
+  a @>{f}>> b \\
+  @V{f}VV @VV{1_b}V \\
+  b @>>{1_b}> b
+\end{CD}
+\]
+is a pushout.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.4, Exercise 5]
+\label{ex:3.4.5}
+In a pullback square as in Definition~\ref{def:3.4.6}, show that if $f$ is
+monic, then $q$ is monic.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.4, Exercise 6]
+\label{ex:3.4.6}
+In $\Set$, show that the kernel pair of $f \colon X \to Y$ is given by the
+equivalence relation
+$E = \{\langle x, x' \rangle \mid x, x' \in X\ \text{and}\ f x = f x'\}$,
+with suitable maps $E \to X$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.4, Exercise 7]
+\label{ex:3.4.7}
+(Kernel pairs via products and equalizers.) Assume that $\mathcal{C}$ has
+finite products and equalizers. Let $f \colon a \to b$. Use the projections
+$p_1, p_2 \colon a \times a \to a$ and the equalizer $e$ of
+$f \circ p_1$ and $f \circ p_2 \colon a \times a \to b$. Show that the
+kernel pair of $f$ is $p_1 \circ e$, $p_2 \circ e$. Compare
+Exercise~\ref{ex:3.4.6}. Dualize.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.4, Exercise 8]
+\label{ex:3.4.8}
+Consider a commutative diagram of two squares side by side. (a) If both
+squares are pullbacks, prove that the outside rectangle, with top and
+bottom edges the evident composites, is a pullback. (b) If the outside
+rectangle and the right-hand square are pullbacks, then the left-hand square
+is also a pullback.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.4, Exercise 9]
+\label{ex:3.4.9}
+(Equalizers via products and pullbacks.) Show that the equalizer of
+$f, g \colon b \to a$ can be constructed as the pullback of
+$(1_b, f) \colon b \to b \times a$ and
+$(1_b, g) \colon b \to b \times a$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.4, Exercise 10]
+\label{ex:3.4.10}
+If a category $\mathcal{C}$ has pullbacks and a terminal object, prove that
+$\mathcal{C}$ has all finite products and equalizers.
+\end{exercise}
+
+\section{Categories with Finite Products}
+\label{sec:3.5}
+
+We follow Mac Lane \cite[III.5]{MacLane1998}. A category has finite products
+when every finite list of objects has a product.
+
+\begin{definition}[Category with finite products]
+\label{def:3.5.1}
+A category $\mathcal{C}$ \emph{has finite products} if every finite list
+of objects $c_1, \dots, c_n$ of $\mathcal{C}$ has a product diagram. The
+diagram consists of a product object $c_1 \times \cdots \times c_n$ and $n$
+projections $p_i \colon c_1 \times \cdots \times c_n \to c_i$, for
+$i = 1, \dots, n$, with the usual universal property. In particular,
+$\mathcal{C}$ has a product of no objects, which is a terminal object $t$
+in $\mathcal{C}$, and a product for any two objects.
+\end{definition}
+
+For each object $c$ of $\mathcal{C}$, the \emph{diagonal map}
+$\delta_c \colon c \to c \times c$ is defined by
+$p_1 \circ \delta_c = 1_c = p_2 \circ \delta_c$. These maps form a natural
+transformation.
+
+\begin{definition}[Diagonal map]
+\label{def:3.5.2}
+Let $\mathcal{C}$ have binary products. For an object $c$, the
+\emph{diagonal map} $\delta_c \colon c \to c \times c$ is the unique
+morphism with $p_1 \circ \delta_c = 1_c$ and $p_2 \circ \delta_c = 1_c$.
+\end{definition}
+\lean{CategoriesBook.Ch3.diagonalMap}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+def diagonalMap (X : C) [HasBinaryProduct X X] : X ⟶ X ⨯ X :=
+  prod.lift (𝟙 X) (𝟙 X)
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{lemma}[Naturality of the diagonal]
+\label{lem:3.5-diagonal-natural}
+The diagonal maps form a natural transformation
+$\delta \colon 1_{\mathcal{C}} \to (-) \times (-)$ on $\mathcal{C}$. Thus
+for every morphism $f \colon c \to c'$ one has
+$(f \times f) \circ \delta_c = \delta_{c'} \circ f$.
+\end{lemma}
+
+\begin{proof}
+Let $p_1, p_2$ be the projections of $c \times c$, and let
+$p_1', p_2'$ be the projections of $c' \times c'$. Compose both sides
+with $p_1'$. The left side gives
+$p_1' \circ (f \times f) \circ \delta_c = f \circ p_1 \circ \delta_c = f$,
+and the right side gives $p_1' \circ \delta_{c'} \circ f = f$. The same
+calculation holds for $p_2'$. By the universal property of the product
+$c' \times c'$, the two morphisms are equal.
+\end{proof}
+\lean{CategoriesBook.Ch3.diagonalMap_natural}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+def diagonalMap (X : C) [HasBinaryProduct X X] : X ⟶ X ⨯ X :=
+  prod.lift (𝟙 X) (𝟙 X)
+
+theorem diagonalMap_natural {X Y : C} (f : X ⟶ Y)
+    [HasBinaryProduct X X] [HasBinaryProduct Y Y] :
+    diagonalMap X ≫ prod.map f f = f ≫ diagonalMap Y :=
+  prod.diag_map f
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{proposition}[Mac Lane, III.5, Proposition 1]
+\label{prop:3.5.1}
+Let $\mathcal{C}$ have a terminal object $t$ and a product diagram
+$a \leftarrow a \times b \rightarrow b$ for any two of its objects. Then
+$\mathcal{C}$ has all finite products. The product objects provide, by
+$\langle a, b \rangle \mapsto a \times b$, a bifunctor
+$\mathcal{C} \times \mathcal{C} \to \mathcal{C}$. For any three objects
+$a, b, c$ there is an isomorphism
+\[
+  \alpha = \alpha_{a,b,c} \colon a \times (b \times c)
+  \cong (a \times b) \times c, \tag{1}
+\]
+natural in $a$, $b$, and $c$. For any object $a$ there are isomorphisms
+\[
+  \lambda = \lambda_a \colon t \times a \cong a, \qquad
+  \varrho = \varrho_a \colon a \times t \cong a, \tag{2}
+\]
+natural in $a$. Here $t$ is the terminal object of $\mathcal{C}$.
+\end{proposition}
+
+\begin{proof}
+A product of one object $c$ is just the diagram $c \to c$ formed with the
+identity map of $c$. This diagram exists in every category. The category
+also has a product of no objects by hypothesis.
+
+Suppose now that any two objects $a_1, a_2$ of $\mathcal{C}$ have a
+product. Choose one product diagram
+$a_1 \leftarrow a_1 \times a_2 \rightarrow a_2$ for each pair of objects,
+with projections $p_1$ and $p_2$. For morphisms $f_i \colon a_i \to a_i'$,
+define $f_1 \times f_2 \colon a_1 \times a_2 \to a_1' \times a_2'$ as the
+unique morphism with
+\[
+  p_i' \circ (f_1 \times f_2) = f_i \circ p_i
+  \qquad (i = 1, 2).
+\]
+The universal property of the product makes $\times$ functorial.
+Identities and composites are determined by their composites with the
+projections, and these agree on both sides.
+
+We now build a product of three objects $a, b, c$. Use the iterated
+product $a \times (b \times c)$. Let $r_a \colon a \times (b \times c) \to
+a$ be its first projection. Let $r_{bc} \colon a \times (b \times c) \to
+b \times c$ be its second projection. The projections of $b \times c$ are
+$p_b$ and $p_c$. Define
+\[
+  \pi_a = r_a, \qquad \pi_b = p_b \circ r_{bc}, \qquad
+  \pi_c = p_c \circ r_{bc}.
+\]
+These are three morphisms from $a \times (b \times c)$ to $a$, $b$, and $c$.
+We check that they form a product diagram.
+
+Let $d$ be an object, with morphisms $f_a \colon d \to a$,
+$f_b \colon d \to b$, and $f_c \colon d \to c$. The product $b \times c$
+gives a unique morphism $g \colon d \to b \times c$ with
+$p_b \circ g = f_b$ and $p_c \circ g = f_c$. The product $a \times (b
+\times c)$ then gives a unique morphism $h \colon d \to a \times (b \times c)$
+with $r_a \circ h = f_a$ and $r_{bc} \circ h = g$. Hence
+$\pi_a \circ h = f_a$, $\pi_b \circ h = f_b$, and
+$\pi_c \circ h = f_c$. For uniqueness, suppose $h'$ satisfies the same
+three equations. Then $p_b \circ r_{bc} \circ h' = f_b$ and
+$p_c \circ r_{bc} \circ h' = f_c$. Uniqueness of $g$ gives
+$r_{bc} \circ h' = g$. Since also $r_a \circ h' = f_a$, uniqueness of $h$
+gives $h' = h$. Thus the three morphisms form a product diagram for $a, b,
+c$.
+
+Product diagrams for more factors follow by iteration in the same way.
+For three factors one may also use $(a \times b) \times c$. This gives
+another product diagram for $a, b$, and $c$. Both product objects satisfy
+the same universal property. Therefore there is a unique isomorphism
+\[
+  \alpha \colon a \times (b \times c) \to (a \times b) \times c
+\]
+commuting with the projections to $a$, $b$, and $c$. Its inverse is the
+unique morphism in the other direction commuting with these projections.
+
+This isomorphism is natural. Let $f \colon a \to a'$, $g \colon b \to b'$,
+and $h \colon c \to c'$ be morphisms. The two morphisms
+\[
+  \alpha_{a',b',c'} \circ (f \times (g \times h))
+  \quad\text{and}\quad
+  ((f \times g) \times h) \circ \alpha_{a,b,c}
+\]
+have the same composites with the projections to $a'$, $b'$, and $c'$.
+By the universal property of the product, they are equal. Hence $\alpha$
+is natural in $a$, $b$, and $c$.
+
+Finally, every object has a unique morphism to the terminal object $t$. Let
+$!_a \colon a \to t$ be the unique morphism. Then the diagram
+$t \leftarrow a \xrightarrow{1_a} a$, with morphisms $!_a$ and $1_a$, is a
+product diagram for $t$ and $a$. Indeed, take any $d$ and morphisms
+$f \colon d \to t$ and $g \colon d \to a$. The morphism $g$ is the unique
+morphism $h \colon d \to a$ with $1_a \circ h = g$. It also satisfies
+$!_a \circ g = f$, because $f$ is the unique morphism $d \to t$.
+
+The chosen product $t \times a$ is also a product diagram for $t$ and
+$a$. By uniqueness of the product object, there is a unique isomorphism
+$\lambda_a \colon t \times a \to a$ commuting with the projections. In
+the same way we get an isomorphism
+$\varrho_a \colon a \times t \to a$. In fact $\lambda_a$ is the second
+projection of $t \times a$. For a morphism $f \colon a \to a'$, the
+definition of $1_t \times f$ gives
+\[
+  \lambda_{a'} \circ (1_t \times f) = f \circ \lambda_a.
+\]
+This is naturality of $\lambda$. Similarly, $\varrho_a$ is the first
+projection of $a \times t$, and the same calculation gives naturality of
+$\varrho$. These isomorphisms are canonical.
+\end{proof}
+\lean{CategoriesBook.Ch3.finiteProducts_of_terminal_binary}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+theorem finiteProducts_of_terminal_binary [HasBinaryProducts C] [HasTerminal C] :
+    HasFiniteProducts C :=
+  hasFiniteProducts_of_has_binary_and_terminal
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{remark}[The canonical isomorphisms in Lean]
+\label{rem:3.5-canonical-isos}
+The isomorphisms $\alpha$, $\lambda$, and $\varrho$ of
+Proposition~\ref{prop:3.5.1} are defined in the companion file. Mathlib
+also supplies their naturality lemmas.
+\end{remark}
+\lean{CategoriesBook.Ch3.productAssociator}
+\lean{CategoriesBook.Ch3.productLeftUnitor}
+\lean{CategoriesBook.Ch3.productRightUnitor}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts
+import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C]
+
+/-- Mac Lane's associator `a × (b × c) ≅ (a × b) × c`. -/
+def productAssociator (a b c : C) [HasBinaryProducts C] :
+    a ⨯ (b ⨯ c) ≅ (a ⨯ b) ⨯ c :=
+  (prod.associator a b c).symm
+
+def productLeftUnitor (a : C) [HasTerminal C] [HasBinaryProducts C] :
+    (⊤_ C) ⨯ a ≅ a :=
+  Limits.prod.leftUnitor a
+
+def productRightUnitor (a : C) [HasTerminal C] [HasBinaryProducts C] :
+    a ⨯ (⊤_ C) ≅ a :=
+  Limits.prod.rightUnitor a
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The dual result holds for finite coproducts. In particular, a coproduct of
+no factors is an initial object. For $m$ objects $a_j$, a coproduct diagram
+consists of $m$ injections $i_j \colon a_j \to a_1 \amalg \cdots \amalg a_m$.
+Any map $f \colon a_1 \amalg \cdots \amalg a_m \to c$ is uniquely determined
+by its $m$ cocomponents $f \circ i_j = f_j \colon a_j \to c$, for
+$j = 1, \dots, m$. In particular, suppose that $\mathcal{C}$ has finite
+products and finite coproducts. Then the morphisms
+\[
+  a_1 \amalg \cdots \amalg a_m \longrightarrow b_1 \times \cdots \times b_n
+\]
+from a coproduct to a product are determined uniquely by an $m \times n$
+matrix of morphisms
+$f_{jk} = p_k \circ f \circ i_j \colon a_j \to b_k$. Here
+$j = 1, \dots, m$ and $k = 1, \dots, n$. In categories of finite
+dimensional vector spaces, a finite coproduct coincides with a finite
+product. In that case this matrix is the usual matrix of a linear
+transformation relative to given bases of its domain and codomain.
+
+More generally, let $\mathcal{C}$ have a null object $z$. Then $z$ is both
+initial and terminal, and the composite $a \to z \to b$ is the zero morphism
+$0 \colon a \to b$. Suppose also that $\mathcal{C}$ has finite products
+and finite coproducts. Then there is a canonical morphism
+\[
+  a_1 \amalg \cdots \amalg a_n \longrightarrow a_1 \times \cdots \times a_n.
+\]
+It has the identity $n \times n$ matrix, with identities on the diagonal and
+zeroes elsewhere. This canonical morphism may be an isomorphism, as in
+$\mathbf{Ab}$ or $R\text{-}\mathbf{Mod}$. It may be a proper monic, as in
+$\Top_*$ or $\Set_*$. It may be a proper epi, as in $\Grp$.
+
+\subsection*{Exercises}
+
+\begin{exercise}[Mac Lane, III.5, Exercise 1]
+\label{ex:3.5.1}
+Prove that the diagonal $\delta_c \colon c \to c \times c$ is natural in
+$c$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.5, Exercise 2]
+\label{ex:3.5.2}
+In any category with finite products, prove that the coherence diagrams
+involving the canonical maps $\alpha$, $\varrho$, and $\lambda$ commute.
+The first diagram says that the two composites from
+$a \times (b \times (c \times d))$ to $((a \times b) \times c) \times d$
+are equal:
+\[
+  \alpha_{a \times b, c, d} \circ \alpha_{a, b, c \times d}
+  =
+  (\alpha_{a,b,c} \times 1_d) \circ
+  \alpha_{a, b \times c, d} \circ
+  (1_a \times \alpha_{b,c,d}).
+\]
+The second diagram says that
+$(\lambda_b \times 1_c) \circ \alpha_{t,b,c} = \lambda_{b \times c}$ and
+$(\varrho_a \times 1_c) \circ \alpha_{a,t,c} = 1_a \times \lambda_c$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.5, Exercise 3]
+\label{ex:3.5.3}
+(a) Prove that $\Cat$ has pullbacks; compare Exercise~II.6.5.
+(b) Show that the comma categories $(b \downarrow \mathcal{C})$ and
+$(\mathcal{C} \downarrow a)$ are pullbacks in $\Cat$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.5, Exercise 4]
+\label{ex:3.5.4}
+Prove that $\Cat$ has all small coproducts.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.5, Exercise 5]
+\label{ex:3.5.5}
+If $\mathcal{B}$ has (finite) products, show that any functor category
+$\mathcal{B}^{\mathcal{C}}$ also has (finite) products. They are calculated
+pointwise.
+\end{exercise}
+
+\section{Groups in Categories}
+\label{sec:3.6}
+
+We follow Mac Lane \cite[III.6]{MacLane1998}. In this section we express
+algebraic identities by commutative diagrams. Let
+$\mathcal{C}$ be a category with finite products and a terminal object $t$.
+We use the canonical isomorphisms $\alpha$, $\lambda$, and $\varrho$ of
+Proposition~\ref{prop:3.5.1}. Let $!_c \colon c \to t$ be the unique
+morphism to the terminal object.
+
+\begin{definition}[Monoid in a category]
+\label{def:3.6.1}
+A \emph{monoid in $\mathcal{C}$} is a triple
+$\langle c, \mu \colon c \times c \to c, \eta \colon t \to c \rangle$.
+The morphism $\mu$ is multiplication and $\eta$ is the unit. The following
+diagrams commute. The associativity diagram says
+\[
+  \mu \circ (1_c \times \mu)
+  =
+  \mu \circ (\mu \times 1_c) \circ \alpha_{c,c,c}.
+\]
+The two unit diagrams say
+\[
+  \mu \circ (\eta \times 1_c) \circ \lambda_c^{-1} = 1_c,
+  \qquad
+  \mu \circ (1_c \times \eta) \circ \varrho_c^{-1} = 1_c.
+\]
+\end{definition}
+\lean{CategoriesBook.Ch3.MonoidIn}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Cartesian.Mon
+open CategoryTheory CategoryTheory.Limits Opposite
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
+
+/-- A monoid object in the cartesian monoidal category `C`. -/
+abbrev MonoidIn (c : C) := MonObj c
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+These are the monoid axioms: associativity and the two unit laws. The
+only new symbol is the associativity isomorphism $\alpha$ of
+Proposition~\ref{prop:3.5.1}. We now define a group in $\mathcal{C}$.
+
+\begin{definition}[Group in a category]
+\label{def:3.6.2}
+A \emph{group in $\mathcal{C}$} is a monoid
+$\langle c, \mu, \eta \rangle$ together with a morphism
+$\zeta \colon c \to c$. These data satisfy
+\[
+  \mu \circ (1_c \times \zeta) \circ \delta_c = \eta \circ !_c.
+\]
+Here $\delta_c \colon c \to c \times c$ is the diagonal map.
+\end{definition}
+\lean{CategoriesBook.Ch3.GroupIn}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
+open CategoryTheory CategoryTheory.Limits Opposite
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
+
+/-- A group object in the cartesian monoidal category `C`. -/
+abbrev GroupIn (c : C) := GrpObj c
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The equation in Definition~\ref{def:3.6.2} suggests that $\zeta$ sends each
+$x \in c$ to its right inverse. In Lean, Mathlib's `GrpObj` records the
+multiplication, unit, and inverse together with both inverse laws. In a
+category with finite products these formulations are equivalent. Similar
+diagrams define rings in $\mathcal{C}$, lattices in $\mathcal{C}$, and
+other algebraic structures. The process applies to any type of algebraic
+system defined by operations and identities between them.
+
+It is familiar that if $G$ is an ordinary group, then the function set
+$G^X$ is a group for any set $X$. The product of two functions
+$f, f' \in G^X$ is defined pointwise by
+$(f \cdot f')(x) = f x \cdot f' x$. In the present context this
+construction has the following form.
+
+\begin{proposition}[Mac Lane, III.6, Proposition 1]
+\label{prop:3.6.1}
+Let $\mathcal{C}$ be a category with finite products. An object $c$ is a
+group in $\mathcal{C}$ if and only if the hom functor
+$\mathcal{C}(-, c) \colon \mathcal{C}\op \to \Set$ is a group in the
+functor category $\Set^{\mathcal{C}\op}$. The same statement holds with
+``monoid'' in place of ``group''.
+\end{proposition}
+
+\begin{proof}
+For any object $X$ of $\mathcal{C}$, let
+\[
+  \theta_X \colon \mathcal{C}(X, c) \times \mathcal{C}(X, c)
+  \to \mathcal{C}(X, c \times c)
+\]
+send a pair $\langle x, y \rangle$ to the unique morphism
+$(x, y) \colon X \to c \times c$ with $p_1 \circ (x, y) = x$ and
+$p_2 \circ (x, y) = y$. This is a natural isomorphism by the definition of
+the product object $c \times c$; see equation (3) of
+Section~\ref{sec:3.4}. Let
+$\mathcal{C}(-, \mu)$ denote the natural transformation induced by $\mu$
+by composition.
+
+Each multiplication $\mu \colon c \times c \to c$ determines a
+multiplication $\bar\mu$ on $\mathcal{C}(-, c)$. It is the composite
+\[
+  \bar\mu \colon
+  \mathcal{C}(-, c) \times \mathcal{C}(-, c)
+  \xrightarrow{\ \theta\ }
+  \mathcal{C}(-, c \times c)
+  \xrightarrow{\ \mathcal{C}(-, \mu)\ }
+  \mathcal{C}(-, c).
+\]
+At an object $X$, the morphism $\bar\mu_X$ sends a pair
+$\langle x, y \rangle$ to $\mu \circ (x, y)$.
+
+Conversely, let $\nu \colon \mathcal{C}(-, c) \times \mathcal{C}(-, c) \to
+\mathcal{C}(-, c)$ be a natural transformation. Then
+$\nu \circ \theta^{-1} \colon \mathcal{C}(-, c \times c) \to
+\mathcal{C}(-, c)$ is a natural transformation. Apply the
+Yoneda Corollary~\ref{cor:3.2-yoneda} to the opposite category
+$\mathcal{C}\op$, taking $r = c \times c$ and $s = c$. It gives a unique
+morphism $\mu \colon c \times c \to c$
+with $\nu \circ \theta^{-1} = \mathcal{C}(-, \mu)$. Equivalently,
+$\nu = \bar\mu$. Thus multiplications on $c$ correspond bijectively to
+multiplications on the functor $\mathcal{C}(-, c)$.
+
+We check associativity. Let $X$ be an object of $\mathcal{C}$, and let
+$x, y, z \colon X \to c$ be morphisms. By the formula for $\bar\mu$, the
+two iterated products are
+\[
+  \bar\mu_X(\bar\mu_X(x, y), z)
+  = \mu\bigl(\mu(x, y), z\bigr),
+\]
+\[
+  \bar\mu_X(x, \bar\mu_X(y, z))
+  = \mu\bigl(x, \mu(y, z)\bigr).
+\]
+Associativity of $\mu$ says that
+$\mu \circ (1_c \times \mu) = \mu \circ (\mu \times 1_c) \circ
+\alpha_{c,c,c}$. This says exactly that these two expressions are equal
+for all $X, x, y, z$. The definition of $\alpha$ enters here through its
+commutation with the projections of $c \times (c \times c)$. Conversely,
+take $X = c \times (c \times c)$ and let $x, y, z$ be the three
+projections. Equality for these projections gives the associativity
+equation for $\mu$.
+
+The unit and inverse laws are checked in the same way. The unit of
+$\mathcal{C}(-, c)$ is given at $X$ by the morphism
+$\eta \circ !_X \colon X \to c$. The two unit laws for $\bar\mu$ are
+equivalent to
+$\mu \circ (\eta \times 1_c) \circ \lambda_c^{-1} = 1_c$ and
+$\mu \circ (1_c \times \eta) \circ \varrho_c^{-1} = 1_c$. A morphism
+$\zeta \colon c \to c$ induces the natural transformation
+$\bar\zeta_X(x) = \zeta \circ x$. The equation
+$\bar\mu_X(x, \bar\zeta_X(x)) = \eta \circ !_X$ is equivalent to
+$\mu \circ (1_c \times \zeta) \circ \delta_c = \eta \circ !_c$.
+In any monoid a right inverse is also a left inverse. Indeed, if
+$x y = e$ and $y z = e$, then $x = x(y z) = (x y) z = z$, and then
+$y x = e$. Apply this at each object $X$. The single inverse equation
+above then gives both inverse laws for $\bar\mu$.
+Therefore $c$ is a monoid (or a group) in $\mathcal{C}$ if and only if
+$\mathcal{C}(-, c)$ is a monoid (or a group) in
+$\Set^{\mathcal{C}\op}$.
+\end{proof}
+
+In Lean, the group-valued presheaf $\mathcal{C}(-, c)$ is encoded as a
+functor $\mathcal{C}\op \to \Grp$. A group in the functor category
+$\Set^{\mathcal{C}\op}$ is the same as such a functor whose underlying
+set-valued functor is representable. The companion theorems state this
+equivalence in existence form for groups and for monoids.
+\lean{CategoriesBook.Ch3.monoid_in_category_iff_representableBy}
+\lean{CategoriesBook.Ch3.group_in_category_iff_representableBy}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Cartesian.Mon
+import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
+open CategoryTheory CategoryTheory.Limits Opposite
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
+
+theorem monoid_in_category_iff_representableBy (c : C) :
+    Nonempty (MonObj c) ↔
+      ∃ (M : Cᵒᵖ ⥤ MonCat.{v}), Nonempty ((M ⋙ forget MonCat).RepresentableBy c) := by
+  constructor
+  · rintro ⟨h⟩
+    exact ⟨@yonedaMonObj C _ _ c h, ⟨@yonedaMonObjRepresentableBy C _ _ c h⟩⟩
+  · rintro ⟨M, ⟨α⟩⟩
+    exact ⟨MonObj.ofRepresentableBy c M α⟩
+
+theorem group_in_category_iff_representableBy (c : C) :
+    Nonempty (GrpObj c) ↔
+      ∃ (G : Cᵒᵖ ⥤ GrpCat.{v}), Nonempty ((G ⋙ forget GrpCat).RepresentableBy c) := by
+  constructor
+  · rintro ⟨h⟩
+    exact ⟨@yonedaGrpObj C _ _ c h, ⟨@yonedaGrpObjRepresentableBy C _ _ c h⟩⟩
+  · rintro ⟨G, ⟨α⟩⟩
+    exact ⟨GrpObj.ofRepresentableBy c G α⟩
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+The functor category $\Set^{\mathcal{C}\op}$ always has finite products by
+Exercise~\ref{ex:3.5.5}. Hence one can consider objects $c$ of
+$\mathcal{C}$ such that $\mathcal{C}(-, c)$ is a group in this functor
+category even when $\mathcal{C}$ does not have finite products. Mac Lane
+says that he knows no real use of this extra generality.
+
+\subsection*{Exercises}
+
+Throughout these exercises, $\mathcal{C}$ is a category with finite products
+and a terminal object $t$.
+
+\begin{exercise}[Mac Lane, III.6, Exercise 1]
+\label{ex:3.6.1}
+Describe the category of monoids in $\mathcal{C}$, and show that it has
+finite products.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.6, Exercise 2]
+\label{ex:3.6.2}
+Show that the category of groups in $\mathcal{C}$ has finite products.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.6, Exercise 3]
+\label{ex:3.6.3}
+Show that a functor $T \colon \mathcal{B} \to \Set$ is a group in
+$\Set^{\mathcal{B}}$ if and only if each $T b$ is an ordinary group and
+each $T f$ is a morphism of groups.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, III.6, Exercise 4]
+\label{ex:3.6.4}
+(a) If $A$ is an abelian group in $\Set$, show that its multiplication
+$A \times A \to A$, its unit $1 \to A$, and its inverse $A \to A$ are all
+morphisms of groups. Here $A \times A$ is the direct product group. Deduce
+that $A$ with these structure maps is a group in $\Grp$.
+(b) Prove that every group in $\Grp$ has this form.
+\end{exercise}
+
+\section{Colimits of Representable Functors}
+\label{sec:3.7}
+
+We follow Mac Lane \cite[III.7]{MacLane1998}. Representable functors
+$\hom(d, -)$ have a basic property. Every set-valued functor is a colimit
+of representable functors.
+
+\begin{definition}[Category of elements]
+\label{def:3.7.1}
+Let $\mathcal{D}$ be a small category and let $K \colon \mathcal{D} \to
+\Set$ be a functor. The \emph{category of elements} $J = 1 \downarrow K$,
+where $1$ is the category with one object, has objects the pairs
+$\langle d, x \rangle$ with $d \in \mathcal{D}$ and
+$x \in K d$. A morphism
+$f \colon \langle d, x \rangle \to \langle d', x' \rangle$ is a morphism
+$f \colon d \to d'$ of $\mathcal{D}$ with $K(f) x = x'$. We also write
+$f * x = x'$.
+\end{definition}
+\lean{CategoriesBook.Ch3.categoryOfElements}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtCoyoneda
+open CategoryTheory
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {D : Type u} [Category.{v} D]
+
+/-- The category of elements of a functor `K : D ⥤ Type v`. -/
+abbrev categoryOfElements (K : D ⥤ Type v) := Functor.Elements K
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+\begin{theorem}[Mac Lane, III.7, Theorem 1]
+\label{thm:3.7.1}
+Let $\mathcal{D}$ be a small category and let $K \colon \mathcal{D} \to
+\Set$ be a functor. Then $K$ has a canonical description as a colimit of a
+diagram of representable functors $\hom(d, -)$ for objects $d$ in
+$\mathcal{D}$.
+\end{theorem}
+
+\begin{proof}
+Let $J = 1 \downarrow K$ be the category of elements of $K$. The index
+category for the colimit is $J\op$. Consider the functor
+\[
+  M \colon J\op \to \Set^{\mathcal{D}}
+\]
+which sends each object $\langle d, x \rangle$ to the hom-functor
+$\mathcal{D}(d, -)$. A morphism $f \colon \langle d, x \rangle \to
+\langle d', x' \rangle$ of $J$ becomes a morphism from
+$\langle d', x' \rangle$ to $\langle d, x \rangle$ in $J\op$. The functor
+$M$ sends it to the natural transformation
+\[
+  f^* \colon \mathcal{D}(d', -) \to \mathcal{D}(d, -),
+  \qquad g \mapsto g \circ f,
+\]
+given by precomposition with $f$. We claim that $K$ is the colimit of $M$.
+
+We first construct a cone from $M$ to $K$. For an object
+$\langle d, x \rangle$ of $J$, write
+$y_K^{-1} \colon K(d) \to \operatorname{Nat}(\mathcal{D}(d, -), K)$ for
+the inverse of the Yoneda bijection for $K$. Define the leg at
+$\langle d, x \rangle$ to be
+\[
+  \lambda_{\langle d, x \rangle} = y_K^{-1}(x)
+  \colon \mathcal{D}(d, -) \to K.
+\]
+The explicit formula is $\lambda_{\langle d, x \rangle, e}(g) = K(g)(x)$
+for $g \colon d \to e$.
+
+We check the cone condition. Let $f \colon \langle d, x \rangle \to
+\langle d', x' \rangle$ be a morphism of $J$. Then $K(f) x = x'$. The cone
+condition in $J\op$ asks for
+$\lambda_{\langle d, x \rangle} \circ f^* =
+\lambda_{\langle d', x' \rangle}$.
+Let $e$ be an object of $\mathcal{D}$ and let $g \colon d' \to e$. Then
+\[
+  (\lambda_{\langle d, x \rangle} \circ f^*)_e(g)
+  = \lambda_{\langle d, x \rangle, e}(g \circ f)
+  = K(g \circ f)(x).
+\]
+Since $K$ is a functor, $K(g \circ f)(x) = K(g)(K(f)(x)) = K(g)(x')$.
+This equals $\lambda_{\langle d', x' \rangle, e}(g)$. Thus the legs form
+a cone from $M$ to $K$.
+
+We show that this cone is universal. Let $L \colon \mathcal{D} \to \Set$
+be another vertex, and let a cone $\rho$ from $M$ to $L$ be given. Its
+components are natural transformations
+$\rho_{\langle d, x \rangle} \colon \mathcal{D}(d, -) \to L$. By the
+Yoneda Lemma, each such morphism has the form
+$y_L^{-1}(z)$ for a unique $z \in L(d)$, where $y_L$ is the Yoneda
+bijection for $L$. Write $z_{\langle d, x \rangle}$ for this element.
+Define
+\[
+  \theta_d \colon K(d) \to L(d), \qquad
+  \theta_d(x) = z_{\langle d, x \rangle}.
+\]
+This gives a family of functions $\theta_d$.
+
+We check naturality. Let $f \colon d \to d'$ be a morphism of $\mathcal{D}$
+and let $x \in K(d)$. Put $x' = K(f) x$. Then $f$ is a morphism
+$\langle d, x \rangle \to \langle d', x' \rangle$ in $J$. Let
+$\alpha \colon \mathcal{D}(d, -) \to L$ be a natural transformation.
+Naturality of $\alpha$ for $f$ gives
+$y_L(\alpha \circ \mathcal{D}(f, -)) = L(f)(y_L(\alpha))$.
+Apply this to $\alpha = y_L^{-1}(z_{\langle d, x \rangle})$. The cone
+condition for $f$ in $J\op$ gives
+$\rho_{\langle d, x \rangle} \circ f^* =
+\rho_{\langle d', x' \rangle}$. Therefore
+\[
+  z_{\langle d', x' \rangle} = L(f)(z_{\langle d, x \rangle}).
+\]
+Equivalently,
+$\theta_{d'}(K(f) x) = L(f)(\theta_d(x))$. Thus $\theta \colon K \to L$
+is natural.
+
+Next we show that $\theta$ carries the first cone to the second. Let
+$\langle d, x \rangle$ be an object of $J$. We need
+$\theta \circ \lambda_{\langle d, x \rangle} =
+\rho_{\langle d, x \rangle}$.
+Let $e$ be an object of $\mathcal{D}$ and let $g \colon d \to e$. Then
+\[
+  (\theta \circ \lambda_{\langle d, x \rangle})_e(g)
+  = \theta_e(K(g)(x)) = z_{\langle e, K(g)x \rangle}.
+\]
+The morphism $g$ is a morphism
+$\langle d, x \rangle \to \langle e, K(g)x \rangle$ in $J$. The cone
+condition for this morphism gives
+$z_{\langle e, K(g)x \rangle} = L(g)(z_{\langle d, x \rangle})$. On the
+other hand,
+\[
+  \rho_{\langle d, x \rangle, e}(g)
+  = (y_L^{-1}(z_{\langle d, x \rangle}))_e(g)
+  = L(g)(z_{\langle d, x \rangle}).
+\]
+Both sides are equal. Hence $\theta$ sends the cone for $K$ to the cone
+for $L$.
+
+Finally, $\theta$ is unique. Suppose that $\theta' \colon K \to L$ is a
+natural transformation with
+$\theta' \circ \lambda_{\langle d, x \rangle} =
+\rho_{\langle d, x \rangle}$ for every $\langle d, x \rangle$. Evaluate
+at $d$ on $1_d$. Since $\lambda_{\langle d, x \rangle, d}(1_d) = x$, we
+get
+\[
+  \theta'_d(x) = \rho_{\langle d, x \rangle, d}(1_d)
+  = (y_L^{-1}(z_{\langle d, x \rangle}))_d(1_d)
+  = z_{\langle d, x \rangle} = \theta_d(x).
+\]
+Thus $\theta' = \theta$. Therefore the cone to $K$ is colimiting.
+\end{proof}
+
+The companion file proves this theorem with Mathlib's category of
+elements. Mathlib's `shrinkCoyoneda` is a small copy of the covariant
+hom-functor $\hom(d, -)$, naturally isomorphic to `coyoneda`. The theorem
+below is Mathlib's proof that every functor to types is a colimit of these
+representable functors.
+\lean{CategoriesBook.Ch3.colimit_of_representables}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtCoyoneda
+import Mathlib.CategoryTheory.Limits.IsLimit
+open CategoryTheory CategoryTheory.Limits
+noncomputable section
+namespace CategoriesBook.Ch3
+universe u v
+variable {D : Type u} [Category.{v} D]
+
+/-- Any functor `K : D ⥤ Type v` is a colimit of representable functors. -/
+def colimit_of_representables (K : D ⥤ Type v) :
+    IsColimit (Functor.Elements.shrinkCoyonedaCocone K) :=
+  Functor.Elements.isColimitShrinkCoyonedaCocone K
+
+end CategoriesBook.Ch3
+end
+\end{leancode}
+
+A dual argument shows that any contravariant functor
+$\mathcal{D}\op \to \Set$ is a colimit of a diagram of representable
+contravariant functors $\hom(-, d)$. For a small category $\mathcal{C}$, a
+contravariant functor $F \colon \mathcal{C}\op \to \Set$ is often called a
+\emph{presheaf}. The intuition comes from a topological space. The objects
+of $\mathcal{C}$ are open sets $U$, and $F(U)$ is a set of smooth (in some
+sense) functions defined on $U$. An inclusion $V \subset U$ gives a map
+$F(U) \to F(V)$ that restricts a function on $U$ to one on $V$. The
+functor category $\Set^{\mathcal{C}\op}$ of all presheaves is often written
+$\hat{\mathcal{C}}$. Certain presheaves with a matching property are
+sheaves. Mac Lane points to Mac Lane and Moerdijk for the theory of
+sheaves.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:3.7.1}
+Prove the dual statement in Section~\ref{sec:3.7}. Every contravariant
+functor $F \colon \mathcal{C}\op \to \Set$ is a colimit of a diagram of
+representable contravariant functors $\hom(-, c)$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:3.7.2}
+Check that the legs $y^{-1}(x)$ in the proof of Theorem~\ref{thm:3.7.1}
+form a cone. Use only the naturality of the Yoneda bijection and the
+condition $K(f)x = x'$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:3.7.3}
+Let $K \colon \mathcal{D} \to \Set$ and let $\theta \colon K \to L$ be a
+natural transformation. Describe the induced map between the category of
+elements of $K$ and the category of elements of $L$.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:3.1.2}: Take $r = \{0,1\}$ and $e = \{1\}$. A morphism
+        $r \to X$ in $\Set\op$ is a function $f \colon X \to r$. The
+        contravariant power set functor sends it to the preimage map
+        $f^{-1} \colon \mathcal{P}(r) \to \mathcal{P}(X)$. Thus the
+        condition is $f^{-1}(e) = S$. For a subset $S \subset X$, take the
+        characteristic function $\chi_S \colon X \to r$. Then
+        $\chi_S^{-1}(e) = S$. It is unique because $f^{-1}(\{1\}) = S$
+        forces $f(x) = 1$ for $x \in S$ and $f(x) = 0$ otherwise. Thus
+        $\langle r, e \rangle$ is a universal element.
+  \item \ref{ex:3.1.3}: For $\mathbf{Ab} \to \Grp$, the universal arrow
+        from a group $G$ is the abelianization
+        $u \colon G \to G/[G,G]$. For any abelian group $A$ and any group
+        homomorphism $f \colon G \to A$, there is a unique homomorphism
+        $f' \colon G/[G,G] \to A$ with $f' \circ u = f$. For
+        $\mathbf{Rng} \to \mathbf{Ab}$, take the tensor algebra of the
+        given abelian group, with the inclusion of its generators. For
+        $\Top \to \Set$, take the discrete topology on the given set. For
+        $\Set_* \to \Set$, adjoin a new base point to the given set.
+  \item \ref{ex:3.1.5}: Let $q \colon A \to A/S$ be the quotient map. For
+        any module $W$, composition with $q$ gives a bijection between
+        linear maps $A/S \to W$ and linear maps $f \colon A \to W$ with
+        $f|_S = 0$. Indeed, any such $f$ factors as $f = f' \circ q$ for
+        a unique $f'$. Hence $q$ is universal for this property. The
+        isomorphism theorems follow by applying this bijection to
+        suitable kernels and images.
+  \item \ref{ex:3.2.1}: Compose $(\psi')^{-1}$ with
+        $\tau \circ \psi$. This gives a natural transformation
+        $\mathcal{D}(r, -) \to \mathcal{D}(r', -)$. By
+        Corollary~\ref{cor:3.2-yoneda} it has the form
+        $\mathcal{D}(h, -)$ for a unique $h \colon r' \to r$. Hence
+        $\tau \circ \psi = \psi' \circ \mathcal{D}(h, -)$.
+  \item \ref{ex:3.2.2}: Let $K \colon \mathcal{D}\op \to \Set$ and let
+        $r$ be an object of $\mathcal{D}$. The dual Yoneda Lemma gives a
+        bijection
+        \[
+          \operatorname{Nat}(\mathcal{D}(-, r), K) \cong K r,
+          \qquad \alpha \mapsto \alpha_r(1_r).
+        \]
+        Its inverse sends $x \in K r$ to the natural transformation
+        $\alpha$ with $\alpha_d(g) = K(g\op)(x)$ for
+        $g \colon d \to r$.
+  \item \ref{ex:3.3.5}: Let
+        $R = \{\langle x, x' \rangle \mid x E x'\}$ and let
+        $f, g \colon R \to X$ be the two projections. The quotient map
+        $q \colon X \to X/E$ satisfies $q \circ f = q \circ g$. Let
+        $h \colon X \to Z$ satisfy $h \circ f = h \circ g$. Then
+        $h(x) = h(x')$ whenever $x E x'$. Therefore $h$ is constant on
+        each equivalence class. So there is a unique function
+        $h' \colon X/E \to Z$ with $h = h' \circ q$. Thus $q$ is the
+        coequalizer of $f$ and $g$. The relation generated by the pairs
+        $\langle f z, g z \rangle$ is $E$, because $R = E$ already
+        contains all pairs $x E x'$.
+  \item \ref{ex:3.4.1}: In $\Set$, let
+        $P = \{\langle x, y \rangle \mid x \in X,\ y \in Y,\ f x = g y\}$.
+        Let $p \colon P \to X$ and $q \colon P \to Y$ be the projections.
+        Then $f \circ p = g \circ q$. Given a set $T$ and morphisms
+        $h \colon T \to X$ and $k \colon T \to Y$ with $f \circ h = g
+        \circ k$, define $t \colon T \to P$ by
+        $t(s) = \langle h(s), k(s) \rangle$. Then $p \circ t = h$ and
+        $q \circ t = k$. It is the unique morphism with these composites,
+        because the two coordinates determine it. Thus $P$ is the
+        pullback. In $\Top$, give $P$ the subspace topology from
+        $X \times Y$. The projections are continuous, and $t$ is
+        continuous because its components are. So $P$ is the pullback in
+        $\Top$.
+  \item \ref{ex:3.4.3}: Suppose that $s$ is initial in $\mathcal{J}$.
+        For each object $j$ of $\mathcal{J}$ there is a unique morphism
+        $u_j \colon s \to j$. Define the cone legs
+        $\lambda_j = F(u_j) \colon F(s) \to F(j)$. For a morphism
+        $v \colon j \to k$ in $\mathcal{J}$, we have
+        $v \circ u_j = u_k$. Functoriality gives
+        $F(v) \circ \lambda_j = \lambda_k$, so $\lambda$ is a cone. Let
+        $\tau$ be a cone from $c$ to $F$. Naturality at $u_j$ gives
+        $\tau_j = F(u_j) \circ \tau_s = \lambda_j \circ \tau_s$. Hence
+        $t = \tau_s \colon c \to F(s)$ satisfies
+        $\lambda_j \circ t = \tau_j$ for all $j$. If $t'$ also satisfies
+        these equations, then taking $j = s$ gives
+        $t' = \lambda_s \circ t' = \tau_s = t$, because $u_s = 1_s$ and
+        so $\lambda_s = 1_{F(s)}$. Thus $F(s)$ is a limit. Dually, a
+        terminal object of $\mathcal{J}$ gives a
+        colimit for every functor $F \colon \mathcal{J} \to
+        \mathcal{C}$.
+  \item \ref{ex:3.4.5}: Let the pullback square have morphisms
+        $p \colon P \to b$ and $q \colon P \to d$, with
+        $f \circ p = g \circ q$. Suppose that $q \circ u = q \circ v$ for
+        morphisms $u, v \colon c \to P$. Put $h = p \circ u$ and
+        $k = q \circ u$. Then $k = q \circ v$. Also
+        \[
+          f \circ h = f \circ p \circ u = g \circ q \circ u
+          = g \circ k.
+        \]
+        Since $f$ is monic and
+        $f \circ p \circ v = g \circ q \circ v = g \circ k = f \circ h$,
+        we get $p \circ v = h$. The morphism $u$ satisfies $p \circ u = h$
+        and $q \circ u = k$, while $v$ satisfies $p \circ v = h$ and
+        $q \circ v = k$. By uniqueness in the universal property of the
+        pullback, $u = v$. Hence $q$ is monic.
+  \item \ref{ex:3.5.1}: Let $f \colon c \to c'$. Let $p_1, p_2$ be the
+        projections of $c \times c$, and let $p_1', p_2'$ be the
+        projections of $c' \times c'$. Compose both sides of
+        $(f \times f) \circ \delta_c = \delta_{c'} \circ f$ with $p_1'$.
+        Since $p_1' \circ (f \times f) = f \circ p_1$ and
+        $p_1 \circ \delta_c = 1_c$, the left side gives
+        $f \circ p_1 \circ \delta_c = f$. The right side gives
+        $p_1' \circ \delta_{c'} \circ f = 1_{c'} \circ f = f$. The same
+        calculation holds for $p_2'$. By the universal property of the
+        product $c' \times c'$, the two morphisms are equal. Thus $\delta$
+        is natural.
+  \item \ref{ex:3.6.3}: A group structure on $T$ in the functor category
+        $\Set^{\mathcal{B}}$ gives a multiplication
+        $\mu \colon T \times T \to T$, a unit $1 \to T$ from the
+        terminal functor, and an inverse $\zeta \colon T \to T$. These
+        are natural transformations. At each object $b$, they give
+        operations on $T b$ that satisfy the group axioms. Naturality of
+        $\mu$ says that each $T f$ preserves multiplication. Naturality of
+        the unit and inverse says that each $T f$ preserves the identity
+        and the inverse. Conversely, suppose each $T b$ is a group and
+        each $T f$ is a group homomorphism.
+        Define $\mu_b$, the unit, and $\zeta_b$ at each $b$. Then
+        naturality holds by assumption, and the group axioms hold
+        pointwise. Hence these operations make $T$ a group in
+        $\Set^{\mathcal{B}}$.
+\end{itemize}
+

@@ -1,0 +1,73 @@
+# Corrections to Mac Lane's original text
+
+Errors found in *Categories for the Working Mathematician* (2nd ed., Springer 1998) and corrected in this rewrite. Each is repeated as a remark at its place in the chapter.
+
+## Chapter I: Categories, Functors, and Natural Transformations
+- chapters/01-categories-functors-natural-transformations/05-size-and-hom-sets.tex (Mac Lane I.6, Exercise 2(a); printed p. 24, PDF p. 38) | Original assumes only that f: I→B has domain I∈U, omitting that every value f_i is an element of U. Without that hypothesis the claim ⋃_i f_i∈U is false: take I={∅}∈U and f(∅)=U, so ⋃_i f_i=U∉U by the axiom of regularity. | Added 'and with every value f_i an element of U' and inserted Remark [Correction to the original] with the counterexample and the role of the hypothesis in part (b).
+
+## Chapter 2 (II), Constructions on Categories
+- Printed p. 38 (PDF p. 52): original text calls hom(-,c) and hom(b,-) the 'co- and contravariant hom-functors' in that order; by the definitions of II.2, hom(-,c) is contravariant and hom(b,-) is covariant. Corrected in the rewrite and recorded in remark rem:hom-variance-order.
+- Printed p. 50 (PDF p. 64): in the converse sentence of the proof of Theorem 1 (free category), original text says the formula defines a functor D' : B → C; the functor goes D' : C_G → B. Corrected in the rewrite and recorded in remark rem:free-category-typo.
+
+## III. Universals and Limits
+- Mac Lane, Exercise III.1.4(a) (printed p. 59, PDF p. 73): the original states (G/M)/(N/M) ≅ G/M; the codomain must be G/N. Corrected to G/N in Exercise 3.1.4 and a 'Correction to the original' remark was added after the exercise.
+- Mac Lane, Section III.4 kernel pair definition (printed p. 71, PDF p. 85): the original says any pair h, k: c → a with fh = fk factors through the kernel pair, although f: b → a; h and k must have codomain b. Corrected to c → b in Definition 3.4.7 and a 'Correction to the original' remark was added after its Lean listing.
+
+## Chapter IV: Adjoints
+- IV.7 Exercise 1 (PDF p. 102): writes C(X·a,c) ≅ Set(X,C(c,a)); correct is Set(X,C(a,c)), since maps X·a -> c are X-indexed families of maps a -> c. Corrected in the rewrite and a correction remark added.
+- IV.9 Example 'the category of functions' (PDF p. 106): says for x notin S 'g x in T' and 'g x notin T'; g:S->T is defined only on S, so these should read f x. Corrected and recorded in a remark.
+- IV.9 Example (PDF p. 106): the text writes j:{0,1,2}->{0,1} with j2=2, which is impossible; the original diagram has codomain {0,2} with j2=2. The rewrite uses codomain {0,1} and j2=1, with a remark recording this.
+- IV.10 presheaf paragraph (PDF p. 107): describes functoriality 'for continuous maps U -> V'; in the category of open sets the arrows are inclusions, so the functoriality is given by restriction maps for inclusions. The rewrite states this and now records the correction in a remark.
+
+## Chapter V: Limits
+- Lemma V.7.2 (PDF p. 127) | missing well-powered hypothesis: the proof takes the pullback of the set of all subobjects of a through which h factors, which can be a proper class; counterexample A = Ord^op, G constant to the one-point set, x = * | added well-powered to the statement and inserted a correction remark
+- Theorem V.8.1 (PDF pp. 128-129) | missing well-powered hypothesis: the proof takes the intersection of all subobjects of q0; counterexample D = Ord^op with small cogenerating set {0} has all set-wise intersections but no initial object | added well-powered and inserted a correction remark
+- Theorem V.8.2 (PDF pp. 129-130) | missing well-powered hypothesis; counterexample A = Ord^op, X = Set, G constant to the one-point set satisfies the limit preservation hypotheses but has no left adjoint | added well-powered, proved (x downarrow G) is well-powered in the proof, and inserted a correction remark
+- Exercise V.9.3(a),(b) (PDF pp. 135-136) | says 'left adjoint' where 'right adjoint' is needed: the weakest-topology functor is the right adjoint, the left adjoint is the discrete topology, and a left adjoint sends a limit cone to an initial object | changed both occurrences to right adjoint and inserted a correction remark
+- Theorem V.6.3 converse proof (PDF p. 123) | only verifies continuity for a representable functor and omits the solution set condition | supplied S = {d} with y corresponding to 1_d, and inserted a correction remark
+
+## VI. Monads and Algebras
+- Section 9, proof of Theorem 6.9 (original PDF p. 158): Mac Lane writes that the two left squares commute 'since f and g are both continuous maps'. Continuity gives only f(\overline{S}) ⊂ \overline{f(S)}; the equality f(\overline{S}) = \overline{f(S)} needed for the commutativity of the power-set squares also needs f closed. The rewrite invokes Lemma 6.2 (X compact, Y Hausdorff, continuous maps are closed) and records the correction in a remark environment.
+
+## VII (Monoids)
+- §7.1 Isbell argument (PDF p. 178 / printed 164) | says applying p_2 gives f×g=g | applying p_2 gives g×h=h; corrected with remark explaining the conclusion still yields a contradiction
+- §7.5 singular homology (PDF p. 194 / printed 180) | says S_{n+1} is free abelian on singular n-simplices | with n+1↦S_n, S_n is free on singular n-simplices; corrected with remark
+- §7.6 degeneracy formula (PDF p. 197 / printed 183) | prints x[x_1|...|x_{i-1}|1|x_i|...] for 0≤i≤n−1, which has undefined x_0 and misses the last slot | corrected to x[x_1|...|x_i|1|x_{i+1}|...] for 0≤i≤n−1, with remark and n=2 check
+- §7.6 cross-reference (PDF p. 195 / printed 181) | cites Theorem 5.1 for the universal monoid in §5 | it is Proposition 1 (Proposition 7.5); corrected with remark
+- §7.9 Exercise 4 (PDF p. 204 / printed 190) | states P: CGHaus→CGHaus although X^{(*)}I and the pullback use basepoints | corrected to P: CGHaus_*→CGHaus_* with remark
+
+## Chapter VIII: Abelian Categories
+- p.196 (VIII.2, matrix components): original prints f_{kj}=p_k f i_j : a_j → c_k, whose indices and types do not fit f: ⊕_k c_k → ⊕_j a_j; corrected to f_{jk}=p_j∘f∘i_k : c_k → a_j and added a Correction to the original remark.
+- p.197 (VIII.2, proof of Proposition 4): original prints T(\check{\delta}^a)=\check{\delta}^{Ta} for parallel arrows f_1,f_2:a→a'; the codiagonal in formula (6) has codomain a', so corrected to T(\check{\delta}^{a'})=\check{\delta}^{Ta'} and added a Correction to the original remark.
+
+## Chapter IX — Special Limits (09-special-limits)
+- §9.5, Definition 9.5.1 (original p. 222): the universal arrow h:x→e is called 'an arrow of B', but the functor takes values in X and e,x∈X; corrected to X in the rewrite and added a correction remark
+- §9.6, tensor-product-over-a-ring paragraph (original p. 226): 'Therefore M is an end precisely when M is A⊗B modulo all ar⊗b−a⊗rb'; the object is a coend and it is the quotient of A⊗B by the subgroup generated by those elements; corrected in the rewrite and added a correction remark
+
+## chapters/10-kan-extensions/chapter.tex
+- p. 237 (X.3, after Definition) | original says universal arrows from A^K to all T give a left adjoint to A^K and that ε is the unit of this adjunction | corrected to right adjoint and counit, with a remark
+- p. 240, Exercise X.3.2 | original writes η_m = 1_{Km} for the component η_m: M(m,m) -> C(Km,Km) | corrected to η_n(h)=Kh, so η_m(1_m)=1_{Km}, with a remark
+- p. 243 (X.4, derived functors example) | original calls the identity map T_* K -> T the unit of the right Ab-Kan extension | corrected to counit, with a remark
+- p. 245 (X.5, Lemma proof) | original states naturality for h: m' -> m while the formula uses h: m -> m' | corrected to h: m -> m', with a remark
+- p. 247 (X.6, Corollary 3 proof) | original says any functor M -> Ens is a canonical limit of representable functors | clarified as a colimit in Ens^M, equivalently a limit in (Ens^M)^op, with a remark
+- p. 249 (X.7, proof of Theorem 2) | original calls ε, Gε, and Hε units of the adjunction or Kan extension in several places | corrected to counits, with a remark
+
+## book/categories-working-mathematician/chapters/11-symmetry-and-braiding/chapter.tex
+- p. 252, (2) | prints ρ: ae ≅ e | codomain is a; corrected to ρ_a: a⊗e→a with remark
+- p. 257, after Theorem 3.1 | recalls strict as structure maps α, γ, ρ | middle map is the left unit isomorphism λ; corrected to α, λ, ρ with remark
+- p. 261, T_n definition | defines B_n as the fundamental group of T_n for ordered n-tuples of distinct points | π_1(T_n) is the pure braid group P_n; B_n is π_1(T_n/S_n), corrected with remark
+- p. 261, (2) | braid relation range i=1,…,n−1 | must be i=1,…,n−2; corrected with remark
+- p. 262, (5) | S_n transposition braid relation range i=1,…,n−1 | must be i=1,…,n−2; corrected with remark
+- p. 264, Joyal–Street proof | passes from strong to strict braided monoidal functors without a justifying step | supplied strictification of strong functors by conjugation with θ_n in a remark
+- p. 266, Theorem 2 | calls the induced element 'a braiding (an element in the braid group)' | an element of B_n is a braid; corrected to element of B_n with remark
+
+## Chapter XII: Structures in Categories
+- Chapter XII.6, p. 282, diagram (7) | right vertical arrow labeled α*f is drawn downward from ((k*h)*g)*f to (k*(h*g))*f, but α_{k,h,g}*f goes from (k*(h*g))*f to ((k*h)*g)*f | corrected the arrow to point upward in the rewrite and added a Correction to the original remark
+- Chapter XII.7, p. 285, spans example | says the pullback with a second span exhibits λ; the identity span on a is a right identity, giving ρ_{a,b}: f*1_a ⇒ f, while λ_{a,b}: 1_b*f ⇒ f uses the identity span on b | corrected to ρ_{a,b} and added a Correction to the original remark
+- Chapter XII.8, p. 285, crossed module definition | prints (h^p)^q = h^{pq} together with α(h^p) = p(αh)p^{-1}; with the conjugation h^p = i(p)h i(p)^{-1}, (h^p)^q = h^{qp} | corrected to (h^p)^q = h^{qp}, updated Lean act_mul, and added a Correction to the original remark
+- Appendix Foundations, p. 290 | prints hom(a×b,c) ≅ (a,c^b), omitting the second hom | corrected to hom(a×b,c) ≅ hom(a,c^b) and added a Correction to the original remark
+- Appendix Foundations, p. 291 | axiom of choice right inverse printed as f∘τ = b instead of f∘τ = 1_b | corrected to 1_b and added a Correction to the original remark
+
+## cross-chapter
+
+

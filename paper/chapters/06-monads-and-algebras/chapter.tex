@@ -1,0 +1,2461 @@
+\chapter{Monads and Algebras}
+\label{chap:6}
+
+This chapter studies how adjoint functors connect with universal algebra.
+For a type $\tau$ of algebras, the forgetful functor from algebras to sets has a left adjoint.
+The free algebra on a set $X$ is built from words in $X$.
+The composite of the free functor and the forgetful functor carries a structure like that of a monoid.
+We call this structure a monad.
+Mac Lane \cite[VI]{MacLane1998} shows that the category of algebras can be rebuilt from the monad.
+Beck's theorem describes exactly which categories $A$ with an adjunction $X \to A$ can be
+rebuilt from the monad in this way.
+As an application, compact Hausdorff spaces form the category of algebras for a monad.
+
+\section{Monads in a category}
+\label{sec:6.1}
+
+Let $T \colon X \to X$ be an endofunctor of a category $X$, that is, a functor from the category to itself.
+We write $T^2 = T \circ T$ and $T^3 = T^2 \circ T$.
+Let $\mu \colon T^2 \to T$ be a natural transformation.
+At an object $x$ of $X$, its component is $\mu_x \colon T^2 x \to T x$.
+The horizontal composite $T\mu \colon T^3 \to T^2$ has component $T(\mu_x)$.
+The horizontal composite $\mu T \colon T^3 \to T^2$ has component $\mu_{Tx}$.
+
+\begin{definition}[Monad]
+\label{def:6.1}
+A \emph{monad} in a category $X$ is a triple $T = \langle T, \eta, \mu \rangle$.
+Here $T \colon X \to X$ is a functor.
+The morphisms $\eta \colon I_X \to T$ and $\mu \colon T^2 \to T$ are natural transformations.
+They satisfy three laws:
+\[
+  \mu \circ T\mu = \mu \circ \mu T, \qquad
+  \mu \circ \eta T = 1_T, \qquad
+  \mu \circ T\eta = 1_T.
+\]
+The transformation $\eta$ is the \emph{unit}, and $\mu$ is the \emph{multiplication}.
+\end{definition}
+
+The first law is the associative law, and the other two are the left and right unit laws.
+A monad in $X$ is a monoid in the category of endofunctors of $X$.
+The product of this monoid is composition of endofunctors.
+Its unit is the identity endofunctor.
+
+\begin{remark}[Terminology]
+\label{rem:6.1}
+These objects also appear in the literature as dual standard constructions, triples,
+monoids, and triads \cite[VI.1]{MacLane1998}.
+Following Mac Lane, we use the word monad.
+\end{remark}
+
+\begin{theorem}[Every adjunction defines a monad]
+\label{thm:6.1}
+Let $\langle F, G, \eta, \varepsilon \rangle \colon X \to A$ be an adjunction.
+Set $T = G F$.
+Then $T = \langle G F, \eta, G \varepsilon F \rangle$ is a monad in $X$.
+\end{theorem}
+\lean{CategoriesBook.Ch6.monadOfAdjunction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Adjunction
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- Every adjunction `F ⊣ G` defines a monad on the source category. -/
+def monadOfAdjunction {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G) : Monad C :=
+  h.toMonad
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{proof}
+The unit is the unit $\eta$ of the adjunction.
+For the multiplication, set $\mu = G \varepsilon F \colon G F G F \to G F$.
+We check the three laws of Definition \ref{def:6.1}.
+
+For the associative law, consider the composite $G F G F G F$.
+There are two ways to contract three copies of $\varepsilon$.
+The interchange law for functors and natural transformations (\S II.4) gives
+\[
+  \varepsilon \varepsilon = \varepsilon \cdot (F G \varepsilon)
+  = \varepsilon \cdot (\varepsilon F G).
+\]
+Applying $G$ on the left and $F$ on the right gives $\mu \circ T\mu = \mu \circ \mu T$.
+This is the associative law.
+
+For the unit laws, take an object $x \in X$.
+The composite $\mu_x \circ (\eta T)_x$ is
+$G(\varepsilon_{F x}) \circ \eta_{G F x}$.
+This equals $1_{G F x}$ by the triangular identity $G\varepsilon \circ \eta G = 1_G$.
+The composite $\mu_x \circ (T\eta)_x$ is
+$G(\varepsilon_{F x}) \circ G(F\eta_x) = G(\varepsilon_{F x} \circ F\eta_x)$.
+The expression $\varepsilon_{F x} \circ F\eta_x$ equals $1_{F x}$ by the other triangular identity
+$\varepsilon F \circ F\eta = 1_F$.
+Hence $\mu_x \circ (T\eta)_x = 1_{G F x}$.
+Thus $\langle G F, \eta, G \varepsilon F \rangle$ is a monad.
+\end{proof}
+
+\begin{remark}[The laws in Lean]
+\label{rem:6.2}
+The Lean companion records the three laws of a monad as separate theorems.
+\end{remark}
+\lean{CategoriesBook.Ch6.monadAssocLaw}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The associative law for the multiplication of a monad. -/
+theorem monadAssocLaw {C : Type u} [Category.{v} C] (T : Monad C) (X : C) :
+    T.map (T.μ.app X) ≫ T.μ.app X = T.μ.app (T.obj X) ≫ T.μ.app X :=
+  T.assoc X
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.monadUnitLawLeft}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The left unit law for a monad: `η` after `T` is the identity. -/
+theorem monadUnitLawLeft {C : Type u} [Category.{v} C] (T : Monad C) (X : C) :
+    T.η.app (T.obj X) ≫ T.μ.app X = 𝟙 (T.obj X) :=
+  T.left_unit X
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.monadUnitLawRight}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The right unit law for a monad: `T` after `η` is the identity. -/
+theorem monadUnitLawRight {C : Type u} [Category.{v} C] (T : Monad C) (X : C) :
+    T.map (T.η.app X) ≫ T.μ.app X = 𝟙 (T.obj X) :=
+  T.right_unit X
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{definition}[Comonad]
+\label{def:6.2}
+A \emph{comonad} in a category $A$ is a triple $\langle L, \varepsilon, \delta \rangle$.
+Here $L \colon A \to A$ is a functor, $\varepsilon \colon L \to I_A$, and $\delta \colon L \to L^2$.
+The coassociative law and the two counit laws are
+\[
+  \delta L \circ \delta = L \delta \circ \delta, \qquad
+  \varepsilon L \circ \delta = 1_L, \qquad
+  L \varepsilon \circ \delta = 1_L.
+\]
+These laws are dual to the three laws of a monad.
+\end{definition}
+
+\begin{proposition}[Adjunctions define comonads]
+\label{prop:6.1}
+Every adjunction $\langle F, G, \eta, \varepsilon \rangle \colon X \to A$ defines a comonad
+$\langle F G, \varepsilon, F \eta G \rangle$ in $A$.
+\end{proposition}
+\lean{CategoriesBook.Ch6.comonadOfAdjunction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Adjunction
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- Every adjunction defines a comonad on its target category. -/
+def comonadOfAdjunction {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G) : Comonad D :=
+  h.toComonad
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{example}[Free group monad]
+\label{ex:6.1}
+Let $F \colon \Set \to \Grp$ be the free group functor, and let $G \colon \Grp \to \Set$ be the
+forgetful functor.
+The adjunction $\langle F, G, \eta, \varepsilon \rangle$ defines the free group monad in $\Set$.
+\end{example}
+
+\begin{example}[Closure operations]
+\label{ex:6.2}
+Let $P$ be a preorder, viewed as a category.
+A functor $T \colon P \to P$ is a monotone map.
+A monad on $P$ is a monotone map $T$ such that $x \le T x$ and $T(T x) \le T x$ for all $x$.
+Applying the first inequality to $T x$ gives $T x \le T(T x)$.
+If $P$ is a partial order, antisymmetry then gives $T(T x) = T x$.
+Such a map is a closure operation on $P$.
+\end{example}
+
+\section{Algebras for a monad}
+\label{sec:6.2}
+
+We now ask whether every monad comes from an adjunction.
+Eilenberg and Moore gave one answer.
+They constructed a category $X^T$ of algebras for the monad $T$.
+
+\begin{definition}[$T$-algebra]
+\label{def:6.3}
+Let $T = \langle T, \eta, \mu \rangle$ be a monad in $X$.
+A \emph{$T$-algebra} is a pair $\langle x, h \rangle$.
+Here $x$ is an object of $X$, and $h \colon T x \to x$ is a morphism of $X$.
+The morphism $h$ is the \emph{structure map}.
+It satisfies
+\[
+  h \circ \mu_x = h \circ T h, \qquad h \circ \eta_x = 1_x.
+\]
+The first equation is the associative law, and the second is the unit law.
+\end{definition}
+
+\begin{definition}[Morphism of $T$-algebras]
+\label{def:6.4}
+Let $\langle x, h \rangle$ and $\langle x', h' \rangle$ be $T$-algebras.
+A \emph{morphism} $f \colon \langle x, h \rangle \to \langle x', h' \rangle$ is a morphism
+$f \colon x \to x'$ in $X$ such that
+\[
+  h' \circ T f = f \circ h.
+\]
+\end{definition}
+\lean{CategoriesBook.Ch6.algebraHomCommutes}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Algebra
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- A morphism of `T`-algebras commutes with the structure maps. -/
+theorem algebraHomCommutes {C : Type u} [Category.{v} C] {T : Monad C}
+    {A B : T.Algebra} (f : A ⟶ B) : T.map f.f ≫ B.a = A.a ≫ f.f :=
+  f.h
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+The $T$-algebras and their morphisms form a category, written $X^T$.
+Composition and identities are inherited from $X$.
+
+\begin{definition}[Free $T$-algebra]
+\label{def:6.5}
+For each object $x$ of $X$, the \emph{free $T$-algebra} on $x$ is the pair
+$\langle T x, \mu_x \rangle$, with structure map $\mu_x \colon T^2 x \to T x$.
+\end{definition}
+\lean{CategoriesBook.Ch6.freeAlgebra}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Algebra
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The free `T`-algebra on an object `X`: underlying object `T X` with structure map `μ_X`. -/
+def freeAlgebra {C : Type u} [Category.{v} C] (T : Monad C) (X : C) : T.Algebra :=
+  (Monad.free T).obj X
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+The structure map $h \colon T x \to x$ of a $T$-algebra is a morphism from the free algebra
+$\langle T x, \mu_x \rangle$ to $\langle x, h \rangle$.
+
+\begin{proposition}[The structure map from the free algebra]
+\label{prop:6.2}
+Let $\langle x, h \rangle$ be a $T$-algebra.
+Then $h$ is a morphism $\langle T x, \mu_x \rangle \to \langle x, h \rangle$ of $T$-algebras.
+\end{proposition}
+\lean{CategoriesBook.Ch6.algebraStructureHom}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Algebra
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The structure map `h : T x → x` of a `T`-algebra is a morphism from the free algebra
+`⟨T x, μ_x⟩` to `⟨x, h⟩`. -/
+def algebraStructureHom {C : Type u} [Category.{v} C] (T : Monad C) (A : T.Algebra) :
+    (Monad.free T).obj A.A ⟶ A where
+  f := A.a
+  h := A.assoc.symm
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{theorem}[Every monad is defined by its $T$-algebras]
+\label{thm:6.2}
+Let $T = \langle T, \eta, \mu \rangle$ be a monad in $X$.
+Then there is an adjunction
+\[
+  \langle F^T, G^T, \eta^T, \varepsilon^T \rangle \colon X \to X^T.
+\]
+The functor $G^T \colon X^T \to X$ forgets the structure map.
+The functor $F^T \colon X \to X^T$ sends $x$ to $\langle T x, \mu_x \rangle$.
+The unit is $\eta^T = \eta$.
+The counit at $\langle x, h \rangle$ is $\varepsilon^T_{\langle x, h \rangle} = h$.
+The monad defined in $X$ by this adjunction is the given monad $T$.
+\end{theorem}
+\lean{CategoriesBook.Ch6.eilenbergMooreAdjunction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Algebra
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- Theorem 1: the free and forgetful functors for `T`-algebras form an adjunction. -/
+def eilenbergMooreAdjunction {C : Type u} [Category.{v} C] (T : Monad C) :
+    T.free ⊣ T.forget :=
+  T.adj
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.eilenbergMooreMonad}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Adjunction
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The monad defined in `X` by the `T`-algebra adjunction is the given monad. -/
+def eilenbergMooreMonad {C : Type u} [Category.{v} C] (T : Monad C) :
+    T.adj.toMonad ≅ T :=
+  Adjunction.adjToMonadIso T
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{proof}
+First, consider morphisms $f \colon \langle x, h \rangle \to \langle x', h' \rangle$
+and $g \colon \langle x', h' \rangle \to \langle x'', h'' \rangle$.
+Their composite $g f$ satisfies
+\[
+  h'' \circ T(g f) = h'' \circ T g \circ T f
+  = g \circ h' \circ T f = g f \circ h.
+\]
+So $g f$ is a morphism of $T$-algebras.
+By functoriality, every identity morphism is a morphism of $T$-algebras.
+Composition is associative and has identities because it is composition in $X$.
+Hence the $T$-algebras form a category $X^T$.
+
+The functor $G^T$ sends $\langle x, h \rangle$ to $x$ and $f$ to $f$.
+For an object $x$, the associative law of $T$ gives
+$\mu_x \circ \mu_{T x} = \mu_x \circ T\mu_x$.
+The unit law of $T$ gives $\mu_x \circ \eta_{T x} = 1_{T x}$.
+So $\langle T x, \mu_x \rangle$ is a $T$-algebra.
+For a morphism $k \colon x \to y$, naturality of $\mu$ gives
+$\mu_y \circ T(T k) = T k \circ \mu_x$.
+So $T k$ is a morphism of $T$-algebras.
+Thus $x \mapsto \langle T x, \mu_x \rangle$ defines a functor $F^T$.
+
+We have $G^T F^T x = T x$ on objects and $G^T F^T k = T k$ on morphisms.
+So $\eta$ is a natural transformation $I_X \to G^T F^T$.
+For a $T$-algebra $\langle x, h \rangle$, the associative law
+$h \circ \mu_x = h \circ T h$ says that $h$ is a morphism
+$F^T G^T \langle x, h \rangle = \langle T x, \mu_x \rangle \to \langle x, h \rangle$.
+Naturality in a morphism $f \colon \langle x, h \rangle \to \langle x', h' \rangle$
+is exactly the condition $h' \circ T f = f \circ h$.
+So $\varepsilon^T_{\langle x, h \rangle} = h$ is natural.
+
+It remains to check the triangular identities.
+The composite $G^T \varepsilon^T \circ \eta^T G^T$ at $\langle x, h \rangle$ is
+$h \circ \eta_x$, which is $1_x$ by the unit law of $\langle x, h \rangle$.
+The composite $\varepsilon^T F^T \circ F^T \eta^T$ at $x$ is
+$\mu_x \circ T\eta_x$, which is $1_{T x}$ by the unit law of the monad $T$.
+So we have an adjunction $F^T \dashv G^T$.
+Its monad has functor $G^T F^T = T$, unit $\eta^T = \eta$, and multiplication
+$G^T \varepsilon^T F^T$ with component
+$G^T(\varepsilon^T_{\langle T x, \mu_x \rangle}) = \mu_x$.
+So it is the given monad $T$.
+This completes the proof.
+\end{proof}
+
+\begin{example}[Closure operations as algebras]
+\label{ex:6.3}
+Let $T$ be a closure operation on a preorder $P$.
+A $T$-algebra is an element $x \in P$ with a morphism $T x \le x$.
+Since $x \le T x$, this means $x \le T x \le x$.
+If $P$ is a partial order, then $x = T x$.
+So a $T$-algebra is a closed element of $P$.
+\end{example}
+
+\begin{example}[Group actions]
+\label{ex:6.4}
+Let $G$ be a small group.
+On $\Set$, set $T X = G \times X$.
+Let $\eta_X(x) = \langle u, x \rangle$, where $u$ is the unit of $G$.
+Let $\mu_X \langle g_1, \langle g_2, x \rangle \rangle = \langle g_1 g_2, x \rangle$.
+These definitions form a monad on $\Set$.
+A $T$-algebra is a set $X$ with a map $h \colon G \times X \to X$ satisfying
+$h(g_1 g_2, x) = h(g_1, h(g_2, x))$ and $h(u, x) = x$.
+Writing $g \cdot x$ for $h(g, x)$, these are the usual conditions for an action of $G$ on $X$.
+\end{example}
+
+\begin{example}[Modules]
+\label{ex:6.5}
+Let $R$ be a small ring.
+On the category $\Ab$ of abelian groups, set $T A = R \otimes A$.
+Let $\eta_A(a) = 1 \otimes a$.
+Let $\mu_A(r_1 \otimes (r_2 \otimes a)) = r_1 r_2 \otimes a$.
+These definitions form a monad on $\Ab$.
+Its algebras are the left $R$-modules.
+\end{example}
+
+\begin{exercise}
+\label{exer:6.1}
+Let $\mathcal{P}$ be the covariant power set functor on $\Set$.
+For a set $X$, let $\eta_X \colon X \to \mathcal{P} X$ send $x$ to $\{x\}$.
+Let $\mu_X \colon \mathcal{P}\mathcal{P} X \to \mathcal{P} X$ send a set of sets to its union.
+\begin{enumerate}[label=(\alph*)]
+  \item Prove that $\langle \mathcal{P}, \eta, \mu \rangle$ is a monad on $\Set$.
+  \item Prove that each $\mathcal{P}$-algebra $\langle X, h \rangle$ is a complete semilattice.
+        Define $x \le y$ by $h\{x, y\} = y$, and define $\sup S = h S$ for each subset $S \subset X$.
+  \item Prove conversely that every small complete semilattice is a $\mathcal{P}$-algebra in this way.
+  \item Conclude that the category of $\mathcal{P}$-algebras is the category of all small complete
+        semilattices, with order-preserving and supremum-preserving maps as morphisms.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2}
+Show that the forgetful functor $G^T \colon X^T \to X$ creates limits.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.3}
+Let $\langle T, \eta, \mu \rangle$ and $\langle T', \eta', \mu' \rangle$ be monads on $X$.
+\begin{enumerate}[label=(\alph*)]
+  \item Define a morphism $\theta \colon T \to T'$ of monads by suitable conditions,
+        and construct the category of all monads in $X$.
+  \item From $\theta$, construct a functor $\theta^* \colon X^{T'} \to X^T$ such that
+        $G^T \theta^* = G^{T'}$.
+        Also construct a natural transformation $F^T \to \theta^* F^{T'}$.
+\end{enumerate}
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise \ref{exer:6.1}, the unit law gives $h\{x\} = x$, so $x \le x$.
+The associative law and the formula for $\mu$ give associativity of $\le$.
+They also show that $h(S)$ is the least upper bound of $S$ for the order $\le$.
+The same laws show that a morphism of $\mathcal{P}$-algebras preserves order and suprema.
+For Exercise \ref{exer:6.2}, let $D \colon J \to X^T$ be a diagram with structure maps
+$h_j \colon T G^T D_j \to G^T D_j$.
+Let $\lambda_j \colon L \to G^T D_j$ be a limit cone in $X$.
+The morphisms $h_j \circ T\lambda_j \colon T L \to G^T D_j$ form a cone over $G^T D$.
+So there is a unique morphism $h \colon T L \to L$ with
+$\lambda_j \circ h = h_j \circ T\lambda_j$ for all $j$.
+The algebra laws for $h$ follow by composing with each $\lambda_j$ and using the
+limit property.
+The cone $\lambda_j$ then lifts to a cone in $X^T$, and the universal property follows
+from the one in $X$.
+
+\section{The comparison with algebras}
+\label{sec:6.3}
+
+Start with an adjunction $X \to A$.
+It defines a monad $T$ in $X$ and a category $X^T$ of $T$-algebras.
+We now ask how $A$ relates to $X^T$.
+The answer is a canonical functor $K \colon A \to X^T$.
+
+\begin{theorem}[Comparison of adjunctions with algebras]
+\label{thm:6.3}
+Let $\langle F, G, \eta, \varepsilon \rangle \colon X \to A$ be an adjunction.
+Let $T = \langle G F, \eta, G \varepsilon F \rangle$ be its monad in $X$.
+Then there is a unique functor $K \colon A \to X^T$ with
+\[
+  G^T K = G, \qquad K F = F^T.
+\]
+\end{theorem}
+\lean{CategoriesBook.Ch6.comparisonFunctor}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Adjunction
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- Theorem 1: the comparison functor from an adjunction to the category of algebras. -/
+def comparisonFunctor {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G) : D ⥤ h.toMonad.Algebra :=
+  Monad.comparison h
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.comparisonForget}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Adjunction
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The comparison functor followed by the forgetful functor is the original right adjoint. -/
+theorem comparisonForget {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G) :
+    Monad.comparison h ⋙ h.toMonad.forget = G :=
+  rfl
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.comparisonFree}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Adjunction
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The comparison functor followed by the free functor is the original left adjoint. -/
+theorem comparisonFree {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G) :
+    F ⋙ Monad.comparison h = h.toMonad.free :=
+  Monad.left_comparison h
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{proof}
+For each $a \in A$, the counit gives a morphism
+$h_a = G\varepsilon_a \colon T(G a) = G F G a \to G a$.
+We first check that $\langle G a, h_a \rangle$ is a $T$-algebra.
+Naturality of $\varepsilon$ applied to $\varepsilon_a$ gives
+\[
+  \varepsilon_a \circ F G \varepsilon_a = \varepsilon_a \circ \varepsilon_{F G a}.
+\]
+Applying $G$ gives
+$h_a \circ T h_a = h_a \circ \mu_{G a}$.
+This is the associative law.
+The triangular identity $G\varepsilon \circ \eta G = 1_G$ gives
+$h_a \circ \eta_{G a} = 1_{G a}$.
+This is the unit law.
+
+For $f \colon a \to a'$ in $A$, define $K f = G f$.
+Naturality of $\varepsilon$ gives $\varepsilon_{a'} \circ F G f = f \circ \varepsilon_a$.
+Applying $G$ gives $h_{a'} \circ T(G f) = G f \circ h_a$.
+So $K f$ is a morphism of $T$-algebras.
+Composition and identities are preserved because $G$ is a functor.
+Thus $K$ is a functor.
+For each $x \in X$, we have $K F x = \langle G F x, G\varepsilon_{F x}\rangle
+= \langle T x, \mu_x \rangle = F^T x$.
+Similarly, $K F k = T k = F^T k$ for each morphism $k$ in $X$.
+So $K F = F^T$, and $G^T K = G$ is immediate on objects and morphisms.
+
+For uniqueness, suppose $K'$ is a functor with $G^T K' = G$ and $K' F = F^T$.
+Then $G^T K' a = G a$.
+So $K' a = \langle G a, h' \rangle$ for some structure map $h'$.
+For a morphism $f$, the underlying morphism of $K' f$ is $G f$.
+So $K'$ on morphisms is forced.
+The pair $(K', I_X)$ is a map of adjunctions from $F \dashv G$ to $F^T \dashv G^T$
+in the sense of \S IV.7.
+Indeed, $K' F = F^T = F^T I_X$ and $G^T K' = G = I_X G$.
+Both adjunctions have the same unit $\eta$.
+By Proposition IV.7.1 \cite[IV.7]{MacLane1998}, this map of adjunctions preserves counits:
+\[
+  K' \varepsilon = \varepsilon^T K'.
+\]
+At $a$, the morphism $K' \varepsilon_a$ has underlying morphism $G \varepsilon_a$ in $X$,
+because $G^T K' = G$ on morphisms.
+The morphism $\varepsilon^T_{K' a} = \varepsilon^T_{\langle G a, h' \rangle}$ is $h'$.
+Equality of these morphisms in $X^T$ gives $h' = G \varepsilon_a$.
+Thus $K' = K$, and $K$ is unique.
+\end{proof}
+
+\begin{definition}[Monadic functor]
+\label{def:6.6}
+Let $\langle F, G, \eta, \varepsilon \rangle \colon X \to A$ be an adjunction with comparison
+functor $K$.
+The functor $G$ is \emph{monadic} when $K$ is an isomorphism.
+Some authors say \emph{triplable} for the weaker condition that $K$ is an equivalence.
+\end{definition}
+
+\begin{example}[Topology is not monadic]
+\label{ex:6.6}
+The forgetful functor $G \colon \Top \to \Set$ has a left adjoint $D$.
+Here $D X$ is the set $X$ with the discrete topology.
+For each set $X$, the map $\eta_X \colon X \to G D X$ is universal from $X$ to $G$.
+Indeed, every function from the discrete space $D X$ is continuous.
+So a function $X \to G T$ determines a unique continuous map $D X \to T$.
+The monad defined in $\Set$ is the identity monad $I = \langle I, 1, 1 \rangle$.
+The $I$-algebras are just the sets.
+So the comparison functor is the forgetful functor $G \colon \Top \to \Set$ itself.
+This functor is not an equivalence.
+\end{example}
+
+\section{Words and free semigroups}
+\label{sec:6.4}
+
+A semigroup is a set $S$ with an associative binary operation
+$\nu \colon S \times S \to S$.
+The free semigroup $W X$ on a set $X$ consists of all words $x_1 \cdots x_n$ of positive
+length $n$ with letters $x_i \in X$.
+We write $\langle x \rangle$ for the word of length one with letter $x$.
+Multiplication places one word after the other:
+\[
+  (x_1 \cdots x_n)(y_1 \cdots y_m) = x_1 \cdots x_n y_1 \cdots y_m.
+\]
+This multiplication is associative, so $F X = \langle W X, \nu \rangle$ is a semigroup.
+Let $G \colon \mathbf{Smgrp} \to \Set$ be the forgetful functor.
+The map $\eta_X \colon X \to G F X$ that sends $x$ to $\langle x \rangle$ is universal.
+Hence $F$ is left adjoint to $G$.
+
+For a semigroup $S$, the counit $\varepsilon_S \colon F G S \to S$ is the unique morphism of
+semigroups that sends each generator $\langle s \rangle$ to $s$.
+Thus
+\[
+  \varepsilon_S(\langle s_1 \rangle \cdots \langle s_n \rangle) = s_1 \cdots s_n.
+\]
+The counit removes the angle brackets.
+
+\begin{proposition}[The word monad]
+\label{prop:6.3}
+The monad on $\Set$ determined by the adjunction $\Set \to \mathbf{Smgrp}$ is
+\[
+  W = \langle W, \eta, \mu \rangle,
+\]
+where $W X = \coprod_{n=1}^{\infty} X^n$.
+The unit is $\eta_X x = \langle x \rangle$.
+The multiplication $\mu_X \colon W^2 X \to W X$ removes the outer angle brackets.
+In full,
+\[
+  \mu_X\Big(
+  \langle \langle x_{11}\rangle \cdots \langle x_{1n_1}\rangle \rangle
+  \cdots
+  \langle \langle x_{k1}\rangle \cdots \langle x_{kn_k}\rangle \rangle
+  \Big)
+  =
+  \langle x_{11}\rangle \cdots \langle x_{1n_1}\rangle
+  \cdots
+  \langle x_{k1}\rangle \cdots \langle x_{kn_k}\rangle
+\]
+for every positive integer $k$, all positive integers $n_1, \dots, n_k$, and all $x_{ij} \in X$.
+\end{proposition}
+\lean{CategoriesBook.Ch6.wordMonad}
+\begin{leancode}
+import Mathlib.Algebra.Free
+import Mathlib.CategoryTheory.Monad.Types
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The word monad `W` on `Type`: `W X` is the free semigroup on `X`, whose elements are
+nonempty words.  It is Mathlib's `FreeSemigroup` monad. -/
+abbrev wordMonad : Monad (Type u) := CategoryTheory.ofTypeMonad FreeSemigroup.{u}
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{proof}
+By definition $\eta_X x = \langle x \rangle$.
+The multiplication is $\mu_X = G \varepsilon_{F X}$.
+The counit $\varepsilon_S \colon F G S \to S$ sends each generator $\langle s \rangle$ to $s$.
+Write an element of $W^2 X$ as a word of length $k$ whose letters are $k$ words of lengths
+$n_1, \dots, n_k$.
+Applying $\varepsilon_{W X}$ sends each inner word $\langle w \rangle$ to the word $w$.
+The result is the concatenation of all letters, which is the stated formula.
+The monad laws follow directly from this formula.
+For the unit laws, inserting a one-letter word and deleting the brackets changes nothing.
+For the associative law, one can remove the middle brackets first and then the outer brackets.
+Removing the outer brackets first and then the new outer brackets gives the same word.
+\end{proof}
+
+\begin{proposition}[Algebras for the word monad]
+\label{prop:6.4}
+A $W$-algebra has the form $\langle S, \nu_1, \nu_2, \dots \rangle$.
+Here $S$ is a set with an $n$-ary operation $\nu_n \colon S^n \to S$ for each positive integer
+$n$.
+These operations satisfy $\nu_1 = 1$ and
+\[
+  \nu_k(\nu_{n_1} \times \cdots \times \nu_{n_k})
+  = \nu_{n_1 + \cdots + n_k}
+\]
+for every positive $k$ and every $k$-tuple of positive integers $n_1, \dots, n_k$.
+A morphism $f \colon \langle S, \nu_n \rangle \to \langle S', \nu_n' \rangle$ is a function
+$f \colon S \to S'$ with $f \nu_n = \nu_n' f^n$ for all $n$.
+\end{proposition}
+
+\begin{proof}
+Since $W S = \coprod_{n \ge 1} S^n$, a structure map $h \colon W S \to S$
+is a family of functions $\nu_n \colon S^n \to S$.
+The component of $h$ on the summand $S^n$ is $\nu_n$.
+The unit law $h \circ \eta_S = 1_S$ says that $\nu_1$ is the identity on $S$.
+
+The product of sets distributes over coproducts.
+So
+\[
+  W(W S)
+  = \coprod_{k \ge 1} (W S)^k
+  \cong \coprod_{k \ge 1} \coprod_{n_1, \dots, n_k \ge 1}
+    S^{n_1} \times \cdots \times S^{n_k}
+  \cong \coprod_{k \ge 1} \coprod_{n_1, \dots, n_k \ge 1}
+    S^{n_1 + \cdots + n_k}.
+\]
+The associative law is $h \circ \mu_S = h \circ W h$.
+On the summand $S^{n_1} \times \cdots \times S^{n_k}$, the left side is
+$\nu_{n_1 + \cdots + n_k}$.
+The right side is
+$\nu_k(\nu_{n_1} \times \cdots \times \nu_{n_k})$.
+So the associative law is exactly the displayed identity.
+
+For a function $f \colon S \to S'$, the morphism condition is $h' \circ W f = f \circ h$.
+On a word $x_1 \cdots x_n \in S^n$, it says
+$f(\nu_n(x_1, \dots, x_n)) = \nu_n'(f x_1, \dots, f x_n)$.
+This is the condition $f \nu_n = \nu_n' f^n$ for all $n$.
+\end{proof}
+
+For the simplest case of the identity, take $3 = 2 + 1 = 1 + 2$.
+Writing $\nu_2$ as multiplication, the identity states
+\[
+  (x y) z = \nu_3(x, y, z) = x (y z).
+\]
+In the same way, $\nu_n$ is the $n$-fold product.
+An easy induction gives the following corollary.
+
+\begin{corollary}
+\label{cor:6.1}
+The system $\langle S, \nu_1, \nu_2, \dots \rangle$ is a $W$-algebra if and only if
+$\nu_1 = 1$, the operation $\nu_2 \colon S \times S \to S$ is associative, and
+\[
+  \nu_{n+1} = \nu_n(\nu_2 \times 1) \colon S^{n+1} \to S
+\]
+for all $n \ge 2$.
+\end{corollary}
+
+In the Lean companion, the derived unary operation of a $W$-algebra is the identity and the
+derived binary operation is associative.
+
+\begin{definition}[The derived binary operation]
+\label{def:6.7}
+Let $\langle A, a \rangle$ be a $W$-algebra on a type $A$.
+Write $x \cdot y = a(\langle x\rangle\langle y\rangle)$ for the value of the structure map on the word
+of length two.
+\end{definition}
+\lean{CategoriesBook.Ch6.wordAlgebraOp}
+\begin{leancode}
+import Mathlib.Algebra.Free
+import Mathlib.CategoryTheory.Types.Basic
+import Mathlib.CategoryTheory.Monad.Algebra
+import Mathlib.CategoryTheory.Monad.Types
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The word monad `W` on `Type`: `W X` is the free semigroup on `X`, whose elements are
+nonempty words.  It is Mathlib's `FreeSemigroup` monad. -/
+abbrev wordMonad : Monad (Type u) := CategoryTheory.ofTypeMonad FreeSemigroup.{u}
+
+/-- The binary operation on a `W`-algebra given by the word of length two. -/
+def wordAlgebraOp {A : wordMonad.Algebra} (x y : A.A) : A.A :=
+  (ConcreteCategory.hom A.a) (FreeSemigroup.of x * FreeSemigroup.of y)
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.wordAlgebra_unit_point}
+\begin{leancode}
+import Mathlib.Algebra.Free
+import Mathlib.CategoryTheory.Types.Basic
+import Mathlib.CategoryTheory.Monad.Algebra
+import Mathlib.CategoryTheory.Monad.Types
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The word monad `W` on `Type`: `W X` is the free semigroup on `X`, whose elements are
+nonempty words.  It is Mathlib's `FreeSemigroup` monad. -/
+abbrev wordMonad : Monad (Type u) := CategoryTheory.ofTypeMonad FreeSemigroup.{u}
+
+/-- The unit law says the derived unary operation of a `W`-algebra is the identity. -/
+theorem wordAlgebra_unit_point {A : wordMonad.Algebra} (z : A.A) :
+    (ConcreteCategory.hom A.a) (FreeSemigroup.of z) = z := by
+  have h := ConcreteCategory.congr_hom A.unit z
+  change (ConcreteCategory.hom A.a) ((ConcreteCategory.hom (wordMonad.η.app A.A)) z) = z at h
+  change (ConcreteCategory.hom A.a) (FreeSemigroup.of z) = z at h
+  exact h
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.wordAlgebraOp_assoc}
+\begin{leancode}
+import Mathlib.Algebra.Free
+import Mathlib.CategoryTheory.Types.Basic
+import Mathlib.CategoryTheory.Monad.Algebra
+import Mathlib.CategoryTheory.Monad.Types
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The word monad `W` on `Type`: `W X` is the free semigroup on `X`, whose elements are
+nonempty words.  It is Mathlib's `FreeSemigroup` monad. -/
+abbrev wordMonad : Monad (Type u) := CategoryTheory.ofTypeMonad FreeSemigroup.{u}
+
+/-- The binary operation on a `W`-algebra given by the word of length two. -/
+def wordAlgebraOp {A : wordMonad.Algebra} (x y : A.A) : A.A :=
+  (ConcreteCategory.hom A.a) (FreeSemigroup.of x * FreeSemigroup.of y)
+
+/-- The unit law says the derived unary operation of a `W`-algebra is the identity. -/
+theorem wordAlgebra_unit_point {A : wordMonad.Algebra} (z : A.A) :
+    (ConcreteCategory.hom A.a) (FreeSemigroup.of z) = z := by
+  have h := ConcreteCategory.congr_hom A.unit z
+  change (ConcreteCategory.hom A.a) ((ConcreteCategory.hom (wordMonad.η.app A.A)) z) = z at h
+  change (ConcreteCategory.hom A.a) (FreeSemigroup.of z) = z at h
+  exact h
+
+private lemma wordAlgebra_assoc_point {A : wordMonad.Algebra}
+    (w : FreeSemigroup (FreeSemigroup A.A)) :
+    (ConcreteCategory.hom A.a) (joinM (m := FreeSemigroup) w) =
+      (ConcreteCategory.hom A.a)
+        (FreeSemigroup.map (fun u : FreeSemigroup A.A => (ConcreteCategory.hom A.a) u) w) := by
+  have h := ConcreteCategory.congr_hom A.assoc w
+  change (ConcreteCategory.hom A.a) ((ConcreteCategory.hom (wordMonad.μ.app A.A)) w) =
+    (ConcreteCategory.hom A.a) ((ConcreteCategory.hom (wordMonad.map A.a)) w) at h
+  change (ConcreteCategory.hom A.a) (joinM (m := FreeSemigroup) w) =
+    (ConcreteCategory.hom A.a) ((ConcreteCategory.hom (wordMonad.map A.a)) w) at h
+  change (ConcreteCategory.hom A.a) (joinM (m := FreeSemigroup) w) =
+    (ConcreteCategory.hom A.a)
+      (FreeSemigroup.map (fun u : FreeSemigroup A.A => (ConcreteCategory.hom A.a) u) w) at h
+  exact h
+
+private lemma freeSemigroup_map_mul_apply {α β : Type u} (f : α → β)
+    (a b : FreeSemigroup α) :
+    FreeSemigroup.map f (a * b) = FreeSemigroup.map f a * FreeSemigroup.map f b :=
+  FreeSemigroup.map_mul' f a b
+
+/-- The binary operation of a `W`-algebra is associative. -/
+theorem wordAlgebraOp_assoc {A : wordMonad.Algebra} (x y z : A.A) :
+    wordAlgebraOp (wordAlgebraOp x y) z = wordAlgebraOp x (wordAlgebraOp y z) := by
+  have ha : (ConcreteCategory.hom A.a) (FreeSemigroup.of x * FreeSemigroup.of y) =
+      wordAlgebraOp x y := rfl
+  have hb : (ConcreteCategory.hom A.a) (FreeSemigroup.of y * FreeSemigroup.of z) =
+      wordAlgebraOp y z := rfl
+  have h1 := wordAlgebra_assoc_point (A := A)
+    (FreeSemigroup.of (FreeSemigroup.of x * FreeSemigroup.of y) *
+      FreeSemigroup.of (FreeSemigroup.of z))
+  have h2 := wordAlgebra_assoc_point (A := A)
+    (FreeSemigroup.of (FreeSemigroup.of x) *
+      FreeSemigroup.of (FreeSemigroup.of y * FreeSemigroup.of z))
+  have h1' :
+      (ConcreteCategory.hom A.a)
+        ((FreeSemigroup.of x * FreeSemigroup.of y) * FreeSemigroup.of z) =
+      (ConcreteCategory.hom A.a)
+        (FreeSemigroup.of ((ConcreteCategory.hom A.a)
+            (FreeSemigroup.of x * FreeSemigroup.of y)) * FreeSemigroup.of z) := by
+    have hl : joinM (m := FreeSemigroup)
+        (FreeSemigroup.of (FreeSemigroup.of x * FreeSemigroup.of y) *
+          FreeSemigroup.of (FreeSemigroup.of z)) =
+        (FreeSemigroup.of x * FreeSemigroup.of y) * FreeSemigroup.of z := rfl
+    have hr : FreeSemigroup.map (fun w : FreeSemigroup A.A => (ConcreteCategory.hom A.a) w)
+        (FreeSemigroup.of (FreeSemigroup.of x * FreeSemigroup.of y) *
+          FreeSemigroup.of (FreeSemigroup.of z)) =
+        FreeSemigroup.of ((ConcreteCategory.hom A.a)
+            (FreeSemigroup.of x * FreeSemigroup.of y)) *
+          FreeSemigroup.of ((ConcreteCategory.hom A.a) (FreeSemigroup.of z)) := by
+      rw [freeSemigroup_map_mul_apply, FreeSemigroup.map_of, FreeSemigroup.map_of]
+    rw [hl, hr, wordAlgebra_unit_point] at h1
+    exact h1
+  have h2' :
+      (ConcreteCategory.hom A.a)
+        (FreeSemigroup.of x * (FreeSemigroup.of y * FreeSemigroup.of z)) =
+      (ConcreteCategory.hom A.a)
+        (FreeSemigroup.of x * FreeSemigroup.of ((ConcreteCategory.hom A.a)
+            (FreeSemigroup.of y * FreeSemigroup.of z))) := by
+    have hl : joinM (m := FreeSemigroup)
+        (FreeSemigroup.of (FreeSemigroup.of x) *
+          FreeSemigroup.of (FreeSemigroup.of y * FreeSemigroup.of z)) =
+        FreeSemigroup.of x * (FreeSemigroup.of y * FreeSemigroup.of z) := rfl
+    have hr : FreeSemigroup.map (fun w : FreeSemigroup A.A => (ConcreteCategory.hom A.a) w)
+        (FreeSemigroup.of (FreeSemigroup.of x) *
+          FreeSemigroup.of (FreeSemigroup.of y * FreeSemigroup.of z)) =
+        FreeSemigroup.of ((ConcreteCategory.hom A.a) (FreeSemigroup.of x)) *
+          FreeSemigroup.of ((ConcreteCategory.hom A.a)
+            (FreeSemigroup.of y * FreeSemigroup.of z)) := by
+      rw [freeSemigroup_map_mul_apply, FreeSemigroup.map_of, FreeSemigroup.map_of]
+    rw [hl, hr, wordAlgebra_unit_point] at h2
+    exact h2
+  change (ConcreteCategory.hom A.a)
+      (FreeSemigroup.of (wordAlgebraOp x y) * FreeSemigroup.of z) =
+    (ConcreteCategory.hom A.a)
+      (FreeSemigroup.of x * FreeSemigroup.of (wordAlgebraOp y z))
+  rw [← ha, ← hb, ← h1', ← h2']
+  exact congrArg (ConcreteCategory.hom A.a)
+    (mul_assoc (FreeSemigroup.of x) (FreeSemigroup.of y) (FreeSemigroup.of z))
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+The comparison functor $K \colon \mathbf{Smgrp} \to \Set^W$ sends
+$\langle S, \nu \rangle$ to $\langle S, 1, \nu_2, \dots, \nu_n, \dots \rangle$, where $\nu_n$
+is the iterate of $\nu$.
+Thus $K$ is an isomorphism.
+It replaces a semigroup with one binary operation by the same set equipped with all iterated operations.
+A similar description applies to algebras over other familiar monads
+(Exercises \ref{exer:6.4} and \ref{exer:6.5}).
+
+\begin{exercise}
+\label{exer:6.4}
+Let $W_0$ be the monad on $\Set$ defined by the forgetful functor
+$\mathbf{Mon} \to \Set$.
+Show that a $W_0$-algebra is a set $M$ with a sequence $\nu_0, \nu_1, \dots$ of $n$-ary
+operations.
+Here $\nu_0 \colon * \to M$ is the unit of the monoid, and $\nu_n$ is the $n$-fold product.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.5}
+Let $R$ be a ring with identity.
+The forgetful functor from left $R$-modules to sets has a left adjoint and defines a monad
+$\langle T_R, \eta, \mu \rangle$ on $\Set$.
+\begin{enumerate}[label=(\alph*)]
+  \item Describe $T_R X$ as the set of functions $f \colon X \to R$ with finitely many nonzero
+        values.
+        For a function $t \colon X \to Y$, define $((T_R t) f)(y) = \sum_{t x = y} f(x)$.
+        Define $\eta_X(x)$ by $(\eta_X x)(x) = 1$ and $(\eta_X x)(x') = 0$ for $x' \ne x$.
+        For $k \in T_R(T_R X)$, define $(\mu_X k)(x) = \sum_f k(f) f(x)$.
+  \item Verify directly that $\langle T_R, \eta, \mu \rangle$ is a monad.
+  \item Show that the $T_R$-algebras are the usual left $R$-modules, described by all
+        linear combinations rather than by addition and scalar multiplication.
+        The structure map $h$ assigns to a function $f$ the linear combination with
+        coefficients $f(x)$ of the basis elements indexed by $x \in X$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.6}
+Give a description of the adjunction defined by the forgetful functor
+$\mathbf{CRng} \to \Set$.
+Note that $T X$ is the ring of polynomials with integer coefficients in variables $x \in X$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.7}
+The adjunction $\langle F, G, \varphi \rangle \colon \Ab \to \mathbf{Rng}$ with $G$
+forgetting the multiplication defines a monad $T$ in $\Ab$.
+\begin{enumerate}[label=(\alph*)]
+  \item Give a direct description of this monad, like the one for $W$.
+        Replace $X^n$ by the $n$-fold tensor power and the coproduct by the direct sum.
+  \item Describe the $T$-algebras and show that the comparison functor from rings to
+        $T$-algebras is an isomorphism.
+\end{enumerate}
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise \ref{exer:6.5}, the unit and associative laws are the distributive law and the
+associativity of finite sums.
+The structure map of a $T_R$-algebra is a linear combination with coefficients in $R$.
+For Exercise \ref{exer:6.7}, the comparison functor sends a ring to its additive group with
+all multilinear operations.
+The ring multiplication recovers the binary operation.
+
+\section{Free algebras for a monad}
+\label{sec:6.5}
+
+Given an adjunction $\langle F, G, \varphi \rangle \colon X \to A$, let $B \subset A$ be a
+full subcategory that contains all objects $F x$ for $x \in X$.
+Then $F$ and $G$ restrict to an adjunction
+\[
+  \langle F_B, G_B, \varphi_B \rangle \colon X \to B.
+\]
+For $x \in X$ and $b \in B$, the bijection $\varphi_B$ is
+\[
+  \operatorname{hom}_B(F_B x, b) = \operatorname{hom}_A(F x, b)
+  \cong \operatorname{hom}_X(x, G b) = \operatorname{hom}_X(x, G_B b),
+\]
+and it is natural in $x$ and $b$.
+The adjunction $\varphi_B$ defines the same monad in $X$.
+So one monad can come from many adjunctions.
+The smallest such adjunction has $B = F X$, the full subcategory of free objects $F x$.
+The morphisms between free objects suggest how to build this category and its adjunction
+directly from the monad.
+This is the Kleisli construction (compare Exercise \ref{exer:6.10}).
+
+\begin{theorem}[The Kleisli category of a monad]
+\label{thm:6.4}
+Let $\langle T, \eta, \mu \rangle$ be a monad in a category $X$.
+For each object $x \in X$, introduce a new object $x_T$.
+For each morphism $f \colon x \to T y$ in $X$, introduce a new morphism
+$f^\flat \colon x_T \to y_T$.
+Define the composite of $f^\flat$ and $g^\flat \colon y_T \to z_T$ by
+\[
+  g^\flat \circ f^\flat = (\mu_z \circ T g \circ f)^\flat.
+\]
+These objects and morphisms form a category $X_T$.
+Define functors $F_T \colon X \to X_T$ and $G_T \colon X_T \to X$ by
+\[
+  F_T(k \colon x \to y) = (\eta_y \circ k)^\flat, \qquad
+  G_T(f^\flat \colon x_T \to y_T) = \mu_y \circ T f.
+\]
+Then $G_T x_T = T x$ on objects.
+The bijection $f^\flat \mapsto f$ gives an adjunction
+$\langle F_T, G_T, \varphi_T \rangle \colon X \to X_T$.
+This adjunction defines the given monad $T$ in $X$.
+\end{theorem}
+\lean{CategoriesBook.Ch6.kleisliComp_of}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Kleisli
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The composite in the Kleisli category, in terms of the underlying morphisms. -/
+theorem kleisliComp_of {C : Type u} [Category.{v} C] {T : Monad C}
+    {x y z : Kleisli T} (f : x ⟶ y) (g : y ⟶ z) :
+    (f ≫ g).of = f.of ≫ T.map g.of ≫ T.μ.app z.of :=
+  rfl
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.kleisliAdjunction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Kleisli
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- Theorem 1 (Kleisli): the Kleisli adjunction of a monad `T`. -/
+def kleisliAdjunction {C : Type u} [Category.{v} C] (T : Monad C) :
+    Kleisli.Adjunction.toKleisli T ⊣ Kleisli.Adjunction.fromKleisli T :=
+  Kleisli.Adjunction.adj T
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.kleisliComposite}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Kleisli
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The composite of the Kleisli adjunction's functors is the original endofunctor. -/
+theorem kleisliComposite {C : Type u} [Category.{v} C] (T : Monad C) :
+    Kleisli.Adjunction.toKleisli T ⋙ Kleisli.Adjunction.fromKleisli T = T.toFunctor := by
+  refine CategoryTheory.Functor.ext ?_ ?_
+  · intro X
+    rfl
+  · intro X Y f
+    dsimp [Kleisli.Adjunction.toKleisli, Kleisli.Adjunction.fromKleisli]
+    rw [Category.id_comp, Category.comp_id, Functor.map_comp, Category.assoc, T.right_unit,
+      Category.comp_id]
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{proof}[Sketch of proof]
+The definition of the morphisms gives a bijection
+$X_T(x_T, y_T) \cong X(x, T y)$.
+The composite in $X_T$ corresponds to the composite
+$x \xrightarrow{f} T y \xrightarrow{T g} T^2 z \xrightarrow{\mu_z} T z$ in $X$.
+For associativity, let $f \colon x \to T y$, $g \colon y \to T z$, and $h \colon z \to T w$.
+Computing with the definition gives
+\[
+  h^\flat \circ (g^\flat \circ f^\flat)
+  = (\mu_w \circ T h \circ \mu_z \circ T g \circ f)^\flat
+\]
+and
+\[
+  (h^\flat \circ g^\flat) \circ f^\flat
+  = (\mu_w \circ T\mu_w \circ T^2 h \circ T g \circ f)^\flat.
+\]
+Naturality of $\mu$ gives $\mu_{T w} \circ T^2 h = T h \circ \mu_z$.
+The associative law of $T$ gives $\mu_w \circ T\mu_w = \mu_w \circ \mu_{T w}$.
+Together these show that the two composites are equal.
+So composition in $X_T$ is associative.
+
+For the unit laws, let $f \colon x \to T y$.
+The unit morphism at $x$ is $\eta_x^\flat$.
+The right unit law of $T$ gives
+$\eta_y^\flat \circ f^\flat = (\mu_y \circ T\eta_y \circ f)^\flat = f^\flat$.
+Naturality of $\eta$ and the left unit law of $T$ give
+$f^\flat \circ \eta_x^\flat = (\mu_y \circ T f \circ \eta_x)^\flat = f^\flat$.
+So $\eta_x^\flat$ is a left and right unit.
+
+The functor $F_T$ sends $k \colon x \to y$ to $(\eta_y \circ k)^\flat$.
+The unit law of $T$ shows that $F_T$ preserves identities.
+Naturality of $\eta$ and the unit law of $T$ show that $F_T$ preserves composites.
+The functor $G_T$ sends $f^\flat$ to $\mu_y \circ T f$.
+Naturality of $\mu$ and the associative law of $T$ show that $G_T$ is a functor.
+By construction, $f^\flat \mapsto f$ is a natural bijection
+\[
+  X_T(F_T x, y_T) = X_T(x_T, y_T) \cong X(x, T y) = X(x, G_T y_T).
+\]
+So it defines the adjunction $\varphi_T$.
+Its unit is $\eta$.
+Its counit at $y_T$ is $(1_{T y})^\flat \colon (T y)_T \to y_T$.
+The multiplication is $G_T \varepsilon_T F_T$, which is the given $\mu$.
+\end{proof}
+
+\begin{theorem}[Comparison for the Kleisli construction]
+\label{thm:6.5}
+Let $\langle F, G, \eta, \varepsilon \rangle \colon X \to A$ be an adjunction.
+Let $T = \langle G F, \eta, G \varepsilon F \rangle$ be its monad in $X$.
+Then there is a unique functor $L \colon X_T \to A$ with
+\[
+  G L = G_T, \qquad L F_T = F.
+\]
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+On objects, set $L(x_T) = F x$.
+For a morphism $f^\flat \colon x_T \to y_T$ with $f \colon x \to T y$, set
+\[
+  L(f^\flat) = \varepsilon_{F y} \circ F f \colon F x \to F T y = F G F y \to F y.
+\]
+First check $G L = G_T$.
+We have
+\[
+  G L(f^\flat) = G\varepsilon_{F y} \circ G F f
+  = \mu_y \circ T f = G_T(f^\flat).
+\]
+Next check $L F_T = F$.
+For a morphism $k \colon x \to y$, we have $F_T k = (\eta_y \circ k)^\flat$.
+So
+\[
+  L(F_T k) = \varepsilon_{F y} \circ F(\eta_y \circ k)
+  = \varepsilon_{F y} \circ F\eta_y \circ F k = F k
+\]
+by the triangular identity $\varepsilon F \circ F\eta = 1_F$.
+
+Functoriality follows from the definition of the Kleisli composite.
+For $f \colon x \to T y$ and $g \colon y \to T z$, naturality of $\varepsilon$ gives
+\[
+  \begin{aligned}
+  L(g^\flat \circ f^\flat)
+  &= \varepsilon_{F z} \circ F(\mu_z \circ T g \circ f) \\
+  &= \varepsilon_{F z} \circ \varepsilon_{F G F z} \circ F G F g \circ F f \\
+  &= \varepsilon_{F z} \circ F g \circ \varepsilon_{F y} \circ F f \\
+  &= L(g^\flat) \circ L(f^\flat).
+  \end{aligned}
+\]
+Here the second line uses $\mu_z = G\varepsilon_{F z}$, $T g = G F g$, and
+naturality of $\varepsilon$ at $\varepsilon_{F z}$.
+The third line uses naturality of $\varepsilon$ at $F g$.
+So $L$ is a functor.
+
+For uniqueness, let $L' \colon X_T \to A$ satisfy $G L' = G_T$ and $L' F_T = F$.
+On objects, $L'(x_T) = L'(F_T x) = F x$.
+Also $(L', I_X)$ is a map of adjunctions from $F_T \dashv G_T$ to $F \dashv G$.
+Indeed, $L' F_T = F = F I_X$ and $G L' = G_T = I_X G_T$.
+Proposition IV.7.1 \cite[IV.7]{MacLane1998} gives $L'\varepsilon_T = \varepsilon L'$.
+Every morphism $f^\flat \colon x_T \to y_T$ factors as
+$f^\flat = (\varepsilon_T)_{y_T} \circ F_T(f)$.
+Applying $L'$ and using the formula for the counit gives
+\[
+  L'(f^\flat) = L'((\varepsilon_T)_{y_T}) \circ L'(F_T f)
+  = \varepsilon_{F y} \circ F f.
+\]
+So $L'$ agrees with $L$ on objects and morphisms.
+This proves uniqueness.
+\end{proof}
+
+\begin{theorem}[Initial and terminal adjunctions]
+\label{thm:6.6}
+Let $\langle T, \eta, \mu \rangle$ be a monad in $X$.
+Consider the category of all adjunctions
+$\langle F, G, \eta, \varepsilon \rangle \colon X \to A$ that define $T$.
+The morphisms are maps of adjunctions that are the identity on $X$.
+This category has an initial object, the Kleisli construction.
+It has a terminal object, the Eilenberg-Moore construction $\langle F^T, G^T, \eta, \varepsilon^T \rangle$.
+The comparison functor fits in
+\[
+  X_T \xrightarrow{L} A \xrightarrow{K} X^T.
+\]
+\end{theorem}
+
+\begin{exercise}
+\label{exer:6.8}
+Construct the Kleisli comparison functor $L$, prove its uniqueness, and show that the image
+of $X_T$ under $L$ is the full subcategory $F X$ of $A$ with objects all $F x$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.9}
+Show that the restriction of $L$ gives an equivalence of categories
+$X_T \simeq F X$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.10}
+Construct an adjunction where $F$ is not a bijection on objects.
+Deduce that the equivalence $X_T \simeq F X$ in Exercise \ref{exer:6.9} need not be an
+isomorphism.
+Suggestion: let $S \mapsto T(S)$ be the constant functor with value a one-point set.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.11}
+Does the category of all adjunctions in Theorem \ref{thm:6.6} really exist?
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.12}
+Let $\langle F, G, \eta, \varepsilon \rangle \colon X \to B$ define the monad
+$\langle T, \eta, \mu \rangle$ in $X$.
+Let $\langle L, R, \eta', \varepsilon' \rangle \colon B \to A$ define the identity monad in $B$,
+so $R L = I_B$, $\eta' = 1$, and $R \varepsilon' L = 1$.
+Prove that the composite adjunction $X \to A$ defines the same monad $\langle T, \eta, \mu \rangle$.
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise \ref{exer:6.8}, define $L(x_T) = F x$ and
+$L(f^\flat) = \varepsilon_{F y} \circ F f$ for $f \colon x \to T y$.
+Functoriality follows from naturality of $\varepsilon$ and the triangle identities.
+For Exercise \ref{exer:6.10}, the constant monad at a one-point set has a Kleisli category
+with many objects, while its category of free algebras has one object.
+So the equivalence $X_T \simeq F X$ need not be an isomorphism.
+
+\section{Split coequalizers}
+\label{sec:6.6}
+
+We need special coequalizers.
+A \emph{fork} in a category $C$ is a diagram
+\[
+  a \underset{\partial_1}{\overset{\partial_0}{\rightrightarrows}} b \xrightarrow{e} c
+\]
+with $e \partial_0 = e \partial_1$.
+A fork is a cone from the parallel pair $\partial_0, \partial_1$ to $c$.
+A morphism $e$ is a coequalizer of $\partial_0$ and $\partial_1$ when every morphism
+$f \colon b \to d$ with $f \partial_0 = f \partial_1$ has the form $f = f' e$ for a unique
+$f' \colon c \to d$.
+A morphism $e$ is an \emph{absolute coequalizer} when, for every functor $T \colon C \to X$ into
+any category $X$, the morphism $T e$ is a coequalizer of $T\partial_0$ and $T\partial_1$.
+In particular, every absolute coequalizer is a coequalizer.
+The same construction defines absolute colimits and absolute limits of any other type
+(see Mac Lane \cite[VI.6]{MacLane1998}).
+
+A \emph{split fork} in $C$ is a fork with two more morphisms
+\[
+  a \xleftarrow{t} b \xleftarrow{s} c
+\]
+such that
+\[
+  e \partial_0 = e \partial_1, \qquad e s = 1, \qquad \partial_0 t = 1, \qquad
+  \partial_1 t = s e.
+\]
+We say that $s$ and $t$ split the fork.
+The equations imply that $e$ is a split epimorphism with right inverse $s$.
+A split fork can also be viewed as a morphism $\langle \partial_0, e\rangle$ in the
+morphism category $C^2$.
+Its right inverse is $\langle t, s\rangle$.
+Indeed, the equations say
+$\langle \partial_0, e\rangle \langle t, s\rangle = \langle 1, 1\rangle$,
+which is the identity of the object $e$.
+
+\begin{definition}[Split coequalizer]
+\label{def:6.8}
+A \emph{split coequalizer} of $\partial_0$ and $\partial_1$ is the morphism $e$ of a split fork
+on $\partial_0$ and $\partial_1$.
+\end{definition}
+\lean{CategoriesBook.Ch6.SplitFork}
+\begin{leancode}
+import Mathlib.CategoryTheory.Types.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
+splitting it. -/
+structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+    (f g : a ⟶ b) (e : b ⟶ c) where
+  condition : f ≫ e = g ≫ e
+  s : c ⟶ b
+  t : b ⟶ a
+  split_e : s ≫ e = 𝟙 c
+  split_f : t ≫ f = 𝟙 b
+  split_g : t ≫ g = e ≫ s
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{lemma}
+\label{lem:6.1}
+In every split fork, $e$ is the coequalizer of $\partial_0$ and $\partial_1$.
+\end{lemma}
+\lean{CategoriesBook.Ch6.splitFork_isCoequalizer}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.SplitCoequalizer
+
+open CategoryTheory Limits
+
+namespace CategoriesBook.Ch6
+
+/-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
+splitting it. -/
+structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+    (f g : a ⟶ b) (e : b ⟶ c) where
+  condition : f ≫ e = g ≫ e
+  s : c ⟶ b
+  t : b ⟶ a
+  split_e : s ≫ e = 𝟙 c
+  split_f : t ≫ f = 𝟙 b
+  split_g : t ≫ g = e ≫ s
+
+/-- The lemma: in a split fork, `e` is a coequalizer of `f` and `g`. -/
+def splitFork_isCoequalizer {C : Type u} [Category.{v} C]
+    {a b c : C} {f g : a ⟶ b} {e : b ⟶ c}
+    (h : SplitFork f g e) : Limits.IsColimit (Cofork.ofπ e h.condition) := by
+  refine Limits.Cofork.IsColimit.mk' _ fun s => ?_
+  refine ⟨h.s ≫ s.π, ?_, ?_⟩
+  · calc e ≫ (h.s ≫ s.π) = (e ≫ h.s) ≫ s.π := (Category.assoc e h.s s.π).symm
+      _ = (h.t ≫ g) ≫ s.π := by rw [h.split_g]
+      _ = h.t ≫ (g ≫ s.π) := Category.assoc h.t g s.π
+      _ = h.t ≫ (f ≫ s.π) := by rw [s.condition]
+      _ = (h.t ≫ f) ≫ s.π := (Category.assoc h.t f s.π).symm
+      _ = 𝟙 b ≫ s.π := by rw [h.split_f]
+      _ = s.π := Category.id_comp s.π
+  · intro m hm
+    change e ≫ m = s.π at hm
+    calc m = 𝟙 c ≫ m := (Category.id_comp m).symm
+      _ = (h.s ≫ e) ≫ m := by rw [h.split_e]
+      _ = h.s ≫ (e ≫ m) := Category.assoc h.s e m
+      _ = h.s ≫ s.π := by rw [hm]
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{proof}
+Let $f \colon b \to d$ satisfy $f \partial_0 = f \partial_1$.
+Take $f' = f s$.
+Using the splitting equations,
+\[
+  f' e = f s e = f \partial_1 t = f \partial_0 t = f.
+\]
+So $f$ factors through $e$.
+If $f = k e$ for some $k \colon c \to d$, then $f s = k e s = k$.
+Thus $k = f s$, and the factorization is unique.
+\end{proof}
+
+Every functor preserves these equations because they use only composites and identities.
+So a split fork stays a split fork under every functor.
+It is also possible to characterize those parallel pairs for which every coequalizer is split
+(Exercise \ref{exer:6.14}).
+
+\begin{proposition}[Every functor preserves split forks]
+\label{prop:6.5}
+Let $F \colon C \to D$ be a functor.
+Then $F$ carries a split fork to a split fork with splitting maps $F s$ and $F t$.
+\end{proposition}
+\lean{CategoriesBook.Ch6.SplitFork.map}
+\begin{leancode}
+import Mathlib.CategoryTheory.Types.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
+splitting it. -/
+structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+    (f g : a ⟶ b) (e : b ⟶ c) where
+  condition : f ≫ e = g ≫ e
+  s : c ⟶ b
+  t : b ⟶ a
+  split_e : s ≫ e = 𝟙 c
+  split_f : t ≫ f = 𝟙 b
+  split_g : t ≫ g = e ≫ s
+
+namespace SplitFork
+
+/-- Every functor carries a split fork to a split fork. -/
+def map {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+    {a b c : C} {f g : a ⟶ b} {e : b ⟶ c}
+    (h : SplitFork f g e) (F : C ⥤ D) : SplitFork (F.map f) (F.map g) (F.map e) where
+  condition := by rw [← F.map_comp, ← F.map_comp, h.condition]
+  s := F.map h.s
+  t := F.map h.t
+  split_e := by rw [← F.map_comp, h.split_e, F.map_id]
+  split_f := by rw [← F.map_comp, h.split_f, F.map_id]
+  split_g := by rw [← F.map_comp, ← F.map_comp, h.split_g]
+
+end SplitFork
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{corollary}
+\label{cor:6.2}
+In every split fork, $e$ is an absolute coequalizer of $\partial_0$ and $\partial_1$.
+\end{corollary}
+\lean{CategoriesBook.Ch6.splitFork_absolute}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.SplitCoequalizer
+
+open CategoryTheory Limits
+
+namespace CategoriesBook.Ch6
+
+/-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
+splitting it. -/
+structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+    (f g : a ⟶ b) (e : b ⟶ c) where
+  condition : f ≫ e = g ≫ e
+  s : c ⟶ b
+  t : b ⟶ a
+  split_e : s ≫ e = 𝟙 c
+  split_f : t ≫ f = 𝟙 b
+  split_g : t ≫ g = e ≫ s
+
+/-- The lemma: in a split fork, `e` is a coequalizer of `f` and `g`. -/
+def splitFork_isCoequalizer {C : Type u} [Category.{v} C]
+    {a b c : C} {f g : a ⟶ b} {e : b ⟶ c}
+    (h : SplitFork f g e) : Limits.IsColimit (Cofork.ofπ e h.condition) := by
+  refine Limits.Cofork.IsColimit.mk' _ fun s => ?_
+  refine ⟨h.s ≫ s.π, ?_, ?_⟩
+  · calc e ≫ (h.s ≫ s.π) = (e ≫ h.s) ≫ s.π := (Category.assoc e h.s s.π).symm
+      _ = (h.t ≫ g) ≫ s.π := by rw [h.split_g]
+      _ = h.t ≫ (g ≫ s.π) := Category.assoc h.t g s.π
+      _ = h.t ≫ (f ≫ s.π) := by rw [s.condition]
+      _ = (h.t ≫ f) ≫ s.π := (Category.assoc h.t f s.π).symm
+      _ = 𝟙 b ≫ s.π := by rw [h.split_f]
+      _ = s.π := Category.id_comp s.π
+  · intro m hm
+    change e ≫ m = s.π at hm
+    calc m = 𝟙 c ≫ m := (Category.id_comp m).symm
+      _ = (h.s ≫ e) ≫ m := by rw [h.split_e]
+      _ = h.s ≫ (e ≫ m) := Category.assoc h.s e m
+      _ = h.s ≫ s.π := by rw [hm]
+
+namespace SplitFork
+
+/-- Every functor carries a split fork to a split fork. -/
+def map {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+    {a b c : C} {f g : a ⟶ b} {e : b ⟶ c}
+    (h : SplitFork f g e) (F : C ⥤ D) : SplitFork (F.map f) (F.map g) (F.map e) where
+  condition := by rw [← F.map_comp, ← F.map_comp, h.condition]
+  s := F.map h.s
+  t := F.map h.t
+  split_e := by rw [← F.map_comp, h.split_e, F.map_id]
+  split_f := by rw [← F.map_comp, h.split_f, F.map_id]
+  split_g := by rw [← F.map_comp, ← F.map_comp, h.split_g]
+
+end SplitFork
+
+/-- Corollary: the coequalizer of a split fork is absolute. -/
+def splitFork_absolute {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+    (F : C ⥤ D) {a b c : C} {f g : a ⟶ b} {e : b ⟶ c}
+    (h : SplitFork f g e) :
+    Limits.IsColimit (Cofork.ofπ (F.map e) (h.map F).condition) :=
+  splitFork_isCoequalizer (h.map F)
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{example}[A split fork in $\Cat$]
+\label{ex:6.7}
+For a category $C$, there is a fork
+\[
+  C^2 \underset{\partial_1}{\overset{\partial_0}{\rightrightarrows}} C \xrightarrow{e} 1.
+\]
+Here $C^2$ is the morphism category of $C$.
+The functors $\partial_0$ and $\partial_1$ send a morphism to its domain and codomain.
+The functor $e$ sends every object of $C$ to the unique object of $1$.
+If $C$ has a terminal object $a_0$, this fork is split.
+The functor $s \colon 1 \to C$ sends the unique object to $a_0$.
+The functor $t \colon C \to C^2$ sends $c$ to the unique morphism $c \to a_0$.
+\end{example}
+
+\begin{example}[Quotient groups]
+\label{ex:6.8}
+Let $N$ be a normal subgroup of a group $G$.
+Form the semidirect product $G \times_0 N$ with multiplication
+$\langle x, n \rangle \langle y, m \rangle = \langle x y, (y^{-1} n y) m \rangle$.
+Then
+\[
+  G \times_0 N \underset{\partial_1}{\overset{\partial_0}{\rightrightarrows}} G
+  \xrightarrow{p} G/N
+\]
+is a fork.
+Here $\partial_0 \langle x, n \rangle = x$, $\partial_1 \langle x, n \rangle = x n$,
+and $p$ is the quotient map.
+The map $p$ is the coequalizer of $\partial_0$ and $\partial_1$.
+The fork need not be split in $\Grp$.
+After the forgetful functor $\Grp \to \Set$, it is split.
+Take $s$ to choose a representative of each coset.
+Take $t x = \langle x, x^{-1}(s p x) \rangle$.
+This example shows one way to regard any quotient group as a coequalizer in $\Grp$.
+\end{example}
+
+\begin{exercise}
+\label{exer:6.13}
+In $\mathbf{Rng}$, give a similar construction to show that every quotient ring $R/A$ by
+an ideal $A$ is a coequalizer.
+Show that the resulting fork is split after applying the forgetful functor to sets.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.14}
+A parallel pair $\partial_0, \partial_1 \colon a \rightrightarrows b$ is called
+\emph{contractible} if there is a morphism $t \colon b \to a$ with
+$\partial_0 t = 1$ and $\partial_1 t \partial_0 = \partial_1 t \partial_1$.
+\begin{enumerate}[label=(\alph*)]
+  \item In every split fork, prove that $\partial_0$ and $\partial_1$ are contractible.
+  \item If a contractible pair has a coequalizer, prove that this coequalizer is split.
+\end{enumerate}
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise \ref{exer:6.13}, replace the semidirect product by the fiber product
+$R\ltimes A=\{\langle x,y\rangle\in R\times R\mid x-y\in A\}$ over $R/A$.
+Take $\partial_0\langle x,y\rangle=x$ and $\partial_1\langle x,y\rangle=y$, and
+use a set-theoretic section of the quotient map to split the fork after applying
+the forgetful functor to sets.
+For Exercise \ref{exer:6.14}, in a split fork take the given splitting morphism $t$.
+Then $\partial_1 t = s e$, so
+$\partial_1 t \partial_0 = s e \partial_0 = s e \partial_1 = \partial_1 t \partial_1$.
+For part (b), let $e \colon b \to c$ be a coequalizer of a contractible pair with morphism $t$.
+The morphism $\partial_1 t$ equalizes $\partial_0$ and $\partial_1$.
+So it factors as $\partial_1 t = s e$ for a unique $s \colon c \to b$.
+Then $e s e = e \partial_1 t = e \partial_0 t = e$.
+Since $e$ is an epimorphism, $e s = 1_c$.
+Thus $e$ is the morphism of a split fork.
+
+\section{Beck's theorem}
+\label{sec:6.7}
+
+Beck's theorem describes the categories of algebras for a monad.
+We recall that a functor $G \colon A \to X$ creates coequalizers for a parallel pair
+$f, g \colon a \rightrightarrows b$ when the following holds.
+For each coequalizer $u \colon G b \to z$ of $G f, G g$ in $X$, there is a unique object $c$
+and a unique morphism $e \colon b \to c$ with $G c = z$ and $G e = u$.
+Moreover, this unique morphism $e$ is a coequalizer of $f$ and $g$.
+
+\begin{theorem}[Beck's theorem on algebras]
+\label{thm:6.7}
+Let $\langle F, G, \eta, \varepsilon \rangle \colon X \to A$ be an adjunction.
+Let $\langle T, \eta, \mu \rangle$ be its monad in $X$, and let
+\[
+  \langle F^T, G^T, \eta^T, \varepsilon^T \rangle \colon X \to X^T
+\]
+be the corresponding adjunction.
+The following conditions are equivalent.
+\begin{enumerate}[label=(\roman*)]
+  \item The comparison functor $K \colon A \to X^T$ is an isomorphism.
+  \item The functor $G \colon A \to X$ creates coequalizers for those parallel pairs $f, g$
+        in $A$ for which $G f, G g$ has an absolute coequalizer in $X$.
+  \item The functor $G \colon A \to X$ creates coequalizers for those parallel pairs $f, g$
+        in $A$ for which $G f, G g$ has a split coequalizer in $X$.
+\end{enumerate}
+\end{theorem}
+\lean{CategoriesBook.Ch6.comparisonEquivalenceOfCreatesSplitCoequalizers}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Monadicity
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- Beck's theorem, equivalence form: if `G` creates coequalizers of `G`-split pairs
+(in Mathlib's sense, up to isomorphism of lifted cocones), the comparison functor is an
+equivalence. -/
+theorem comparisonEquivalenceOfCreatesSplitCoequalizers {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D] {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G)
+    [Monad.CreatesColimitOfIsSplitPair G] :
+    (Monad.comparison h).IsEquivalence :=
+  (Monad.monadicOfCreatesGSplitCoequalizers h).eqv
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.createsSplitCoequalizersOfComparisonEquivalence}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Monadicity
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+noncomputable section
+
+/-- Beck's theorem, converse of the equivalence form: if the comparison functor is an
+equivalence, `G` creates coequalizers of `G`-split pairs (up to isomorphism of lifted
+cocones). -/
+def createsSplitCoequalizersOfComparisonEquivalence {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D] {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G)
+    (hK : (Monad.comparison h).IsEquivalence) :
+    Monad.CreatesColimitOfIsSplitPair G := by
+  letI : MonadicRightAdjoint G := ⟨F, h, hK⟩
+  exact ⟨fun f g _ => Monad.createsGSplitCoequalizersOfMonadic G f g⟩
+
+end
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+\begin{remark}[The Lean form of Beck's theorem]
+\label{rem:6.3}
+The Lean declarations state the equivalence form of the theorem.
+Mathlib's notion of creation lifts a coequalizer up to isomorphism of lifted cocones.
+Under this notion condition (i) becomes the statement that the comparison functor is an
+equivalence of categories.
+The strict creation condition of Theorem~\ref{thm:6.7}, with a unique object and a unique
+morphism lifting each coequalizer, gives the stronger conclusion that the comparison functor
+is an isomorphism of categories.
+Mac Lane proves this strict form in the proof below.
+\end{remark}
+
+\begin{proof}
+We prove (i) implies (ii), then (ii) implies (iii), then (iii) implies (i).
+
+\emph{(i) implies (ii).}
+Let $d_0, d_1 \colon \langle x, h \rangle \rightrightarrows \langle y, k \rangle$
+be morphisms of $T$-algebras.
+Suppose that $d_0, d_1$ have an absolute coequalizer $e \colon y \to z$ in $X$.
+Then $e d_0 = e d_1$.
+We first build a structure map $m \colon T z \to z$ on $z$.
+
+Since $d_0$ and $d_1$ are morphisms of $T$-algebras,
+$k \circ T d_0 = d_0 \circ h$ and $k \circ T d_1 = d_1 \circ h$.
+Hence
+\[
+  (e k) \circ T d_0 = e \circ d_0 \circ h
+  = e \circ d_1 \circ h = (e k) \circ T d_1.
+\]
+Because $e$ is absolute, $T e$ is a coequalizer of $T d_0$ and $T d_1$.
+So there is a unique morphism $m \colon T z \to z$ with
+\[
+  m \circ T e = e \circ k.
+\]
+
+We check the associative law $m \circ \mu_z = m \circ T m$.
+Naturality of $\mu$ gives $\mu_z \circ T^2 e = T e \circ \mu_y$.
+Also $k \circ \mu_y = k \circ T k$ by the associative law of $\langle y, k \rangle$.
+Therefore
+\[
+  (m \circ \mu_z) \circ T^2 e
+  = m \circ T e \circ \mu_y
+  = e \circ k \circ \mu_y
+  = e \circ k \circ T k.
+\]
+On the other hand,
+\[
+  (m \circ T m) \circ T^2 e
+  = m \circ T(m \circ T e)
+  = m \circ T(e k)
+  = m \circ T e \circ T k
+  = e \circ k \circ T k.
+\]
+Since $e$ is absolute, $T^2 e$ is a coequalizer and hence an epimorphism.
+Canceling $T^2 e$ gives $m \circ \mu_z = m \circ T m$.
+
+For the unit law, naturality of $\eta$ gives $\eta_z \circ e = T e \circ \eta_y$.
+The unit law of $\langle y, k \rangle$ gives $k \circ \eta_y = 1_y$.
+Hence
+\[
+  (m \circ \eta_z) \circ e
+  = m \circ T e \circ \eta_y
+  = e \circ k \circ \eta_y
+  = e.
+\]
+Since $e$ is an epimorphism, $m \circ \eta_z = 1_z$.
+So $\langle z, m \rangle$ is a $T$-algebra.
+The equation $m \circ T e = e \circ k$ says that $e$ is a morphism of $T$-algebras.
+
+We next show that $e$ is a coequalizer in $X^T$.
+Let $f \colon \langle y, k \rangle \to \langle w, n \rangle$ be a morphism of $T$-algebras
+with $f d_0 = f d_1$.
+Since $e$ is a coequalizer in $X$, there is a unique morphism $f' \colon z \to w$ with
+$f' e = f$.
+We check that $f'$ is a morphism of $T$-algebras.
+Since $f$ is a morphism, $n \circ T f = f \circ k$.
+Also $m \circ T e = e \circ k$.
+Therefore
+\[
+  (n \circ T f') \circ T e = n \circ T(f' e)
+  = n \circ T f = f \circ k
+\]
+and
+\[
+  (f' \circ m) \circ T e = f' \circ (m \circ T e)
+  = f' \circ e \circ k = f \circ k.
+\]
+Since $T e$ is an epimorphism, $n \circ T f' = f' \circ m$.
+So $f'$ is a morphism of $T$-algebras.
+It is unique because $e$ is an epimorphism.
+Thus $e$ is a coequalizer in $X^T$.
+
+Now assume (i), so the comparison functor $K \colon A \to X^T$ is an isomorphism.
+Take a parallel pair $f, g \colon a \rightrightarrows b$ in $A$ whose image under $G$
+has an absolute coequalizer $u \colon G b \to z$ in $X$.
+The pair $K f, K g$ in $X^T$ has underlying morphisms $G f, G g$.
+By the construction above, $u$ lifts to a coequalizer $\tilde u$ in $X^T$
+whose underlying morphism is $u$, on some object $\langle z, m \rangle$.
+Since $K$ is an isomorphism, there is a unique object $c \in A$ with
+$K c = \langle z, m \rangle$ and a unique morphism $e \colon b \to c$ with
+$K e = \tilde u$.
+Then $G c = z$ and $G e = u$.
+Because $K$ is an isomorphism, $e$ is a coequalizer of $f$ and $g$.
+So (i) implies (ii).
+
+\emph{(ii) implies (iii).}
+Every split coequalizer is an absolute coequalizer by Corollary \ref{cor:6.2}.
+So a pair whose image under $G$ has a split coequalizer also has a $G$-absolute coequalizer.
+Condition (ii) then creates its coequalizer.
+So (ii) implies (iii).
+
+\emph{(iii) implies (i).}
+We first record a split fork.
+Let $\langle x, h \rangle$ be a $T$-algebra.
+Consider the diagram
+\[
+  T^2 x \underset{T h}{\overset{\mu_x}{\rightrightarrows}} T x \xrightarrow{h} x.
+\]
+It is a fork because $h \circ \mu_x = h \circ T h$ is the associative law of the algebra.
+It is split by $s = \eta_x \colon x \to T x$ and $t = \eta_{T x} \colon T x \to T^2 x$.
+Indeed, $h \circ \eta_x = 1_x$ by the unit law,
+$\mu_x \circ \eta_{T x} = 1_{T x}$ by the unit law of the monad,
+and $T h \circ \eta_{T x} = \eta_x \circ h$ by naturality of $\eta$.
+Conversely, these equations give the two laws of a $T$-algebra.
+So a structure map on $x$ is the same as a splitting of this fork.
+
+For $a \in A$, the adjunction gives the canonical presentation
+\[
+  F G F G a
+  \underset{F G \varepsilon_a}{\overset{\varepsilon_{F G a}}{\rightrightarrows}}
+  F G a \xrightarrow{\varepsilon_a} a.
+\]
+It is a fork by naturality of $\varepsilon$.
+Applying $G$ gives the split fork
+\[
+  T^2(G a) \underset{T(G \varepsilon_a)}{\overset{\mu_{G a}}{\rightrightarrows}}
+  T(G a) \xrightarrow{G \varepsilon_a} G a
+\]
+for the $T$-algebra $\langle G a, G \varepsilon_a \rangle$.
+
+Now let $\langle F', G', \eta', \varepsilon' \rangle \colon X \to A'$ be another
+adjunction that defines the same monad $T$ in $X$.
+We prove that there is a unique comparison functor
+$M \colon A' \to A$ with $M F' = F$ and $G M = G'$.
+For $a' \in A'$, write $x = G' a'$.
+Consider the parallel pair
+\[
+  F G' F' G' a'
+  \underset{F G' \varepsilon'_{a'}}{\overset{\varepsilon_{F G' a'}}{\rightrightarrows}}
+  F G' a'.
+\]
+Its image under $G$ is the parallel pair
+\[
+  T^2 x \underset{T(G' \varepsilon'_{a'})}{\overset{\mu_x}{\rightrightarrows}}
+  T x.
+\]
+The pair $\langle x, G' \varepsilon'_{a'} \rangle$ is a $T$-algebra by
+Theorem \ref{thm:6.3}.
+So the fork
+\[
+  T^2 x \underset{T(G' \varepsilon'_{a'})}{\overset{\mu_x}{\rightrightarrows}}
+  T x \xrightarrow{G' \varepsilon'_{a'}} x
+\]
+is split by the first observation, and its coequalizer is
+$G' \varepsilon'_{a'}$.
+By (iii), $G$ creates this coequalizer.
+Hence there is a unique object $M a' \in A$ and a unique morphism
+$k_{a'} \colon F G' a' \to M a'$ with
+$G(M a') = G' a'$ and $G k_{a'} = G' \varepsilon'_{a'}$.
+Moreover, $k_{a'}$ is a coequalizer in $A$.
+
+We show that $k_{a'} = \varepsilon_{M a'}$.
+Write $c = M a'$, so $G c = x$.
+Under the adjunction $F \dashv G$, the morphism $k_{a'} \colon F x \to c$
+corresponds to the morphism $G k_{a'} \circ \eta_x \colon x \to G c$.
+This morphism is $G' \varepsilon'_{a'} \circ \eta_x = 1_x$ by the unit law of the
+$T$-algebra $\langle x, G' \varepsilon'_{a'} \rangle$.
+The morphism $\varepsilon_c \colon F G c \to c$ corresponds to
+$G \varepsilon_c \circ \eta_{G c} = 1_{G c}$ by a triangular identity.
+Since both morphisms correspond to the same morphism, $k_{a'} = \varepsilon_{M a'}$.
+
+For a morphism $f \colon a' \to b'$ in $A'$, naturality of $\varepsilon$ and
+$\varepsilon'$ shows that the two squares
+\[
+  \begin{array}{ccc}
+    F G' F' G' a' & \rightrightarrows & F G' a' \\
+    \downarrow{\scriptstyle F G' F' G' f} & & \downarrow{\scriptstyle F G' f} \\
+    F G' F' G' b' & \rightrightarrows & F G' b'
+  \end{array}
+\]
+commute.
+So $k_{b'} \circ F G' f$ equalizes the parallel pair for $a'$.
+Since $k_{a'}$ is a coequalizer, there is a unique morphism
+$M f \colon M a' \to M b'$ with
+\[
+  (M f) \circ k_{a'} = k_{b'} \circ F G' f.
+\]
+This definition makes $M$ a functor.
+Identities and composites follow from uniqueness because $k_{a'}$ is an epimorphism.
+For $a' = F' y$, the created coequalizer is $F y$ with morphism $\varepsilon_{F y}$.
+So $M F' = F$.
+The same uniqueness on morphisms gives $M F' k = F k$ for each morphism $k$ in $X$.
+
+For uniqueness of $M$, let $M \colon A' \to A$ be any comparison with
+$M F' = F$ and $G M = G'$.
+Then $(M, I_X)$ is a map of adjunctions, so Proposition IV.7.1
+\cite[IV.7]{MacLane1998} gives $M \varepsilon' = \varepsilon M$.
+Apply $M$ to the canonical presentation of $a'$.
+It gives a fork
+\[
+  F G' F' G' a' \rightrightarrows F G' a' \xrightarrow{M \varepsilon'_{a'}} M a'.
+\]
+The morphism $M \varepsilon'_{a'}$ equals $\varepsilon_{M a'}$.
+Its image under $G$ is $G M \varepsilon'_{a'} = G' \varepsilon'_{a'}$.
+By creation of coequalizers, both the object $M a'$ and the morphism $M \varepsilon'_{a'}$
+are forced.
+The morphism $M f$ is forced too, because
+$(M f) \circ k_{a'} = k_{b'} \circ F G' f$
+and $k_{a'}$ is an epimorphism.
+So there is a unique such $M$.
+
+Finally, apply the uniqueness statement.
+First, $G^T$ satisfies (iii), because its comparison functor is the identity
+(Theorem \ref{thm:6.2}).
+So the uniqueness statement gives a functor $M \colon X^T \to A$ with
+$M F^T = F$ and $G M = G^T$.
+The composite $M K \colon A \to A$ satisfies
+$(M K) F = M F^T = F$ and $G(M K) = G^T K = G$.
+So $M K$ is the identity.
+The composite $K M \colon X^T \to X^T$ satisfies
+$(K M) F^T = K F = F^T$ and $G^T(K M) = G M = G^T$.
+So $K M$ is the identity.
+Hence $K$ is an isomorphism.
+This proves (iii) implies (i).
+\end{proof}
+
+\begin{definition}[Reflection of colimits]
+\label{def:6.9}
+A functor $G \colon A \to X$ reflects colimits of $T \colon J \to A$ when the following
+holds.
+Take a cone $\lambda \colon T \to a$ in $A$.
+If $G \lambda$ is a colimiting cone in $X$, then $\lambda$ is a colimiting cone in $A$.
+The functor $G$ reflects coequalizers when every fork in $A$ that becomes a coequalizer in $X$
+is already a coequalizer in $A$.
+It reflects isomorphisms when $G t$ being an isomorphism implies that $t$ is an isomorphism.
+\end{definition}
+
+Beck's theorem is also called the precise tripleability theorem, or PTT.
+The crude tripleability theorem (CTT) and the vulgar tripleability theorem (VTT) use stronger
+hypotheses and work well for composites of forgetful functors.
+For a functor $G \colon A \to X$, let $C_G$ be the class of parallel pairs $\langle f, g \rangle$
+in $A$ such that $\langle G f, G g \rangle$ has a coequalizer in $X$.
+Let $S_G$ be the class of parallel pairs such that $\langle G f, G g \rangle$ has a split
+coequalizer in $X$.
+The functor $G$ is \emph{CTT} when it has a left adjoint, preserves and reflects all
+coequalizers that exist, and $A$ has coequalizers of all pairs in $C_G$.
+The functor $G$ is \emph{VTT} when it has a left adjoint, reflects coequalizers of all pairs
+in $S_G$, and $A$ has split coequalizers of all pairs in $S_G$.
+The functor $G$ is \emph{PTT} when it has a left adjoint, preserves and reflects coequalizers
+of all pairs in $S_G$, and $A$ has coequalizers of all pairs in $S_G$.
+Clearly CTT and VTT imply PTT.
+There are also weak, equivalence, and constructive versions.
+Mac Lane \cite[VI.7]{MacLane1998} refers to Barr and Wells for the precise definitions.
+
+\begin{exercise}
+\label{exer:6.15}
+If $G$ creates coequalizers, prove that $G$ also reflects coequalizers.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.16}
+Weak tripleability theorem.
+Let $G$ have a left adjoint $F$, and let $K$ be the comparison functor.
+\begin{enumerate}[label=(\alph*)]
+  \item If $A$ has all coequalizers, prove that $K$ has a left adjoint $L$.
+  \item If $G$ also preserves all coequalizers, prove that the unit is an isomorphism
+        $I \cong K L$.
+  \item If $G$ also reflects all coequalizers, prove that the counit is an isomorphism
+        $L K \cong I$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.17}
+Assume $A$ has all coequalizers, $G$ preserves all coequalizers, and $G$ reflects
+isomorphisms.
+Prove that $G$ reflects all coequalizers.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.18}
+Show that the canonical presentation of a $T$-algebra $\langle x, h \rangle$ is
+\[
+  \langle T^2 x, \mu_{T x} \rangle
+  \underset{T h}{\overset{\mu_x}{\rightrightarrows}}
+  \langle T x, \mu_x \rangle
+  \xrightarrow{h} \langle x, h \rangle.
+\]
+Show that the comparison functor $M \colon X^T \to A$ in Beck's theorem appears as a
+coequalizer diagram
+\[
+  F G F x \underset{F h}{\overset{\varepsilon_{F x}}{\rightrightarrows}}
+  F x \longrightarrow M(x, h).
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.19}
+Let $P$ be the set of parallel pairs $f, g \colon a \rightrightarrows b$ in $A$ such that
+$G f, G g$ has a split coequalizer.
+Using Exercise \ref{exer:6.18}, prove the following.
+\begin{enumerate}[label=(\alph*)]
+  \item If $A$ has coequalizers of all pairs in $P$, then $K$ has a left adjoint $M$.
+  \item If $G$ also preserves these coequalizers, the unit $I \to K M$ is an isomorphism.
+  \item If $G$ also reflects these coequalizers, the counit $M K \to I$ is an isomorphism.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.20}
+Use Exercise \ref{exer:6.19} and Theorem~\ref{thm:4.4.3} to prove the following equivalence version of
+Beck's theorem.
+Given the adjunctions and the comparison functor $K$, the following are equivalent.
+\begin{enumerate}[label=(\roman*)]
+  \item The comparison functor $K \colon A \to X^T$ is an equivalence of categories.
+  \item For every parallel pair $f, g$ in $A$ whose image under $G$ has an absolute
+        coequalizer, $A$ has a coequalizer for $f, g$, and $G$ preserves and reflects
+        coequalizers for these pairs.
+  \item The same statement with absolute coequalizers replaced by split coequalizers.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.21}
+Prove the crude tripleability theorem: if $G$ is CTT, then the comparison functor $K$ is an
+equivalence.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.22}
+Prove the vulgar tripleability theorem: if $G$ is VTT, then the comparison functor $K$ is an
+equivalence.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.23}
+Let $G_1 \colon A \to X$ be CTT, $G_2 \colon X \to Y$ be PTT, and $G_3 \colon Y \to Z$ be
+VTT.
+Prove that $G_3 G_2 G_1$ is PTT.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.24}
+Prove that the composite of two VTT functors is VTT.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.25}
+Prove that the composite of two CTT functors is CTT.
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise \ref{exer:6.15}, let a fork in $A$ become a coequalizer under $G$.
+Creation supplies a unique coequalizer whose image is this coequalizer.
+The given fork lifts the same morphism, so uniqueness makes it a coequalizer too.
+For Exercise \ref{exer:6.18}, the first fork is the split fork of a $T$-algebra.
+Applying the adjunction to the coequalizer gives the displayed formula for $M$.
+For Exercise \ref{exer:6.20}, let $P$ be the pairs of Exercise \ref{exer:6.19}.
+A pair whose image has an absolute coequalizer has a coequalizer in $A$ by condition (ii).
+Then Exercise \ref{exer:6.19} makes the unit and counit of $K \dashv M$ isomorphisms,
+so $K$ is an equivalence; conversely an equivalence gives the coequalizers.
+For Exercise \ref{exer:6.21}, CTT gives a left adjoint, and $G$ preserves and reflects all
+coequalizers that exist. Every pair with a split coequalizer lies in $C_G$.
+So $A$ has these coequalizers, and Exercise \ref{exer:6.20} gives that $K$ is an equivalence.
+The unit and counit can then be checked from the definitions.
+
+\section{Algebras are $T$-algebras}
+\label{sec:6.8}
+
+For semigroups, monoids, and rings, the comparison functor is an isomorphism.
+The next theorem shows that this holds for every variety of algebras.
+
+\begin{theorem}[Varieties are categories of $T$-algebras]
+\label{thm:6.8}
+Let $\Omega$ be a set of operators, and let $E$ be a set of identities on derived operators.
+Let $G$ be the forgetful functor from the category of all small $\langle \Omega, E \rangle$-algebras
+to $\Set$.
+Let $T$ be the resulting monad in $\Set$.
+Then the comparison functor $K \colon \langle \Omega, E \rangle\text{-}\mathbf{Alg} \to \Set^T$
+is an isomorphism.
+\end{theorem}
+
+\begin{proof}
+We use Beck's theorem.
+Consider a parallel pair $f, g \colon A \rightrightarrows B$ of morphisms of
+$\langle \Omega, E \rangle$-algebras whose underlying functions have an absolute coequalizer
+\[
+  G A \underset{G g}{\overset{G f}{\rightrightarrows}} G B \xrightarrow{e} X.
+\]
+Take an $n$-ary operator $\omega \in \Omega$, with actions $\omega_A$ and $\omega_B$.
+The left square in the diagram
+\[
+\begin{array}{ccccc}
+  A^n & \xrightarrow{f^n} & B^n & \xrightarrow{e^n} & X^n \\
+  \downarrow{\omega_A} & & \downarrow{\omega_B} & & \downarrow{\omega_X} \\
+  A & \xrightarrow{f} & B & \xrightarrow{e} & X
+\end{array}
+\]
+commutes because $f$ is a morphism of algebras.
+The square with $g^n$ in place of $f^n$ commutes as well.
+The map $e$ is an absolute coequalizer in $\Set$.
+Therefore the functor $(-)^n \colon \Set \to \Set$ carries it to a coequalizer.
+So $e^n$ is a coequalizer of $f^n$ and $g^n$.
+Also
+\[
+  e \omega_B f^n = e f \omega_A = e g \omega_A = e \omega_B g^n.
+\]
+So $e \omega_B$ factors uniquely through $e^n$ as $e \omega_B = \omega_X e^n$.
+This defines the operation $\omega_X$ on $X$, and $e$ becomes a morphism of
+$\Omega$-algebras.
+The same argument defines a unique action $\lambda_X$ for every derived operator
+$\lambda$.
+If an identity $\lambda_B = \mu_B$ holds in $B$, then
+$\lambda_X e^n = e \lambda_B = e \mu_B = \mu_X e^n$.
+Since $e^n$ is a coequalizer, it is an epimorphism, so $\lambda_X = \mu_X$.
+Thus every identity valid in $B$ is valid in $X$.
+So $X$ is an $\langle \Omega, E \rangle$-algebra.
+To see that $e$ is a coequalizer for algebras, let $h \colon B \to C$ be a morphism of algebras
+with $h f = h g$.
+Then $h$ factors uniquely as $h = h' e$ for a function $h'$.
+For each operator $\omega$,
+\[
+  h' \omega_X e^n = h' e \omega_B = h \omega_B = \omega_C h^n = \omega_C h'^n e^n.
+\]
+Since $e^n$ is an epimorphism, $h' \omega_X = \omega_C h'^n$.
+Thus $h'$ is a morphism of algebras.
+So $e$ is a coequalizer in the category of algebras.
+Beck's theorem now shows that $K$ is an isomorphism.
+\end{proof}
+
+The next statement carries out the calculation above for one binary operator.
+It says that a binary operation lifts uniquely across a split coequalizer in $\Set$.
+
+\begin{proposition}[Lifting a binary operation]
+\label{prop:6.6}
+Let $f, g \colon A \rightrightarrows B$ and $e \colon B \to X$ be a split fork in $\Set$.
+Let $m_A$ and $m_B$ be binary operations on $A$ and $B$ that $f$ and $g$ preserve.
+Then there is a unique binary operation $m_X$ on $X$ such that
+$e(m_B(x, y)) = m_X(e x, e y)$ for all $x, y \in B$.
+\end{proposition}
+
+\begin{proof}
+Let $s \colon X \to B$ and $t \colon B \to A$ split the fork.
+Define $m_X(u, v) = e(m_B(s u, s v))$ for $u, v \in X$.
+Take $x, y \in B$.
+The splitting equations give $f(t x) = x$, $g(t x) = s(e x)$,
+and similarly for $y$.
+Since $f$ and $g$ preserve the operations,
+\[
+  \begin{aligned}
+  e(m_B(x, y))
+  &= e(m_B(f(t x), f(t y)))
+   = e(f(m_A(t x, t y))) \\
+  &= e(g(m_A(t x, t y)))
+   = e(m_B(g(t x), g(t y))) \\
+  &= e(m_B(s(e x), s(e y)))
+   = m_X(e x, e y).
+  \end{aligned}
+\]
+So $m_X$ has the required property.
+For uniqueness, suppose $m_X'$ also has the property.
+Since $e(s u) = u$ for each $u \in X$,
+\[
+  m_X'(u, v) = m_X'(e(s u), e(s v)) = e(m_B(s u, s v)) = m_X(u, v).
+\]
+So $m_X' = m_X$.
+\end{proof}
+\lean{CategoriesBook.Ch6.lift_binary_operation}
+\begin{leancode}
+import Mathlib.CategoryTheory.Types.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
+splitting it. -/
+structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+    (f g : a ⟶ b) (e : b ⟶ c) where
+  condition : f ≫ e = g ≫ e
+  s : c ⟶ b
+  t : b ⟶ a
+  split_e : s ≫ e = 𝟙 c
+  split_f : t ≫ f = 𝟙 b
+  split_g : t ≫ g = e ≫ s
+
+private lemma splitFork_comp_apply {A B C : Type u} (p : A ⟶ B) (q : B ⟶ C) (a : A) :
+    (ConcreteCategory.hom (p ≫ q)) a =
+      (ConcreteCategory.hom q) ((ConcreteCategory.hom p) a) :=
+  CategoryTheory.comp_apply p q a
+
+namespace SplitFork
+
+lemma split_e_apply {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (u : X) : e (h.s u) = u := by
+  have hh := ConcreteCategory.congr_hom h.split_e u
+  rw [splitFork_comp_apply, CategoryTheory.id_apply] at hh
+  exact hh
+
+lemma split_f_apply {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (x : B) : f (h.t x) = x := by
+  have hh := ConcreteCategory.congr_hom h.split_f x
+  rw [CategoryTheory.comp_apply, CategoryTheory.id_apply] at hh
+  exact hh
+
+lemma split_g_apply {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (x : B) : g (h.t x) = h.s (e x) := by
+  have hh := ConcreteCategory.congr_hom h.split_g x
+  rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply] at hh
+  exact hh
+
+lemma condition_apply {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (a : A) : e (f a) = e (g a) := by
+  have hh := ConcreteCategory.congr_hom h.condition a
+  rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply] at hh
+  exact hh
+
+end SplitFork
+
+/-- One binary operation lifts across a split coequalizer in `Type`.  This is the calculation
+of Theorem 1 for a single binary operator. -/
+theorem lift_binary_operation {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (mA : A → A → A) (mB : B → B → B)
+    (hf : ∀ x y : A, f (mA x y) = mB (f x) (f y))
+    (hg : ∀ x y : A, g (mA x y) = mB (g x) (g y)) :
+    ∃ mX : X → X → X, ∀ x y : B, e (mB x y) = mX (e x) (e y) := by
+  refine ⟨fun u v => e (mB (h.s u) (h.s v)), ?_⟩
+  intro x y
+  have hfx : f (h.t x) = x := h.split_f_apply x
+  have hfy : f (h.t y) = y := h.split_f_apply y
+  have hgx : g (h.t x) = h.s (e x) := h.split_g_apply x
+  have hgy : g (h.t y) = h.s (e y) := h.split_g_apply y
+  calc e (mB x y) = e (mB (f (h.t x)) (f (h.t y))) := by rw [hfx, hfy]
+    _ = e (f (mA (h.t x) (h.t y))) := by rw [hf]
+    _ = e (g (mA (h.t x) (h.t y))) := h.condition_apply _
+    _ = e (mB (g (h.t x)) (g (h.t y))) := by rw [hg]
+    _ = e (mB (h.s (e x)) (h.s (e y))) := by rw [hgx, hgy]
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.lift_binary_operation_unique}
+\begin{leancode}
+import Mathlib.CategoryTheory.Types.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
+splitting it. -/
+structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+    (f g : a ⟶ b) (e : b ⟶ c) where
+  condition : f ≫ e = g ≫ e
+  s : c ⟶ b
+  t : b ⟶ a
+  split_e : s ≫ e = 𝟙 c
+  split_f : t ≫ f = 𝟙 b
+  split_g : t ≫ g = e ≫ s
+
+private lemma splitFork_comp_apply {A B C : Type u} (p : A ⟶ B) (q : B ⟶ C) (a : A) :
+    (ConcreteCategory.hom (p ≫ q)) a =
+      (ConcreteCategory.hom q) ((ConcreteCategory.hom p) a) :=
+  CategoryTheory.comp_apply p q a
+
+namespace SplitFork
+
+lemma split_e_apply {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (u : X) : e (h.s u) = u := by
+  have hh := ConcreteCategory.congr_hom h.split_e u
+  rw [splitFork_comp_apply, CategoryTheory.id_apply] at hh
+  exact hh
+
+end SplitFork
+
+/-- The lifted binary operation is unique. -/
+theorem lift_binary_operation_unique {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (mB : B → B → B) (mX : X → X → X)
+    (hm : ∀ x y : B, e (mB x y) = mX (e x) (e y)) :
+    mX = fun u v => e (mB (h.s u) (h.s v)) := by
+  funext u v
+  have hu : e (h.s u) = u := h.split_e_apply u
+  have hv : e (h.s v) = v := h.split_e_apply v
+  calc mX u v = mX (e (h.s u)) (e (h.s v)) := by rw [hu, hv]
+    _ = e (mB (h.s u) (h.s v)) := (hm (h.s u) (h.s v)).symm
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+The formal statement in Lean covers only a single binary operator.
+The full theorem for a signature $\Omega$ and identities $E$ is not proved in Lean.
+The proof above covers the general case.
+
+\begin{exercise}
+\label{exer:6.26}
+Prove Theorem \ref{thm:6.8} using split coequalizers instead of absolute coequalizers.
+Define each operation $\omega_X$ from a splitting $\langle s, t \rangle$ by
+\[
+  \omega_X(x_1, \dots, x_n) = e \omega_B(s x_1, \dots, s x_n).
+\]
+For $n = 2$, compare this with the product of cosets of a normal subgroup.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.27}
+Let $K$ be a commutative ring.
+Show that Beck's theorem applies to the forgetful functor
+$K\text{-}\mathbf{Alg} \to K\text{-}\mathbf{Mod}$.
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise \ref{exer:6.26}, let $f, g \colon A \rightrightarrows B$ be a split fork in
+$\Set$ with coequalizer $e \colon B \to X$ and splitting maps $s,t$.
+Define $\omega_X(x_1, \dots, x_n) = e(\omega_B(s x_1, \dots, s x_n))$.
+Then
+\[
+  \begin{aligned}
+  e(\omega_B(y_1, \dots, y_n))
+  &= e(\omega_B(f(t y_1), \dots, f(t y_n))) \\
+  &= e(f(\omega_A(t y_1, \dots, t y_n))) \\
+  &= e(g(\omega_A(t y_1, \dots, t y_n))) \\
+  &= e(\omega_B(g(t y_1), \dots, g(t y_n))) \\
+  &= e(\omega_B(s(e y_1), \dots, s(e y_n)))
+  \end{aligned}
+  \]
+for all $y_i \in B$.
+So $\omega_X$ is the required operation.
+It is unique because every element of $X$ has the form $e(y)$.
+Every split coequalizer is absolute by Corollary \ref{cor:6.2}.
+So the rest of the proof of Theorem \ref{thm:6.8} applies unchanged.
+For Exercise \ref{exer:6.27}, the forgetful functor from $K$-algebras to $K$-modules
+creates coequalizers of split pairs.
+Given a split coequalizer $e \colon M \to N$ of module maps, the multiplication on $N$
+is defined by $e(m) \cdot e(m') = e(m m')$.
+The splitting shows this is well defined.
+The algebra axioms hold because $e$ is an epimorphism.
+So Beck's theorem applies to this forgetful functor.
+
+\section{Compact Hausdorff spaces}
+\label{sec:6.9}
+
+The forgetful functor from compact Hausdorff spaces to sets is monadic.
+This theorem is due to Par\'e \cite[VI.9]{MacLane1998}.
+
+\begin{theorem}[Compact Hausdorff spaces are monadic]
+\label{thm:6.9}
+The standard forgetful functor
+$G \colon \mathbf{Cmpt\,Haus} \to \Set$ is monadic.
+It sends each small compact Hausdorff space to its underlying set.
+\end{theorem}
+\lean{CategoriesBook.Ch6.compactum_forget_monadic}
+\begin{leancode}
+import Mathlib.Topology.Category.Compactum
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- The compare functor for the forgetful functor from compacta (algebras for the ultrafilter
+monad) to `Type` is an isomorphism of categories.  Compacta are equivalent to compact Hausdorff
+spaces. -/
+theorem compactum_forget_monadic :
+    Functor.IsIso (Monad.comparison Compactum.adj) where
+  faithful := { map_injective := fun {_ _} _ _ h => h }
+  full := { map_surjective := fun {_ _} f => ⟨f, rfl⟩ }
+  bijective_obj := by
+    constructor
+    · intro _ _ h
+      exact h
+    · intro X
+      exact ⟨X, rfl⟩
+
+end CategoriesBook.Ch6
+\end{leancode}
+\lean{CategoriesBook.Ch6.compactum_equiv_compHaus}
+\begin{leancode}
+import Mathlib.Topology.Category.Compactum
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch6
+
+/-- Compacta are equivalent to compact Hausdorff spaces. -/
+theorem compactum_equiv_compHaus :
+    compactumToCompHaus.IsEquivalence :=
+  compactumToCompHaus.isEquivalence
+
+end CategoriesBook.Ch6
+\end{leancode}
+
+The Lean statement uses the ultrafilter monad.
+The category `Compactum` of algebras for the ultrafilter monad is equivalent to
+$\mathbf{Cmpt\,Haus}$.
+The comparison functor for `Compactum.forget` is an isomorphism of categories.
+So it is monadic in the strict sense of Definition~\ref{def:6.6}.
+Thus the theorem has the same content as Mac Lane's statement.
+
+\begin{proof}
+The functor $G$ has a left adjoint $F$.
+For a set $X$, take $F X$ to be the Stone-\v{C}ech compactification of $X$ with the discrete
+topology.
+We describe a topological space as a pair $(X, (-)_X)$ with a closure operation on subsets.
+The closure operation satisfies
+\[
+  \overline{\emptyset} = \emptyset, \quad S \subset \overline{S}, \quad
+  \overline{\overline{S}} = \overline{S}, \quad
+  \overline{S \cup T} = \overline{S} \cup \overline{T}.
+\]
+A continuous map $f \colon (X, (-)_X) \to (Y, (-)_Y)$ satisfies
+$f(\overline{S}) \subset \overline{f S}$ for every subset $S \subset X$.
+A map is closed when $f(\overline{S}) \supset \overline{f S}$ for every $S$.
+
+\begin{lemma}
+\label{lem:6.2}
+Let $X$ be compact and let $Y$ be Hausdorff.
+Then every continuous map $f \colon X \to Y$ is closed.
+\end{lemma}
+
+\begin{proof}
+Let $C \subset X$ be closed.
+Then $C$ is compact, as a closed subset of a compact space.
+Its image $f(C)$ is compact because $f$ is continuous.
+A compact subset of a Hausdorff space is closed.
+So $f(C)$ is closed.
+Hence $f$ is a closed map.
+\end{proof}
+
+We check that $G$ creates coequalizers for suitable pairs.
+Let $f, g \colon (X, (-)_X) \rightrightarrows (Y, (-)_Y)$ be continuous maps with an absolute
+coequalizer $e \colon Y \to W$ in $\Set$.
+Let $\mathcal{P}$ be the covariant power set functor.
+Since $e$ is absolute, $\mathcal{P} e$ is a coequalizer of
+$\mathcal{P} f$ and $\mathcal{P} g$.
+The spaces $X$ and $Y$ are compact Hausdorff, so $f$ and $g$ are closed maps by
+Lemma \ref{lem:6.2}.
+Hence $f(\overline{S}) = \overline{f(S)}$ and $g(\overline{S}) = \overline{g(S)}$
+for every $S \subset X$.
+\begin{remark}[Correction to the original]
+The original text says that the two left squares commute because $f$ and $g$ are
+continuous.
+Continuity gives only $f(\overline{S}) \subset \overline{f(S)}$.
+The reverse inclusion requires that $f$ is closed.
+Since $X$ is compact and $Y$ is Hausdorff, Lemma~\ref{lem:6.2} supplies this
+closedness for both $f$ and $g$.
+\end{remark}
+Since $e f = e g$, we have $\mathcal{P} e \circ \mathcal{P} f
+= \mathcal{P} e \circ \mathcal{P} g$.
+Therefore
+\[
+  \mathcal{P} e \circ (-)_Y \circ \mathcal{P} f
+  = \mathcal{P} e \circ \mathcal{P} f \circ (-)_X
+  = \mathcal{P} e \circ \mathcal{P} g \circ (-)_X
+  = \mathcal{P} e \circ (-)_Y \circ \mathcal{P} g.
+\]
+Because $\mathcal{P} e$ is a coequalizer, the map
+$\mathcal{P} e \circ (-)_Y$ factors through $\mathcal{P} e$.
+So there is a unique map $c \colon \mathcal{P} W \to \mathcal{P} W$ with
+\[
+  c \circ \mathcal{P} e = \mathcal{P} e \circ (-)_Y.
+\]
+For a subset $T \subset W$, choose a subset $S \subset Y$ with
+$(\mathcal{P} e) S = T$.
+Then $\overline{T} = c(T) = (\mathcal{P} e)\overline{S}$.
+This does not depend on the choice of $S$.
+We check that $c$ is a closure operation.
+The equality $c(\emptyset)=\mathcal{P} e(\overline{\emptyset})=\emptyset$ holds.
+If $T = (\mathcal{P} e) S$, then $T \subset \mathcal{P} e(\overline{S})
+= \overline{T}$ because $S \subset \overline{S}$.
+Also
+$\overline{\overline{T}}
+= c(c(T))
+= \mathcal{P} e(\overline{\overline{S}})
+= \mathcal{P} e(\overline{S})
+= \overline{T}$.
+Finally, if $T_i = (\mathcal{P} e) S_i$, then
+\[
+  \overline{T_1 \cup T_2}
+  = \mathcal{P} e(\overline{S_1 \cup S_2})
+  = \mathcal{P} e(\overline{S_1} \cup \overline{S_2})
+  = \overline{T_1} \cup \overline{T_2}.
+\]
+Thus $W$ is a topological space.
+The equation $c \circ \mathcal{P} e = \mathcal{P} e \circ (-)_Y$ says
+$e(\overline{S}) = \overline{e(S)}$ for every $S \subset Y$.
+So $e$ is continuous and closed.
+The map $e$ is surjective because it is a coequalizer in $\Set$.
+Since $Y$ is compact and $e$ is continuous, $W$ is compact.
+To see that points are closed in $W$, take $w \in W$ and pick $y \in Y$ with $e(y)=w$.
+The singleton $\{y\}$ is closed in $Y$ because $Y$ is Hausdorff.
+So $\{w\} = e(\{y\})$ is closed in $W$ because $e$ is a closed map.
+
+To prove that $W$ is Hausdorff, take distinct points $w_1, w_2 \in W$.
+Their inverse images $e^{-1}(w_1)$ and $e^{-1}(w_2)$ are disjoint closed sets in $Y$.
+The compact Hausdorff space $Y$ is normal.
+So there are disjoint open sets $U_1, U_2 \subset Y$ with
+$e^{-1}(w_i) \subset U_i$.
+Put $U_i' = Y \setminus U_i$.
+Then $U_1'$ and $U_2'$ are closed and $U_1' \cup U_2' = Y$.
+Their images $e(U_1')$ and $e(U_2')$ are closed in $W$ and cover $W$.
+Also $w_i \notin e(U_i')$, because $e^{-1}(w_i) \subset U_i$.
+So $W \setminus e(U_1')$ and $W \setminus e(U_2')$ are open.
+They contain $w_1$ and $w_2$, respectively.
+They are disjoint because $e(U_1') \cup e(U_2') = W$.
+Thus $W$ is Hausdorff.
+So $W$ is compact Hausdorff.
+
+It remains to check that $e \colon (Y, (-)_Y) \to (W, (-)_W)$ is a coequalizer in
+$\mathbf{Cmpt\,Haus}$.
+Let $h \colon Y \to Z$ be a continuous map to a compact Hausdorff space with $h f = h g$.
+Since $Y$ is compact and $Z$ is Hausdorff, $h$ is closed by Lemma \ref{lem:6.2}.
+So $h(\overline{S}) = \overline{h(S)}$ for every $S \subset Y$.
+Since $e$ is a coequalizer in $\Set$, there is a unique function $h' \colon W \to Z$ with
+$h = h' e$.
+Take a subset $T \subset W$ and a subset $S \subset Y$ with $(\mathcal{P} e) S = T$.
+Then
+\[
+  \begin{aligned}
+  (\mathcal{P} h')\overline{T}
+  &= (\mathcal{P} h')(\mathcal{P} e)\overline{S}
+   = \mathcal{P}(h' e)\overline{S} \\
+  &= \mathcal{P} h \overline{S}
+   = \overline{\mathcal{P} h S}
+   = \overline{(\mathcal{P} h') T}.
+  \end{aligned}
+\]
+So $h'(\overline{T}) = \overline{h'(T)}$ for every $T \subset W$.
+In particular, $h'$ is continuous and closed.
+Thus $e$ is a coequalizer in $\mathbf{Cmpt\,Haus}$.
+Beck's theorem now shows that the forgetful functor is monadic.
+\end{proof}
+
+\begin{exercise}
+\label{exer:6.28}
+Show that the topology on $W$ in the proof above is the quotient topology defined by
+$e \colon Y \to W$.
+Thus a set is open in $W$ if and only if its inverse image is open in $Y$.
+\end{exercise}
+
+\paragraph{Selected answer.}
+For Exercise \ref{exer:6.28}, write $e^{-1}(T)$ for the inverse image of $T \subset W$.
+The closure on $W$ is given by
+$\overline{T} = e(\overline{e^{-1}(T)})$.
+If $e^{-1}(T)$ is closed in $Y$, then this formula gives
+$\overline{T} = e(e^{-1}(T)) = T$, because $e$ is surjective.
+So $T$ is closed in $W$.
+Conversely, suppose $T$ is closed in $W$, so
+$e(\overline{e^{-1}(T)}) = T$.
+Put $A = e^{-1}(T)$.
+Then $e(\overline{A}) = e(A)$.
+Applying $e^{-1}$ gives
+$\overline{A} \subset e^{-1}(e(\overline{A})) = e^{-1}(e(A)) = A$.
+Since $A \subset \overline{A}$, we get $A = \overline{A}$.
+So $e^{-1}(T)$ is closed in $Y$.
+Thus a subset of $W$ is closed if and only if its inverse image is closed.
+The same holds for open sets by taking complements.
+So the topology on $W$ is the quotient topology defined by $e$.

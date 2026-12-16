@@ -1,0 +1,7 @@
+paper/build/
+paper/pdf/
+**/.lake/
+*.aux
+*.log
+*.toc
+*.out

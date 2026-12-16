@@ -1,0 +1,253 @@
+\section{Functors}
+\label{sec:1.3}
+
+We follow Mac Lane \cite[I.3]{MacLane1998}. A functor is a morphism of
+categories. It sends objects to objects and morphisms to morphisms. It
+preserves identities and composition.
+
+\begin{definition}[Functor]
+\label{def:functor}
+Let $\mathcal{C}$ and $\mathcal{D}$ be categories. A \emph{functor}
+$T\colon\mathcal{C}\to\mathcal{D}$ has domain $\mathcal{C}$ and codomain
+$\mathcal{D}$. It consists of two related functions. The object function
+assigns to each object $c$ of $\mathcal{C}$ an object $Tc$ of
+$\mathcal{D}$. The morphism function, also written $T$, assigns to each
+morphism $f\colon c\to c'$ of $\mathcal{C}$ a morphism
+$Tf\colon Tc\to Tc'$ of $\mathcal{D}$. These functions satisfy
+\[
+  T(1_c)=1_{Tc}, \qquad T(g\circ f)=Tg\circ Tf, \tag{1}
+\]
+with the second equation holding whenever $g\circ f$ is defined in
+$\mathcal{C}$.
+\end{definition}
+
+A functor can also be described in the arrows-only form. It is a function
+$T$ from morphisms $f$ of $\mathcal{C}$ to morphisms $Tf$ of
+$\mathcal{D}$. It carries each identity of $\mathcal{C}$ to an identity of
+$\mathcal{D}$. It carries each composable pair $\langle g,f\rangle$ in
+$\mathcal{C}$ to a composable pair $\langle Tg,Tf\rangle$ in
+$\mathcal{D}$, with $Tg\circ Tf=T(g\circ f)$.
+
+\begin{example}[The power-set functor]
+\label{ex:powerset}
+Let $\mathcal{P}\colon\Set\to\Set$ be defined as follows. On objects,
+$\mathcal{P}X$ is the power set of $X$, whose elements are all subsets
+$S\subset X$. On morphisms, for $f\colon X\to Y$, the map
+$\mathcal{P}f\colon\mathcal{P}X\to\mathcal{P}Y$ sends each subset
+$S\subset X$ to its image $fS\subset Y$. The identities hold, since
+$\mathcal{P}(1_X)=1_{\mathcal{P}X}$. Also
+$\mathcal{P}(g\circ f)=\mathcal{P}g\circ\mathcal{P}f$, since $g(fS)$ is
+the image of $S$ under $g\circ f$. Thus $\mathcal{P}$ is a functor
+$\Set\to\Set$.
+\end{example}
+
+Functors first appeared in algebraic topology. They arise there when
+geometric properties are described by algebraic invariants. For example,
+singular homology in a dimension $n$ assigns to each topological space $X$
+an abelian group $H_n(X)$, the $n$-th homology group of $X$. It assigns to
+each continuous map $f\colon X\to Y$ a group homomorphism
+$H_n(f)\colon H_n(X)\to H_n(Y)$. These assignments define a functor
+$H_n\colon\Top\to\Ab$. For example, let $X=Y=S^1$ be the circle. Then
+$H_1(S^1)=\mathbf{Z}$, so the homomorphism
+$H_1(f)\colon\mathbf{Z}\to\mathbf{Z}$ is determined by an integer $d$,
+the image of $1$. This integer is the usual degree of $f$. Homotopic maps
+$f,g\colon X\to Y$ give the same homomorphism on homology. Hence $H_n$ can
+be viewed as a functor $\mathbf{Toph}\to\Grp$ on the homotopy category.
+The Eilenberg--Steenrod axioms for homology start with the statement that
+each $H_n$ is a functor on $\mathbf{Toph}$. They continue with further
+properties of these functors. The more recent extraordinary homology and
+cohomology theories are also functors on $\mathbf{Toph}$. The homotopy
+groups $\pi_n(X)$ depend on a chosen base point in $X$. Thus they are
+functors $\Top_*\to\Grp$. The main idea is that functors such as $H_n$
+or $\pi_n$ give an algebraic picture of spaces and of all continuous maps
+between them.
+
+\begin{example}[The general linear group]
+\label{ex:gln}
+Let $K$ be a commutative ring. The general linear group is the set
+$\operatorname{GL}_n(K)$ of non-singular $n\times n$ matrices with entries
+in $K$. A ring homomorphism $f\colon K\to K'$ sends each entry of a matrix
+to its image and so gives a group homomorphism
+$\operatorname{GL}_n(K)\to\operatorname{GL}_n(K')$. For each natural number
+$n$, these maps define a functor
+$\operatorname{GL}_n\colon\mathbf{CRng}\to\Grp$.
+\end{example}
+
+\begin{example}[Commutator subgroups and centers]
+\label{ex:commutator}
+For a group $G$, the set of products of commutators $xyx^{-1}y^{-1}$ with
+$x,y\in G$ is a normal subgroup $[G,G]$, the commutator subgroup. Since a
+group homomorphism carries commutators to commutators, $G\mapsto[G,G]$ is a
+functor $\Grp\to\Grp$. The assignment $G\mapsto G/[G,G]$ is the
+factor-commutator functor $\Grp\to\Ab$. The center $Z(G)$ of $G$ does not
+give a functor $\Grp\to\Grp$ in a natural way. A homomorphism $G\to H$ can
+send an element of $Z(G)$ to an element outside $Z(H)$.
+\end{example}
+
+\begin{example}[Forgetful functors]
+\label{ex:forgetful}
+A functor that simply forgets some or all of the structure of an algebraic
+object is commonly called a \emph{forgetful functor}, or an
+\emph{underlying functor}. Thus the forgetful functor $U\colon\Grp\to\Set$
+assigns to each group $G$ the set $UG$ of its elements and forgets the
+multiplication. It assigns to each morphism $f\colon G\to G'$ of groups the
+same function $f$, viewed as a function between sets. The forgetful functor
+$U\colon\Rng\to\Ab$ assigns to each ring $R$ the additive abelian group of
+$R$. It assigns to each ring morphism $f\colon R\to R'$ the same function,
+viewed as a morphism of additive groups.
+\end{example}
+
+Functors may be composed. Let
+\[
+  \mathcal{C}\xrightarrow{T}\mathcal{D}\xrightarrow{S}\mathcal{E}
+\]
+be functors between categories. The composite functions
+\[
+  c\mapsto S(Tc), \qquad f\mapsto S(Tf)
+\]
+on objects $c$ and morphisms $f$ of $\mathcal{C}$ define a functor
+$S\circ T\colon\mathcal{C}\to\mathcal{E}$. It is called the composite of
+$S$ with $T$ in that order. This composition is associative. For each
+category $\mathcal{D}$ there is an identity functor
+$I_{\mathcal{D}}\colon\mathcal{D}\to\mathcal{D}$ that acts as an identity
+for composition. Thus we may consider the metacategory of all categories.
+Its objects are all categories, and its morphisms are all functors with the
+composition above. Similarly, we may form the category $\Cat$ of all small
+categories. We do not form the category of all categories.
+
+\begin{definition}[Composition of functors]
+\label{def:functor-composition}
+Given functors $T\colon\mathcal{C}\to\mathcal{D}$ and
+$S\colon\mathcal{D}\to\mathcal{E}$, the composite $S\circ T$ sends
+$c\mapsto S(Tc)$ and $f\mapsto S(Tf)$. The identity functor
+$I_{\mathcal{C}}$ sends each object and morphism to itself. Composition is
+associative and the identity functors are its units. Small categories and
+functors form the category $\Cat$.
+\end{definition}
+
+\begin{definition}[Isomorphism of categories]
+\label{def:category-iso}
+An \emph{isomorphism} $T\colon\mathcal{C}\to\mathcal{D}$ of categories is
+a functor that is a bijection on objects and on morphisms. Equivalently,
+there is a functor $S\colon\mathcal{D}\to\mathcal{C}$ such that both
+composites $S\circ T$ and $T\circ S$ are identity functors. Then $S$ is
+the two-sided inverse and is written $S=T^{-1}$.
+\end{definition}
+
+\begin{definition}[Full and faithful functors]
+\label{def:full-faithful}
+A functor $T\colon\mathcal{C}\to\mathcal{D}$ is \emph{full} when, for
+every pair $c,c'$ of objects of $\mathcal{C}$ and every morphism
+$g\colon Tc\to Tc'$ of $\mathcal{D}$, there is a morphism
+$f\colon c\to c'$ of $\mathcal{C}$ with $g=Tf$. It is \emph{faithful} (or
+an \emph{embedding}) when, for every pair $c,c'$ of objects of
+$\mathcal{C}$ and every pair $f_1,f_2\colon c\to c'$ of parallel morphisms
+of $\mathcal{C}$, the equality $Tf_1=Tf_2$ implies $f_1=f_2$. A functor is
+\emph{fully faithful} when it is both full and faithful.
+\end{definition}
+
+The composite of two full functors is full, and the composite of two
+faithful functors is faithful. For fullness, let
+$T\colon\mathcal{C}\to\mathcal{D}$ and
+$S\colon\mathcal{D}\to\mathcal{E}$ be full. Given a morphism
+$h\colon S(Tc)\to S(Tc')$, fullness of $S$ gives a morphism
+$g\colon Tc\to Tc'$ with $Sg=h$. Fullness of $T$ gives a morphism
+$f\colon c\to c'$ with $Tf=g$. Then $(S\circ T)f=h$. For faithfulness, let
+$T$ and $S$ be faithful and let $(S\circ T)f_1=(S\circ T)f_2$. Faithfulness
+of $S$ gives $Tf_1=Tf_2$, and faithfulness of $T$ gives $f_1=f_2$. For
+example, the forgetful functor $\Grp\to\Set$ is faithful. It is not full,
+and it is not a bijection on objects.
+
+We can describe these two properties with hom-sets. For objects
+$c,c'\in\mathcal{C}$, the morphism function of
+$T\colon\mathcal{C}\to\mathcal{D}$ assigns to each $f\colon c\to c'$ a
+morphism $Tf\colon Tc\to Tc'$. It therefore defines a function
+\[
+  T_{c,c'}\colon\operatorname{hom}(c,c')\to
+  \operatorname{hom}(Tc,Tc'),\qquad f\mapsto Tf.
+\]
+Then $T$ is full exactly when every such function is surjective. It is
+faithful exactly when every such function is injective. A functor is fully
+faithful exactly when every such function is a bijection. This need not
+make $T$ an isomorphism of categories, since $\mathcal{D}$ may have
+objects outside the image of $T$.
+
+\begin{definition}[Subcategory]
+\label{def:subcategory}
+A \emph{subcategory} $\mathcal{S}$ of a category $\mathcal{C}$ is a
+collection of some objects and some morphisms of $\mathcal{C}$. It contains
+with each morphism $f$ both the object $\operatorname{dom}f$ and the object
+$\operatorname{cod}f$. It contains with each object $s$ its identity
+morphism $1_s$. It contains with each composable pair $s\to s'\to s''$
+their composite. These collections form a category $\mathcal{S}$. The
+inclusion map $\mathcal{S}\to\mathcal{C}$, which sends each object and
+each morphism of $\mathcal{S}$ to itself, is a functor. It is called the
+\emph{inclusion functor}, and it is automatically faithful.
+\end{definition}
+
+The subcategory $\mathcal{S}$ is a \emph{full subcategory} of
+$\mathcal{C}$ when the inclusion functor $\mathcal{S}\to\mathcal{C}$ is
+full. Given $\mathcal{C}$, a full subcategory is determined by its set of
+objects. Indeed, the morphisms between two objects $s,s'$ of
+$\mathcal{S}$ are all morphisms $s\to s'$ in $\mathcal{C}$. For example,
+the category $\Set_f$ of all finite sets is a full subcategory of $\Set$.
+
+\subsection*{Exercises}
+
+\begin{exercise}[Mac Lane, I.3, Exercise 1]
+\label{ex:1.4}
+Show how each of the following constructions can be viewed as a functor:
+the field of quotients of an integral domain; the Lie algebra of a Lie
+group.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.3, Exercise 2]
+\label{ex:1.13}
+Show that functors $\mathbf{1}\to\mathcal{C}$,
+$\mathbf{2}\to\mathcal{C}$ and $\mathbf{3}\to\mathcal{C}$ correspond
+respectively to objects, morphisms, and composable pairs of morphisms in
+$\mathcal{C}$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.3, Exercise 3]
+\label{ex:1.14}
+Interpret a functor in the following special types of categories.
+(a) A functor between two preorders is a monotone function $T$; that is,
+$p\le p'$ implies $Tp\le Tp'$.
+(b) A functor between two groups, viewed as one-object categories, is a
+morphism of groups.
+(c) If $G$ is a group, a functor $G\to\Set$ is a permutation
+representation of $G$. A functor $G\to\mathbf{Matr}_K$ is a matrix
+representation of $G$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.3, Exercise 4]
+\label{ex:1.15}
+Prove that there is no functor $\Grp\to\Ab$ sending each group $G$ to its
+center. Consider the symmetric groups $S_2\to S_3\to S_2$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.3, Exercise 5]
+\label{ex:1.16}
+Find two different functors $T,T'\colon\Grp\to\Grp$ that act as the
+identity on objects: $T(G)=T'(G)=G$ for every group $G$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:1.2}
+Show that the composite of two full functors is full, and that the
+composite of two faithful functors is faithful.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:1.5}
+Show that the inclusion of the category of finite sets into the category of
+sets is a full functor. Show that the forgetful functor $\Grp\to\Set$ is
+faithful but not full.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:1.12}
+Let $T\colon\mathcal{C}\to\mathcal{D}$ be a fully faithful functor. Show
+that $T$ is injective on isomorphism classes of objects.
+\end{exercise}

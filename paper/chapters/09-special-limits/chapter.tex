@@ -1,0 +1,2402 @@
+\chapter{Special Limits}\label{chap:9}
+
+This chapter studies two useful kinds of limits and colimits.
+The first kind is the filtered limit. We take filtered limits over directed preorders or, more generally, over filtered categories.
+The second kind is the end. An end is a limit built from a bifunctor $C\op \times C \to X$.
+Ends behave like integrals in calculus.
+We use the modern word morphism for Mac Lane's arrow.
+The chapter closes with a Fubini theorem for iterated ends.
+We follow Mac Lane \cite[IX]{MacLane1998}.
+
+\section{Filtered Limits}\label{sec:9.1}
+
+We follow Mac Lane \cite[IX.1]{MacLane1998}.
+
+\begin{definition}[Directed preorder]
+\label{def:9.1.1}
+Recall that a preorder is a set with a reflexive and transitive relation.
+A preorder $P$ is \emph{directed} when any two elements $p,q\in P$ have an upper bound $r\in P$.
+Thus $p\le r$ and $q\le r$.
+The element $r$ need not be unique.
+A directed preorder is also called a \emph{directed set} or a \emph{filtered set}.
+\end{definition}
+\lean{CategoriesBook.Ch9.DirectedPreorder}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Filtered
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A preorder is directed when every pair of elements has an upper bound. -/
+abbrev DirectedPreorder (P : Type u) [Preorder P] : Prop := IsDirectedOrder P
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+By induction, any finite set of elements of a directed preorder has an upper bound.
+
+The same idea works for categories.
+We replace the directed preorder by a category and obtain a filtered category.
+
+\begin{definition}[Filtered category]
+\label{def:9.1.2}
+A category $J$ is \emph{filtered} when $J$ is not empty and two conditions hold:
+\begin{enumerate}[label=(\alph*)]
+  \item for any two objects $j,j'\in J$ there are $k\in J$ and morphisms $j\to k$, $j'\to k$;
+  \item for any two parallel morphisms $u,v\colon i\to j$ in $J$ there are $k\in J$ and a morphism $w\colon j\to k$ with $w\circ u=w\circ v$.
+\end{enumerate}
+\end{definition}
+\lean{CategoriesBook.Ch9.Filtered}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Filtered
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A category is filtered when Mac Lane's conditions (a), (b) and non-emptiness hold. -/
+abbrev Filtered (C : Type u) [Category.{v} C] : Prop := CategoryTheory.IsFiltered C
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+\begin{proposition}
+\label{prop:9.1.2}
+A nonempty directed preorder, viewed as a category, is filtered.
+\end{proposition}
+
+\begin{proof}
+Let $P$ be a nonempty directed preorder.
+Take objects $p,q\in P$ and choose an upper bound $r$ of $p$ and $q$.
+The order relations give morphisms $p\to r$ and $q\to r$. This proves condition (a).
+Now let $u,v\colon i\to j$ be parallel morphisms.
+There is at most one morphism between any two objects, so $u=v$.
+Condition (b) holds with $k=j$ and $w=1_j$.
+The preorder $P$ is nonempty by hypothesis.
+\end{proof}
+\lean{CategoriesBook.Ch9.filtered_of_directed_preorder}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Filtered
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A preorder is directed when every pair of elements has an upper bound. -/
+abbrev DirectedPreorder (P : Type u) [Preorder P] : Prop := IsDirectedOrder P
+
+/-- A category is filtered when Mac Lane's conditions (a), (b) and non-emptiness hold. -/
+abbrev Filtered (C : Type u) [Category.{v} C] : Prop := CategoryTheory.IsFiltered C
+
+/-- Every nonempty directed preorder, viewed as a category, is filtered. -/
+theorem filtered_of_directed_preorder (P : Type u) [Preorder P]
+    [DirectedPreorder P] [Nonempty P] : Filtered P :=
+  inferInstance
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+Condition (a) says that the discrete diagram $\{j,j'\}$ is the base of a cone with vertex $k$.
+Condition (b) says that the parallel pair $u,v\colon i\to j$ is the base of a cone with vertex $k$.
+
+\begin{proposition}
+\label{prop:9.1.3}
+Every finite diagram in a filtered category $J$ admits at least one cone with a vertex in $J$.
+\end{proposition}
+
+\begin{proof}
+Let $I$ be a finite category and let $D\colon I\to J$ be a functor.
+Apply condition (a) repeatedly to the finite set of objects $D(i)$.
+This gives an object $k\in J$ and morphisms $u_i\colon D(i)\to k$ for all $i\in I$.
+Take a morphism $w\colon i\to i'$ of $I$.
+The morphisms $u_i$ and $u_{i'}\circ D(w)$ are parallel.
+Condition (b) gives a morphism that equalizes this pair.
+Compose it with all current morphisms, and repeat this step.
+After finitely many steps we obtain an object $k'$ and morphisms $v_i\colon D(i)\to k'$.
+They satisfy $v_i=v_{i'}\circ D(w)$ for every $w\colon i\to i'$.
+Hence they form a cone over $D$.
+\end{proof}
+\lean{CategoriesBook.Ch9.finite_diagram_cocone}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Filtered
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- Every finite diagram in a filtered category admits a cocone. -/
+theorem finite_diagram_cocone {C : Type u} [Category.{v} C] [CategoryTheory.IsFiltered C]
+    {J : Type w} [SmallCategory J] [FinCategory J] (F : J ⥤ C) :
+    Nonempty (Cocone F) :=
+  CategoryTheory.IsFiltered.cocone_nonempty F
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+The terminology for ``co'' varies.
+Some authors call a filtered category cofiltered.
+
+A \emph{filtered colimit} is a colimit of a functor $F\colon J\to C$ whose domain $J$ is filtered.
+In the classical definition, colimits were taken only over directed preorders.
+We do not need this restriction.
+Two facts remain useful.
+The first is the interchange formula of Section~\ref{sec:9.2}.
+The second is that all colimits come from finite coproducts, coequalizers, and colimits over directed preorders.
+Coproducts and coequalizers give all colimits (the dual of Theorem V.2.1).
+The following result therefore completes the reduction.
+
+\begin{theorem}
+\label{thm:9.1.4}
+A category $C$ with finite coproducts and colimits over all small directed preorders has all small coproducts.
+\end{theorem}
+
+\begin{proof}
+Let $J$ be a small discrete category and let $F\colon J\to C$ be a functor.
+We must construct a colimit of $F$.
+Let $J^+$ be the preorder whose objects are the finite subsets $S\subset J$, ordered by inclusion.
+The empty subset is an object, so $J^+$ is nonempty.
+The union of two finite subsets is an upper bound, so $J^+$ is a directed preorder.
+Since $J^+$ is small, the hypothesis on $C$ gives a colimit for every functor $J^+\to C$.
+
+For each finite subset $S\subset J$, set $F^+ S=\coprod_{s\in S} F s$.
+Take an inclusion $u\colon S\subset T$ and an element $s\in S$.
+Let $i_{S,s}\colon F s\to F^+ S$ and $i_{T,s}\colon F s\to F^+ T$ be the coproduct injections.
+The universal property of the coproduct gives a unique morphism $F^+ u\colon F^+ S\to F^+ T$ with $F^+ u\circ i_{S,s}=i_{T,s}$ for every $s\in S$.
+The same universal property shows that $F^+$ is a functor.
+It preserves identities and composites.
+When we identify each $j\in J$ with the one-point subset $\{j\}$, we have $F^+\{j\}=F j$.
+Thus $F^+$ restricts to $F$ on $J$.
+
+Now let $\theta\colon F^+\to G$ be a natural transformation to a functor $G\colon J^+\to C$.
+Fix $s\in S$.
+Naturality of $\theta$ for the inclusion $\{s\}\subset S$ gives
+\[
+\theta_S\circ i_{S,s}=G(\{s\}\subset S)\circ\theta_{\{s\}}.
+\]
+By the universal property of the coproduct, a morphism out of $F^+ S$ is determined by its composites with the injections $i_{S,s}$.
+Hence the values $\theta_{\{s\}}$ determine $\theta_S$.
+Conversely, any family of morphisms $\theta_{\{s\}}$ that respects the inclusions defines such a natural transformation.
+In particular, a cone $\nu^+\colon F^+\to c$ is determined by its values on the one-point subsets.
+These values form a cone $\nu\colon F\to c$ over $F$.
+The same formula shows that $\nu^+$ is a colimiting cone if and only if $\nu$ is a colimiting cone.
+Thus the colimit of $F^+$ is also a colimit of $F$.
+The colimit of $F^+$ exists because $J^+$ is a directed preorder.
+Therefore the coproduct $\coprod_{j\in J}F j$ exists.
+\end{proof}
+
+We now compute filtered colimits in $\Grp$.
+
+\begin{proposition}
+\label{prop:9.1.5}
+The forgetful functor $\Grp\to\Set$ creates filtered colimits.
+\end{proposition}
+
+\begin{proof}
+Let $J$ be a filtered category and let $G\colon J\to\Grp$ be a functor.
+We write $G_j$ for both the group and its underlying set.
+Let $\mu_j\colon G_j\to S$ be a colimiting cone for the composite functor $J\to\Grp\to\Set$.
+We first show that $S$ has a unique group structure that makes every $\mu_j$ a group homomorphism.
+
+Let $s\in S$.
+We claim that $s=\mu_j(g_j)$ for some $j\in J$ and some $g_j\in G_j$.
+Suppose not.
+Then every $\mu_j$ has image in $S'=S\setminus\{s\}$.
+Therefore each $\mu_j$ factors through the inclusion $i\colon S'\to S$.
+The universal property of the colimit gives a unique map $h\colon S\to S'$ with $h\circ\mu_j=\mu'_j$.
+Here $\mu'_j\colon G_j\to S'$ satisfies $i\circ\mu'_j=\mu_j$.
+Then $i\circ h\colon S\to S$ satisfies
+$(i\circ h)\circ\mu_j=i\circ\mu'_j=\mu_j=1_S\circ\mu_j$.
+By uniqueness, $i\circ h=1_S$.
+This is impossible, because $s$ is not in the image of $i$.
+Thus every $s\in S$ has a preimage.
+
+For $s=\mu_j(g_j)$ and $t=\mu_k(g_k)$, condition (a) for the filtered category $J$ gives an object $i$.
+It also gives morphisms $j\to i$ and $k\to i$.
+Let $g'_j,g'_k\in G_i$ be the images of $g_j,g_k$.
+Define
+\[
+st=\mu_i(g'_j g'_k).
+\]
+We check that this product does not depend on the choice of $i$ and of the morphisms $j\to i$, $k\to i$.
+Let $i'$ be a second choice, with morphisms $j\to i'$, $k\to i'$.
+Condition (a) gives an object $m$ and morphisms $i\to m$, $i'\to m$.
+The composites $j\to i\to m$ and $j\to i'\to m$ are parallel.
+Condition (b) gives a morphism $c\colon m\to n$ that makes them equal.
+Now the composites $k\to i\to m\to n$ and $k\to i'\to m\to n$ are parallel.
+Condition (b) gives a morphism $d\colon n\to n'$ that makes them equal.
+Let $e=d\circ c\colon m\to n'$.
+Then $e$ equalizes the two composites from $j$, and it also equalizes the two composites from $k$.
+In $G_{n'}$, the two choices give the same image of $g_j$.
+The same holds for $g_k$.
+Since $G$ maps every morphism to a homomorphism, the two products have the same image in $G_{n'}$.
+Compatibility of the cone $\mu$ with the morphism to $n'$ then gives equality in $S$.
+
+The product is associative.
+Take three elements of $S$.
+Apply condition (a) twice to obtain one object $i$ and morphisms from the three indices to $i$.
+Choose preimages in $G_i$.
+Multiplication in $G_i$ is associative. Hence $\mu_i$ sends both products, with different brackets, to the same element of $S$.
+Each group $G_i$ has a unit element, and each morphism of $J$ gives a homomorphism that preserves it.
+For two indices $i,j$, condition (a) gives a common upper bound $k$.
+Hence $\mu_i(1_{G_i})=\mu_k(1_{G_k})=\mu_j(1_{G_j})$.
+These equal elements form a unit for the product in $S$.
+For inverses, put $s^{-1}=\mu_j(g_j^{-1})$ when $s=\mu_j(g_j)$.
+This is well defined.
+Indeed, suppose $s$ is also represented in $G_k$, and choose $i$ over $j$ and $k$.
+The two preimages in $G_i$ have the same image in the colimit $S$.
+By the usual description of filtered colimits in $\Set$, some morphism $i\to m$ makes them equal.
+Apply that morphism to their inverses.
+Then the two candidates for $s^{-1}$ agree.
+The group laws in $G_i$ give $ss^{-1}=1=s^{-1}s$.
+
+Any group structure that makes every $\mu_j$ a homomorphism forces this product.
+Indeed, the equation $st=\mu_i(g'_jg'_k)$ then follows because $\mu_i$ preserves multiplication.
+The group structure also forces its unit and its inverses.
+Hence $S$ has a unique group structure for which every $\mu_j$ is a homomorphism.
+
+Thus $\mu\colon G\to S$ is a cone in $\Grp$, and it is universal there.
+Let $\nu\colon G\to T$ be another cone in $\Grp$.
+Then $\nu$ is also a cone in $\Set$.
+So there is a unique function $f\colon S\to T$ with $f\circ\mu_j=\nu_j$ for all $j$.
+We show that $f$ is a homomorphism.
+Let $s=\mu_j(g_j)$ and $t=\mu_k(g_k)$, and choose $i$ as above.
+Then
+\[
+f(st)=f(\mu_i(g'_jg'_k))=\nu_i(g'_jg'_k)
+=\nu_i(g'_j)\nu_i(g'_k)=f(s)f(t).
+\]
+The same calculation shows that $f$ preserves units.
+Therefore $\mu$ is a colimiting cone in $\Grp$.
+\end{proof}
+The same argument works for the category $\mathbf{Alg}_\tau$ of algebras of a fixed type $\tau$ from Section V.6.
+The same remark applies to the next corollary.
+\lean{CategoriesBook.Ch9.forget_grp_preserves_filtered_colimits}
+\begin{leancode}
+import Mathlib.Algebra.Category.Grp.FilteredColimits
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- The forgetful functor on groups preserves filtered colimits.
+
+Mac Lane states that it creates filtered colimits. This declaration proves the
+preservation half; creation is not formalized here. -/
+theorem forget_grp_preserves_filtered_colimits :
+    PreservesFilteredColimits (forget GrpCat.{u}) :=
+  inferInstance
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+The Lean statement proves that the forgetful functor preserves filtered colimits.
+It does not formalize the creation part.
+
+\begin{corollary}
+\label{cor:9.1.6}
+$\Grp$ has all small colimits.
+\end{corollary}
+
+\begin{proof}
+The one-element group is an initial object in $\Grp$.
+Any two groups $G$ and $H$ have a coproduct $G*H$.
+Take homomorphisms $G\to L$ and $H\to L$.
+Their images generate a subgroup of $L$.
+The cardinal of this subgroup is bounded.
+Thus the solution set condition holds, and the adjoint functor theorem gives the coproduct $G*H$.
+Comparison with $G\to G\times X$ shows that $G\to G\times H$ is monic.
+So $\Grp$ has all finite coproducts.
+By Proposition~\ref{prop:9.1.5}, it has all filtered colimits.
+By Theorem~\ref{thm:9.1.4}, it has all small coproducts.
+For homomorphisms $u,v\colon G\to H$, the coequalizer is the projection $H\to H/N$.
+Here $N$ is the least normal subgroup that contains all elements $(u g)(v g)^{-1}$ for $g\in G$.
+Coproducts together with coequalizers give all small colimits.
+\end{proof}
+
+The proof gives a concrete picture of the coproduct in $\Grp$.
+The coproduct $G*H$ is the free product of $G$ and $H$.
+Its elements are finite words $\langle g_1,h_1,\dots,g_n,h_n\rangle$ with letters $g_i\in G$ and $h_i\in H$.
+Multiplication writes two words side by side.
+Two words are equal when a series of cancellations turns one into the other.
+An infinite coproduct $\coprod_i G_i$ is the union of all finite coproducts
+$G_{i_1}*\cdots*G_{i_k}$,
+identified along the inclusion maps.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:9.1.1}
+Use the adjoint functor theorem to prove in one step that $\Grp$ has all small colimits.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.1.2}
+Prove that the category $\mathbf{Alg}_\tau$ of Section V.6 has all small colimits.
+Describe its initial object in each case, and say when this object is empty.
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise~\ref{ex:9.1.1}, apply the adjoint functor theorem to the diagonal functor $\Delta\colon\Grp\to\Grp^J$.
+For a functor $F\colon J\to\Grp$, every cone $F\to G$ has image in the subgroup generated by the images of all $F_j$.
+The cardinal of this subgroup is bounded by a cardinal that depends only on $F$.
+Hence the cones with the same generating data form a solution set.
+Therefore $\Delta$ has a left adjoint, which is the colimit functor.
+For Exercise~\ref{ex:9.1.2}, the filtered-colimit argument of Proposition~\ref{prop:9.1.5} works for $\mathbf{Alg}_\tau$.
+All operations are finitary, and the identities are checked pointwise.
+The initial object is the free algebra on the empty set.
+It is empty exactly when the type $\tau$ has no constant symbols.
+Finite coproducts are free products, and coequalizers are quotient algebras by congruences.
+Theorem~\ref{thm:9.1.4} then gives all small coproducts.
+Hence $\mathbf{Alg}_\tau$ has all small colimits.
+
+\section{Interchange of Limits}\label{sec:9.2}
+
+We follow Mac Lane \cite[IX.2]{MacLane1998}.
+Let $F\colon P\times J\to X$ be a bifunctor to a cocomplete category $X$.
+A category is cocomplete when every small functor into it has a colimit.
+For each parameter $p\in P$, the colimits of $F(p,-)\colon J\to X$ define a functor
+$p\mapsto\operatorname{Colim}_j F(p,j)$.
+The colimiting cones
+\begin{equation}
+\label{eq:9.2.1}
+\mu_{p,j}\colon F(p,j)\longrightarrow \operatorname{Colim}_j F(p,j)
+\end{equation}
+are natural in $p$ by Theorem V.3.1.
+As in Section~\ref{sec:9.8}, colimits commute with colimits:
+\begin{equation}
+\label{eq:9.2.2}
+\operatorname{Colim}_p \operatorname{Colim}_j F(p,j)
+\cong
+\operatorname{Colim}_j \operatorname{Colim}_p F(p,j),
+\end{equation}
+The canonical morphism between the two sides is an isomorphism.
+Dually, limits commute with limits.
+Limits need not commute with colimits, because the canonical morphism
+\begin{equation}
+\label{eq:9.2.3}
+\kappa\colon
+\operatorname{Colim}_j \operatorname{Lim}_p F(p,j)
+\longrightarrow
+\operatorname{Lim}_p \operatorname{Colim}_j F(p,j)
+\end{equation}
+need not be an isomorphism.
+
+The morphism $\kappa$ exists when all four limits and colimits in \eqref{eq:9.2.3} exist.
+To construct it, let $\nu_{p,j}\colon \operatorname{Lim}_p F(p,j)\to F(p,j)$ be the limiting cones and $\mu_{p,j}$ the colimiting cones.
+For fixed $j$, the composites $\mu_{p,j}\circ\nu_{p,j}$ form a cone in $p$.
+The universal property of $\operatorname{Lim}_p$ gives a morphism
+$\alpha_j\colon \operatorname{Lim}_p F(p,j)\to\operatorname{Lim}_p\operatorname{Colim}_j F(p,j)$ for each $j$.
+These morphisms $\alpha_j$ form a cone in $j$.
+The universal property of $\operatorname{Colim}_j$ gives a morphism $\kappa$ that makes the right square commute.
+This morphism is the canonical one.
+
+\begin{definition}[Canonical interchange arrow]
+\label{def:9.2.1}
+Let $F\colon P\times J\to X$ be a bifunctor such that the limits and colimits below exist.
+The \emph{canonical interchange arrow}
+\[
+\kappa\colon
+\operatorname{Colim}_j \operatorname{Lim}_p F(p,j)
+\longrightarrow
+\operatorname{Lim}_p \operatorname{Colim}_j F(p,j)
+\]
+is the unique morphism induced by the cones $\alpha_j$ above.
+\end{definition}
+\lean{CategoriesBook.Ch9.interchangeMap}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- The canonical arrow `colim_j lim_p F(p, j) ⟶ lim_p colim_j F(p, j)`. -/
+def interchangeMap
+    {P J : Type u} [Category.{v} P] [Category.{v} J]
+    {X : Type w} [Category.{v₁} X]
+    [HasLimitsOfShape P X] [HasColimitsOfShape J X]
+    (F : P × J ⥤ X) :
+    colimit (Functor.curry.obj (CategoryTheory.Prod.swap J P ⋙ F) ⋙ lim) ⟶
+      limit (Functor.curry.obj F ⋙ colim) :=
+  colimitLimitToLimitColimit F
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+\begin{example}
+\label{ex:9.2.discrete}
+Let $P=\{1,2\}$ and $J=\{1,2\}$ be discrete categories, each with two objects.
+Take a bifunctor $F$ with values $F(1,j)=A_j$ and $F(2,j)=B_j$ for $j=1,2$.
+Then $\kappa$ has the form
+\[
+\kappa\colon
+(A_1\times B_1)\amalg(A_2\times B_2)
+\longrightarrow
+(A_1\amalg A_2)\times(B_1\amalg B_2).
+\]
+In $\Ab$ this morphism is an isomorphism.
+In $\Set$ it is not.
+The domain is a disjoint union of two sets.
+The codomain is the four-fold disjoint union
+$(A_1\times B_1)\amalg(A_1\times B_2)\amalg(A_2\times B_1)\amalg(A_2\times B_2)$.
+The component $\alpha_1$ comes from the composites
+$A_1\times B_1\to A_1\to A_1\amalg A_2$ and
+$A_1\times B_1\to B_1\to B_1\amalg B_2$.
+Similarly, $\alpha_2$ comes from the corresponding composites out of
+$A_2\times B_2$.
+\end{example}
+
+We now give conditions that make $\kappa$ an isomorphism.
+
+\begin{theorem}
+\label{thm:9.2.2}
+Let $P$ be finite, let $J$ be small and filtered, and let $F\colon P\times J\to\Set$ be a bifunctor.
+Then the canonical morphism $\kappa$ is an isomorphism.
+\end{theorem}
+
+\begin{proof}
+We use the construction of colimits from coproducts and coequalizers (the dual of Theorem V.2.2 for filtered $J$):
+\[
+\operatorname{Colim}_j F(p,j)=\Big(\coprod_j F(p,j)\Big)/E.
+\]
+Here $E$ identifies $x\in F(p,j)$ and $x'\in F(p,j')$ exactly when there are
+$u\colon j\to k$ and $u'\colon j'\to k$ with $F(p,u)x=F(p,u')x'$.
+Write $(x,j)$ for the $E$-class of $x\in F(p,j)$.
+
+Let $(x_1,j_1),\dots,(x_m,j_m)$ be a finite list of representatives.
+Apply condition (a) for the filtered category $J$ repeatedly.
+This gives an object $k$ and morphisms $u_i\colon j_i\to k$.
+Set $y_i=F(p,u_i)x_i$.
+Then $(x_i,j_i)=(y_i,k)$ in the colimit for every $i$.
+Now suppose that $(y,k)=(y',k)$ in the colimit.
+Then there are morphisms $v,v'\colon k\to l$ with
+$F(p,v)y=F(p,v')y'$.
+Condition (b) gives a morphism $w\colon l\to m$ with $w\circ v=w\circ v'$.
+Hence the equality already holds after one morphism
+$k\xrightarrow{w\circ v}m$.
+Thus one common morphism is enough to check a finite list of equalities.
+
+For any functor $G\colon P\to\Set$, the set $\operatorname{Lim}_p G p$
+is the set of cones $\tau$ over $G$ with vertex the one-point set $*$.
+Such a cone is a family of elements $\tau_p\in Gp$ with
+$G(f)(\tau_p)=\tau_{p'}$ for every morphism $f\colon p\to p'$ of $P$.
+Take $Gp=\operatorname{Colim}_j F(p,j)$ and assume that $P$ is finite.
+Then $\tau$ has finitely many components, and the cone conditions give
+finitely many equations between them.
+Write each $\tau_p$ as $(y_p,j_p)$.
+Condition (a) changes all second indices to one index $k$.
+Each of the finitely many equations gives, in the colimit, two parallel
+morphisms out of $k$ into some codomain.
+Condition (a) moves all these codomains to one object $n$.
+Then apply condition (b) once for each equation, in turn.
+Each step equalizes one more pair and keeps the previous equalities.
+Let $k\to k'$ be the composite of these morphisms.
+Replace each representative by its image along $k\to k'$.
+This gives elements $y_p\in F(p,k')$ with
+$F(f,1_{k'})y_p=y_{p'}$ for every $f\colon p\to p'$.
+Thus the family $y$ is a cone $y\colon *\to F(-,k')$, that is, an element
+of $\operatorname{Lim}_p F(p,k')$.
+Its class $(y,k')$ is an element of
+$\operatorname{Colim}_j \operatorname{Lim}_p F(p,j)$.
+The map
+\[
+\tau\longmapsto (y,k')\in \operatorname{Colim}_j \operatorname{Lim}_p F(p,j)
+\]
+is independent of all choices, by the same comparison argument.
+Start with a class $(y,k)$.
+The canonical morphism $\kappa$ produces the cone with components $(y_p,k)$, and the map returns this class.
+Start with a cone $\tau$.
+The construction changes each representative by a morphism in $J$, so applying $\kappa$ returns the same components $\tau_p$.
+Therefore the map is a two-sided inverse of $\kappa$.
+\end{proof}
+\lean{CategoriesBook.Ch9.filtered_colimit_commutes_finite_limit}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- Finite limits commute with filtered colimits in `Set`. -/
+theorem filtered_colimit_commutes_finite_limit
+    {P : Type u} [SmallCategory P] [FinCategory P]
+    {J : Type u} [Category.{u} J] [IsFiltered J]
+    (F : P × J ⥤ Type u) :
+    IsIso (colimitLimitToLimitColimit F) :=
+  inferInstance
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:9.2.1}
+Show that $\kappa$ of \eqref{eq:9.2.3} is natural for morphisms $\sigma\colon F\to F'$ in $X^{P\times J}$.
+\end{exercise}
+
+\begin{exercise}[Verdier]
+\label{ex:9.2.2}
+A category $J$ is \emph{pseudo-filtered} when it satisfies condition (b) for filtered categories.
+It must also satisfy condition (a'): any two morphisms $i\to j$ and $i\to j'$ with the same domain lie in a commutative diamond.
+Prove that $J$ is filtered if and only if $J$ is connected and pseudo-filtered.
+Prove that a category is pseudo-filtered if and only if each of its connected components is filtered.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.2.3}
+In $\Set$, show that coproducts commute with pullback.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.2.4}
+Using Exercises~\ref{ex:9.2.2} and~\ref{ex:9.2.3}, show that pseudo-filtered colimits commute with pullbacks in $\Set$.
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise~\ref{ex:9.2.1}, let $\sigma\colon F\to F'$ be natural in $X^{P\times J}$.
+Naturality of the colimiting cones gives
+$\mu'_{p,j}\circ\sigma_{p,j}=\operatorname{Colim}_j(\sigma_{p,j})\circ\mu_{p,j}$ for every $p,j$.
+Compose the two paths of the naturality square for $\kappa$ with this equation.
+The resulting equality reduces to naturality of the limiting cones in $p$.
+Hence the square commutes.
+For Exercise~\ref{ex:9.2.2}, suppose first that $J$ is filtered.
+Condition (a) gives a common upper bound for any two objects, so $J$ is connected.
+Take two morphisms $i\to j$ and $i\to j'$.
+Condition (a) gives $j\to k\leftarrow j'$.
+The two composites $i\to k$ are parallel.
+Condition (b) equalizes them after a morphism $k\to l$.
+Thus condition (a') holds and $J$ is pseudo-filtered.
+Conversely, let $J$ be connected and pseudo-filtered.
+Condition (a') shortens a finite zigzag between two objects at every fork, and (b) equalizes parallel morphisms.
+Induction on the zigzag gives a common upper bound for any two objects, so $J$ is filtered.
+A connected component of a filtered category also satisfies (a') and (b).
+It is nonempty and connected, so it is filtered.
+Conversely, suppose every component is filtered.
+Then (b) holds in $J$.
+Take two morphisms $i\to j$ and $i\to j'$.
+The component of $i$ is filtered and gives $j\to k\leftarrow j'$.
+Condition (b) then equalizes the two composites, so (a') holds.
+Hence $J$ is pseudo-filtered.
+
+\section{Final Functors}\label{sec:9.3}
+
+We follow Mac Lane \cite[IX.3]{MacLane1998}.
+Often we can compute a colimit over a smaller subcategory.
+For example, let $F\colon\mathbf{N}\to\mathbf{Cat}$ be a functor on the ordered set of natural numbers.
+Its colimit equals the colimit of the restriction of $F$ to any infinite subset $S$ of $\mathbf{N}$.
+Such a subset $S$ contains an object beyond each object of $\mathbf{N}$.
+Classically, such a subset was called cofinal in $\mathbf{N}$.
+We now replace the subset $S$ first by the inclusion functor $S\to\mathbf{N}$, and then by an arbitrary functor.
+
+\begin{definition}[Final functor]
+\label{def:9.3.1}
+A functor $L\colon J'\to J$ is \emph{final} when for each $k\in J$ the comma category $(k\downarrow L)$ is nonempty and connected.
+A subcategory is \emph{final} when its inclusion functor is final.
+\end{definition}
+\lean{CategoriesBook.Ch9.IsFinal}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Final
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v u₁ v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A functor is final when every comma category `(k ↓ L)` is nonempty and connected. -/
+abbrev IsFinal {J : Type u} [Category.{v} J] {J' : Type u₁} [Category.{v₁} J']
+    (L : J' ⥤ J) : Prop :=
+  CategoryTheory.Functor.Final L
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+The definition says that for each $k\in J$ there is an object $j'\in J'$ and a morphism $k\to Lj'$.
+It also says that a finite commutative diagram joins any two such morphisms.
+Suppose $J$ is a linear order, $J'\subset J$, and $L$ is the inclusion.
+Then $L$ is final exactly when every $k\in J$ has some $j'\in J'$ with $k\le j'$.
+
+For $L\colon J'\to J$ and $F\colon J\to X$ there is a canonical morphism
+\begin{equation}
+\label{eq:9.3.1}
+h\colon \operatorname{Colim} FL\longrightarrow \operatorname{Colim} F,
+\end{equation}
+defined when both colimits exist.
+If $\mu'\colon FL\to\operatorname{Colim} FL$ and $\mu\colon F\to\operatorname{Colim} F$ are colimiting cones, then $h$ is the unique morphism of $X$ with $h\circ\mu'_{j'}=\mu_{Lj'}$ for all $j'\in J'$.
+
+\begin{theorem}
+\label{thm:9.3.2}
+Let $L\colon J'\to J$ be final and let $F\colon J\to X$ be a functor such that $x=\operatorname{Colim} FL$ exists.
+Then $\operatorname{Colim} F$ exists, and the canonical morphism $h$ is an isomorphism.
+\end{theorem}
+
+\begin{proof}
+Let $\mu\colon FL\to x$ be a colimiting cone, with components
+$\mu_{j'}\colon F(Lj')\to x$.
+For each $k\in J$, choose an object $j'\in J'$ and a morphism
+$u\colon k\to Lj'$.
+Define $\tau_k\colon Fk\to x$ as the composite
+\[
+Fk\xrightarrow{F u} FLj'\xrightarrow{\mu_{j'}} x.
+\]
+We first check that $\tau_k$ does not depend on the choice of $j'$ and $u$.
+Let $u'\colon k\to Lj''$ be a second choice.
+The comma category $(k\downarrow L)$ is connected.
+So a finite zigzag joins the objects $(j',u)$ and $(j'',u')$.
+Consider one morphism in the zigzag, from $(j,u_1)$ to $(j_1,u_2)$.
+It is a morphism $h\colon j\to j_1$ of $J'$ with $u_2=L(h)\circ u_1$.
+Since $\mu$ is a cone over $FL$, naturality gives
+$\mu_{j_1}\circ F L(h)=\mu_j$.
+Therefore
+\[
+\mu_{j_1}\circ F(u_2)
+=\mu_{j_1}\circ F L(h)\circ F(u_1)
+=\mu_j\circ F(u_1).
+\]
+Thus the composite is constant along each morphism of the zigzag.
+So the two choices give the same $\tau_k$.
+
+Next we check that $\tau\colon F\to x$ is a cone with base $F$.
+Let $g\colon k\to k'$ be a morphism of $J$, and choose
+$u'\colon k'\to Lj'$.
+Then $u'\circ g\colon k\to Lj'$ is a valid choice for $k$.
+Independence of the choice gives
+\[
+\tau_k=\mu_{j'}\circ F(u'\circ g)
+=\mu_{j'}\circ F(u')\circ F(g)=\tau_{k'}\circ F(g).
+\]
+Hence the morphisms $\tau_k$ form a cone.
+
+Let $\lambda\colon F\to y$ be any cone with base $F$.
+Then $\lambda L\colon FL\to y$ is a cone with base $FL$.
+By the universal property of $\mu$, there is a unique morphism
+$f\colon x\to y$ with $f\circ\mu_{j'}=\lambda_{Lj'}$ for all
+$j'\in J'$.
+For $k\in J$ and a choice $u\colon k\to Lj'$, we have
+\[
+f\circ\tau_k=f\circ\mu_{j'}\circ F u
+=\lambda_{Lj'}\circ F u
+=\lambda_k.
+\]
+Thus $f\circ\tau=\lambda$.
+If $f'\colon x\to y$ also satisfies $f'\circ\tau=\lambda$, take
+$k=Lj'$ and $u=1_{Lj'}$.
+Then $\tau_{Lj'}=\mu_{j'}$, so $f'\circ\mu_{j'}=\lambda_{Lj'}$ for all
+$j'$.
+Uniqueness for $\mu$ gives $f'=f$.
+Therefore $\tau$ is a colimiting cone, and $x=\operatorname{Colim} F$.
+
+Finally, the canonical morphism $h\colon\operatorname{Colim} FL\to
+\operatorname{Colim} F$ satisfies $h\circ\mu_{j'}=\tau_{Lj'}$.
+Taking $u=1_{Lj'}$ gives $\tau_{Lj'}=\mu_{j'}$, so
+$h\circ\mu_{j'}=\mu_{j'}$ for all $j'$.
+Uniqueness for the colimiting cone $\mu$ gives $h=1_x$.
+Hence $h$ is an isomorphism.
+\end{proof}
+\lean{CategoriesBook.Ch9.final_colimit_exists}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Final
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v u₁ v₁ w v₂
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A final functor reflects the existence of colimits. -/
+theorem final_colimit_exists
+    {J : Type u} [Category.{v} J] {J' : Type u₁} [Category.{v₁} J']
+    {X : Type w} [Category.{v₂} X]
+    (L : J' ⥤ J) [CategoryTheory.Functor.Final L] (F : J ⥤ X)
+    [HasColimit (L ⋙ F)] :
+    HasColimit F :=
+  CategoryTheory.Functor.Final.hasColimit_of_comp L (G := F)
+
+end CategoriesBook.Ch9
+\end{leancode}
+\lean{CategoriesBook.Ch9.final_colimit_iso}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Final
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v u₁ v₁ w v₂
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- The canonical map from the colimit over `L` to the colimit is an isomorphism. -/
+def final_colimit_iso
+    {J : Type u} [Category.{v} J] {J' : Type u₁} [Category.{v₁} J']
+    {X : Type w} [Category.{v₂} X]
+    (L : J' ⥤ J) [CategoryTheory.Functor.Final L] (F : J ⥤ X)
+    [HasColimit F] :
+    colimit (L ⋙ F) ≅ colimit F :=
+  CategoryTheory.Functor.Final.colimitIso L F
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+The theorem needs the condition that $L$ is final (see Exercise~\ref{ex:9.3.5}).
+The dual notion is initial.
+The dual statement is useful for limits.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:9.3.1}
+Let $j\in J$, and let $\{j\}$ be the discrete subcategory with just the one object $j$.
+Show that the inclusion $\{j\}\to J$ is final if and only if $j$ is a terminal object in $J$.
+What does this say about colimits and terminal objects?
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.3.2}
+Prove that a composite of final functors is final.
+\end{exercise}
+\lean{CategoriesBook.Ch9.final_comp}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Final
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v u₁ v₁ u₂ v₂
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A composite of final functors is final. -/
+theorem final_comp
+    {J : Type u} [Category.{v} J] {J' : Type u₁} [Category.{v₁} J']
+    {J'' : Type u₂} [Category.{v₂} J'']
+    (L : J' ⥤ J) (M : J'' ⥤ J') [CategoryTheory.Functor.Final L]
+    [CategoryTheory.Functor.Final M] :
+    CategoryTheory.Functor.Final (M ⋙ L) :=
+  CategoryTheory.Functor.final_comp M L
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+\begin{exercise}
+\label{ex:9.3.3}
+Let $J$ be filtered, let $L\colon J'\to J$ be full, and suppose each $(k\downarrow L)$ is nonempty for $k\in J$.
+Prove that $L$ is final.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.3.4}
+For the covariant hom-functor $J(k,-)\colon J\to\Set$, use the Yoneda lemma to show that $\operatorname{Colim} J(k,-)$ is a one-point set.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.3.5}
+Let $L\colon J'\to J$ be a functor between categories with small hom-sets.
+Suppose that for every $F\colon J\to X$ with $X$ cocomplete, the canonical map $\operatorname{Colim} FL\to\operatorname{Colim} F$ is an isomorphism.
+Prove that $L$ is final.
+Hint: take $F=J(k,-)$, $X=\Set$, and use Exercise~\ref{ex:9.3.4}.
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise~\ref{ex:9.3.1}, the comma category $(k\downarrow\{j\})$ is discrete.
+Its objects are the morphisms $k\to j$, and the only morphisms of $\{j\}$ are identities.
+It is nonempty and connected exactly when there is exactly one morphism $k\to j$.
+Thus the inclusion $\{j\}\to J$ is final if and only if every $k\in J$ has a unique morphism to $j$.
+This holds if and only if $j$ is terminal.
+When $j$ is terminal, Theorem~\ref{thm:9.3.2} gives $\operatorname{Colim}F\cong Fj$ for every functor $F\colon J\to X$ whose colimit exists.
+Thus the colimit over a category with a terminal object is the value at that object.
+For Exercise~\ref{ex:9.3.4}, the category of elements of $J(k,-)$ has objects $(j,f)$ with $f\colon k\to j$.
+The object $(k,1_k)$ maps uniquely to every object $(j,f)$, by the morphism $f$.
+Hence this category is connected.
+Its set of components is $\operatorname{Colim}_j J(k,j)$, so it has one element.
+Equivalently, the Yoneda lemma identifies $\operatorname{Nat}(J(k,-),F)$ with $F(k)$ for every $F\colon J\to\Set$.
+
+\section{Diagonal Naturality}\label{sec:9.4}
+
+We follow Mac Lane \cite[IX.4]{MacLane1998}.
+We now extend the notion of natural transformation.
+Let $C,B$ be categories and let $S,T\colon C\op\times C\to B$ be functors.
+A dinatural transformation assigns to each object $c\in C$ a morphism $\alpha_c\colon S(c,c)\to T(c,c)$ of $B$.
+These morphisms must satisfy a hexagon condition for every morphism $f\colon c\to c'$ of $C$.
+
+\begin{definition}[Dinatural transformation]
+\label{def:9.4.1}
+A \emph{dinatural transformation} $\alpha\colon S\to T$ between functors $S,T\colon C\op\times C\to B$ assigns to each $c\in C$ a morphism $\alpha_c\colon S(c,c)\to T(c,c)$ such that
+\[
+T(1_c,f)\circ\alpha_c\circ S(f,1_c)
+=
+T(f,1_{c'})\circ\alpha_{c'}\circ S(1_{c'},f)
+\]
+for every morphism $f\colon c\to c'$ of $C$.
+The morphism $\alpha_c$ is the \emph{component} of $\alpha$ at $c$.
+\end{definition}
+\lean{CategoriesBook.Ch9.DinaturalTransformation}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Filtered
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A dinatural transformation between two bifunctors `Cᵒᵖ ⥤ C ⥤ D`. -/
+structure DinaturalTransformation
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S T : Cᵒᵖ ⥤ C ⥤ D) where
+  /-- The component at an object `c`. -/
+  app (c : C) : (S.obj (op c)).obj c ⟶ (T.obj (op c)).obj c
+  /-- The hexagon condition for every arrow `f : a ⟶ b`. -/
+  dinaturality {a b : C} (f : a ⟶ b) :
+    ((S.map f.op).app a ≫ app a) ≫ (T.obj (op a)).map f =
+      ((S.obj (op b)).map f ≫ app b) ≫ (T.map f.op).app b
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+The contravariance of $S$ and $T$ in the first variable produces the morphisms $S(f,1)$ and $T(f,1)$ in the hexagon.
+Every natural transformation $\tau\colon S\to T$ gives a dinatural transformation with components $\alpha_c=\tau_{c,c}$.
+
+\begin{lemma}[Diagonal of a natural transformation]
+\label{lem:9.4.2}
+The diagonal components of a natural transformation $\tau\colon S\to T$ form a dinatural transformation.
+\end{lemma}
+
+\begin{proof}
+Fix a morphism $f\colon a\to b$ of $C$.
+We must check the hexagon condition for the components
+$\alpha_a=\tau_{a,a}$ and $\alpha_b=\tau_{b,b}$.
+Naturality of $\tau$ in the second variable at $(1_a,f)$ gives
+\[
+T(1_a,f)\circ\tau_{a,a}=\tau_{a,b}\circ S(1_a,f).
+\]
+The functoriality of $S$ for the two coordinates gives
+\[
+S(1_a,f)\circ S(f,1_a)=S(f,1_b)\circ S(1_b,f).
+\]
+Naturality of $\tau$ in the first variable at $(f,1_b)$ gives
+\[
+T(f,1_b)\circ\tau_{b,b}=\tau_{a,b}\circ S(f,1_b).
+\]
+Now compose these equations from left to right:
+\[
+\begin{aligned}
+T(1_a,f)\circ\tau_{a,a}\circ S(f,1_a)
+&=\tau_{a,b}\circ S(1_a,f)\circ S(f,1_a)\\
+&=\tau_{a,b}\circ S(f,1_b)\circ S(1_b,f)\\
+&=T(f,1_b)\circ\tau_{b,b}\circ S(1_b,f).
+\end{aligned}
+\]
+Thus the hexagon condition holds, and the diagonal components form a
+dinatural transformation.
+\end{proof}
+\lean{CategoriesBook.Ch9.dinaturalOfNatural}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Filtered
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A dinatural transformation between two bifunctors `Cᵒᵖ ⥤ C ⥤ D`. -/
+structure DinaturalTransformation
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S T : Cᵒᵖ ⥤ C ⥤ D) where
+  /-- The component at an object `c`. -/
+  app (c : C) : (S.obj (op c)).obj c ⟶ (T.obj (op c)).obj c
+  /-- The hexagon condition for every arrow `f : a ⟶ b`. -/
+  dinaturality {a b : C} (f : a ⟶ b) :
+    ((S.map f.op).app a ≫ app a) ≫ (T.obj (op a)).map f =
+      ((S.obj (op b)).map f ≫ app b) ≫ (T.map f.op).app b
+
+/-- The diagonal components of a natural transformation form a dinatural transformation. -/
+def dinaturalOfNatural
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    {S T : Cᵒᵖ ⥤ C ⥤ D} (τ : S ⟶ T) :
+    DinaturalTransformation S T where
+  app c := (τ.app (op c)).app c
+  dinaturality {a b} f := by
+    have hτ : (S.map f.op).app b ≫ (τ.app (op a)).app b =
+        (τ.app (op b)).app b ≫ (T.map f.op).app b := by
+      have h := congrArg (fun α : S.obj (op b) ⟶ T.obj (op a) => α.app b)
+        (NatTrans.naturality τ f.op)
+      rw [NatTrans.comp_app, NatTrans.comp_app] at h
+      exact h
+    calc
+      ((S.map f.op).app a ≫ (τ.app (op a)).app a) ≫ (T.obj (op a)).map f
+          = (S.map f.op).app a ≫
+              ((τ.app (op a)).app a ≫ (T.obj (op a)).map f) := by
+              rw [Category.assoc]
+      _ = (S.map f.op).app a ≫
+              ((S.obj (op a)).map f ≫ (τ.app (op a)).app b) := by
+              rw [← NatTrans.naturality (τ.app (op a)) f]
+      _ = ((S.map f.op).app a ≫ (S.obj (op a)).map f) ≫
+              (τ.app (op a)).app b := by
+              rw [Category.assoc]
+      _ = ((S.obj (op b)).map f ≫ (S.map f.op).app b) ≫
+              (τ.app (op a)).app b := by
+              rw [← NatTrans.naturality (S.map f.op) f]
+      _ = (S.obj (op b)).map f ≫
+              ((S.map f.op).app b ≫ (τ.app (op a)).app b) := by
+              rw [Category.assoc]
+      _ = (S.obj (op b)).map f ≫
+              ((τ.app (op b)).app b ≫ (T.map f.op).app b) := by
+              rw [hτ]
+      _ = ((S.obj (op b)).map f ≫ (τ.app (op b)).app b) ≫
+              (T.map f.op).app b := by
+              rw [← Category.assoc]
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+A functor $T\colon C\op\times C\to B$ is \emph{dummy in its first variable} when it factors through the second projection as $C\op\times C\to C\xrightarrow{T_0}B$.
+A functor that is dummy in both variables is a constant object $b\in B$.
+Suppose $S$ is dummy in its second variable and $T$ is dummy in its first variable.
+Then a dinatural transformation $\alpha\colon S\to T$ has components $\alpha_c\colon S_0 c\to T_0 c$ satisfying
+\[
+T_0 f\circ\alpha_c\circ S_0 f=\alpha_{c'}
+\]
+for every $f\colon c\to c'$, where $S_0 f\colon S_0 c'\to S_0 c$.
+We may call such a transformation a natural transformation from the contravariant functor $S_0$ to the covariant functor $T_0$.
+Dually, a dinatural transformation from a covariant functor to a contravariant one gives a natural transformation in the opposite direction.
+
+If $T=b$ is dummy in both variables, then a dinatural transformation $\alpha\colon S\to b$ has components $\alpha_c\colon S(c,c)\to b$ satisfying
+\[
+\alpha_{c'}\circ S(1_{c'},f)=\alpha_c\circ S(f,1_c)
+\]
+for every $f\colon c\to c'$.
+It is called an \emph{extranatural transformation}, a \emph{supernatural transformation}, or a \emph{wedge} from $S$ to $b$.
+The dual concept is a morphism $\beta\colon b\to T$ with components $\beta_c\colon b\to T(c,c)$ satisfying
+\[
+T(f,1_{c'})\circ\beta_{c'}=T(1_c,f)\circ\beta_c
+\]
+for every $f\colon c\to c'$.
+We also call this a wedge from the constant $b$ to $T$.
+
+\begin{definition}[Wedge from a constant object]
+\label{def:9.4.3}
+Let $S\colon C\op\times C\to B$ and let $e\in B$.
+A \emph{wedge} $\omega\colon e\to S$ is a family of morphisms $\omega_c\colon e\to S(c,c)$ such that
+$S(1_c,f)\circ\omega_c=S(f,1_{c'})\circ\omega_{c'}$
+for every $f\colon c\to c'$.
+\end{definition}
+\lean{CategoriesBook.Ch9.IsWedge}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Filtered
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A wedge from a constant object `e` to a bifunctor `S`, in Mac Lane's sense. -/
+def IsWedge
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) {e : D} (ω : ∀ c : C, e ⟶ (S.obj (op c)).obj c) : Prop :=
+  ∀ {a b : C} (f : a ⟶ b),
+    ω a ≫ (S.obj (op a)).map f = ω b ≫ (S.map f.op).app b
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+We give an example of each type.
+Let $E$ be a real vector space with an inner product $(u,v)$.
+The inner product is bilinear, symmetric, and positive definite.
+Such spaces are called Euclidean vector spaces.
+Let $\mathbf{Euclid}$ be the category whose objects are these spaces and whose morphisms are linear maps that preserve the inner product.
+There are two functors to the category of real vector spaces.
+The forgetful functor $U\colon\mathbf{Euclid}\to\mathbf{Vect}_{\mathbb{R}}$ is covariant.
+The dual-space functor $*\colon\mathbf{Euclid}\op\to\mathbf{Vect}_{\mathbb{R}}$ is contravariant.
+For each $E$, the map $e\mapsto(e,-)$ is a linear map $\kappa_E\colon E\to E^*$.
+These maps are the components of a dinatural transformation from $U$ to $*$.
+This is the familiar fact that each Euclidean vector space is naturally isomorphic to its dual.
+
+For small sets $A$ and $X$, consider the evaluation map
+\[
+V_X\colon\hom(X,A)\times X\to A,\qquad \langle h,x\rangle\mapsto h(x),
+\]
+It is extranatural in $X$.
+Take a small set $Y$, a function $f\colon Y\to X$, an element $h\in\hom(X,A)$, and an element $x\in Y$.
+The identity $h(fx)=(hf)x$ is exactly the wedge condition.
+The map is also natural in $A$.
+We say that evaluation is dinatural in $X$ and natural in $A$.
+
+Counits give another example.
+Let $F\colon X\times P\to A$ and $G\colon P\op\times A\to X$ be functors with a bijection
+\[
+A(F(x,p),a)\cong X(x,G(p,a))
+\]
+that is natural in $x$, $p$, and $a$.
+This is an adjunction with parameter $p$ (Theorem IV.7.3).
+Its counit has components $\varepsilon_{p,a}\colon F(G(p,a),p)\to a$.
+These components are natural in $a$ and dinatural in $p$. Evaluation is a special case.
+
+The identity transformation gives an example of the dual type.
+For each object $c$ of $C$, the identity morphism $1_c$ is an element of $\hom(c,c)$.
+So it is a morphism $1_c\colon *\to\hom(c,c)$, where $*$ is a one-point set.
+Take a morphism $f\colon c\to c'$.
+The identity $f\circ1_c=1_{c'}\circ f$ says that these morphisms form a dinatural transformation $*\to\hom(-,-)$.
+
+The three types of dinatural transformations combine with ordinary natural transformations.
+Let
+\[
+S\colon C\op\times C\times A\to B,\qquad T\colon A\times D\op\times D\to B
+\]
+be functors.
+A natural transformation $\gamma\colon S\to T$ assigns a morphism $\gamma(c,a,d)\colon S(c,c,a)\to T(a,d,d)$ to each $c\in C$, $a\in A$, and $d\in D$.
+The family $\gamma$ is natural in $a$, dinatural in $c$, and dinatural in $d$.
+We may replace any of $C,A,D$ by a product of categories.
+When the other coordinate is fixed, naturality in a product is the same as naturality in each argument separately (Exercise~\ref{ex:9.4.3}).
+For example, composition
+\[
+\hom(b,c)\times\hom(a,b)\to\hom(a,c)
+\]
+is natural in $a$, dinatural in $b$, and natural in $c$.
+
+The composite of two dinatural transformations need not be dinatural.
+A dinatural transformation can be composed on either side with natural transformations.
+If $\sigma\colon S'\to S$ and $\tau\colon T\to T'$ are natural transformations, then the composites
+\[
+S'(c,c)\xrightarrow{\sigma_{c,c}}S(c,c)\xrightarrow{\alpha_c}T(c,c)\xrightarrow{\tau_{c,c}}T'(c,c)
+\]
+form a dinatural transformation.
+
+\begin{proposition}
+\label{prop:9.4.4}
+Let $R\colon C\to B$, $S\colon C\times C\op\times C\to B$, and $T\colon C\to B$ be functors.
+Suppose that for all $c,d\in C$ there are morphisms
+\[
+\rho(c,d)\colon R(c)\to S(c,d,d),\qquad
+\sigma(d,c)\colon S(d,d,c)\to T(c)
+\]
+forming families natural in $c$ and dinatural in $d$.
+Then the map $c\mapsto\sigma(c,c)\circ\rho(c,c)$ is a natural transformation $R\to T$.
+\end{proposition}
+
+\begin{proof}
+Let $f\colon c\to c'$ be a morphism of $C$.
+We must show
+\[
+T(f)\circ\sigma(c,c)\circ\rho(c,c)
+=\sigma(c',c')\circ\rho(c',c')\circ R(f).
+\]
+Naturality of $\sigma$ in $c$ for fixed $d=c$ gives
+\[
+T(f)\circ\sigma(c,c)=\sigma(c,c')\circ S(1_c,1_c,f).
+\]
+Dinaturality of $\rho$ in $d$ for $f$ gives
+\[
+S(1_c,1_c,f)\circ\rho(c,c)
+=S(1_c,f,1_{c'})\circ\rho(c,c').
+\]
+Dinaturality of $\sigma$ in $d$ for $f$, with third argument $c'$,
+gives
+\[
+\sigma(c',c')\circ S(f,1_{c'},1_{c'})
+=\sigma(c,c')\circ S(1_c,f,1_{c'}).
+\]
+Naturality of $\rho$ in $c$ for fixed $d=c'$ gives
+\[
+S(f,1_{c'},1_{c'})\circ\rho(c,c')
+=\rho(c',c')\circ R(f).
+\]
+Combining these four equations yields
+\[
+\begin{aligned}
+T(f)\circ\sigma(c,c)\circ\rho(c,c)
+&=\sigma(c,c')\circ S(1_c,1_c,f)\circ\rho(c,c)\\
+&=\sigma(c,c')\circ S(1_c,f,1_{c'})\circ\rho(c,c')\\
+&=\sigma(c',c')\circ S(f,1_{c'},1_{c'})\circ\rho(c,c')\\
+&=\sigma(c',c')\circ\rho(c',c')\circ R(f).
+\end{aligned}
+\]
+Thus the composite is natural.
+\end{proof}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:9.4.1}
+Prove that the unit $\eta_x\colon x\to G(p,F(x,p))$ of an adjunction with parameter is dinatural in $p$.
+Show that this property is equivalent to the naturality of the adjunction in $p$ (cf. IV.7, Exercise 2).
+State the dual result.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.4.2}
+Formulate the triangular identities for an adjunction with parameter.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.4.3}
+Let $b\in B$ and let $S\colon(C\times D)\op\times C\times D\to B$ be a functor.
+Let $\beta$ assign to $c\in C$ and $d\in D$ a morphism $\beta_{c,d}\colon S(c,d,c,d)\to b$.
+Show that $\beta\colon S\to b$ is dinatural if and only if two conditions hold.
+First, it is dinatural in $c$ for each fixed $d$.
+Second, it is dinatural in $d$ for each fixed $c$.
+State the dual result.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.4.4}
+Extend the composition rule of Proposition~\ref{prop:9.4.4} to a functor $S\colon C\times C\op\times C\times C\op\times C\to B$.
+Do the same for any odd number of factors $C$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.4.5}
+For $S\colon C\op\times C\to B$ and $b,b'\in B$, show that dinatural transformations $b\to S$ and $S\to b'$ need not have a well-defined composite $b\to b'$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.4.6}
+Extend Exercises~\ref{ex:9.4.3} and~\ref{ex:9.4.4} to a general rule for the composition of natural transformations in many variables.
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise~\ref{ex:9.4.3}, let $f\colon c_1\to c_2$ and $g\colon d_1\to d_2$ be morphisms of $C$ and $D$.
+Dinaturality in $c$ for fixed $d$ gives the square for $(f,1_d)$.
+Dinaturality in $d$ for fixed $c$ gives the square for $(1_c,g)$.
+Pasting these two squares gives the square for $(f,g)$.
+Conversely, taking $g=1_d$ and $f=1_c$ gives the two separate conditions.
+The dual statement is that a family $b\to S(c,d,c,d)$ is dinatural if and only if it is dinatural in each variable separately.
+For Exercise~\ref{ex:9.4.5}, let $C$ have two objects $0,1$ and one nonidentity morphism $f\colon0\to1$.
+Let $B=\Set$, let $b=*$, let $b'=\{0,1\}$, and let $S=\hom_C\colon C\op\times C\to\Set$.
+Define $\alpha\colon *\to S$ by $\alpha_c(*)=1_c$.
+The wedge condition at $f$ holds because both maps send $*$ to $f$.
+Define $\beta\colon S\to\{0,1\}$ by $\beta_0(1_0)=0$ and $\beta_1(1_1)=1$.
+The only wedge condition at $f$ starts from the empty set, so it holds.
+The composites $\beta_0\circ\alpha_0$ and $\beta_1\circ\alpha_1$ send $*$ to $0$ and to $1$.
+They are different maps $b\to b'$, so the composite is not well defined.
+
+\section{Ends}\label{sec:9.5}
+
+We follow Mac Lane \cite[IX.5]{MacLane1998}.
+An end is a useful special kind of limit.
+It is defined by universal wedges instead of universal cones.
+
+\begin{definition}[End]
+\label{def:9.5.1}
+An \emph{end} of a functor $S\colon C\op\times C\to X$ is a universal dinatural transformation from a constant $e$ to $S$.
+Thus an end is a pair $\langle e,\omega\rangle$, where $e\in X$ and $\omega\colon e\to S$ is a wedge. For every wedge $\beta\colon x\to S$ there is a unique morphism $h\colon x\to e$ of $X$ with
+\[
+\beta_c=\omega_c\circ h
+\]
+for all $c\in C$.
+\end{definition}
+\begin{remark}[Correction to the original]
+In the definition of an end, Mac Lane writes that the morphism $h\colon x\to e$ is a morphism of $B$ \cite[IX.5]{MacLane1998}.
+The category $B$ does not occur in this definition.
+The functor $S$ takes values in $X$, and $e,x\in X$. Therefore $h$ is a morphism of $X$.
+\end{remark}
+\lean{CategoriesBook.Ch9.IsEnd}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Filtered
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A wedge from a constant object `e` to a bifunctor `S`, in Mac Lane's sense. -/
+def IsWedge
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) {e : D} (ω : ∀ c : C, e ⟶ (S.obj (op c)).obj c) : Prop :=
+  ∀ {a b : C} (f : a ⟶ b),
+    ω a ≫ (S.obj (op a)).map f = ω b ≫ (S.map f.op).app b
+
+/-- An end of `S` is a universal wedge from a constant object `e` to `S`. -/
+def IsEnd
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) (e : D) (ω : ∀ c : C, e ⟶ (S.obj (op c)).obj c) : Prop :=
+  IsWedge S ω ∧ ∀ {x : D} (β : ∀ c : C, x ⟶ (S.obj (op c)).obj c),
+    IsWedge S β → ∃! h : x ⟶ e, ∀ c : C, h ≫ ω c = β c
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+Take a morphism $f\colon b\to c$ of $C$ and a family of morphisms $\beta_c\colon x\to S(c,c)$. The wedge condition says that the composites
+$x\xrightarrow{\beta_b}S(b,b)\to S(b,c)$ and
+$x\xrightarrow{\beta_c}S(c,c)\to S(b,c)$.
+The components $\omega_c\colon e\to S(c,c)$ of the ending wedge satisfy the same condition.
+The universal property of $\omega$ says that there is a unique morphism $h\colon x\to e$ such that $\beta_c=\omega_c\circ h$ for every $c\in C$.
+
+The uniqueness of universal objects shows the following. If $\langle e,\omega\rangle$ and $\langle e',\omega'\rangle$ are two ends for $S$, there is a unique isomorphism $u\colon e\to e'$ with $\omega'\circ u=\omega$.
+We call $\omega$ the \emph{ending wedge} or the \emph{universal wedge}, with components $\omega_c$.
+By abuse of language, we call the object $e$ the end of $S$ and write
+\[
+e=\int_c S(c,c)=\operatorname{End}\ \text{of}\ S.
+\]
+The variable $c$ appears twice under the integral sign, once contravariant and once covariant.
+The integral sign binds $c$, as in the usual integral $\int f(x)\,dx$ of calculus.
+
+Natural transformations give an example of ends.
+Let $U,V\colon C\to X$ be functors.
+Then $\hom_X(U-,V-)\colon C\op\times C\to\Set$ is a functor.
+Take a set $Y$ and a wedge $\tau\colon Y\to\hom_X(U-,V-)$ with components $\tau_c\colon Y\to\hom_X(Uc,Vc)$.
+For $y\in Y$, write $\tau_{c,y}\colon Uc\to Vc$ for the value at $y$.
+The wedge condition for $f\colon b\to c$ is
+$Vf\circ\tau_{b,y}=\tau_{c,y}\circ Uf$.
+This says exactly that $\tau_{-,y}\colon U\to V$ is a natural transformation.
+Write $\operatorname{Nat}(U,V)$ for the set of natural transformations $U\to V$.
+Then the assignment $y\mapsto\tau_{-,y}$ is the unique function $Y\to\operatorname{Nat}(U,V)$ that commutes with the projections $\omega_c\colon\lambda\mapsto\lambda_c$.
+
+\begin{proposition}
+\label{prop:9.5.2}
+For functors $U,V\colon C\to X$,
+\[
+\operatorname{Nat}(U,V)=\int_c \hom_X(Uc,Vc).
+\]
+The ending wedge sends a natural transformation $\lambda$ to its component $\lambda_c$.
+\end{proposition}
+
+\begin{proof}
+Let $\omega_c\colon\operatorname{Nat}(U,V)\to\hom_X(Uc,Vc)$ send
+$\lambda$ to $\lambda_c$.
+We first show that the morphisms $\omega_c$ form a wedge.
+Let $f\colon b\to c$ be a morphism of $C$ and let $\lambda\colon U\to V$
+be a natural transformation.
+Naturality of $\lambda$ says
+\[
+Vf\circ\lambda_b=\lambda_c\circ Uf.
+\]
+This is exactly the wedge condition for $\omega$ at $f$.
+Now let $Y$ be a set and let $\tau\colon Y\to\hom_X(U-,V-)$ be a wedge.
+For $y\in Y$, define $\lambda_y\colon U\to V$ with components
+$(\lambda_y)_c=\tau_{c,y}$.
+The wedge condition for $\tau$ is the naturality condition for
+$\lambda_y$.
+Hence $y\mapsto\lambda_y$ is a function
+$h\colon Y\to\operatorname{Nat}(U,V)$ with
+$\omega_c\circ h=\tau_c$ for every $c\in C$.
+If $h'$ also satisfies $\omega_c\circ h'=\tau_c$ for every $c$, then
+$h'(y)$ and $h(y)$ have the same component at each $c$.
+Thus $h'=h$.
+Therefore $\omega$ is a universal wedge.
+Hence it is an end of $\hom_X(U-,V-)$.
+\end{proof}
+
+\begin{remark}[The Lean construction of ends]
+The Lean companion uses the multiequalizer construction of an end from Mathlib's category theory library.
+The lemma below records that this construction satisfies Definition~\ref{def:9.5.1}.
+\end{remark}
+\lean{CategoriesBook.Ch9.end_isEnd}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.End
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A wedge from a constant object `e` to a bifunctor `S`, in Mac Lane's sense. -/
+def IsWedge
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) {e : D} (ω : ∀ c : C, e ⟶ (S.obj (op c)).obj c) : Prop :=
+  ∀ {a b : C} (f : a ⟶ b),
+    ω a ≫ (S.obj (op a)).map f = ω b ≫ (S.map f.op).app b
+
+/-- An end of `S` is a universal wedge from a constant object `e` to `S`. -/
+def IsEnd
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) (e : D) (ω : ∀ c : C, e ⟶ (S.obj (op c)).obj c) : Prop :=
+  IsWedge S ω ∧ ∀ {x : D} (β : ∀ c : C, x ⟶ (S.obj (op c)).obj c),
+    IsWedge S β → ∃! h : x ⟶ e, ∀ c : C, h ≫ ω c = β c
+
+/-- The multiequalizer construction of an end satisfies the universal property. -/
+theorem end_isEnd
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) [HasEnd S] :
+    IsEnd S (end_ S) (end_.π S) := by
+  refine ⟨fun {a b} f => end_.condition S f, ?_⟩
+  intro x β hβ
+  let hβ' : ∀ ⦃i j : C⦄ (g : i ⟶ j),
+      β i ≫ (S.obj (op i)).map g = β j ≫ (S.map g.op).app j :=
+    fun {_ _} g => hβ g
+  refine ⟨end_.lift β hβ', end_.lift_π β hβ', ?_⟩
+  intro h hh
+  apply end_.hom_ext
+  intro c
+  exact (hh c).trans (end_.lift_π β hβ' c).symm
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+Every end is a limit.
+To state this formally, we build a category $C^{\S}$ from $C$.
+The objects of $C^{\S}$ are symbols $c^{\S}$ and $f^{\S}$ for $c\in C$ and morphisms $f$ of $C$.
+The symbols $c^{\S}$ and $(1_c)^{\S}$ are different objects.
+The morphisms of $C^{\S}$ are the identity morphisms for these objects.
+For each morphism $f\colon b\to c$ in $C$, add two morphisms $b^{\S}\to f^{\S}$ and $c^{\S}\to f^{\S}$.
+The only compositions in $C^{\S}$ use an identity morphism as one factor.
+The category $C^{\S}$ is the \emph{subdivision category} of $C$.
+
+Each functor $S\colon C\op\times C\to X$ defines a functor $S^{\S}\colon C^{\S}\to X$.
+On objects it sends $c^{\S}$ to $S(c,c)$ and $f^{\S}$ to $S(b,c)$ for $f\colon b\to c$.
+On the morphism $b^{\S}\to f^{\S}$ it uses $S(1_b,f)\colon S(b,b)\to S(b,c)$.
+On the morphism $c^{\S}\to f^{\S}$ it uses $S(f,1_c)\colon S(c,c)\to S(b,c)$.
+
+We describe cones over $S^{\S}$ explicitly.
+A cone $\tau\colon x\to S^{\S}$ with vertex $x$ has components
+$\tau_c\colon x\to S(c,c)$ at the objects $c^{\S}$.
+It also has components $\tau_f\colon x\to S(b,c)$ at the objects $f^{\S}$,
+where $f\colon b\to c$ is a morphism of $C$.
+The cone condition for the two morphisms $b^{\S}\to f^{\S}$ and $c^{\S}\to f^{\S}$
+says
+\[
+\tau_f=S(1_b,f)\circ\tau_b=S(f,1_c)\circ\tau_c.
+\]
+Eliminating $\tau_f$, we see that the family $\tau_c$ satisfies
+\[
+S(1_b,f)\circ\tau_b=S(f,1_c)\circ\tau_c
+\]
+for every $f\colon b\to c$.
+This is exactly the wedge condition for a wedge $x\to S$.
+Conversely, a wedge $\omega\colon x\to S$ gives $\tau_c=\omega_c$ and
+$\tau_f=S(1_b,f)\circ\omega_b$, and these morphisms form a cone over
+$S^{\S}$.
+Hence cones over $S^{\S}$ with vertex $x$ correspond one-to-one to wedges
+from $x$ to $S$.
+
+\begin{proposition}
+\label{prop:9.5.3}
+Let $S\colon C\op\times C\to X$ be a functor and let $S^{\S}\colon C^{\S}\to X$ be the associated functor.
+There is an isomorphism
+\[
+\theta\colon\int_c S(c,c)\cong \operatorname{Lim}[S^{\S}\colon C^{\S}\to X].
+\]
+If either the end or the limit exists, then both exist.
+There is a unique morphism $\theta$ in $X$ such that $\lambda_c\circ\theta=\omega_c$ for every $c\in C$, where $\lambda$ is the limiting cone.
+This morphism is an isomorphism.
+\end{proposition}
+
+\begin{proof}
+By the description above, cones over $S^{\S}$ with vertex $x$ correspond
+one-to-one to wedges from $x$ to $S$.
+The correspondence preserves the components at the objects $c^{\S}$.
+Therefore it preserves universal objects.
+A limiting cone over $S^{\S}$ corresponds to an ending wedge for $S$, and
+an ending wedge corresponds to a limiting cone.
+Thus the end and the limit exist together when either one exists.
+
+Let $\omega\colon e\to S$ be an ending wedge and let
+$\lambda\colon L\to S^{\S}$ be a limiting cone for $S^{\S}$.
+By the bijection, there is a unique morphism $\theta\colon e\to L$ with
+$\lambda_c\circ\theta=\omega_c$ for every $c\in C$.
+Similarly, there is a unique morphism $\varphi\colon L\to e$ with
+$\omega_c\circ\varphi=\lambda_c$ for every $c\in C$.
+Then $\omega_c\circ(\varphi\circ\theta)=\omega_c$, so
+$\varphi\circ\theta=1_e$ by the uniqueness in the universal property of
+$\omega$.
+Likewise, $\lambda_c\circ(\theta\circ\varphi)=\lambda_c$ for every $c$.
+The components at the objects $f^{\S}$ are determined by those at the
+objects $c^{\S}$, so $\lambda_i\circ(\theta\circ\varphi)=\lambda_i$ for
+every object $i$ of $C^{\S}$.
+Uniqueness in the universal property of $\lambda$ gives
+$\theta\circ\varphi=1_L$.
+Hence $\theta$ is an isomorphism.
+\end{proof}
+
+\begin{corollary}
+\label{cor:9.5.4}
+If $X$ is small-complete and $C$ is small, then every functor $S\colon C\op\times C\to X$ has an end in $X$.
+\end{corollary}
+
+\begin{proof}
+If $C$ is small, then the subdivision category $C^{\S}$ is small.
+Since $X$ is small-complete, the limit of $S^{\S}$ exists.
+Proposition~\ref{prop:9.5.3} then gives the end of $S$.
+\end{proof}
+
+The proposition reduces ends to limits.
+The converse is easier: every limit is an end.
+
+\begin{proposition}
+\label{prop:9.5.5}
+Let $T\colon C\to X$ be a functor.
+Let $S$ be the composite $C\op\times C\xrightarrow{Q}C\xrightarrow{T}X$, where $Q$ sends $\langle c,c'\rangle$ to the second object $c'$.
+Then $\langle e,\tau\colon e\to T\rangle$ is a limit for $T$ in $X$ if and only if $\langle e,\tau\colon e\to S\rangle$ is an end for $S$ in $X$.
+\end{proposition}
+
+\begin{proof}
+Let $\tau_c\colon e\to Tc$ be the components of a cone over $T$.
+The cone condition is $\tau_c=Tf\circ\tau_b$ for every $f\colon b\to c$.
+Since $S(-,-)$ is dummy in the first variable, we have $S(b,b)=Tb$, $S(b,c)=Tc$, $S(1_b,f)=Tf$, and $S(f,1_c)=1_{Tc}$.
+Thus the condition says that
+$S(1_b,f)\circ\tau_b=\tau_c=S(f,1_c)\circ\tau_c$.
+This is exactly the wedge condition for $\tau\colon e\to S$.
+Therefore $\tau$ is universal as a cone if and only if it is universal as a wedge.
+\end{proof}
+
+This gives an isomorphism
+\[
+\int_c S(c,c)=\int_c Tc\cong\operatorname{Lim} T
+\]
+when either side exists.
+In this notation every limit is an integral without a named dummy variable.
+
+A functor $H\colon X\to Y$ \emph{preserves} the end of $S$ when this holds: if $\omega\colon e\to S$ is an end in $X$, then $H\omega\colon He\to HS$ is an end for $HS$.
+In symbols,
+\[
+H\int_c S(c,c)=\int_c HS(c,c).
+\]
+The functor $H$ \emph{creates} the end of $S$ when each end $\nu\colon y\to HS$ in $Y$ comes from a unique wedge $\omega\colon e\to S$ with $H\omega=\nu$.
+This wedge must be an end of $S$.
+Since an end is a limit of $S^{\S}$, the properties of limits pass to ends.
+For example, hom-functors preserve ends:
+\[
+X\Big(x,\int_c S(c,c)\Big)=\int_c X\big(x,S(c,c)\big).
+\]
+They also reverse ends, and the reversal appears in Section~\ref{sec:9.6}:
+\[
+X\Big(\int^c S(c,c),x\Big)=\int_c X\big(S(c,c),x\big).
+\]
+
+\section{Coends}\label{sec:9.6}
+
+We follow Mac Lane \cite[IX.6]{MacLane1998}.
+The definition of a coend of $S\colon C\op\times C\to X$ is dual to that of an end.
+A coend of $S$ is a pair $\langle d,\zeta\colon S\to d\rangle$. Here $d\in X$, and $\zeta$ is a wedge that is universal among wedges from $S$ to constant objects.
+When it exists, the object $d$ is unique up to unique isomorphism.
+It is written
+\[
+S(c,c)\xrightarrow{\zeta_c}\int^c S(c,c)=d.
+\]
+
+\begin{definition}[Wedge to a constant object]
+\label{def:9.6.1}
+Let $S\colon C\op\times C\to X$ and let $e\in X$.
+A \emph{wedge} $\zeta\colon S\to e$ is a family of morphisms $\zeta_c\colon S(c,c)\to e$ such that
+\[
+\zeta_{c'}\circ S(1_{c'},f)=\zeta_c\circ S(f,1_c)
+\]
+for every $f\colon c\to c'$.
+\end{definition}
+\lean{CategoriesBook.Ch9.IsCowedge}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.End
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A wedge from a bifunctor `S` to a constant object `e` (a cowedge). -/
+def IsCowedge
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) {e : D} (ζ : ∀ c : C, (S.obj (op c)).obj c ⟶ e) : Prop :=
+  ∀ {a b : C} (f : a ⟶ b),
+    (S.map f.op).app a ≫ ζ a = (S.obj (op b)).map f ≫ ζ b
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+\begin{definition}[Coend]
+\label{def:9.6.2}
+A \emph{coend} of $S$ is a pair $\langle d,\zeta\rangle$, where $d\in X$ and $\zeta\colon S\to d$ is a wedge.
+It has the property that for every wedge $\beta\colon S\to x$ there is a unique morphism $h\colon d\to x$ of $X$ with
+\[
+\beta_c=h\circ\zeta_c
+\]
+for all $c\in C$.
+\end{definition}
+\lean{CategoriesBook.Ch9.IsCoend}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.End
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A wedge from a bifunctor `S` to a constant object `e` (a cowedge). -/
+def IsCowedge
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) {e : D} (ζ : ∀ c : C, (S.obj (op c)).obj c ⟶ e) : Prop :=
+  ∀ {a b : C} (f : a ⟶ b),
+    (S.map f.op).app a ≫ ζ a = (S.obj (op b)).map f ≫ ζ b
+
+/-- A coend of `S` is a universal wedge from `S` to a constant object `e`. -/
+def IsCoend
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) (e : D) (ζ : ∀ c : C, (S.obj (op c)).obj c ⟶ e) : Prop :=
+  IsCowedge S ζ ∧ ∀ {x : D} (β : ∀ c : C, (S.obj (op c)).obj c ⟶ x),
+    IsCowedge S β → ∃! h : e ⟶ x, ∀ c : C, ζ c ≫ h = β c
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+\begin{remark}[The Lean construction of coends]
+The Lean companion uses Mathlib's multicoequalizer construction of a coend.
+The lemma below shows that this construction satisfies Definition~\ref{def:9.6.2}.
+\end{remark}
+\lean{CategoriesBook.Ch9.coend_isCoend}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.End
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A wedge from a bifunctor `S` to a constant object `e` (a cowedge). -/
+def IsCowedge
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) {e : D} (ζ : ∀ c : C, (S.obj (op c)).obj c ⟶ e) : Prop :=
+  ∀ {a b : C} (f : a ⟶ b),
+    (S.map f.op).app a ≫ ζ a = (S.obj (op b)).map f ≫ ζ b
+
+/-- A coend of `S` is a universal wedge from `S` to a constant object `e`. -/
+def IsCoend
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) (e : D) (ζ : ∀ c : C, (S.obj (op c)).obj c ⟶ e) : Prop :=
+  IsCowedge S ζ ∧ ∀ {x : D} (β : ∀ c : C, (S.obj (op c)).obj c ⟶ x),
+    IsCowedge S β → ∃! h : e ⟶ x, ∀ c : C, ζ c ≫ h = β c
+
+/-- The multicoequalizer construction of a coend satisfies the universal property. -/
+theorem coend_isCoend
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    (S : Cᵒᵖ ⥤ C ⥤ D) [HasCoend S] :
+    IsCoend S (coend S) (coend.ι S) := by
+  refine ⟨fun {a b} f => coend.condition S f, ?_⟩
+  intro x β hβ
+  let hβ' : ∀ ⦃i j : C⦄ (g : i ⟶ j),
+      (S.map g.op).app i ≫ β i = (S.obj (op j)).map g ≫ β j :=
+    fun {_ _} g => hβ g
+  refine ⟨coend.desc β hβ', coend.ι_desc β hβ', ?_⟩
+  intro h hh
+  apply coend.hom_ext
+  intro c
+  exact (hh c).trans (coend.ι_desc β hβ' c).symm
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+The formal properties of coends are dual to those of ends.
+
+Coends are familiar under other names.
+For example, the tensor product of modules over a ring $R$ is a coend.
+A ring $R$ is an $\Ab$-category with one object, also called $R$.
+Its morphisms are the elements $r\in R$, and composition is multiplication in $R$.
+A left $R$-module $B$ is an additive functor $R\to\Ab$.
+It sends the object $R$ to the abelian group $B$. It sends each morphism $r$ to scalar multiplication $r_*\colon b\mapsto rb$.
+Similarly, a right $R$-module $A$ is an additive functor $R\op\to\Ab$.
+Let $\otimes$ be the usual tensor product in $\Ab$.
+Then $R\mapsto A\otimes B$ is a bifunctor $R\op\times R\to\Ab$.
+The coend
+\[
+\int^R A\otimes B=A\otimes_R B
+\]
+is exactly the usual tensor product over $R$.
+Indeed, a wedge $\zeta$ from the bifunctor $A\otimes B$ to an abelian group $M$ is a single morphism $\varrho\colon A\otimes B\to M$ of abelian groups.
+The wedge condition says that the diagram with $1_A\otimes r_*$ and $r_*\otimes1_B$ commutes for every $r\in R$.
+For $a\in A$ and $b\in B$ this means
+\[
+\varrho(ar\otimes b)=\varrho(a\otimes rb).
+\]
+Thus a wedge to $M$ corresponds to a morphism $A\otimes B\to M$ that kills all elements $ar\otimes b-a\otimes rb$.
+Therefore the coend is the quotient of $A\otimes B$ by the subgroup generated by these elements.
+This is the usual description of $A\otimes_R B$.
+
+\begin{remark}[Correction to the original]
+The original text says that $M$ is an end precisely when $M$ is $A\otimes B$ modulo the elements $ar\otimes b-a\otimes rb$ \cite[IX.6]{MacLane1998}.
+The object described there is a coend. It is the quotient of $A\otimes B$ by the subgroup generated by these elements.
+\end{remark}
+
+These observations extend the familiar tensor product to many more cases.
+Let $B$ be a monoidal category with multiplication $\square$ as in Chapter~VII.
+Then any two functors $T\colon P\op\to B$ and $S\colon P\to B$ have a tensor product
+\[
+T\square_P S=\int^P (Tp)\square(Sp),
+\]
+an object of $B$.
+
+The simplicial category $\Delta$ of Section VII.5 has a functor $\Delta\colon\Delta\to\Top$.
+It realizes each ordinal $n+1$ by the $n$-dimensional affine simplex.
+A functor $S\colon\Delta\op\to\Set$ is a simplicial set.
+The copower $S\cdot X$ of a set $S$ and a space $X$ is the disjoint union $\coprod_{s\in S} X$ of $S$ copies of $X$.
+Hence $(n,m)\mapsto S n\cdot\Delta m$ is a functor $\Delta\op\times\Delta\to\Top$.
+The coend
+\[
+\int^n (S n)\cdot\Delta n
+\]
+is the usual geometric realization of the simplicial set $S$ (Lamotke 1968, p.~34; May 1967, p.~55).
+It starts with the disjoint union of affine $n$-simplices, one for each $t\in S n$.
+It joins them by the face and degeneracy operations that the morphisms of $\Delta$ give.
+There is a similar description of the Stasheff--Milgram classifying space of a topological monoid (in $\mathbf{CGHaus}$ of Section VII.8; see Mac Lane 1970).
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:9.6.1}
+For $S\colon C\op\times C\to\Set$, prove that the set $\operatorname{Wedge}(*,S)$ of all wedges $\omega\colon *\to S$ from the one-point set $*$ to $S$ is an end of $S$.
+The ending wedge maps $\omega$ to $\omega_c(*)\in S(c,c)$.
+Compare with the explicit description of a limit in $\Set$ as a set of cones.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.6.2}
+Show directly, without using limits, that a category $X$ with all small products and with equalizers has all small ends.
+Compare with the corresponding proof for limits in Section V.2.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.6.3}
+To each category $C$ there is a twisted arrow category $C_\#$.
+Its objects are the morphisms $f\colon a\to b$ of $C$.
+A morphism $\langle h,k\rangle\colon f\to f'$ consists of $h\colon a'\to a$ (note the twist) and $k\colon b\to b'$ such that $f'=k\circ f\circ h$.
+Then $\langle f\colon a\to b\rangle\mapsto\langle a,b\rangle$ is a functor $K\colon C_\#\to C\op\times C$.
+For any $S\colon C\op\times C\to B$, prove that cones $e\to SK$ correspond to wedges $e\to S$.
+Use this fact to give another proof of Proposition~\ref{prop:9.5.3}.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.6.4}
+Let $\mathbf{Fin}$ be the skeletal category of finite non-empty sets.
+Its objects are the finite nonzero ordinals $n$, and its morphisms are all functions $f\colon n\to m$.
+For each set $X$, the assignment $n\mapsto X^n$ defines a functor $\mathbf{Fin}\op\to\Set$.
+For each ring $R$, the assignment $n\mapsto R^n$ becomes a covariant functor $R_{(-)}\colon\mathbf{Fin}\to R\text{-}\mathbf{Mod}$.
+Here $f\colon n\to m$ sends a list $a_0,\dots,a_{n-1}\in R^n$ to $b_0,\dots,b_{m-1}\in R^m$, where
+$b_i=\sum_{j:f_j=i}a_j$.
+Show that the free $R$-module generated by $X$ is the coend
+\[
+\int^n X^n\cdot R_{(n)},
+\]
+and show that this formula is the usual description of the elements as finite formal sums $\sum x_i a_i$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.6.5}
+Let $D$ be cocomplete.
+Let $S\colon C\op\to\Set$ and $T\colon C\to D$ be functors.
+Define their tensor product as the coend $\int^c (Sc)\cdot(Tc)$, where $\cdot$ denotes the copower.
+Show that the tensor product is a functor $D^C\times\Set^{C\op}\to D$.
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise~\ref{ex:9.6.1}, let $E=\operatorname{Wedge}(*,S)$.
+Define $\varepsilon\colon E\to S$ by $\varepsilon_c(\omega)=\omega_c(*)$.
+Each $\omega$ is a wedge, so the components $\varepsilon_c$ satisfy the wedge condition.
+Let $\beta\colon Y\to S$ be any wedge.
+For $y\in Y$, define $\omega^y\colon *\to S$ by $\omega^y_c(*)=\beta_c(y)$.
+Then $y\mapsto\omega^y$ is a function $h\colon Y\to E$ with $\varepsilon_c\circ h=\beta_c$.
+If $h'$ also satisfies $\varepsilon_c\circ h'=\beta_c$ for all $c$, then $h'(y)_c(*)=\beta_c(y)$ for all $c$, so $h'(y)=\omega^y=h(y)$.
+Thus $\varepsilon$ is a universal wedge, so $E$ is an end of $S$.
+For Exercise~\ref{ex:9.6.4}, the coend is a quotient of $\coprod_n X^n\cdot R_{(n)}$.
+Let $R[X]$ be the free $R$-module on $X$, and write $[x,a]$ for the class in the coend of $x\in X^n$ and $a\in R^n$.
+Send $[x,a]$ to the formal sum $\sum_i x_i a_i\in R[X]$.
+For $f\colon n\to m$, and for $x\in X^m$ and $a\in R^n$, the elements
+$x\otimes R(f)a$ and $f^*(x)\otimes a$ map to the same sum.
+Hence this assignment is a well-defined map $\Phi$ from the coend to $R[X]$.
+For $x\in X$, put $\Psi(x)=[\langle x\rangle,1]$, and extend $\Psi$ to an $R$-linear map $R[X]\to$ coend.
+For $x=(x_0,\dots,x_{n-1})\in X^n$ and $a\in R^n$, the maps $p_i\colon 1\to n$ with value $i$ give
+\[
+[x,a]=\sum_i [x\otimes R(p_i)(a_i)]
+=\sum_i [\langle x_i\rangle\otimes a_i]
+=\sum_i a_i[\langle x_i\rangle,1].
+\]
+Thus $[x,a]=\Psi(\sum_i x_i a_i)$, so $\Psi\circ\Phi$ is the identity.
+The composite $\Phi\circ\Psi$ is the identity on generators $x\in X$, hence on $R[X]$.
+Thus the coend is the free $R$-module $R[X]$.
+
+\section{Ends with Parameters}\label{sec:9.7}
+
+We follow Mac Lane \cite[IX.7]{MacLane1998}.
+The basic formal properties of ends match those of integrals in calculus.
+These properties also apply to limits, viewed as ends with a dummy variable.
+
+\begin{proposition}[End of a natural transformation]
+\label{prop:9.7.1}
+Let $\gamma\colon S\to S'$ be a natural transformation between functors $S,S'\colon C\op\times C\to X$.
+Suppose that $S$ and $S'$ have ends $\langle e,\omega\rangle$ and $\langle e',\omega'\rangle$.
+There is a unique morphism $g=\int_c \gamma_{c,c}\colon e\to e'$ in $X$ such that
+\[
+\omega'_c\circ g=\gamma_{c,c}\circ\omega_c
+\]
+for every $c\in C$.
+\end{proposition}
+
+\begin{proof}
+For each $c\in C$, set
+$\beta_c=\gamma_{c,c}\circ\omega_c\colon e\to S'(c,c)$.
+We first check that the family $\beta$ is a wedge from $e$ to $S'$.
+Let $f\colon b\to c$ be a morphism of $C$.
+Naturality of $\gamma$ in the second variable gives
+$S'(1_b,f)\circ\gamma_{b,b}
+=\gamma_{b,c}\circ S(1_b,f)$.
+The wedge condition for $\omega$ gives
+$S(1_b,f)\circ\omega_b=S(f,1_c)\circ\omega_c$.
+Naturality of $\gamma$ in the first variable gives
+$S'(f,1_c)\circ\gamma_{c,c}
+=\gamma_{b,c}\circ S(f,1_c)$.
+Combining these equations,
+\[
+\begin{aligned}
+S'(1_b,f)\circ\beta_b
+&=S'(1_b,f)\circ\gamma_{b,b}\circ\omega_b\\
+&=\gamma_{b,c}\circ S(1_b,f)\circ\omega_b\\
+&=\gamma_{b,c}\circ S(f,1_c)\circ\omega_c\\
+&=S'(f,1_c)\circ\gamma_{c,c}\circ\omega_c\\
+&=S'(f,1_c)\circ\beta_c.
+\end{aligned}
+\]
+Thus $\beta$ is a wedge from $e$ to $S'$.
+By the universal property of the ending wedge $\omega'$, there is a unique
+morphism $g\colon e\to e'$ with $\omega'_c\circ g=\beta_c$ for all $c$.
+That is, $\omega'_c\circ g=\gamma_{c,c}\circ\omega_c$.
+\end{proof}
+We call the morphism $g$ the \emph{end} of the natural transformation
+$\gamma$.
+\lean{CategoriesBook.Ch9.end_induced_map}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.End
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- A natural transformation `S ⟶ S'` induces a unique arrow between their ends. -/
+theorem end_induced_map
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    {S S' : Cᵒᵖ ⥤ C ⥤ D} [HasEnd S] [HasEnd S'] (γ : S ⟶ S') :
+    ∃! g : end_ S ⟶ end_ S',
+      ∀ c : C, g ≫ end_.π S' c = end_.π S c ≫ (γ.app (op c)).app c := by
+  refine ⟨end_.map γ, fun c => end_.map_π γ c, ?_⟩
+  intro g hg
+  apply end_.hom_ext
+  intro c
+  exact (hg c).trans (end_.map_π γ c).symm
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+Composing $\gamma$ with a second natural transformation $\gamma'\colon S'\to S''$ gives the rule
+\begin{equation}
+\label{eq:9.7.2}
+\int_c (\gamma'\circ\gamma)_{c,c}
+=
+\Big(\int_c \gamma'_{c,c}\Big)\circ\Big(\int_c \gamma_{c,c}\Big).
+\end{equation}
+
+\begin{lemma}
+\label{lem:9.7.2}
+The end of a composite natural transformation is the composite of the ends.
+\end{lemma}
+
+\begin{proof}
+Write $g=\int_c\gamma_{c,c}\colon e\to e'$ and
+$g'=\int_c\gamma'_{c,c}\colon e'\to e''$.
+Let $c\in C$.
+By Proposition~\ref{prop:9.7.1},
+$\omega'_c\circ g=\gamma_{c,c}\circ\omega_c$ and
+$\omega''_c\circ g'=\gamma'_{c,c}\circ\omega'_c$.
+Therefore
+\[
+\begin{aligned}
+\omega''_c\circ(g'\circ g)
+&=(\omega''_c\circ g')\circ g\\
+&=\gamma'_{c,c}\circ(\omega'_c\circ g)\\
+&=\gamma'_{c,c}\circ\gamma_{c,c}\circ\omega_c\\
+&=(\gamma'\circ\gamma)_{c,c}\circ\omega_c.
+\end{aligned}
+\]
+By Proposition~\ref{prop:9.7.1}, the morphism
+$\int_c(\gamma'\circ\gamma)_{c,c}$ is the unique morphism $e\to e''$
+with this property for every $c$.
+Hence $g'\circ g=\int_c(\gamma'\circ\gamma)_{c,c}$.
+\end{proof}
+\lean{CategoriesBook.Ch9.end_induced_map_comp}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.End
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- The end construction is compatible with composition of natural transformations. -/
+theorem end_induced_map_comp
+    {C : Type u} [Category.{v} C] {D : Type w} [Category.{v₁} D]
+    {S S' S'' : Cᵒᵖ ⥤ C ⥤ D}
+    [HasEnd S] [HasEnd S'] [HasEnd S''] (γ : S ⟶ S') (γ' : S' ⟶ S'') :
+    end_.map (γ ≫ γ') = end_.map γ ≫ end_.map γ' :=
+  (CategoryTheory.Limits.end_.map_comp γ γ').symm
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+By this composition rule, a limit or an end with a parameter $p\in P$ is a functor of $p$.
+
+\begin{theorem}[Parameter theorem for ends and limits]
+\label{thm:9.7.3}
+Let $T\colon P\times C\op\times C\to X$ be a functor such that $T(p,-,-)$ has an end
+\[
+\omega_p\colon\int_c T(p,c,c)\longrightarrow T(p,-,-)
+\]
+for each object $p\in P$.
+Then there is a unique functor $U\colon P\to X$ with $Up=\int_c T(p,c,c)$ on objects. For each $c\in C$, the morphisms $(\omega_p)_c\colon Up\to T(p,c,c)$ are natural in $p$.
+\end{theorem}
+
+\begin{proof}
+Write $Up=\int_c T(p,c,c)$, with ending wedge
+$\omega_p\colon Up\to T(p,-,-)$.
+Let $s\colon p\to q$ be a morphism of $P$.
+Then $T(s,-,-)\colon T(p,-,-)\to T(q,-,-)$ is a natural
+transformation of functors on $C\op\times C$.
+By Proposition~\ref{prop:9.7.1}, there is a unique morphism
+$U(s)\colon Up\to Uq$ with
+\begin{equation}
+\label{eq:9.7.3}
+(\omega_q)_c\circ U(s)=T(s,c,c)\circ(\omega_p)_c
+\end{equation}
+for every $c\in C$.
+These equations say exactly that the components $(\omega_p)_c$ are
+natural in $p$ for each fixed $c$.
+
+We check that $U$ is a functor.
+For an object $p$, the natural transformation $T(1_p,-,-)$ is the
+identity on $T(p,-,-)$.
+The identity morphism $1_{Up}$ satisfies \eqref{eq:9.7.3} for $s=1_p$.
+Uniqueness gives $U(1_p)=1_{Up}$.
+Now let $p\xrightarrow{s}q\xrightarrow{t}r$ be morphisms of $P$.
+Then $T(t\circ s,-,-)=T(t,-,-)\circ T(s,-,-)$.
+By Lemma~\ref{lem:9.7.2},
+\[
+U(t\circ s)
+=\int_c T(t\circ s,c,c)
+=\int_c (T(t,-,-)\circ T(s,-,-))_{c,c}
+=U(t)\circ U(s).
+\]
+Thus $U$ is a functor.
+Finally, if $U'$ is any functor with object function $U'p=\int_c T(p,c,c)$
+and with components $(\omega_p)_c$ natural in $p$, then its action
+on morphisms must satisfy \eqref{eq:9.7.3} for every $s$.
+Uniqueness in \eqref{eq:9.7.3} gives $U'(s)=U(s)$.
+Hence $U$ is unique.
+\end{proof}
+
+We write the functor $U$ as $U=\int_c T(-,c,c)$.
+Thus
+\begin{equation}
+\label{eq:9.7.4}
+U p=\int_c T(p,c,c),\qquad
+U s=\int_c T(s,c,c).
+\end{equation}
+This notation suggests that $U$ is itself an end.
+Regard $\int_c T(-,c,c)$ as an object of the functor category $X^P$.
+Rewrite $T\colon P\times C\op\times C\to X$ as a functor
+$T^\#\colon C\op\times C\to X^P$ with
+\[
+T^\#(f,f')=T(-,f,f')\colon P\to X.
+\]
+Equivalently, $T^\#$ is the image of $T$ under the standard adjunction
+\[
+\mathbf{Cat}(P\times C\op\times C,X)\cong\mathbf{Cat}(C\op\times C,X^P).
+\]
+
+\begin{theorem}[Parameter theorem, continued]
+\label{thm:9.7.4}
+Under the hypotheses of Theorem~\ref{thm:9.7.3}, the functor $T^\#$ has the end
+\[
+\omega^\#\colon\int_c T(-,c,c)\to T^\#,
+\]
+where $(\omega^\#_c)_p=(\omega_p)_c$ for all $p\in P$ and $c\in C$.
+\end{theorem}
+
+\begin{proof}
+Let $U=\int_c T(-,c,c)$, an object of $X^P$.
+For each $c\in C$, define
+$\omega^\#_c\colon U\to T^\#(c,c)=T(-,c,c)$
+in $X^P$ by $(\omega^\#_c)_p=(\omega_p)_c$.
+The morphisms $(\omega_p)_c$ are natural in $p$ by
+Theorem~\ref{thm:9.7.3}, so $\omega^\#_c$ is a morphism of $X^P$.
+Let $f\colon c\to c'$ be a morphism of $C$.
+To check the wedge condition for $\omega^\#$ at $f$, evaluate both
+sides at each $p\in P$.
+The result is the wedge condition for $\omega_p$ at $f$, which holds.
+Thus $\omega^\#$ is a wedge from $U$ to $T^\#$.
+
+Now let $F\in X^P$ and let $\beta\colon F\to T^\#$ be a wedge.
+Its components are morphisms $\beta_c\colon F\to T^\#(c,c)$ in $X^P$.
+For each $p\in P$, the components
+$(\beta_c)_p\colon F(p)\to T(p,c,c)$ form a wedge from $F(p)$ to
+$T(p,-,-)$ in $X$.
+By the universal property of $\omega_p$, there is a unique morphism
+$h_p\colon F(p)\to Up$ with
+\[
+(\omega_p)_c\circ h_p=(\beta_c)_p
+\]
+for every $c\in C$.
+We show that the family $h_p$ is natural in $p$.
+Let $s\colon p\to q$ be a morphism of $P$.
+For every $c\in C$, equation \eqref{eq:9.7.3} gives
+\[
+(\omega_q)_c\circ U(s)\circ h_p
+=T(s,c,c)\circ(\omega_p)_c\circ h_p
+=T(s,c,c)\circ(\beta_c)_p.
+\]
+Naturality of $\beta_c\colon F\to T^\#(c,c)$ gives
+\[
+T(s,c,c)\circ(\beta_c)_p=(\beta_c)_q\circ F(s).
+\]
+Also $(\omega_q)_c\circ h_q\circ F(s)=(\beta_c)_q\circ F(s)$.
+Thus $U(s)\circ h_p$ and $h_q\circ F(s)$ have the same composite with
+every $(\omega_q)_c$.
+The uniqueness in the universal property of $\omega_q$ gives
+$U(s)\circ h_p=h_q\circ F(s)$.
+Hence $h\colon F\to U$ is a morphism of $X^P$.
+By construction, $\omega^\#_c\circ h=\beta_c$ for every $c$.
+
+Finally, let $h'\colon F\to U$ also satisfy
+$\omega^\#_c\circ h'=\beta_c$ for every $c$.
+For each $p$, this gives
+$(\omega_p)_c\circ h'_p=(\beta_c)_p=(\omega_p)_c\circ h_p$ for
+all $c$.
+The universal property of $\omega_p$ gives $h'_p=h_p$ for all $p$, so $h'=h$.
+Therefore $\omega^\#$ is a universal wedge, and $U$ is an end for
+$T^\#$.
+\end{proof}
+\lean{CategoriesBook.Ch9.parameterEndFunctor}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.End
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁ u₂ v₂
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- The parameter theorem for ends: if each `T(p, -, -)` has an end, then the
+pointwise end defines a functor in the parameter `p`. -/
+def parameterEndFunctor
+    {P : Type u} [Category.{v} P] {C : Type w} [Category.{v₁} C]
+    {X : Type u₂} [Category.{v₂} X]
+    (T : P ⥤ Cᵒᵖ ⥤ C ⥤ X)
+    [hT : ∀ p : P, HasEnd (T.obj p)] : P ⥤ X where
+  obj p := end_ (T.obj p)
+  map {p q} s := end_.map (T.map s)
+  map_id p := by
+    rw [T.map_id]
+    exact @end_.map_id C _ X _ (T.obj p) (hT p)
+  map_comp {p q r} s t := by
+    rw [T.map_comp]
+    exact (@end_.map_comp C _ X _ (T.obj p) (hT p) (T.obj q) (hT q)
+      (T.map s) (T.obj r) (hT r) (T.map t)).symm
+
+end CategoriesBook.Ch9
+\end{leancode}
+\lean{CategoriesBook.Ch9.parameterEndFunctor_map_pi}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.End
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁ u₂ v₂
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- The parameter theorem for ends: if each `T(p, -, -)` has an end, then the
+pointwise end defines a functor in the parameter `p`. -/
+def parameterEndFunctor
+    {P : Type u} [Category.{v} P] {C : Type w} [Category.{v₁} C]
+    {X : Type u₂} [Category.{v₂} X]
+    (T : P ⥤ Cᵒᵖ ⥤ C ⥤ X)
+    [hT : ∀ p : P, HasEnd (T.obj p)] : P ⥤ X where
+  obj p := end_ (T.obj p)
+  map {p q} s := end_.map (T.map s)
+  map_id p := by
+    rw [T.map_id]
+    exact @end_.map_id C _ X _ (T.obj p) (hT p)
+  map_comp {p q r} s t := by
+    rw [T.map_comp]
+    exact (@end_.map_comp C _ X _ (T.obj p) (hT p) (T.obj q) (hT q)
+      (T.map s) (T.obj r) (hT r) (T.map t)).symm
+
+/-- The components of the ending wedges are natural in the parameter. -/
+theorem parameterEndFunctor_map_pi
+    {P : Type u} [Category.{v} P] {C : Type w} [Category.{v₁} C]
+    {X : Type u₂} [Category.{v₂} X]
+    (T : P ⥤ Cᵒᵖ ⥤ C ⥤ X)
+    [hT : ∀ p : P, HasEnd (T.obj p)]
+    {p q : P} (s : p ⟶ q) (c : C) :
+    (parameterEndFunctor T).map s ≫ end_.π (T.obj q) c =
+      end_.π (T.obj p) c ≫ ((T.map s).app (op c)).app c := by
+  exact @end_.map_π C _ X _ (T.obj p) (hT p) (T.obj q) (hT q) (T.map s) c
+
+end CategoriesBook.Ch9
+\end{leancode}
+\lean{CategoriesBook.Ch9.parameterEndFunctor_unique}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.End
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁ u₂ v₂
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- The parameter theorem for ends: if each `T(p, -, -)` has an end, then the
+pointwise end defines a functor in the parameter `p`. -/
+def parameterEndFunctor
+    {P : Type u} [Category.{v} P] {C : Type w} [Category.{v₁} C]
+    {X : Type u₂} [Category.{v₂} X]
+    (T : P ⥤ Cᵒᵖ ⥤ C ⥤ X)
+    [hT : ∀ p : P, HasEnd (T.obj p)] : P ⥤ X where
+  obj p := end_ (T.obj p)
+  map {p q} s := end_.map (T.map s)
+  map_id p := by
+    rw [T.map_id]
+    exact @end_.map_id C _ X _ (T.obj p) (hT p)
+  map_comp {p q r} s t := by
+    rw [T.map_comp]
+    exact (@end_.map_comp C _ X _ (T.obj p) (hT p) (T.obj q) (hT q)
+      (T.map s) (T.obj r) (hT r) (T.map t)).symm
+
+/-- A functor with the pointwise ends as objects and natural wedge components
+is the functor `parameterEndFunctor`. -/
+theorem parameterEndFunctor_unique
+    {P : Type u} [Category.{v} P] {C : Type w} [Category.{v₁} C]
+    {X : Type u₂} [Category.{v₂} X]
+    (T : P ⥤ Cᵒᵖ ⥤ C ⥤ X)
+    [hT : ∀ p : P, HasEnd (T.obj p)]
+    (U : P ⥤ X) (hobj : ∀ p : P, U.obj p = end_ (T.obj p))
+    (hnat : ∀ {p q : P} (s : p ⟶ q) (c : C),
+      U.map s ≫ eqToHom (hobj q) ≫ end_.π (T.obj q) c =
+        eqToHom (hobj p) ≫ end_.π (T.obj p) c ≫ ((T.map s).app (op c)).app c) :
+    U = parameterEndFunctor T := by
+  refine CategoryTheory.Functor.ext hobj ?_
+  intro p q s
+  have h1 : U.map s ≫ eqToHom (hobj q) = eqToHom (hobj p) ≫ end_.map (T.map s) := by
+    apply @end_.hom_ext C _ X _ (T.obj q) (hT q) _ _
+    intro c
+    rw [Category.assoc, Category.assoc]
+    rw [hnat s c]
+    rw [@end_.map_π C _ X _ (T.obj p) (hT p) (T.obj q) (hT q) (T.map s) c]
+  have h2 : eqToHom (hobj q) ≫ eqToHom (hobj q).symm = 𝟙 (U.obj q) := by
+    rw [eqToHom_trans]
+    exact eqToHom_refl _ _
+  calc U.map s = U.map s ≫ 𝟙 (U.obj q) := (Category.comp_id _).symm
+    _ = U.map s ≫ (eqToHom (hobj q) ≫ eqToHom (hobj q).symm) := by rw [h2]
+    _ = (U.map s ≫ eqToHom (hobj q)) ≫ eqToHom (hobj q).symm := by rw [Category.assoc]
+    _ = (eqToHom (hobj p) ≫ end_.map (T.map s)) ≫ eqToHom (hobj q).symm := by rw [h1]
+    _ = eqToHom (hobj p) ≫ end_.map (T.map s) ≫ eqToHom (hobj q).symm := by rw [Category.assoc]
+    _ = _ := rfl
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+The Lean declarations make the same assumption as the theorem: each $T(p,-,-)$ has an end.
+They record the functor $U$, the naturality of the components $(\omega_p)_c$ in $p$, and the uniqueness of $U$.
+The theorem can also be stated wholly in terms of the functor category $X^P$, as for limits in Theorem V.3.1.
+
+\subsection*{Exercises}
+
+\begin{exercise}[Dubuc]
+\label{ex:9.7.1}
+Construct a functor category $X^P$ and a functor $T\colon C\to X^P$ which has a limit that is not a pointwise limit.
+Suggestion: take $C=\mathbf{2}$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.7.2}
+State and prove the parameter theorem for coends.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.7.3}
+If $X$ is small-complete and $C$ is small, use Proposition~\ref{prop:9.7.1} to prove that $\operatorname{Lim}\colon X^C\to X$ is a functor (cf. Exercise V.2.3).
+\end{exercise}
+
+\begin{exercise}
+\label{ex:9.7.4}
+For any categories $X$ and $P$, show that the functor $X^P\to X^{|P|}$ induced by the inclusion of the discrete subcategory $|P|$ creates ends and coends (cf. Theorem V.3.2).
+\end{exercise}
+
+\paragraph{Selected answers.}
+For Exercise~\ref{ex:9.7.2}, dualize the definitions.
+A coend of $S$ is a universal wedge $\zeta\colon S\to d$.
+The dual of Proposition~\ref{prop:9.7.1} says that a natural transformation $\gamma\colon S\to S'$ gives a unique morphism $g\colon\int^c S\to\int^c S'$ with $g\circ\zeta_c=\zeta'_c\circ\gamma_{c,c}$ for all $c$.
+The dual of Lemma~\ref{lem:9.7.2} says these morphisms respect composition.
+For a functor $T\colon P\times C\op\times C\to X$ with coends
+$d_p=\int^c T(p,c,c)$, define $U(s)\colon d_p\to d_q$ for $s\colon p\to q$ by
+$U(s)\circ\zeta_{p,c}=\zeta_{q,c}\circ T(s,c,c)$.
+The composition rule shows that $s\mapsto U(s)$ defines a functor $P\to X$.
+For Exercise~\ref{ex:9.7.3}, Proposition~\ref{prop:9.5.5} gives $\operatorname{Lim}T\cong\int_c Tc$ for each functor $T\in X^C$.
+A natural transformation $\alpha\colon T\to T'$ gives by Proposition~\ref{prop:9.7.1} a unique morphism $\int_c\alpha_c\colon\operatorname{Lim}T\to\operatorname{Lim}T'$.
+Lemma~\ref{lem:9.7.2} says these morphisms preserve composition, and the identity transformation induces the identity.
+Thus $\operatorname{Lim}\colon X^C\to X$ is a functor.
+
+\section{Iterated Ends and Limits}\label{sec:9.8}
+
+We follow Mac Lane \cite[IX.8]{MacLane1998}.
+We now find conditions under which a double integral equals an iterated integral.
+This is the Fubini theorem for ends.
+
+\begin{proposition}
+\label{prop:9.8.1}
+Let $S\colon P\op\times P\times C\op\times C\to X$ be a functor such that the end
+$\int_c S(p,q,c,c)$ exists for all pairs $\langle p,q\rangle$ of objects of $P$.
+By the parameter theorems, these ends form a bifunctor $P\op\times P\to X$.
+Regard $S$ as a bifunctor $(P\times C)\op\times(P\times C)\to X$.
+In the reordered notation, $S(p,c,p,c)$ denotes the value at the
+diagonal pair $\langle p,c\rangle$.
+In the original order $P\op,P,C\op,C$ of the arguments, this value is
+$S(p,p,c,c)$.
+Then there is an isomorphism
+\[
+\theta\colon
+\int_{\langle p,c\rangle} S(p,c,p,c)
+\cong
+\int_p\Big[\int_c S(p,p,c,c)\Big].
+\]
+The double end on the left exists if and only if the end on the right exists.
+Let $\omega_{p,p,c}$ be the components of the ending wedge
+$\omega_{p,p}\colon\int_c S(p,p,c,c)\to S(p,p,-,-)$.
+Write $\xi_{\langle p,c\rangle}$ and $\rho_p$ for the universal wedges of these two ends.
+Then $\theta$ is the unique morphism with
+$\omega_{p,p,c}\circ\rho_p\circ\theta=\xi_{\langle p,c\rangle}$
+for all $p\in P$ and $c\in C$. It is an isomorphism.
+\end{proposition}
+
+\begin{proof}
+For each $\langle p,q\rangle\in P\times P$ let
+\[
+\omega_{p,q}\colon\int_c S(p,q,c,c)\to S(p,q,-,-)
+\]
+be the ending wedge.
+Write $F(p,q)=\int_c S(p,q,c,c)$ for $p,q\in P$.
+By the parameter theorems, $F$ is a bifunctor $P\op\times P\to X$.
+The left side of the statement is the end of the reordered bifunctor
+$S$ on $(P\times C)\op\times(P\times C)$.
+Its value at the diagonal $\langle p,c\rangle$ is $S(p,p,c,c)$.
+
+Let $x\in X$.
+First consider a family of morphisms
+$\rho_p\colon x\to F(p,p)$ indexed by $p\in P$.
+It determines a family $\xi_{p,c}$ by
+\[
+\xi_{p,c}\colon x\xrightarrow{\rho_p}F(p,p)
+\xrightarrow{\omega_{p,p,c}}S(p,p,c,c).
+\]
+For fixed $p$, the family $\xi_{\langle p,-\rangle}$ is a wedge in $c$,
+because $\omega_{p,p}$ is a wedge in $c$.
+Conversely, let $\xi_{p,c}\colon x\to S(p,p,c,c)$ be a family that is
+a wedge in $c$ for each fixed $p$.
+Then for each $p$, the family $\xi_{\langle p,-\rangle}$ is a wedge
+from $x$ to $S(p,p,-,-)$.
+Since $\omega_{p,p}$ is universal, there is a unique morphism
+$\rho_p\colon x\to F(p,p)$ with
+$\xi_{p,c}=\omega_{p,p,c}\circ\rho_p$ for every $c$.
+Thus such families $\rho$ correspond one-to-one to families $\xi$
+that are wedges in $c$ for each fixed $p$.
+
+A morphism $s\colon p\to q$ in $P$ gives natural transformations
+$S(1_p,s,-,-)\colon S(p,p,-,-)\to S(p,q,-,-)$ and
+$S(s,1_q,-,-)\colon S(q,q,-,-)\to S(p,q,-,-)$.
+By Proposition~\ref{prop:9.7.1}, they induce morphisms
+$F(1_p,s)\colon F(p,p)\to F(p,q)$ and
+$F(s,1_q)\colon F(q,q)\to F(p,q)$.
+These morphisms are characterized by
+\[
+\omega_{p,q,c}\circ F(1_p,s)=S(1_p,s,1_c,1_c)\circ\omega_{p,p,c},
+\qquad
+\omega_{p,q,c}\circ F(s,1_q)=S(s,1_q,1_c,1_c)\circ\omega_{q,q,c}.
+\]
+The family $\rho$ is a wedge in $p$ exactly when
+$F(1_p,s)\circ\rho_p=F(s,1_q)\circ\rho_q$ for every $s\colon p\to q$.
+Composing with $\omega_{p,q,c}$ and using the two displayed equations
+shows that this equality holds if and only if
+\[
+S(1_p,s,1_c,1_c)\circ\xi_{p,c}
+=
+S(s,1_q,1_c,1_c)\circ\xi_{q,c}
+\]
+for every $c\in C$.
+The converse holds by the universal property of the ending wedge $\omega_{p,q}$.
+Two morphisms into $F(p,q)$ are equal when they have the same composite with every $\omega_{p,q,c}$.
+
+Every morphism of $P\times C$ is a composite of morphisms of the forms
+$(s,1_c)$ and $(1_p,t)$.
+For a fixed $p$, the family $\xi_{\langle p,-\rangle}$ is already a
+wedge in $c$.
+Hence the conditions for the morphisms $(1_p,t)$ hold.
+The displayed equations are exactly the conditions for the morphisms
+$(s,1_c)$.
+Therefore $\xi$ is a wedge in $\langle p,c\rangle$ if and only if
+$\rho$ is a wedge in $p$.
+So wedges from $x$ to the iterated end correspond one-to-one to wedges
+from $x$ to the reordered bifunctor $S$.
+This bijection preserves universal wedges, so the double end exists if
+and only if the iterated end exists.
+
+Now assume that both ends exist.
+Let $\xi\colon D\to S$ be the universal wedge of the double end and
+let $\rho\colon I\to F$ be the universal wedge of the iterated end.
+The bijection gives a unique morphism $\theta\colon D\to I$ with
+$\omega_{p,p,c}\circ\rho_p\circ\theta=\xi_{\langle p,c\rangle}$ for
+all $p$ and $c$.
+The universal property of $\xi$ gives a morphism $h\colon I\to D$ with
+$\xi_{\langle p,c\rangle}\circ h=\omega_{p,p,c}\circ\rho_p$ for all
+$p$ and $c$.
+Then $\xi_{\langle p,c\rangle}\circ(h\circ\theta)
+=\xi_{\langle p,c\rangle}$ for all $p,c$.
+By uniqueness of morphisms into the universal wedge $\xi$, we get
+$h\circ\theta=1_D$.
+Similarly, $\rho_p\circ(\theta\circ h)=\rho_p$ for all $p$.
+By uniqueness of morphisms into the universal wedge $\rho$, we get
+$\theta\circ h=1_I$.
+Thus $\theta$ is an isomorphism.
+\end{proof}
+
+A key point is that the inner end $\int_c S(p,q,c,c)$ must exist for every pair $\langle p,q\rangle$.
+The diagonal case $p=q$ alone is not enough.
+For limits, we do not need this refinement.
+
+The usual change-of-order formula for integrals follows when we expand a double integral in two ways.
+
+\begin{corollary}
+\label{cor:9.8.2}
+Let $S\colon P\op\times P\times C\op\times C\to X$ be a functor such that the ends
+$\int_c S(p,q,c,c)$ and $\int_p S(p,p,b,c)$ exist for all $p,q\in P$ and $b,c\in C$.
+By the parameter theorems, regard these ends as bifunctors in $\langle p,q\rangle$ and in $\langle b,c\rangle$.
+Then there is an isomorphism
+\[
+\theta\colon
+\int_p\Big[\int_c S(p,p,c,c)\Big]
+\cong
+\int_c\Big[\int_p S(p,p,c,c)\Big].
+\]
+The iterated end on the left exists if and only if the iterated end on the right exists.
+The isomorphism $\theta$ is the unique morphism commuting with the components of the universal wedges.
+\end{corollary}
+
+\begin{proof}
+Apply Proposition~\ref{prop:9.8.1} to $S$ and to the functor $T(b,c,p,q)=S(p,q,b,c)$.
+Both iterated ends are isomorphic to the double end $\int_{\langle p,c\rangle}S(p,c,p,c)$. Each exists if and only if this double end exists.
+\end{proof}
+
+These results include the corresponding facts for limits and colimits.
+Let $F\colon P\times C\to X$ be a functor with $P$ and $C$ small and $X$ complete.
+Then
+\[
+\operatorname{Lim}_p\operatorname{Lim}_c F(p,c)
+\cong
+\operatorname{Lim}_{\langle p,c\rangle} F(p,c)
+\cong
+\operatorname{Lim}_c\operatorname{Lim}_p F(p,c),
+\]
+by Proposition~\ref{prop:9.5.5}.
+There is a similar formula for colimits.
+\lean{CategoriesBook.Ch9.double_limit_iso}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Fubini
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u v w v₁
+
+noncomputable section
+
+namespace CategoriesBook.Ch9
+
+/-- The limit version of the Fubini isomorphism: the limit of the uncurried
+bifunctor is the limit of the pointwise limits.
+
+Mac Lane's proposition is for ends. The end version is not formalized here. -/
+def double_limit_iso
+    {P C : Type u} [Category.{v} P] [Category.{v} C]
+    {X : Type w} [Category.{v₁} X]
+    (F : P ⥤ C ⥤ X)
+    [HasLimitsOfShape C X] [HasLimit (Functor.uncurry.obj F)] [HasLimit (F ⋙ lim)] :
+    limit (Functor.uncurry.obj F) ≅ limit (F ⋙ lim) :=
+  CategoryTheory.Limits.limitUncurryIsoLimitCompLim F
+
+end CategoriesBook.Ch9
+\end{leancode}
+
+The Lean companion formalizes the limit case above.
+It does not formalize the end case of Proposition~\ref{prop:9.8.1}.
+
+\section*{Notes}
+
+Chevalley wrote a manuscript with a systematic treatment of all properties of limits.
+The manuscript was lost by a shipping company.
+Eilenberg and Kelly discovered extranatural transformations and their composition rules in [1966b].
+Dubuc and Street introduced diagonally natural transformations in [1970].
+Kan first defined the tensor product of functors in [1958, \S 14].
+Ulmer and Clark developed these products further in unpublished work.
+Yoneda discovered the idea of an end in [1960].
+Day and Kelly observed in [1969] that ends are essential for categories based on closed categories other than $\Set$.
+See also Kelly [1982].

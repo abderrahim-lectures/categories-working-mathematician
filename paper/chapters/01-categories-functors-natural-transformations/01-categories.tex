@@ -1,0 +1,366 @@
+\section{Axioms for Categories}
+\label{sec:1.1}
+
+We first describe categories by axioms, without using set theory. Mac Lane
+calls these \emph{metacategories} \cite[I.1]{MacLane1998}. In this chapter
+we use the modern word morphism for what Mac Lane calls an arrow. We begin
+with a metagraph.
+
+\begin{definition}[Metagraph]
+\label{def:metagraph}
+A \emph{metagraph} consists of objects $a,b,c,\dots$, morphisms $f,g,h,\dots$,
+and two operations. The operation $\operatorname{dom}$ assigns to each
+morphism $f$ an object $\operatorname{dom}f$, called its domain or source.
+The operation $\operatorname{cod}$ assigns to each morphism $f$ an object
+$\operatorname{cod}f$, called its codomain or target.
+\end{definition}
+
+We write $f\colon a\to b$ when $a=\operatorname{dom}f$ and
+$b=\operatorname{cod}f$. We also write $a\xrightarrow{f}b$. A finite graph
+gives a metagraph. For example, a chain has the form
+$\cdot\to\cdot\to\cdot$, and a pair of parallel morphisms has the form
+$\cdot\rightrightarrows\cdot$.
+
+\begin{definition}[Metacategory]
+\label{def:metacategory}
+A \emph{metacategory} is a metagraph with two more operations.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Identity.} To each object $a$ it assigns a morphism
+        $\operatorname{id}_a=1_a\colon a\to a$.
+  \item \emph{Composition.} To each pair $\langle g,f\rangle$ of morphisms
+        with $\operatorname{dom}g=\operatorname{cod}f$ it assigns a
+        morphism $g\circ f\colon\operatorname{dom}f\to\operatorname{cod}g$.
+\end{enumerate}
+These operations satisfy two axioms.
+\begin{enumerate}[label=(\roman*),start=3]
+  \item \emph{Associativity.} For morphisms
+        $a\xrightarrow{f}b\xrightarrow{g}c\xrightarrow{k}d$ we have
+        \[
+          k\circ(g\circ f)=(k\circ g)\circ f. \tag{1}
+        \]
+  \item \emph{Unit law.} For all morphisms $f\colon a\to b$ and
+        $g\colon b\to c$ we have
+        \[
+          1_b\circ f=f \qquad\text{and}\qquad g\circ 1_b=g. \tag{2}
+        \]
+\end{enumerate}
+\end{definition}
+
+The associativity axiom states that composition is associative whenever it
+is defined. The unit law states that $1_b$ acts as an identity for
+composition whenever the composite is defined. A diagram has vertices
+labeled by objects and edges labeled by morphisms. The diagram is
+\emph{commutative} when any two directed paths from a vertex $c$ to a
+vertex $c'$ give the same composite. Equation (1) says that the two ways
+of composing three composable morphisms agree. Equation (2) says that the
+two triangles with an identity morphism commute.
+
+Let $b$ be an object of a metacategory. Equation (2) determines the
+morphism $1_b$. To see this, suppose that a morphism $u\colon b\to b$
+satisfies $f\circ u=f$ for every $f\colon a\to b$ and $u\circ g=g$ for
+every $g\colon b\to c$. Then
+\[
+  1_b=1_b\circ u=u.
+\]
+The first equality uses the property of $u$ with $f=1_b$. The second uses
+the unit law. For this reason we sometimes identify $1_b$ with the object
+$b$ and write $1_b=b=\operatorname{id}_b$.
+
+\begin{example}[The metacategory of sets]
+\label{ex:metacategory-sets}
+The metacategory of sets has all sets as objects and all functions as
+morphisms. A function $f\colon X\to Y$ consists of a set $X$, its domain,
+a set $Y$, its codomain, and a rule $x\mapsto fx$ that assigns to each
+$x\in X$ an element $fx\in Y$. We write $fx$, $f_x$, or $f(x)$. For a set
+$S$, the assignment $s\mapsto s$ gives the identity $1_S\colon S\to S$. If
+$S$ is a subset of $Y$, the same assignment gives the inclusion or
+insertion function $S\to Y$. These functions are different unless $S=Y$.
+For functions $f\colon X\to Y$ and $g\colon Y\to Z$, the composite
+$g\circ f\colon X\to Z$ is defined by $(g\circ f)x=g(fx)$ for all $x\in X$.
+Thus $g\circ f$ means first apply $f$, then $g$. Some authors use the
+opposite convention.
+\end{example}
+
+To summarize, the metacategory of all sets has all sets as objects and all
+functions as morphisms. The metacategory of all groups has all groups
+$G,H,K$ as objects. Its morphisms are all functions $f\colon G\to H$ that
+are homomorphisms of groups. There are many other metacategories. Examples
+are all topological spaces with continuous functions, all compact Hausdorff
+spaces with continuous functions, and all ringed spaces with their
+morphisms. Authors often call the morphisms of a metacategory its arrows.
+
+Since the objects of a metacategory correspond exactly to its identity
+morphisms, we can work with morphisms alone. The data for an
+\emph{arrows-only metacategory} $\mathcal{C}$ are its morphisms and
+certain ordered pairs $\langle g,f\rangle$ called composable pairs. The
+data also include an operation that sends each composable pair
+$\langle g,f\rangle$ to a morphism $gf$, called its composite. We say
+``$gf$ is defined'' when $\langle g,f\rangle$ is a composable pair. An
+\emph{identity} of $\mathcal{C}$ is a morphism $u$ such that $fu=f$
+whenever $fu$ is defined, and $ug=g$ whenever $ug$ is defined. The data
+satisfy three axioms:
+\begin{enumerate}[label=(\roman*)]
+  \item The composite $(kg)f$ is defined if and only if $k(gf)$ is defined.
+        When either is defined, they are equal. This triple composite is
+        written $kgf$.
+  \item The triple composite $kgf$ is defined whenever both $kg$ and $gf$
+        are defined.
+  \item For each morphism $g$ of $\mathcal{C}$ there exist identity
+        morphisms $u$ and $u'$ of $\mathcal{C}$ such that $u'g$ and $gu$
+        are defined.
+\end{enumerate}
+The explicit definition of identity makes the third axiom strong. It implies
+that $u'$ and $u$ in (iii) are unique. It gives each morphism $g$ a
+codomain $u'$ and a domain $u$. These axioms are equivalent to the
+objects-and-arrows axioms. Given a metacategory of objects and morphisms,
+its morphisms with the given composition satisfy the arrows-only axioms.
+Conversely, an arrows-only metacategory satisfies the objects-and-arrows
+axioms when the identity morphisms defined above are taken as objects. The
+proof is an exercise.
+
+\section{Categories}
+\label{sec:1.2}
+
+A \emph{category}, as opposed to a metacategory, is an interpretation of
+the category axioms inside set theory \cite[I.2]{MacLane1998}. We now give
+the details.
+
+\begin{definition}[Directed graph]
+\label{def:directed-graph}
+A \emph{directed graph} (also called a \emph{diagram scheme}) consists of a
+set $O$ of objects, a set $A$ of morphisms, and two functions
+\[
+  A\underset{\operatorname{cod}}{\overset{\operatorname{dom}}{\rightrightarrows}}O.
+\]
+The set of \emph{composable pairs} of morphisms is
+\[
+  A\times_O A=\{\langle g,f\rangle\mid g,f\in A,\
+  \operatorname{dom}g=\operatorname{cod}f\}.
+\]
+It is called the product over $O$.
+\end{definition}
+
+\begin{definition}[Category]
+\label{def:category}
+A \emph{category} is a directed graph with two additional functions
+\[
+  \operatorname{id}\colon O\to A,\quad c\mapsto\operatorname{id}_c,
+  \qquad
+  \circ\colon A\times_O A\to A,\quad \langle g,f\rangle\mapsto g\circ f,
+\]
+also written $gf$. They satisfy
+\[
+  \operatorname{dom}(\operatorname{id}a)=a=\operatorname{cod}(\operatorname{id}a),
+  \quad
+  \operatorname{dom}(g\circ f)=\operatorname{dom}f,
+  \quad
+  \operatorname{cod}(g\circ f)=\operatorname{cod}g
+\]
+for all objects $a\in O$ and all composable pairs
+$\langle g,f\rangle\in A\times_O A$. They also satisfy the associativity
+and unit axioms of Definition~\ref{def:metacategory}.
+\end{definition}
+
+In a category $\mathcal{C}$ we usually drop the letters $A$ and $O$. We
+write $c\in\mathcal{C}$ when $c$ is an object, and $f$ in $\mathcal{C}$
+when $f$ is a morphism. We write
+\[
+  \operatorname{hom}(b,c)=\{f\mid f\text{ in }\mathcal{C},\
+  \operatorname{dom}f=b,\ \operatorname{cod}f=c\}
+\]
+for the set of morphisms from $b$ to $c$. We can also define categories by
+composition on these hom-sets. We do this in Section~\ref{sec:1.8}. Here we
+keep axioms, morphisms and diagrams in the foreground. The definition says
+that a category is a monoid for the product over $O$.
+
+\begin{example}[Small finite categories]
+\label{ex:finite-categories}
+The following categories have few objects and morphisms.
+\begin{itemize}
+  \item $0$ is the empty category, with no objects and no morphisms.
+  \item $\mathbf{1}$ has one object and one identity morphism.
+  \item $\mathbf{2}$ has two objects $a,b$ and one morphism $a\to b$ that
+        is not an identity.
+  \item $\mathbf{3}$ has three objects and three non-identity morphisms
+        $a\to b$, $b\to c$ and $a\to c$ that form a triangle.
+  \item $\downdownarrows$ has two objects $a,b$ and two parallel morphisms
+        $a\rightrightarrows b$ that are not identities.
+\end{itemize}
+In each case there is only one possible definition of composition.
+\end{example}
+
+\begin{definition}[Discrete category]
+\label{def:discrete}
+A category is \emph{discrete} when every morphism is an identity. Every set
+$X$ is the set of objects of a discrete category: add one identity morphism
+$x\to x$ for each $x\in X$. Every discrete category is determined in this
+way by its set of objects. Thus discrete categories are sets.
+\end{definition}
+
+\begin{example}[Monoids]
+\label{ex:monoid-category}
+A monoid is a category with one object. A monoid is determined by its set
+of morphisms, its identity morphism, and its rule for composition. Any two
+morphisms have a composite. Thus a monoid can be described as a set $M$
+with an associative binary operation $M\times M\to M$ and an identity $1$,
+the unit. A monoid is exactly a semigroup with an identity element. For any
+category $\mathcal{C}$ and object $a\in\mathcal{C}$, the set
+$\operatorname{hom}(a,a)$ of all morphisms $a\to a$ is a monoid.
+\end{example}
+\lean{CategoriesBook.Ch1.monoidCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.SingleObj
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch1
+
+universe u
+
+/-- Example (monoid). A monoid is a category with one object. -/
+def monoidCategory (M : Type u) [Monoid M] : CategoryTheory.Category (CategoryTheory.SingleObj M) :=
+  inferInstance
+
+end CategoriesBook.Ch1
+\end{leancode}
+
+\begin{example}[Groups]
+\label{ex:group-category}
+A group is a category with one object in which every morphism has a
+two-sided inverse under composition.
+\end{example}
+
+\begin{example}[Matrices]
+\label{ex:matrices}
+Let $K$ be a commutative ring. Let $\mathbf{Matr}_K$ be the category of all
+rectangular matrices with entries in $K$. Its objects are the positive
+integers $m,n,\dots$. Each $m\times n$ matrix $A$ is viewed as a morphism
+$A\colon n\to m$. Composition is the usual matrix product.
+\end{example}
+
+\begin{example}[Sets and functions]
+\label{ex:set-category}
+If $V$ is any set of sets, let $\mathbf{Ens}_V$ be the category with
+objects all sets $X\in V$ and morphisms all functions $f\colon X\to Y$,
+with the usual composition of functions. By $\mathbf{Ens}$ we mean any one
+of these categories. With a fixed universe $U$ in Section~\ref{sec:1.6},
+$\Set$ denotes the category with objects all small sets and morphisms all
+functions between them. The axioms hold by direct computation. For
+$x\in X$,
+\[
+  (k\circ(g\circ f))(x)=k(g(f(x)))=((k\circ g)\circ f)(x).
+\]
+\end{example}
+\lean{CategoriesBook.Ch1.setCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Types.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch1
+
+universe u
+
+/-- Example (Set). The category of types and functions. -/
+def setCategory : CategoryTheory.Category (Type u) := inferInstance
+
+end CategoriesBook.Ch1
+\end{leancode}
+
+\begin{example}[Preorders]
+\label{ex:preorder-category}
+A \emph{preorder} is a category $P$ in which, given objects $p$ and $p'$,
+there is at most one morphism $p\to p'$. In a preorder $P$ define a binary
+relation $\le$ on the objects of $P$ by $p\le p'$ if and only if there is
+a morphism $p\to p'$ in $P$. This relation is reflexive, because there is
+an identity morphism $p\to p$ for each $p$. It is transitive, because
+morphisms can be composed. Thus a preorder is a set of objects with a
+reflexive and transitive binary relation. Conversely, any set $P$ with such
+a relation determines a preorder. Its morphisms $p\to p'$ are exactly the
+ordered pairs $\langle p,p'\rangle$ with $p\le p'$. Transitivity gives a
+unique composition, and reflexivity gives the necessary identity morphisms.
+\end{example}
+\lean{CategoriesBook.Ch1.preorderCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Category.Preorder
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch1
+
+universe u
+
+/-- Example (preorder). A preorder, viewed as a category. -/
+def preorderCategory (P : Type u) [Preorder P] : CategoryTheory.Category P := inferInstance
+
+end CategoriesBook.Ch1
+\end{leancode}
+
+Preorders include partial orders. A partial order is a preorder with the
+extra axiom that $p\le p'$ and $p'\le p$ imply $p=p'$. Preorders also
+include linear orders. A linear order is a partial order in which, for any
+$p$ and $p'$, either $p\le p'$ or $p'\le p$.
+
+\paragraph{Ordinal numbers.}
+We view each ordinal number $n$ as the linearly ordered set of all
+preceding ordinals $n=\{0,1,\dots,n-1\}$. In particular, $0$ is the empty
+set. The first infinite ordinal is $\omega=\{0,1,2,\dots\}$. Each ordinal
+$n$ is linearly ordered, so it is a preorder and hence a category. The
+categories $\mathbf{1}$, $\mathbf{2}$ and $\mathbf{3}$ above are the
+preorders of the ordinals $1,2,3$. The linear order $\omega$ is also a
+category. It consists of the morphisms
+\[
+  0\to1\to2\to3\to\cdots,
+\]
+all their composites, and the identity morphisms for each object.
+
+The category $\Delta$ has all finite ordinals as objects. Its morphisms
+$f\colon m\to n$ are all order-preserving functions, meaning that $i\le j$
+in $m$ implies $fi\le fj$ in $n$. This category is sometimes called the
+simplicial category. It plays a central role in Chapter~VII.
+
+The category $\mathbf{Finord}=\mathbf{Set}_\omega$ has objects all finite
+ordinals $n$. Its morphisms $f\colon m\to n$ are all functions from $m$ to
+$n$. This is essentially the category of all finite sets, using just one
+finite set $n$ for each finite cardinal number $n$.
+
+\paragraph{Large categories.}
+The metacategory of all sets is not a set. We want an actual category
+$\Set$ of all small sets. Assume that there is a big enough set $U$, the
+\emph{universe}. A set $x$ is \emph{small} when $x\in U$. Let $\Set$ be
+the category whose set of objects is $U$, the set of all small sets, and
+whose morphisms are all functions from one small set to another. With this
+device (details in Section~\ref{sec:1.6}) we construct other familiar large
+categories:
+\begin{itemize}
+  \item $\Set$: all small sets and all functions between them.
+  \item $\Set_*$: small pointed sets and base-point-preserving functions.
+  \item $\mathbf{Ens}$: all sets and functions within a variable set $V$.
+  \item $\Cat$: all small categories and all functors (Section~\ref{sec:1.3}).
+  \item $\mathbf{Mon}$: all small monoids and their morphisms.
+  \item $\Grp$: all small groups and their morphisms.
+  \item $\Ab$: all small (additive) abelian groups and their morphisms.
+  \item $\Rng$: all small rings and the ring morphisms between them that
+        preserve units.
+  \item $\mathbf{CRng}$: all small commutative rings and their morphisms.
+  \item $R\text{-}\mathbf{Mod}$: all small left modules over the ring $R$
+        and linear maps.
+  \item $\mathbf{Mod}\text{-}R$: small right $R$-modules.
+  \item $K\text{-}\mathbf{Mod}$: small modules over the commutative ring $K$.
+  \item $\Top$: small topological spaces and continuous maps.
+  \item $\mathbf{Toph}$: topological spaces and homotopy classes of maps.
+  \item $\Top_*$: spaces with a selected base point and base-point-preserving
+        maps.
+\end{itemize}
+In this book, categories such as these always appear in bold type. Many
+authors use script capital letters to denote categories.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:1.1}
+Let $X$ be a set. Show that the identity morphisms are the only morphisms
+of the discrete category on $X$. Show that every functor from a discrete
+category to a category $\mathcal{C}$ is a function from $X$ to the objects
+of $\mathcal{C}$.
+\end{exercise}

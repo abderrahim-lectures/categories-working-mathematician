@@ -1,0 +1,2395 @@
+\chapter{Kan Extensions}
+\label{chap:10}
+
+This chapter follows Mac Lane \cite[X]{MacLane1998}. We first study limits as
+adjoints and weak universal arrows. We then treat Kan extensions, coend
+formulas, pointwise Kan extensions, dense functors, and the way Kan extensions
+contain the other central notions of category theory.
+
+\section{Adjoints and Limits}
+\label{sec:10.1}
+
+Let $J$ and $C$ be categories. For each object $c$ of $C$, the constant
+functor $\Delta c \colon J \to C$ gives the diagonal functor
+\[
+  \Delta \colon C \longrightarrow C^{J}.
+\]
+Suppose every functor $J \to C$ has a limit. Then the limit functor
+$\operatorname{Lim} \colon C^{J} \to C$ is right adjoint to $\Delta$. Dually,
+suppose every functor $J \to C$ has a colimit. Then the colimit functor
+$\operatorname{Colim} \colon C^{J} \to C$ is left adjoint to $\Delta$.
+
+An initial object also appears as a limit. Let $\mathbf{0}$ be the empty
+category, and let $\mathbf{0} \to C$ be the empty functor. Let $e$ be an
+initial object of $C$. The unique morphisms $\mu_c \colon e \to c$, one for
+each $c \in C$, form a cone from $e$ to the identity functor
+$\operatorname{Id}_C$. This cone is limiting. To see this, suppose that
+$\lambda \colon d \to \operatorname{Id}_C$ is another cone. A morphism
+$f \colon d \to e$ must satisfy $\mu_c \circ f = \lambda_c$ for every $c$.
+Taking $c = e$ and using $\mu_e = 1_e$ gives $f = \lambda_e$. Conversely,
+$f = \lambda_e$ works, because $\lambda$ is a cone over
+$\operatorname{Id}_C$. The converse is a special case of
+Lemma~\ref{lem:10.1.1} below: it shows that an object whose cone to
+$\operatorname{Id}_C$ is limiting is initial. Thus
+\begin{equation}
+  \text{initial object } C
+  = \operatorname{Colim}(\mathbf{0} \to C)
+  = \operatorname{Lim}(\operatorname{Id}_C \colon C \to C).
+  \label{eq:10.1.2}
+\end{equation}
+
+The next lemma records the same argument in a form we use later.
+
+\begin{lemma}
+\label{lem:10.1.1}
+Let $\lambda \colon d \to \operatorname{Id}_C$ be a cone over the identity
+functor of $C$. Let $F \colon J \to C$ be a functor such that the cone
+$\lambda F \colon d \to F$, with components $\lambda_{F j}$, is a limiting
+cone for $F$. Then $d$ is initial in $C$.
+\end{lemma}
+
+\begin{proof}
+We first show that $\lambda_d = 1_d$. Let $j \in J$. Apply the cone condition
+for $\lambda$ to the morphism $\lambda_{F j} \colon d \to F j$. This gives
+$\lambda_{F j} \circ \lambda_d = \lambda_{F j}$. Hence $\lambda_d$ is an
+endomorphism of the limiting cone $\lambda F$. The identity $1_d$ is also an
+endomorphism of this cone. Since $\lambda F$ is limiting, we get
+$\lambda_d = 1_d$. Now let $f \colon d \to c$ be any morphism. Applying the
+cone condition for $\lambda$ to $f$ gives $f \circ \lambda_d = \lambda_c$.
+Since $\lambda_d = 1_d$, we get $f = \lambda_c$. Thus $\lambda_c$ is the only
+morphism from $d$ to $c$. There is one morphism to every object $c$, so $d$ is initial.
+\end{proof}
+\lean{CategoriesBook.Ch10.initial_of_cone_id_limit}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+namespace CategoriesBook.Ch10
+
+variable {J C : Type*} [Category* J] [Category* C]
+
+def coneOfConeId (F : J ⥤ C) (c : Cone (𝟭 C)) : Cone F where
+  pt := c.pt
+  π :=
+    { app := fun j => c.π.app (F.obj j)
+      naturality := fun {j j'} f => by
+        rw [Functor.const_obj_map]
+        exact (Category.id_comp _).trans (c.w (F.map f)).symm }
+
+def initial_of_cone_id_limit (F : J ⥤ C) (c : Cone (𝟭 C))
+    (hc : IsLimit (coneOfConeId F c)) : IsInitial c.pt := by
+  have hself : c.π.app c.pt = 𝟙 c.pt := by
+    apply hc.hom_ext
+    intro j
+    change c.π.app c.pt ≫ c.π.app (F.obj j) = 𝟙 c.pt ≫ c.π.app (F.obj j)
+    rw [Category.id_comp]
+    exact c.w (c.π.app (F.obj j))
+  refine IsInitial.ofUniqueHom (fun c' => c.π.app c') ?_
+  intro c' f
+  calc f = 𝟙 c.pt ≫ f := (Category.id_comp f).symm
+    _ = c.π.app c.pt ≫ f := by rw [hself]
+    _ = c.π.app c' := c.w f
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+Now let $G \colon A \to X$ be a functor. For each $x \in X$ we form the comma
+category $(x \downarrow G)$. Its objects are pairs $\langle g \colon x \to G a,
+\, a\rangle$. A morphism from $\langle g, a\rangle$ to $\langle g', a'\rangle$
+is a morphism $h \colon a \to a'$ with $G h \circ g = g'$. The second projection
+\[
+  Q \colon (x \downarrow G) \longrightarrow A,
+  \qquad
+  \langle g, a\rangle \longmapsto a
+\]
+is a functor. The functor $G$ has a left adjoint exactly when each comma
+category $(x \downarrow G)$ has an initial object. This initial object is the
+pair $\langle \eta_x \colon x \to G F x, F x\rangle$ formed by the unit of the
+adjunction.
+
+Mac Lane states this fact with limits as follows.
+
+\begin{theorem}[Formal criterion for the existence of an adjoint]
+\label{thm:10.1.2}
+A functor $G \colon A \to X$ has a left adjoint if and only if two conditions
+hold:
+\begin{enumerate}[label=(\roman*)]
+  \item $G$ preserves all limits that exist in $A$;
+  \item for each $x \in X$, the limit
+        $\operatorname{Lim}(Q \colon (x \downarrow G) \to A)$ exists in $A$.
+\end{enumerate}
+When these conditions hold, a left adjoint $F$ is given on each $x \in X$ by
+\begin{equation}
+  F x = \operatorname{Lim}\bigl(Q \colon (x \downarrow G) \to A\bigr).
+  \label{eq:10.1.3}
+\end{equation}
+For a morphism $g \colon x \to G a$, its left adjunct is the component
+$\lambda_g \colon F x \to Q g = a$ of the limiting cone $\lambda$ for this
+limit.
+\end{theorem}
+
+\begin{proof}
+Every right adjoint preserves limits, so condition (i) is necessary. If $F$ is
+left adjoint to $G$, then $\langle \eta_x \colon x \to G F x, F x\rangle$ is
+initial in $(x \downarrow G)$. For any functor from a category with an
+initial object $i$, the value at $i$ is a limit, with cone the images of the
+unique morphisms $i \to d$. Hence condition (ii) is necessary.
+
+For the converse, assume (i) and (ii). We first show that $Q$ creates limits.
+Let $D \colon J \to (x \downarrow G)$ be a diagram such that $Q D$ has a
+limiting cone $\mu_j \colon L \to Q D j$ in $A$. Write
+$D j = \langle g_j \colon x \to G a_j, \, a_j\rangle$. For every morphism
+$h \colon j \to j'$ of $J$, the morphism $D h \colon a_j \to a_{j'}$ in $A$
+satisfies $G(D h) \circ g_j = g_{j'}$. Thus the morphisms $g_j$ form a cone
+from $x$ to $G Q D$. Since $G$ preserves limits, the cone
+$G\mu_j \colon G L \to G a_j$ is limiting for $G Q D$. Hence there is a
+unique morphism $g \colon x \to G L$ with $G\mu_j \circ g = g_j$ for every $j$.
+Then $\langle g, L\rangle$ is an object of $(x \downarrow G)$, and the
+morphisms $\mu_j$ form a cone from it to $D$. This cone is limiting. To see
+this, let a cone $\nu_j \colon b \to a_j$ from $\langle h, b\rangle$ be given.
+It determines a unique morphism $t \colon b \to L$ with
+$\mu_j \circ t = \nu_j$. The equalities
+$G\mu_j \circ G t \circ h = G\nu_j \circ h = g_j = G\mu_j \circ g$ for all
+$j$ show that $G t \circ h = g$, because $G\mu_j$ is limiting. Hence $t$ is
+a morphism in $(x \downarrow G)$. Thus $Q$ creates all limits.
+
+By (ii), the composite
+\[
+  (x \downarrow G) \xrightarrow{\operatorname{Id}} (x \downarrow G)
+  \xrightarrow{Q} A
+\]
+has a limit in $A$ for each $x$. The functor $Q$ creates this limit, so the
+identity functor on $(x \downarrow G)$ has a limit. Apply
+Lemma~\ref{lem:10.1.1} with $C = (x \downarrow G)$ and
+$F = \operatorname{Id}$. It shows that this limit is an initial object of
+$(x \downarrow G)$, say $\langle g \colon x \to G a, a\rangle$. For each $x$,
+the initial object gives a universal arrow $g_x \colon x \to G a_x$ from $x$
+to $G$. The unique morphisms between initial objects make $x \mapsto a_x$
+functorial, so $F x = a_x$ defines a left adjoint $F$ to $G$. Moreover,
+\[
+  F x = Q[\operatorname{Lim}((x \downarrow G))] = \operatorname{Lim}(Q \colon
+  (x \downarrow G) \to A),
+\]
+because $Q$ preserves the limit it has created. The rule for left adjuncts
+follows from the universal property of the limit.
+\end{proof}
+\lean{CategoriesBook.Ch10.left_adjoint_iff_initial_comma}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Comma
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+namespace CategoriesBook.Ch10
+
+theorem left_adjoint_iff_initial_comma {A X : Type*} [Category* A] [Category* X]
+    (G : A ⥤ X) :
+    G.IsRightAdjoint ↔ ∀ x : X, HasInitial (StructuredArrow x G) :=
+  isRightAdjoint_iff_hasInitial_structuredArrow
+
+end CategoriesBook.Ch10
+\end{leancode}
+The Lean statement gives the criterion in the equivalent comma-category form.
+
+\paragraph{Exercises.}
+
+\begin{exercise}
+\label{ex:10.1.1}
+State the dual of Theorem~\ref{thm:10.1.2}.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.1.2}
+(This is B\'enabou's formal criterion for representability.) Let $C$ have small
+hom-sets, and let $*$ be the one-point set. Prove that a functor
+$K \colon C \to \Set$ is representable if and only if both conditions hold:
+\begin{enumerate}[label=(\roman*)]
+  \item $K$ preserves all limits that exist in $C$;
+  \item the projection $Q \colon (* \downarrow K) \to C$ of the comma category
+        has a limit in $C$.
+\end{enumerate}
+When these conditions hold, the limiting cone
+$\lambda \colon r \to Q$ assigns to each $h \in K c$ a morphism
+$\lambda_h \colon r \to c$. The map $h \mapsto \lambda_h$ is a
+representation $K \cong C(r, -)$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.1.3}
+(Formal criterion for a universal arrow.) Let $X$ have small hom-sets. Prove
+that a universal arrow from $x \in X$ to $G \colon A \to X$ exists if and
+only if both conditions hold:
+\begin{enumerate}[label=(\roman*)]
+  \item the functor $X(x, G -) \colon A \to \Set$ preserves all limits;
+  \item $\operatorname{Lim} Q \colon ((x \downarrow G) \to A)$ exists in $A$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.1.4}
+(Refinements of formal existence criteria.)
+\begin{enumerate}[label=(\alph*)]
+  \item In Theorem~\ref{thm:10.1.2}, show that condition (i) can be replaced by
+        ``$G$ preserves the limits required to exist in (ii)''.
+  \item In Exercise~\ref{ex:10.1.2}, show that condition (i) can be replaced
+        by ``$K$ preserves the limit of $Q$''.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.1.5}
+(Representables and adjoints; B\'enabou.) Let $C$ have small hom-sets. For each
+$K \colon C \to \Set$, form the category $C_K$ from $C$ by adding one new
+object $\infty$. Its new hom-sets are
+\[
+  C_K(\infty, c) = K c, \qquad
+  C_K(\infty, \infty) = *, \qquad
+  C_K(c, \infty) = \varnothing.
+\]
+The composite law is the obvious one. Let $J_K \colon C \to C_K$ be the
+inclusion. Prove that $K$ is representable if and only if $J_K$ has a left
+adjoint.
+\end{exercise}
+
+\section{Weak Universality}
+\label{sec:10.2}
+
+Let $G \colon A \to X$ be a functor and let $x \in X$. A weak universal arrow
+from $x$ to $G$ is a pair $\langle r, w \colon x \to G r\rangle$ such that
+every morphism $f \colon x \to G a$ factors through $w$. The factor $f'$ need
+not be unique.
+
+\begin{definition}[Weak universal arrow]
+\label{def:10.2.1}
+Let $G \colon A \to X$ be a functor and let $x \in X$. A \emph{weak universal
+arrow} from $x$ to $G$ is a pair $\langle r, w \colon x \to G r\rangle$ with
+$r \in A$ such that, for every $a \in A$ and every morphism
+$f \colon x \to G a$, there is a morphism $f' \colon r \to a$ with
+$f = G f' \circ w$.
+\end{definition}
+\lean{CategoriesBook.Ch10.IsWeakUniversalArrow}
+\begin{leancode}
+import Mathlib.CategoryTheory.PUnit
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+def IsWeakUniversalArrow {A X : Type*} [Category* A] [Category* X]
+    (G : A ⥤ X) (x : X) (r : A) (w : x ⟶ G.obj r) : Prop :=
+  ∀ (a : A) (f : x ⟶ G.obj a), ∃ f' : r ⟶ a, w ≫ G.map f' = f
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+The same idea defines weak products, weak coproducts and weak limits. In each
+case we ask only for existence and drop uniqueness.
+
+As an application, we give a second proof of Freyd's existence theorem for an
+initial object. A set $S$ of objects of a category $D$ is
+\emph{weakly initial} when for every $d \in D$ there is some $s \in S$ and a
+morphism $s \to d$.
+
+\begin{theorem}[Freyd]
+\label{thm:10.2.2}
+Let $D$ be a small complete category with small hom-sets. Then $D$ has an
+initial object if and only if $D$ has a small set $S$ of objects that is
+weakly initial.
+\end{theorem}
+
+\begin{proof}
+Suppose first that $D$ has an initial object $0$. Then the singleton set
+$\{0\}$ is weakly initial.
+
+Conversely, let $S$ be a small weakly initial set. Write $S$ also for the full
+subcategory of $D$ with objects the elements of $S$. Since $D$ has small
+hom-sets, this subcategory is small. Since $D$ is complete, the inclusion
+functor $F \colon S \to D$ has a limiting cone $\mu \colon v \to F$. We prove
+that $v$ is initial in $D$.
+
+For each $d \in D$, choose an object $s(d) \in S$ and a morphism
+$a_d \colon s(d) \to d$. If $d \in S$, take $s(d) = d$ and $a_d = 1_d$.
+Define
+\[
+  \gamma_d = a_d \circ \mu_{s(d)} \colon v \to d.
+\]
+We show that the family $\gamma_d$ is a cone from $v$ to
+$\operatorname{Id}_D$. Let $f \colon d \to d'$ be a morphism of $D$. Since $D$
+is complete, the pullback of $a_d \colon s(d) \to d$ followed by $f$ and of
+$a_{d'} \colon s(d') \to d'$ exists in $D$. Call its vertex $p$, with
+projections $p \to s(d)$ and $p \to s(d')$. Since $S$ is weakly initial,
+choose $s'' \in S$ and a morphism $s'' \to p$. Composing with the projections
+gives morphisms $s'' \to s(d)$ and $s'' \to s(d')$. Both lie in $S$ because $S$
+is full. Since $\mu$ is a cone over $F$, we have
+$\mu_{s(d)} = (s'' \to p \to s(d)) \circ \mu_{s''}$ and
+$\mu_{s(d')} = (s'' \to p \to s(d')) \circ \mu_{s''}$. The pullback
+condition gives $f \circ a_d \circ (p \to s(d)) = a_{d'} \circ (p \to
+s(d'))$. Therefore
+\[
+\begin{aligned}
+  f \circ \gamma_d
+  &= f \circ a_d \circ \mu_{s(d)} \\
+  &= f \circ a_d \circ (s'' \to p \to s(d)) \circ \mu_{s''} \\
+  &= a_{d'} \circ (s'' \to p \to s(d')) \circ \mu_{s''} \\
+  &= a_{d'} \circ \mu_{s(d')} = \gamma_{d'}.
+\end{aligned}
+\]
+Thus $\gamma$ is a cone over $\operatorname{Id}_D$.
+
+For $s \in S$, our choice gives $s(s) = s$ and $a_s = 1_s$. Hence
+$\gamma_s = 1_s \circ \mu_s = \mu_s$. Therefore the composite
+$\gamma F \colon v \to F$ is the limiting cone $\mu$. By
+Lemma~\ref{lem:10.1.1}, $v$ is initial in $D$.
+\end{proof}
+\lean{CategoriesBook.Ch10.hasInitial_iff_small_weakly_initial_set}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Constructions.WeaklyInitial
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+universe u v w
+
+namespace CategoriesBook.Ch10
+
+theorem hasInitial_iff_small_weakly_initial_set
+    {C : Type u} [Category.{v} C] [HasProducts.{w} C] [HasWideEqualizers.{w} C]
+    [LocallySmall.{w} C] :
+    HasInitial C ↔
+      ∃ (ι : Type w) (B : ι → C), ∀ A : C, ∃ i : ι, Nonempty (B i ⟶ A) := by
+  constructor
+  · intro h
+    refine ⟨ULift.{w} PUnit, fun _ => ⊥_ C, fun A => ?_⟩
+    exact ⟨ULift.up PUnit.unit, ⟨initial.to A⟩⟩
+  · rintro ⟨ι, B, hB⟩
+    obtain ⟨T, hT⟩ := has_weakly_initial_of_weakly_initial_set_and_hasProducts (C := C) hB
+    exact hasInitial_of_weakly_initial_and_hasWideEqualizers (C := C) hT
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+The proof above combines the product and the equalizer from the earlier proof
+of Freyd's theorem into one limit $\operatorname{Lim} F$ for the inclusion
+$F \colon S \subset D$.
+
+\section{The Kan Extension}
+\label{sec:10.3}
+
+Let $K \colon M \to C$ be a functor and let $A$ be a category. Consider the
+functor category $A^C$. Its objects are functors $S \colon C \to A$, and its
+morphisms are natural transformations $\sigma \colon S \to S'$. Precomposition
+with $K$ gives a functor
+\[
+  A^K \colon A^C \longrightarrow A^M,
+  \qquad
+  \langle \sigma \colon S \to S'\rangle \longmapsto
+  \langle \sigma K \colon SK \to S'K\rangle.
+\]
+The problem of Kan extension is to find left and right adjoints to $A^K$. We
+first consider right adjoints.
+
+\begin{definition}[Right Kan extension]
+\label{def:10.3.1}
+Let $K \colon M \to C$ and $T \colon M \to A$ be functors. A \emph{right Kan
+extension} of $T$ along $K$ is a pair $R$, $\varepsilon \colon R K \to T$
+consisting of a functor $R \colon C \to A$ and a natural transformation
+$\varepsilon$ that is universal as a morphism from
+$A^K \colon A^C \to A^M$ to $T \in A^M$.
+\end{definition}
+\lean{CategoriesBook.Ch10.IsRightKanExtension}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+abbrev IsRightKanExtension {M C A : Type*} [Category* M] [Category* C] [Category* A]
+    {K : M ⥤ C} {T : M ⥤ A} (R : C ⥤ A) (ε : K ⋙ R ⟶ T) : Prop :=
+  Functor.IsRightKanExtension R ε
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+This universal property determines the functor $R = \operatorname{Ran}_K T$
+uniquely, up to natural isomorphism. Take a functor $S \colon C \to A$ and a
+natural transformation $\alpha \colon S K \to T$. Then there is a unique
+natural transformation $\sigma \colon S \to R$ such that
+\begin{equation}
+  \alpha = \varepsilon \circ \sigma K \colon S K \longrightarrow T.
+  \label{eq:10.3.1}
+\end{equation}
+Thus the map $\sigma \mapsto \varepsilon \circ \sigma K$ is a bijection
+\begin{equation}
+  \operatorname{Nat}(S, \operatorname{Ran}_K T)
+  \cong \operatorname{Nat}(S K, T),
+  \label{eq:10.3.2}
+\end{equation}
+natural in $S$. This bijection also determines $\operatorname{Ran}_K T$ from
+$K$ and $T$. We call $R$ a right Kan extension because it appears on the right
+in the hom-set $\operatorname{Nat}$. Some authors call this same notion a
+``left Kan extension''.
+
+\begin{proposition}[Bijection for a right Kan extension]
+\label{prop:10.3.2}
+Let $K \colon M \to C$ be a functor such that every functor $T \colon M \to A$
+has a right Kan extension along $K$. Then there is a natural bijection
+\[
+  \operatorname{Nat}(S, \operatorname{Ran}_K T)
+  \cong \operatorname{Nat}(S K, T)
+\]
+for all $S \colon C \to A$ and $T \colon M \to A$.
+\end{proposition}
+\lean{CategoriesBook.Ch10.rightKanExtension_homEquiv}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+noncomputable section
+
+def rightKanExtension_homEquiv {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) [∀ T : M ⥤ A, K.HasRightKanExtension T]
+    (S : C ⥤ A) (T : M ⥤ A) :
+    (S ⟶ K.ran.obj T) ≃ (K ⋙ S ⟶ T) :=
+  ((K.ranAdjunction A).homEquiv S T).symm
+
+end
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+Suppose every functor $T \in A^M$ has a right Kan extension
+$\langle R, \varepsilon_T \colon R K \to T\rangle$. Then $T \mapsto R$ is
+right adjoint to $A^K$, and the family $\varepsilon_T$ is the counit of the
+adjunction.
+\begin{remark}[Correction to the original]
+The original text says that universal arrows from $A^K$ to all objects $T$
+give a left adjoint to $A^K$. It also says that $\varepsilon$ is the unit of
+this adjunction. In fact, the functor $T \mapsto \operatorname{Ran}_K T$ is a
+right adjoint to $A^K$, and
+$\varepsilon_T \colon (\operatorname{Ran}_K T) K \to T$ is its counit. The
+unit has components $S \to \operatorname{Ran}_K(S K)$.
+\end{remark}
+We next construct right Kan extensions for individual functors
+$T$. Such an extension may exist even when the full right adjoint of $A^K$
+does not exist.
+
+A useful case is when $M$ is a subcategory of $C$ and
+$K \colon M \to C$ is the inclusion. Then $A^K$ restricts the domain of a
+functor $S \colon C \to A$ to the subcategory $M$. Fix a functor
+$T \colon M \to A$, and consider extensions $E \colon C \to A$ of $T$ to $C$.
+Take an object $c \in C$ and a morphism $f \colon c \to m$ in $C$. Then the
+value $E c$ must have a morphism $E f \colon E c \to T m$ in $A$. These
+morphisms must form a cone from the vertex $E c$ to the functor $T$. Here we
+regard $T$ as a functor on the comma category $(c \downarrow K)$, whose objects
+are pairs $\langle f, m\rangle$ with $f \colon c \to K m$. Thus a natural
+choice of $E c$ is the limit of the composite
+\[
+  (c \downarrow K) \xrightarrow{Q} M \xrightarrow{T} A,
+\]
+and $E f$ is the corresponding component of the limiting cone. This procedure
+works in general.
+
+For each $c \in C$, the comma category $(c \downarrow K)$ has objects
+$\langle f, m\rangle$, written $f$ for short, where $f \colon c \to K m$ in
+$C$. The map $\langle f, m\rangle \mapsto m$ is the projection functor
+$Q \colon (c \downarrow K) \to M$.
+
+\begin{theorem}[Right Kan extension as a pointwise limit]
+\label{thm:10.3.3}
+Let $K \colon M \to C$ be a functor and let $T \colon M \to A$ be a functor
+such that, for each $c \in C$, the composite
+\[
+  (c \downarrow K) \xrightarrow{Q} M \xrightarrow{T} A
+\]
+has a limit in $A$, with limiting cone $\lambda$. Write
+\begin{equation}
+  R c = \operatorname{Lim}\bigl((c \downarrow K) \xrightarrow{Q} M
+  \xrightarrow{T} A\bigr)
+  = \operatorname{Lim}_{f} T m, \qquad f \in (c \downarrow K).
+  \label{eq:10.3.3}
+\end{equation}
+Each morphism $g \colon c \to c'$ induces a unique morphism
+\begin{equation}
+  R g \colon \operatorname{Lim} T Q \longrightarrow
+  \operatorname{Lim} T Q'
+  \label{eq:10.3.4}
+\end{equation}
+that commutes with the limiting cones. These formulas define a functor
+$R \colon C \to A$. For each $n \in M$, the component
+$\lambda_{1_{K n}} = \varepsilon_n$ of the limiting cones defines a natural
+transformation $\varepsilon \colon R K \to T$. Then the pair $R, \varepsilon$
+is a right Kan extension of $T$ along $K$.
+\end{theorem}
+\lean{CategoriesBook.Ch10.rightKanExtension_limit_formula}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+theorem rightKanExtension_limit_formula {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) (T : M ⥤ A) [K.HasPointwiseRightKanExtension T] :
+    (K.pointwiseRightKanExtension T).IsRightKanExtension
+      (K.pointwiseRightKanExtensionCounit T) :=
+  inferInstance
+
+end CategoriesBook.Ch10
+\end{leancode}
+\lean{CategoriesBook.Ch10.rightKanExtension_obj_eq_limit}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+namespace CategoriesBook.Ch10
+
+lemma rightKanExtension_obj_eq_limit {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) (T : M ⥤ A) [K.HasPointwiseRightKanExtension T] (c : C) :
+    (K.pointwiseRightKanExtension T).obj c =
+      limit (StructuredArrow.proj c K ⋙ T) :=
+  rfl
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+\begin{proof}
+First, the morphism $R g$ is defined by \eqref{eq:10.3.4}. The limit is
+functorial in $(c \downarrow K)$ and hence in $c$. Take $g \colon c \to c'$
+and $f' \colon c' \to K m$ in $(c' \downarrow K)$. The composite
+$f' \circ g \colon c \to K m$ lies in $(c \downarrow K)$. The components
+$\lambda_{f' \circ g} \colon R c \to T m$ form a cone from $R c$. The cone
+$\lambda'$ for $R c'$ is universal, so there is a unique morphism $R g$ such
+that
+\[
+  \lambda'_{f'} \circ R g = \lambda_{f' \circ g}
+\]
+for every $f'$. These morphisms are unique because $\lambda'$ is a limiting
+cone. They make $R$ a functor. Take composable morphisms $g \colon c \to c'$
+and $g' \colon c' \to c''$. Both $R(g' \circ g)$ and $Rg' \circ Rg$ satisfy
+$\lambda''_{f''} \circ h = \lambda_{f'' \circ g' \circ g}$ for every
+$f'' \colon c'' \to K m$. Uniqueness gives
+$R(g' \circ g) = Rg' \circ Rg$. The same argument with identity morphisms
+gives $R(1_c) = 1_{R c}$.
+
+For each $n \in M$, the identity morphism $1_{K n} \colon K n \to K n$ is an
+object of $(K n \downarrow K)$. Thus $\lambda$ has a component
+$\lambda_{1_{K n}} \colon R K n \to T n$. Call it $\varepsilon_n$. For a
+morphism $h \colon n \to n'$ in $M$, the square
+\[
+  \begin{CD}
+    R K n @>{\varepsilon_n}>> T n \\
+    @V{R K h}VV @VV{T h}V \\
+    R K n' @>>{\varepsilon_{n'}}> T n'
+  \end{CD}
+\]
+commutes. Both composites in this square equal $\lambda_{K h}$. Apply the
+definition of $R(K h)$ to $f' = 1_{K n'}$ to get
+$\varepsilon_{n'} \circ R K h = \lambda_{K h}$. Apply the cone condition for
+$\lambda$ over $(K n \downarrow K)$ to the morphism
+$h \colon 1_{K n} \to K h$ to get $T h \circ \varepsilon_n = \lambda_{K h}$.
+Hence $T h \circ \varepsilon_n = \varepsilon_{n'} \circ R K h$, and
+$\varepsilon \colon R K \to T$ is natural.
+
+Now let $S \colon C \to A$ be a functor and let $\alpha \colon S K \to T$ be
+natural. For $f \colon c \to K m$, define the morphism
+\[
+  \alpha_m \circ S f \colon S c \longrightarrow T m.
+\]
+Let $h \colon \langle f, m\rangle \to \langle f', m'\rangle$ be a morphism of
+$(c \downarrow K)$. Then $f' = K h \circ f$. Naturality of $\alpha$ and
+functoriality of $S$ give
+\[
+  T h \circ (\alpha_m \circ S f)
+  = \alpha_{m'} \circ S(K h) \circ S f
+  = \alpha_{m'} \circ S f'.
+\]
+Thus these morphisms form a cone from $S c$. Hence there is a unique morphism
+$\sigma_c \colon S c \to R c$ with
+\begin{equation}
+  \lambda_f \circ \sigma_c = \alpha_m \circ S f
+  \label{eq:10.3.7}
+\end{equation}
+for every $f \colon c \to K m$.
+
+We prove that $\sigma$ is natural. Let $g \colon c \to c'$ be a morphism of
+$C$. For each $f' \colon c' \to K m$ in $(c' \downarrow K)$, the defining
+relations for $\sigma_c$, $\sigma_{c'}$, and $R g$ show that
+\[
+\begin{aligned}
+  \lambda'_{f'} \circ \sigma_{c'} \circ S g
+  &= \alpha_m \circ S f' \circ S g \\
+  &= \alpha_m \circ S(f' \circ g) \\
+  &= \lambda_{f' \circ g} \circ \sigma_c \\
+  &= \lambda'_{f'} \circ R g \circ \sigma_c.
+\end{aligned}
+\]
+Since the cone $\lambda'$ is limiting, the morphisms after composing with
+$\lambda'_{f'}$ determine the morphism. Thus
+$R g \circ \sigma_c = \sigma_{c'} \circ S g$, and $\sigma$ is natural.
+
+Take $c = K n$ and $f = 1_{K n}$ in \eqref{eq:10.3.7}. This gives
+$\alpha_n = \lambda_{1_{K n}} \circ \sigma_{K n}
+= \varepsilon_n \circ \sigma_{K n}$. Hence
+$\alpha = \varepsilon \circ \sigma K$.
+
+To see that $\sigma$ is unique, note that the relation
+$\alpha = \varepsilon \circ \sigma K$ determines the components
+$\sigma_{K n}$. Let $c \in C$ and let $g \colon c \to K n$ be a morphism.
+Naturality of $\sigma$ at $g$ gives
+$\sigma_{K n} \circ S g = R g \circ \sigma_c$. Compose with
+$\lambda_{1_{K n}} = \varepsilon_n$ and use the definition of $R g$. This
+gives
+\[
+  \lambda_g \circ \sigma_c
+  = \varepsilon_n \circ \sigma_{K n} \circ S g
+  = \alpha_n \circ S g.
+\]
+The right side is determined by $\alpha$. Since $\lambda$ is a limiting cone,
+the morphisms $\lambda_g \circ \sigma_c$ for all $g \colon c \to K n$
+determine $\sigma_c$. Therefore $\varepsilon$ is universal.
+\end{proof}
+
+\begin{corollary}
+\label{cor:10.3.4}
+Let $M$ be small and let $A$ be complete. Then every functor
+$T \colon M \to A$ has a right Kan extension along any functor
+$K \colon M \to C$. Moreover, $A^K$ has a right adjoint.
+\end{corollary}
+\lean{CategoriesBook.Ch10.hasRightKanExtension_of_pointwise}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+theorem hasRightKanExtension_of_pointwise {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) (T : M ⥤ A) [K.HasPointwiseRightKanExtension T] :
+    K.HasRightKanExtension T :=
+  inferInstance
+
+end CategoriesBook.Ch10
+\end{leancode}
+In the corollary, smallness of $M$ and completeness of $A$ supply the
+pointwise limits that the Lean statement requires.
+\lean{CategoriesBook.Ch10.kanExtension_ran_adjunction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
+
+open CategoryTheory
+open CategoryTheory.Functor
+
+namespace CategoriesBook.Ch10
+
+noncomputable section
+
+def kanExtension_ran_adjunction {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) [∀ T : M ⥤ A, K.HasRightKanExtension T] :
+    (whiskeringLeft M C A).obj K ⊣ K.ran (H := A) :=
+  K.ranAdjunction A
+
+end
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+This corollary applies in particular when $A = \Set$. Kan originally studied
+this case; see Mac Lane \cite[X.3]{MacLane1998}.
+
+\begin{corollary}
+\label{cor:10.3.5}
+Let $K$ be the functor in Theorem~\ref{thm:10.3.3}, and suppose that $K$ is
+full and faithful. Let $R$ be the right Kan extension of $T$ along $K$. Then
+the universal arrow $\varepsilon \colon R K \to T$ is a natural isomorphism
+$\varepsilon \colon R K \cong T$.
+\end{corollary}
+\lean{CategoriesBook.Ch10.rightKanExtension_counit_iso_of_full_faithful}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+open CategoryTheory.Functor
+
+namespace CategoriesBook.Ch10
+
+theorem rightKanExtension_counit_iso_of_full_faithful {M C A : Type*} [Category* M]
+    [Category* C] [Category* A] (K : M ⥤ C) (T : M ⥤ A) [K.Full] [K.Faithful]
+    [K.HasPointwiseRightKanExtension T] :
+    IsIso (K.pointwiseRightKanExtensionCounit T) :=
+  (pointwiseRightKanExtensionIsPointwiseRightKanExtension K T).isIso_hom
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+\begin{proof}
+Let $n \in M$. The object $R K n$ is the limit over $(c \downarrow K)$ with
+$c = K n$. Since $K$ is full and faithful, every object
+$f \colon K n \to K m$ of this comma category has the form $f = K h$ for a
+unique $h \colon n \to m$. Thus $1_{K n} \colon K n \to K n$ is an initial
+object of $(K n \downarrow K)$. For the object $K h$, the morphism $h$ is the
+unique morphism $1_{K n} \to K h$ in the comma category. Take any functor $H$
+on a category with initial object $i$. The value $H(i)$ is a limit of $H$,
+with cone components $H(i \to j)$. Apply this to $H = T Q$. The functor $T Q$
+sends $1_{K n}$ to $T n$, and it sends the unique morphism
+$1_{K n} \to K h$ to $T h$. Hence we may take $R K n = T n$, with limiting
+cone components $T h \colon T n \to T m$. This gives $R K n = T n$ and
+$\varepsilon_n = \lambda_{1_{K n}} = 1_{T n}$.
+\end{proof}
+
+This also gives a case where a Kan extension is an actual extension.
+
+\begin{corollary}
+\label{cor:10.3.6}
+Let $M$ be a full subcategory of a category $C$, and let $T \colon M \to A$ be
+a functor such that each composite
+$(c \downarrow K) \to M \to A$ has a limit in $A$. Then there is a functor
+$R \colon C \to A$ with $R K = T$. The identity natural transformation
+$1 \colon R K \to T$ makes $R$ the right Kan extension of $T$ along the
+inclusion $K \colon M \subset C$.
+\end{corollary}
+\lean{CategoriesBook.Ch10.rightKanExtension_iso_extension_of_full_faithful}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+open CategoryTheory.Functor
+
+namespace CategoriesBook.Ch10
+
+theorem rightKanExtension_counit_iso_of_full_faithful {M C A : Type*} [Category* M]
+    [Category* C] [Category* A] (K : M ⥤ C) (T : M ⥤ A) [K.Full] [K.Faithful]
+    [K.HasPointwiseRightKanExtension T] :
+    IsIso (K.pointwiseRightKanExtensionCounit T) :=
+  (pointwiseRightKanExtensionIsPointwiseRightKanExtension K T).isIso_hom
+
+theorem rightKanExtension_limit_formula {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) (T : M ⥤ A) [K.HasPointwiseRightKanExtension T] :
+    (K.pointwiseRightKanExtension T).IsRightKanExtension
+      (K.pointwiseRightKanExtensionCounit T) :=
+  inferInstance
+
+theorem rightKanExtension_iso_extension_of_full_faithful {M C A : Type*} [Category* M]
+    [Category* C] [Category* A] (K : M ⥤ C) (T : M ⥤ A) [K.Full] [K.Faithful]
+    [K.HasPointwiseRightKanExtension T] :
+    ∃ (R : C ⥤ A) (ε : K ⋙ R ⟶ T), IsIso ε ∧ R.IsRightKanExtension ε :=
+  ⟨K.pointwiseRightKanExtension T, K.pointwiseRightKanExtensionCounit T,
+    rightKanExtension_counit_iso_of_full_faithful K T,
+    rightKanExtension_limit_formula K T⟩
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+\begin{proof}
+Apply Corollary~\ref{cor:10.3.5} to the inclusion $M \subset C$.
+\end{proof}
+The Lean statement gives the isomorphism $\varepsilon \colon RK \cong T$. It
+also states that $R$ is a right Kan extension with this counit. Choose the
+limits at objects of $M$ as in Corollary~\ref{cor:10.3.5}. This gives the
+equality $R K = T$ and the identity counit used in the statement.
+
+The left Kan extension $L = \operatorname{Lan}_K T$ has the same description.
+It is a pair $L$, $\eta \colon T \to L K$ with $\eta$ universal from $T$ to
+$A^K$. This gives a bijection
+\begin{equation}
+  \operatorname{Nat}(\operatorname{Lan}_K T, S)
+  \cong \operatorname{Nat}(T, S K)
+  \label{eq:10.3.9}
+\end{equation}
+natural in $S \in A^C$. When the required colimits exist, $L$ is given by
+\begin{equation}
+  L c = \operatorname{Colim}\bigl((K \downarrow c)
+  \xrightarrow{P} M \xrightarrow{T} A\bigr),
+  \label{eq:10.3.10}
+\end{equation}
+where $P$ is the projection $\langle m, K m \to c\rangle \mapsto m$.
+
+\begin{definition}[Left Kan extension]
+\label{def:10.3.7}
+Let $K \colon M \to C$ and $T \colon M \to A$ be functors. A \emph{left Kan
+extension} of $T$ along $K$ is a pair $L$, $\eta \colon T \to L K$ consisting
+of a functor $L \colon C \to A$ and a natural transformation $\eta$ that is
+universal from $T$ to $A^K$.
+\end{definition}
+\lean{CategoriesBook.Ch10.IsLeftKanExtension}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+abbrev IsLeftKanExtension {M C A : Type*} [Category* M] [Category* C] [Category* A]
+    {K : M ⥤ C} {T : M ⥤ A} (L : C ⥤ A) (η : T ⟶ K ⋙ L) : Prop :=
+  Functor.IsLeftKanExtension L η
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+\begin{proposition}[Bijection for a left Kan extension]
+\label{prop:10.3.8}
+Suppose every functor $T \colon M \to A$ has a left Kan extension along
+$K \colon M \to C$. Then there is a natural bijection
+\[
+  \operatorname{Nat}(\operatorname{Lan}_K T, S)
+  \cong \operatorname{Nat}(T, S K)
+\]
+for all $S \colon C \to A$ and $T \colon M \to A$.
+\end{proposition}
+\lean{CategoriesBook.Ch10.leftKanExtension_homEquiv}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+noncomputable section
+
+def leftKanExtension_homEquiv {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) [∀ T : M ⥤ A, K.HasLeftKanExtension T]
+    (T : M ⥤ A) (S : C ⥤ A) :
+    (K.lan.obj T ⟶ S) ≃ (T ⟶ K ⋙ S) :=
+  (K.lanAdjunction A).homEquiv T S
+
+end
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+\begin{theorem}[Left Kan extension as a pointwise colimit]
+\label{thm:10.3.9}
+Let $K \colon M \to C$ be a functor and let $T \colon M \to A$ be a functor
+such that, for each $c \in C$, the composite
+\[
+  (K \downarrow c) \xrightarrow{P} M \xrightarrow{T} A
+\]
+has a colimit in $A$. Write
+\begin{equation}
+  L c = \operatorname{Colim}\bigl((K \downarrow c)
+  \xrightarrow{P} M \xrightarrow{T} A\bigr).
+  \label{eq:10.3.11}
+\end{equation}
+Then these objects form a functor $L \colon C \to A$. The components of the
+colimiting cones define a natural transformation $\eta \colon T \to L K$. The
+pair $L, \eta$ is a left Kan extension of $T$ along $K$.
+\end{theorem}
+\lean{CategoriesBook.Ch10.leftKanExtension_colimit_formula}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+theorem leftKanExtension_colimit_formula {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) (T : M ⥤ A) [K.HasPointwiseLeftKanExtension T] :
+    (K.pointwiseLeftKanExtension T).IsLeftKanExtension
+      (K.pointwiseLeftKanExtensionUnit T) :=
+  inferInstance
+
+end CategoriesBook.Ch10
+\end{leancode}
+\lean{CategoriesBook.Ch10.leftKanExtension_obj_eq_colimit}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+namespace CategoriesBook.Ch10
+
+lemma leftKanExtension_obj_eq_colimit {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) (T : M ⥤ A) [K.HasPointwiseLeftKanExtension T] (c : C) :
+    (K.pointwiseLeftKanExtension T).obj c =
+      colimit (CostructuredArrow.proj K c ⋙ T) :=
+  rfl
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+\begin{proof}
+Pass to the opposite categories. Theorem~\ref{thm:10.3.3} gives a right Kan
+extension of $T^{\mathrm{op}} \colon M^{\mathrm{op}} \to A^{\mathrm{op}}$
+along $K^{\mathrm{op}} \colon M^{\mathrm{op}} \to C^{\mathrm{op}}$. For
+each $c \in C$, the comma category $(c \downarrow K^{\mathrm{op}})$ in
+$C^{\mathrm{op}}$ is the opposite of $(K \downarrow c)$. A limit in
+$A^{\mathrm{op}}$ is a colimit in $A$. Thus the limit formula of
+Theorem~\ref{thm:10.3.3} gives the displayed colimit formula for $L c$.
+The opposite functor is $L \colon C \to A$, and its counit gives the natural
+transformation $\eta \colon T \to L K$. Thus $L, \eta$ is a left Kan
+extension of $T$ along $K$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:10.3.10}
+Let $M$ be small and let $A$ be cocomplete. Then every functor
+$T \colon M \to A$ has a left Kan extension along any functor
+$K \colon M \to C$. Moreover, $A^K$ has a left adjoint.
+\end{corollary}
+\lean{CategoriesBook.Ch10.hasLeftKanExtension_of_pointwise}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+theorem hasLeftKanExtension_of_pointwise {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) (T : M ⥤ A) [K.HasPointwiseLeftKanExtension T] :
+    K.HasLeftKanExtension T :=
+  inferInstance
+
+end CategoriesBook.Ch10
+\end{leancode}
+In the corollary, smallness of $M$ and cocompleteness of $A$ supply the
+pointwise colimits that the Lean statement requires.
+\lean{CategoriesBook.Ch10.kanExtension_lan_adjunction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
+
+open CategoryTheory
+open CategoryTheory.Functor
+
+namespace CategoriesBook.Ch10
+
+noncomputable section
+
+def kanExtension_lan_adjunction {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) [∀ T : M ⥤ A, K.HasLeftKanExtension T] :
+    K.lan (H := A) ⊣ (whiskeringLeft M C A).obj K :=
+  K.lanAdjunction A
+
+end
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+\paragraph{Exercises.}
+Exercises 1--4 use the data for a Kan extension:
+\[
+  K \colon M \to C, \qquad T \colon M \to A.
+\]
+
+\begin{exercise}
+\label{ex:10.3.1}
+Let $A$ be the arrow category $\mathbf{2}$, and let $M$ and $C$ be sets. A
+functor $T \colon M \to \mathbf{2}$ is the same as a subset of $M$. Show
+that $2^M$ is the contravariant power set $\mathcal{P} M$. Show that
+$\operatorname{Lan}_K T$ is the direct image of $T \subset M$ under the
+function $K$. Describe $\operatorname{Ran}_K T$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.3.2}
+(Kan extensions of representable functors.) Let $A = \Set$, and let $M$ and
+$C$ have small hom-sets. Show that the left Kan extension of $M(m, -)$ is
+$C(K m, -)$. Its unit is $\eta \colon M(m, -) \to C(K m, K -)$, defined by
+$\eta_n(h) = K h$. In particular, $\eta_m(1_m) = 1_{K m}$.
+\end{exercise}
+\begin{remark}[Correction to the original]
+The original text writes $\eta_m = 1_{K m}$. The component $\eta_m$ is the
+map $M(m,m) \to C(K m, K m)$, so the intended equality is
+$\eta_m(1_m) = 1_{K m}$.
+\end{remark}
+
+\begin{exercise}
+\label{ex:10.3.3}
+Let $M$, $C$ and $A$ be sets. Let $A$ have at least two elements, and suppose
+that $K$ is not surjective. Prove that neither $\operatorname{Lan}_K T$ nor
+$\operatorname{Ran}_K T$ exists.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.3.4}
+(Ulmer.) Show that Corollary~\ref{cor:10.3.5} still holds when the hypothesis
+``$K$ is full and faithful'' is replaced by ``$K$ is full, and as faithful as
+$T$''. Here $K$ is \emph{as faithful as} $T$ when the equality
+$K h = K h'$ implies $T h = T h'$ for all morphisms
+$h, h' \colon m \to n$ in $M$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.3.5}
+Let $M$ be a category, and let $M_\infty$ be the category obtained from $M$ by
+adding one new object $\infty$ that is terminal in $M_\infty$. Let
+$T \colon M \to A$. Prove from first principles that a colimiting cone for $T$
+is a left Kan extension of $T$ along the inclusion functor
+$M \subset M_\infty$. Prove the converse too.
+\end{exercise}
+
+\section{Kan Extensions as Coends}
+\label{sec:10.4}
+
+The calculus of coends gives a formula for Kan extensions. We treat the left
+Kan extension. Recall that for a set $X$ and an object $a$ of $A$, the
+copower $X \cdot a$ is the coproduct of $X$ copies of $a$. Let
+$H \colon M^{\mathrm{op}} \times M \to A$ be a bifunctor. Its coend
+$\int^{m} H(m,m)$ is the universal cowedge. It comes with morphisms
+$\omega_m \colon H(m,m) \to \int^{m} H(m,m)$ that satisfy the cowedge
+relations.
+
+\begin{theorem}[Kan extension as a coend]
+\label{thm:10.4.1}
+Let $K \colon M \to C$ and $T \colon M \to A$ be functors. Suppose the
+copowers $C(K m', c) \cdot T m$ exist in $A$ for all $m, m' \in M$ and all
+$c \in C$. Then $T$ has a left Kan extension $L = \operatorname{Lan}_K T$
+along $K$ if the following coend exists in $A$ for every $c \in C$:
+\begin{equation}
+  L c = (\operatorname{Lan}_K T) c
+      = \int^{m} C(K m, c) \cdot T m,
+  \qquad c \in C.
+  \label{eq:10.4.1}
+\end{equation}
+When this coend exists for every $c$, these values define the object part of
+the left Kan extension.
+\end{theorem}
+
+\begin{proof}
+By the parameter theorem, the coend is a functor of $c$. Compare it with any
+functor $S \colon C \to A$. The Yoneda lemma and the end formula for natural
+transformations give, for each $m \in M$,
+\begin{equation}
+  A(T m, S K m)
+  \cong \operatorname{Nat}\bigl(C(K m, -), A(T m, S -)\bigr)
+  \cong \int_c \mathbf{Ens}\bigl(C(K m, c), A(T m, S c)\bigr).
+  \label{eq:10.4.2}
+\end{equation}
+Now the following isomorphisms hold:
+\[
+\begin{aligned}
+  \operatorname{Nat}(L, S)
+    &\cong \int_c A(L c, S c) \\
+    &\cong \int_c A\left(\int^{m} C(K m, c) \cdot T m, \, S c\right) \\
+    &\cong \int_c \int_m A\bigl(C(K m, c) \cdot T m, \, S c\bigr) \\
+    &\cong \int_c \int_m \mathbf{Ens}\bigl(C(K m, c), \, A(T m, S c)\bigr) \\
+    &\cong \int_m \int_c \mathbf{Ens}\bigl(C(K m, c), \, A(T m, S c)\bigr) \\
+    &\cong \int_m A(T m, S K m) \\
+    &\cong \operatorname{Nat}(T, S K).
+\end{aligned}
+\]
+The first and last steps use the end formula for natural transformations. The
+second uses the definition \eqref{eq:10.4.1} of $L$. The
+third uses the fact that $A(-, S c)$ sends coends to ends. The fourth uses the
+definition of the copower. The fifth uses Fubini's theorem for ends. The sixth
+uses \eqref{eq:10.4.2}. Every step is natural in $S$. Hence the composite is a
+natural isomorphism, and $L = \operatorname{Lan}_K T$.
+\end{proof}
+\lean{CategoriesBook.Ch10.leftKanExtension_homEquiv}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+noncomputable section
+
+def leftKanExtension_homEquiv {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] (K : M ⥤ C) [∀ T : M ⥤ A, K.HasLeftKanExtension T]
+    (T : M ⥤ A) (S : C ⥤ A) :
+    (K.lan.obj T ⟶ S) ≃ (T ⟶ K ⋙ S) :=
+  (K.lanAdjunction A).homEquiv T S
+
+end
+
+end CategoriesBook.Ch10
+\end{leancode}
+\begin{remark}
+The Lean companion records the natural bijection
+$\operatorname{Nat}(L, S) \cong \operatorname{Nat}(T, S K)$ used in the proof.
+It does not formalize the coend expression itself.
+\end{remark}
+
+Here Fubini's theorem applies because both ends $\int_m$ and $\int_c$ exist.
+The category $\mathbf{Ens}$ must be large enough to contain all relevant
+hom-sets and all sets $\operatorname{Nat}(L, S)$ and
+$\operatorname{Nat}(T, S K)$. We do not claim the converse: if
+$\operatorname{Lan}_K T$ exists, it need not be given for each $c$ by the
+coend \eqref{eq:10.4.1}.
+
+The unit $\eta$ of this Kan extension comes from setting $S = L$ and
+following the chain of isomorphisms.
+
+\begin{theorem}[Kan extensions as coends, continued]
+\label{thm:10.4.2}
+For the Kan extension of Theorem~\ref{thm:10.4.1}, the universal arrow
+$\eta \colon T \to L K$ is given for each $n \in M$ in the following way. Take
+the injection $i_{1_{K n}}$ of the copower for
+$f = 1_{K n} \colon K n \to K n$. Then compose it with the component of the
+coending wedge $\omega$:
+\[
+  \eta_n \colon T n
+  \xrightarrow{i_{1_{K n}}}
+  C(K n, K n) \cdot T n
+  \xrightarrow{\omega_n}
+  \int^{m} C(K m, K n) \cdot T m
+  = (\operatorname{Lan}_K T)(K n).
+\]
+\end{theorem}
+
+We now have two formulas for the left Kan extension: the coend formula
+\eqref{eq:10.4.1} and the colimit formula \eqref{eq:10.3.10}. They are closely
+related and carry the same colimit information (see
+Exercise~\ref{ex:10.4.1} below). The corollaries of Section~\ref{sec:10.3}
+follow from either formula. Right Kan extensions also have a formula
+\begin{equation}
+  (\operatorname{Ran}_K T) c
+  = \int_m (T m)^{C(c, K m)},
+  \label{eq:10.4.3}
+\end{equation}
+valid when the indicated power (powers $X$, $a \mapsto a^X$ in $A$) and its
+end exist.
+
+\paragraph{Additive Kan extensions.}
+Let $M$, $C$ and $A$ be $\Ab$-categories, and let $K$ and $T$ be additive
+functors. A \emph{right $\Ab$-Kan extension} of $T$ along $K$ is an additive
+functor $R' \colon C \to A$ with a bijection \eqref{eq:10.3.2} that is natural
+for additive functors $S$. This functor $R'$ need not agree with the ordinary
+right Kan extension obtained by forgetting that $K$, $T$ and $S$ are additive.
+We can still give $R'$ by a formula like \eqref{eq:10.4.3}, with an end, if we
+replace the power $a^X$ by a cotensor $a^c$. For
+$a \in A$ and $c \in \Ab$, the cotensor is defined by the adjunction
+\begin{equation}
+  A(b, a^c) \cong \Ab\bigl(c, A(b, a)\bigr)
+  \label{eq:10.4.4}
+\end{equation}
+for all $b \in A$. For example, let $A = R\text{-}\mathbf{Mod}$. Then
+$a^c = \Ab(c, a)$, with the evident $R$-module structure induced from that of
+$a$. For these relative Kan extensions, see Day and Kelly, Dubuc, and Mac Lane
+\cite[X.4]{MacLane1998}.
+
+\begin{example}[Derived functors]
+\label{eg:10.4.3}
+Let $T \colon R\text{-}\mathbf{Mod} \to \Ab$ be a right exact functor. Its
+left derived functors $T_n \colon R\text{-}\mathbf{Mod} \to \Ab$ come with
+connecting morphisms. Together they form a connected sequence of functors. The
+basic example is the following. Let $A$ be a right $R$-module. The left derived
+functors of the tensor product $A \otimes_R -$ are the torsion products
+$\operatorname{Tor}_n(A, -)$. The left derived functors $T_n$ of $T$ have a universal property. We have
+$T_0 = T$, and every natural transformation
+$S_0 \to T_0$ from a connected sequence $S_n$ extends to a unique morphism
+$\{S_n\}_{n \ge 0} \to \{T_n\}_{n \ge 0}$ of connected sequences.
+
+To express this property as a Kan extension, embed $R\text{-}\mathbf{Mod}$ in a
+larger $\Ab$-category $E$. Its objects are pairs $\langle C, n\rangle$, where
+$C$ is an $R$-module and $n \ge 0$. Its hom-groups are
+\[
+  E\bigl(\langle C, n\rangle, \langle B, m\rangle\bigr)
+  = \operatorname{Ext}_R^{n-m}(C, B),
+\]
+with composites given by the Yoneda product. The map
+$C \mapsto \langle C, 0\rangle$ is a functor
+$K \colon R\text{-}\mathbf{Mod} \to E$. A connected sequence
+$\{T_n\}_{n \ge 0}$ is the same thing as an additive functor
+$T_* \colon E \to \Ab$ with $T_*(\langle C, n\rangle) = T_n(C)$. On morphisms
+of $E$, the functor $T_*$ gives the connecting morphisms. The universal
+property above now reads
+\[
+  \operatorname{Nat}(S_* K, T) \cong \operatorname{Nat}(S_*, T_*).
+\]
+This says exactly that $T_*$ is the right $\Ab$-Kan extension of
+$T = T_0$ along $K$, with counit the identity.
+\begin{remark}[Correction to the original]
+The original text calls the identity map $T_* K \to T$ the unit of this right
+Kan extension. For a right Kan extension, the universal arrow is its counit.
+\end{remark}
+For details see Cartan and
+Eilenberg and Mac Lane \cite[X.4]{MacLane1998}.
+\end{example}
+
+\paragraph{Exercises.}
+
+\begin{exercise}
+\label{ex:10.4.1}
+Suppose the coends in Theorem~\ref{thm:10.4.1} exist. Prove that these coends
+give the colimits required in formula \eqref{eq:10.3.10} for
+$\operatorname{Lan}_K$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.4.2}
+For a fixed $K$, describe $\operatorname{Lan}_K T$ and
+$\operatorname{Ran}_K T$, when they exist, as functors of $T$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.4.3}
+(Dubuc.) Suppose that $\operatorname{Ran}_K T$ exists, and let
+$L \colon C \to D$ be any functor. Prove that
+$\operatorname{Ran}_{L K} T$ exists if and only if
+$\operatorname{Ran}_L(\operatorname{Ran}_K T)$ exists. Prove that when both
+exist, these two functors and their universal arrows are equal.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.4.4}
+(Ulmer; Day--Kelly; Kan extensions as a coend in a functor category $A^C$.)
+Suppose that $C(K m', c) \cdot T m$ exists for all
+$m', m \in M$ and all $c \in C$. Show that the map
+$\langle m', m\rangle \mapsto C(K m', -) \cdot T m$ is the object function of
+a functor $M^{\mathrm{op}} \times M \to A^C$. Prove that $T$ has a left Kan
+extension along $K$ if and only if this bifunctor has a coend in $A^C$. When this coend
+exists, show that it is the Kan extension
+\[
+  \operatorname{Lan}_K T = \int^{m} C(K m, -) \cdot T m.
+\]
+Describe the universal arrow for $\operatorname{Lan}_K T$ in terms of this
+coend.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.4.5}
+(Ulmer.) As in Exercise~\ref{ex:10.4.4}, obtain a necessary and sufficient
+condition for the existence of $\operatorname{Ran}_K T$ in terms of the limit
+formula, interpreted in the functor category $A^C$.
+\end{exercise}
+
+\section{Pointwise Kan Extensions}
+\label{sec:10.5}
+
+Let $K \colon M \to C$, $T \colon M \to A$ and $G \colon A \to X$ be functors.
+Let $\operatorname{Ran}_K T$ be a right Kan extension of $T$ along $K$, with
+counit $\varepsilon \colon (\operatorname{Ran}_K T) K \to T$. We say that $G$
+\emph{preserves} this right Kan extension when
+$G \circ \operatorname{Ran}_K T$, with counit
+$G \varepsilon \colon G(\operatorname{Ran}_K T) K \to G T$, is a right Kan
+extension of $G T$ along $K$. This condition implies
+\[
+  G \circ \operatorname{Ran}_K T \cong \operatorname{Ran}_K(G T),
+\]
+and it is stronger than this isomorphism.
+
+\begin{definition}[Preservation of a right Kan extension]
+\label{def:10.5.1}
+Let $K \colon M \to C$, $T \colon M \to A$ and $G \colon A \to X$ be functors.
+We say that $G$ \emph{preserves} the right Kan extension of $T$ along $K$ when
+$G \circ \operatorname{Ran}_K T$, with counit $G\varepsilon$, is a right Kan
+extension of $G T$ along $K$.
+\end{definition}
+\lean{CategoriesBook.Ch10.PreservesRightKanExtension}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+abbrev PreservesRightKanExtension {M C A X : Type*} [Category* M] [Category* C]
+    [Category* A] [Category* X] (G : A ⥤ X) (T : M ⥤ A) (K : M ⥤ C) : Prop :=
+  Functor.PreservesRightKanExtension G T K
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+Right adjoints preserve limits. They also preserve Kan extensions.
+
+\begin{theorem}
+\label{thm:10.5.2}
+If $G \colon A \to X$ has a left adjoint $F$, then $G$ preserves all right
+Kan extensions that exist in $A$.
+\end{theorem}
+
+\begin{proof}
+Let $\eta \colon 1_X \to G F$ be the unit and $\delta \colon F G \to 1_A$
+the counit of the adjunction $F \dashv G$. For $x \in X$ and $a \in A$, the
+adjunction gives $A(F x, a) \cong X(x, G a)$. Apply this bijection at every
+object of $C$. For functors $H \colon C \to X$ and
+$L \colon C \to A$, it gives a bijection
+\begin{equation}
+  \operatorname{Nat}(F H, L) \cong \operatorname{Nat}(H, G L),
+  \label{eq:10.5.2}
+\end{equation}
+natural in $H$ and $L$. Under this bijection, the natural transformation
+$\tau \colon H \to G L$ corresponds to $\delta L \circ F\tau \colon F H
+\to L$. We write $\delta_R \colon F G R \to R$ for $\delta$ whiskered by
+$R$.
+
+Now let $R, \varepsilon$ be a right Kan extension of $T$ along $K$. Take any
+functor $H \colon C \to X$. We have the following bijections:
+\[
+  \operatorname{Nat}(H, G \circ R)
+  \cong \operatorname{Nat}(F H, R)
+  \cong \operatorname{Nat}(F H K, T)
+  \cong \operatorname{Nat}(H K, G T),
+\]
+natural in $H$. The first and third are instances of \eqref{eq:10.5.2}. The
+middle one expresses the defining property of the right Kan extension $R$.
+The composite bijection shows that $G \circ R$ is a right Kan extension of
+$G T$ along $K$.
+
+We compute its counit. Take $H = G \circ R$ and follow the identity
+$1_{G R} \in \operatorname{Nat}(G R, G R)$ through the composite bijection.
+The first bijection carries $1_{G R}$ to
+$\delta_R \colon F G R \to R$. The second carries $\delta_R$ to
+$\varepsilon \circ \delta_R K \colon F G R K \to T$. The third sends a
+morphism $\beta \colon F H K \to T$ to $G\beta \circ \eta_{H K} \colon H K
+\to G T$. With $H = G R$ this gives
+\[
+  G\varepsilon \circ G(\delta_R K) \circ \eta_{G R K}
+  = G\varepsilon \circ 1_{G R K}
+  = G\varepsilon.
+\]
+Here $G(\delta_R K) \circ \eta_{G R K} = 1_{G R K}$ is a triangular
+identity for the adjunction. Hence the counit is $G\varepsilon$.
+\end{proof}
+\lean{CategoriesBook.Ch10.rightAdjoint_preserves_rightKanExtension}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.AdjunctionPreserves
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+theorem rightAdjoint_preserves_rightKanExtension {M C A X : Type*} [Category* M]
+    [Category* C] [Category* A] [Category* X]
+    (G : A ⥤ X) [G.IsRightAdjoint] (T : M ⥤ A) (K : M ⥤ C) :
+    Functor.PreservesRightKanExtension G T K :=
+  inferInstance
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+Dually, a left adjoint preserves left Kan extensions.
+
+\begin{corollary}
+\label{cor:10.5.3}
+If $R, \varepsilon \colon R K \to T$ is a right Kan extension, $A$ has small
+hom-sets, and $A$ has all small copowers, then for each $a \in A$ the functor
+$A(a, R -) \colon C \to \Set$ is the right Kan extension of
+$A(a, T -) \colon M \to \Set$ with counit $A(a, \varepsilon -)$.
+\end{corollary}
+
+\begin{proof}
+The functor $A(a, -) \colon A \to \Set$ has the left adjoint $X \mapsto X
+\cdot a$, the copower by $a$. Apply Theorem~\ref{thm:10.5.2}.
+\end{proof}
+
+\begin{definition}[Pointwise right Kan extension]
+\label{def:10.5.4}
+Let $K \colon M \to C$ and $T \colon M \to A$ be functors, and suppose that
+$A$ has small hom-sets. A right Kan extension $R$ of $T$ along $K$ is
+\emph{pointwise} when every representable functor
+$A(a, -) \colon A \to \Set$, for $a \in A$, preserves it.
+\end{definition}
+\lean{CategoriesBook.Ch10.IsPointwiseRightKanExtension}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+def IsPointwiseRightKanExtension {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] {K : M ⥤ C} {T : M ⥤ A} (R : C ⥤ A) (ε : K ⋙ R ⟶ T) : Prop :=
+  Nonempty (Functor.RightExtension.mk R ε).IsPointwiseRightKanExtension
+
+end CategoriesBook.Ch10
+\end{leancode}
+\lean{CategoriesBook.Ch10.IsPointwiseLeftKanExtension}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+def IsPointwiseLeftKanExtension {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] {K : M ⥤ C} {T : M ⥤ A} (L : C ⥤ A) (η : T ⟶ K ⋙ L) : Prop :=
+  Nonempty (Functor.LeftExtension.mk L η).IsPointwiseLeftKanExtension
+
+end CategoriesBook.Ch10
+\end{leancode}
+The Lean definitions use the pointwise limit and colimit formulas. Together
+with Definition~\ref{def:10.5.4}, Theorem~\ref{thm:10.5.5} shows that the
+right version agrees with preservation by all representable functors when
+$A$ has small hom-sets.
+
+\begin{theorem}
+\label{thm:10.5.5}
+A functor $T \colon M \to A$ has a pointwise right Kan extension along
+$K \colon M \to C$ if and only if the limit of
+\[
+  (c \downarrow K) \longrightarrow M \longrightarrow A
+\]
+exists for every $c \in C$. When this holds, the formulas of
+Theorem~\ref{thm:10.3.3} give $\operatorname{Ran}_K T$.
+\end{theorem}
+\lean{CategoriesBook.Ch10.pointwiseRightKanExtension_exists_iff}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+open CategoryTheory.Functor
+
+namespace CategoriesBook.Ch10
+
+def IsPointwiseRightKanExtension {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] {K : M ⥤ C} {T : M ⥤ A} (R : C ⥤ A) (ε : K ⋙ R ⟶ T) : Prop :=
+  Nonempty (Functor.RightExtension.mk R ε).IsPointwiseRightKanExtension
+
+theorem pointwiseRightKanExtension_exists_iff {M C A : Type*} [Category* M]
+    [Category* C] [Category* A] (K : M ⥤ C) (T : M ⥤ A) :
+    (∃ (R : C ⥤ A) (ε : K ⋙ R ⟶ T), IsPointwiseRightKanExtension R ε) ↔
+      K.HasPointwiseRightKanExtension T := by
+  constructor
+  · rintro ⟨R, ε, h⟩
+    exact Functor.RightExtension.IsPointwiseRightKanExtension.hasPointwiseRightKanExtension h.some
+  · intro h
+    exact ⟨K.pointwiseRightKanExtension T, K.pointwiseRightKanExtensionCounit T,
+      ⟨pointwiseRightKanExtensionIsPointwiseRightKanExtension K T⟩⟩
+
+end CategoriesBook.Ch10
+\end{leancode}
+Dually, $T$ has a pointwise left Kan extension along $K$ if and only if the
+colimit of $(K \downarrow c) \to M \to A$ exists for every $c \in C$.
+\lean{CategoriesBook.Ch10.pointwiseLeftKanExtension_exists_iff}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+
+open CategoryTheory
+open CategoryTheory.Functor
+
+namespace CategoriesBook.Ch10
+
+def IsPointwiseLeftKanExtension {M C A : Type*} [Category* M] [Category* C]
+    [Category* A] {K : M ⥤ C} {T : M ⥤ A} (L : C ⥤ A) (η : T ⟶ K ⋙ L) : Prop :=
+  Nonempty (Functor.LeftExtension.mk L η).IsPointwiseLeftKanExtension
+
+theorem pointwiseLeftKanExtension_exists_iff {M C A : Type*} [Category* M]
+    [Category* C] [Category* A] (K : M ⥤ C) (T : M ⥤ A) :
+    (∃ (L : C ⥤ A) (η : T ⟶ K ⋙ L), IsPointwiseLeftKanExtension L η) ↔
+      K.HasPointwiseLeftKanExtension T := by
+  constructor
+  · rintro ⟨L, η, h⟩
+    exact Functor.LeftExtension.IsPointwiseLeftKanExtension.hasPointwiseLeftKanExtension h.some
+  · intro h
+    exact ⟨K.pointwiseLeftKanExtension T, K.pointwiseLeftKanExtensionUnit T,
+      ⟨pointwiseLeftKanExtensionIsPointwiseLeftKanExtension K T⟩⟩
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+\begin{proof}
+Suppose first that for every $c \in C$ the composite
+$(c \downarrow K) \to M \to A$ has a limit in $A$.
+Theorem~\ref{thm:10.3.3} gives a right Kan extension $R$ of $T$ along $K$.
+Here $R c$ is this limit, and the counit is $\varepsilon$. Each functor
+$A(a, -)$ preserves limits. Hence $A(a, R c)$ is a limit of $A(a, T -)
+\circ Q$, and the same components give the counit $A(a, \varepsilon -)$.
+Thus $A(a, R -)$ is a right Kan extension of $A(a, T -)$ along $K$ for
+every $a \in A$. By Definition~\ref{def:10.5.4}, $R$ is pointwise.
+
+Conversely, suppose that $T$ has a pointwise right Kan extension $R$ along
+$K$, with counit $\varepsilon$. Fix $a \in A$. By the definition,
+$A(a, R -)$ is a right Kan extension of $A(a, T -)$ along $K$. Hence for
+each functor $V \colon C \to \Set$ there is a bijection
+\[
+  \operatorname{Nat}(V, A(a, R -))
+  \cong
+  \operatorname{Nat}(V K, A(a, T -)),
+\]
+natural in $V$. Take $V = C(c, -)$ for some $c \in C$. This gives
+\[
+  \operatorname{Nat}\bigl(C(c, -), A(a, R -)\bigr)
+  \cong
+  \operatorname{Nat}\bigl(C(c, K -), A(a, T -)\bigr).
+\]
+The Yoneda lemma identifies the left side with $A(a, R c)$. By
+Lemma~\ref{lem:10.5.6}, the right side is the set of cones
+\[
+  \operatorname{Cone}\bigl(a, \, T Q \colon (c \downarrow K) \to A\bigr).
+\]
+This gives a bijection natural in $a$. Thus the functor
+$a \mapsto \operatorname{Cone}(a, T Q)$ is representable by $R c$. By the
+Yoneda lemma, the representing cone gives a limit of $T Q$. Hence the
+limit of $T Q$ exists for every $c \in C$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:10.5.6}
+Let $K \colon M \to C$ be a functor, and let $c \in C$ and $a \in A$. There
+is a bijection
+\[
+  \operatorname{Cone}\bigl(a, \, (c \downarrow K) \xrightarrow{Q} M
+  \xrightarrow{T} A\bigr)
+  \cong
+  \operatorname{Nat}\bigl(C(c, K -), A(a, T -)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+A cone $\tau$ from $a$ over $T Q$ assigns to each $f \colon c \to K m$ a
+morphism $\tau(f, m) \colon a \to T m$. The cone conditions say that for each
+$h \colon m \to m'$,
+\[
+  \tau(K h \circ f, m') = T h \circ \tau(f, m).
+\]
+A natural transformation
+$\beta \colon C(c, K -) \to A(a, T -)$ assigns to each $m \in M$ and each
+$f \colon c \to K m$ a morphism $\beta_m f \colon a \to T m$. Naturality says
+that for each $h \colon m \to m'$,
+\[
+  \beta_{m'}(K h \circ f) = T h \circ \beta_m f.
+\]
+Thus the map $\tau \leftrightarrow \beta$ with
+$\beta_m f = \tau(f, m)$ is a bijection.
+\end{proof}
+\begin{remark}[Correction to the original]
+The original text states the naturality condition for $h \colon m' \to m$.
+The composite $K h \circ f$ is defined only for $h \colon m \to m'$. The
+displayed formula uses that direction.
+\end{remark}
+
+The proof above also gives the following description.
+
+\begin{corollary}
+\label{cor:10.5.7}
+A pair $R, \varepsilon \colon R K \to T$ is a pointwise Kan extension of $T$
+along $K$ if and only if the map
+\[
+  A(a, R c) \longrightarrow
+  \operatorname{Nat}\bigl(C(c, K -), A(a, T -)\bigr)
+\]
+is a bijection for all $a \in A$ and $c \in C$. This map sends
+$g \colon a \to R c$ to the natural transformation whose component at
+$m \in M$ is
+\[
+  C(c, K m) \xrightarrow{R} A(R c, R K m)
+  \xrightarrow{A(g, \varepsilon_m)} A(a, T m).
+\]
+\end{corollary}
+
+\paragraph{Exercise.}
+
+\begin{exercise}
+\label{ex:10.5.1}
+In the situation of this section, suppose that both
+$\operatorname{Ran}_K T$ and $\operatorname{Ran}_K G T$ exist, with counits
+$\varepsilon$ and $\varepsilon'$. Prove that there is a unique natural
+transformation (the \emph{canonical map})
+\[
+  w \colon G \circ \operatorname{Ran}_K T
+  \longrightarrow
+  \operatorname{Ran}_K G T
+\]
+with $\varepsilon' \circ w K = G \varepsilon$. Prove that $G$ preserves
+$\operatorname{Ran}_K T$ if and only if $w$ is an isomorphism.
+\end{exercise}
+
+\section{Density}
+\label{sec:10.6}
+
+A subcategory $M$ of $C$ is \emph{dense} in $C$ when every object of $C$ is a
+colimit of objects of $M$. More precisely, the colimit must be canonical: the
+colimiting cone consists of all morphisms $m \to c$ from an object $m \in M$
+to $c$. Density can be defined for any functor $K \colon M \to C$, not only
+for an inclusion $M \subset C$. The morphisms $m \to c$ are then replaced by
+the objects $\langle m, f \colon K m \to c\rangle$ of the comma category
+$(K \downarrow c)$.
+
+Recall that the projections $P^c$ and $Q^c$ of this comma category are given by
+\[
+  P^c \langle m, f\rangle = m, \qquad Q^c \langle m, f\rangle = f.
+\]
+We may also regard the object function of $Q^c$ as a cone
+$Q^c \colon K P^c \to c$.
+
+\begin{definition}[Dense functor]
+\label{def:10.6.1}
+A functor $K \colon M \to C$ is \emph{dense} when, for each $c \in C$,
+\begin{equation}
+  \operatorname{Colim}\bigl((K \downarrow c) \xrightarrow{P^c} M
+  \xrightarrow{K} C\bigr) = c,
+  \label{eq:10.6.1}
+\end{equation}
+with colimiting cone the canonical cone $Q^c$. In particular, a subcategory
+$M$ of $C$ is dense in $C$ when its inclusion functor is dense.
+\end{definition}
+\lean{CategoriesBook.Ch10.IsDense}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Dense
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+abbrev IsDense {M C : Type*} [Category* M] [Category* C] (K : M ⥤ C) : Prop :=
+  Functor.IsDense K
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+The definition \eqref{eq:10.6.1} is sometimes stated as follows: the canonical
+map $\operatorname{Colim} K P^c \to c$ is an isomorphism. The canonical map is
+the unique morphism from the colimit to $c$ that carries the colimiting cone
+to $Q^c$.
+
+\begin{example}[The one-point set is dense in $\Set$]
+\label{eg:10.6.1}
+Let $*$ be a one-point set. Regard $*$ as a functor from the terminal category
+to $\Set$. Let $X$ be a set. The comma category $(* \downarrow X)$ is the
+discrete category of elements $x \in X$, each viewed as a function
+$x \colon * \to X$. Equation \eqref{eq:10.6.1} becomes the statement that $X$
+is the coproduct $\coprod_{x \in X} *$ of its elements. A function with domain
+$X$ is determined by its value at each $x \in X$.
+\end{example}
+
+Dually, a functor $K \colon M \to C$ is \emph{codense} when, for each
+$c \in C$,
+\begin{equation}
+  \operatorname{Lim}\bigl((c \downarrow K) \xrightarrow{Q} M
+  \xrightarrow{K} C\bigr) = c,
+  \label{eq:10.6.2}
+\end{equation}
+with limiting cone the canonical cone that sends
+$\langle f \colon c \to K m, m\rangle$ to $f$. This limit is exactly the one
+in the definition of $\operatorname{Ran}_K K$.
+
+\begin{definition}[Codense functor]
+\label{def:10.6.2}
+A functor $K \colon M \to C$ is \emph{codense} when the limit
+\eqref{eq:10.6.2} exists and equals $c$ for every $c \in C$.
+\end{definition}
+\lean{CategoriesBook.Ch10.IsCodense}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Dense
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+def IsCodense {M C : Type*} [Category* M] [Category* C] (K : M ⥤ C) : Prop :=
+  Functor.IsDense K.op
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+\begin{proposition}
+\label{prop:10.6.3}
+The functor $K \colon M \to C$ is codense if and only if
+$\operatorname{Id}_C$, with the identity natural transformation
+$\operatorname{Id}_K \colon K \to K$, is the pointwise right Kan extension of
+$K$ along $K$.
+\end{proposition}
+\lean{CategoriesBook.Ch10.codense_iff_pointwiseLeftKanExtension}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Dense
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+def IsCodense {M C : Type*} [Category* M] [Category* C] (K : M ⥤ C) : Prop :=
+  Functor.IsDense K.op
+
+theorem codense_iff_pointwiseLeftKanExtension {M C : Type*} [Category* M] [Category* C]
+    (K : M ⥤ C) :
+    IsCodense K ↔
+      Nonempty (Functor.LeftExtension.mk (𝟭 Cᵒᵖ)
+        (Functor.rightUnitor K.op).inv).IsPointwiseLeftKanExtension :=
+  Functor.isDense_iff_nonempty_isPointwiseLeftKanExtension K.op
+
+end CategoriesBook.Ch10
+\end{leancode}
+The Lean statement uses the dual form, with $K^{\mathrm{op}}$ dense.
+
+In this case Corollary~\ref{cor:10.5.7} simplifies, because $\varepsilon$ is
+the identity. The correspondence sends each $f \colon a \to c$ to the natural
+transformation
+\begin{equation}
+  f^* = C(f, K -) \colon C(c, K -) \longrightarrow C(a, K -),
+  \label{eq:10.6.3}
+\end{equation}
+a composition with $f$ on the right.
+
+\begin{proposition}
+\label{prop:10.6.4}
+The functor $K \colon M \to C$ is codense if and only if the map
+$f \mapsto C(f, K -)$ above is a bijection
+\begin{equation}
+  C(a, c) \cong
+  \operatorname{Nat}\bigl(C(c, K -), C(a, K -)\bigr)
+  \label{eq:10.6.4}
+\end{equation}
+for all $a, c \in C$. Equivalently, the functor
+\begin{equation}
+  C^{\mathrm{op}} \longrightarrow \mathbf{Ens}^M,
+  \qquad
+  c \longmapsto C(c, K -),
+  \label{eq:10.6.5}
+\end{equation}
+is full and faithful, where the hom-sets of $M$ lie in $\mathbf{Ens}$.
+\end{proposition}
+\lean{CategoriesBook.Ch10.codense_iff_restrictedYoneda_fullyFaithful}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+def IsCodense {M C : Type*} [Category* M] [Category* C] (K : M ⥤ C) : Prop :=
+  Functor.IsDense K.op
+
+theorem codense_iff_restrictedYoneda_fullyFaithful {M C : Type*} [Category* M]
+    [Category* C] (K : M ⥤ C) [K.Full] :
+    IsCodense K ↔ Nonempty (Presheaf.restrictedYoneda K.op).FullyFaithful :=
+  Functor.isDense_iff_fullyFaithful_restrictedYoneda (F := K.op)
+
+end CategoriesBook.Ch10
+\end{leancode}
+The Lean statement of Proposition~\ref{prop:10.6.4} assumes that $K$ is full.
+
+\begin{corollary}
+\label{cor:10.6.5}
+Suppose that the hom-sets of $M$ lie in a full category $\mathbf{Ens}$ of sets.
+Then the Yoneda embedding
+\[
+  Y \colon M \longrightarrow (\mathbf{Ens}^M)^{\mathrm{op}},
+  \qquad
+  Y m = M(m, -),
+\]
+is codense.
+\end{corollary}
+\lean{CategoriesBook.Ch10.coyoneda_isDense}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtCoyoneda
+
+open CategoryTheory
+
+universe u v w
+
+namespace CategoriesBook.Ch10
+
+theorem coyoneda_isDense {C : Type u} [Category.{v} C] :
+    Functor.IsDense (coyoneda.{v} (C := C)) :=
+  inferInstance
+
+end CategoriesBook.Ch10
+\end{leancode}
+\lean{CategoriesBook.Ch10.yoneda_isDense}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtYoneda
+
+open CategoryTheory
+
+universe u v w
+
+namespace CategoriesBook.Ch10
+
+theorem yoneda_isDense {C : Type u} [Category.{v} C] :
+    Functor.IsDense (yoneda (C := C)) :=
+  inferInstance
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+\begin{proof}
+The Yoneda lemma gives, for each functor $F \colon M \to \mathbf{Ens}$,
+\[
+  (\mathbf{Ens}^M)^{\mathrm{op}}(F, Y m)
+  = \mathbf{Ens}^M(Y m, F)
+  \cong F m.
+\]
+Take $C = (\mathbf{Ens}^M)^{\mathrm{op}}$, $a = F$ and $c = G$ in
+\eqref{eq:10.6.4}. The right side becomes
+\[
+  \operatorname{Nat}(G, F)
+  = (\mathbf{Ens}^M)^{\mathrm{op}}(F, G)
+  = C(F, G),
+\]
+and \eqref{eq:10.6.4} becomes an identity. This result is often stated as
+follows: any functor $M \to \mathbf{Ens}$ is a canonical colimit of
+representable functors in $\mathbf{Ens}^M$. Equivalently, it is a canonical
+limit in $(\mathbf{Ens}^M)^{\mathrm{op}}$.
+\end{proof}
+\begin{remark}[Correction to the original]
+The original text says that any functor $M \to \mathbf{Ens}$ is a canonical
+limit of representable functors. In $\mathbf{Ens}^M$ this object is a colimit.
+It is a limit in the opposite category $(\mathbf{Ens}^M)^{\mathrm{op}}$, where
+the Yoneda embedding takes its values.
+\end{remark}
+Dually, the same argument for $M^{\mathrm{op}}$ shows that the Yoneda
+embedding $M \to \mathbf{Ens}^{M^{\mathrm{op}}}$, $m \mapsto M(-, m)$, is
+dense.
+
+The dual of Proposition~\ref{prop:10.6.4} says that $K \colon M \to C$ is
+dense if and only if the functor
+\[
+  C \longrightarrow \mathbf{Ens}^{M^{\mathrm{op}}},
+  \qquad
+  c \longmapsto C(K -, c),
+\]
+is full and faithful. As an application, we show that the full subcategory of
+finitely generated abelian groups is dense in $\Ab$.
+
+\begin{example}[Finitely generated abelian groups are dense in $\Ab$]
+\label{eg:10.6.2}
+Let $K$ be the inclusion of the full subcategory of finitely generated
+abelian groups into $\Ab$. Take two abelian groups $A$ and $B$. We show
+that
+\[
+  \Ab(A, B) \longrightarrow
+  \operatorname{Nat}\bigl(\Ab(K -, A), \Ab(K -, B)\bigr)
+\]
+is a bijection.
+
+The map is injective. Two homomorphisms $f, g \colon A \to B$ that agree on
+cyclic subgroups of $A$ agree everywhere. The map is surjective. Let
+$\tau \colon \Ab(K -, A) \to \Ab(K -, B)$ be natural. Define a function
+$f \colon A \to B$ as follows. For each $a \in A$, let $h_a \colon \mathbf{Z}
+\to A$ take $1$ to $a$. Let $f(a)$ be the image of $1$ under the
+homomorphism $\tau_{\mathbf{Z}}(h_a) \colon \mathbf{Z} \to B$. Since
+$\mathbf{Z} \oplus \mathbf{Z}$ is finitely generated, this function is a
+homomorphism. Its image under the displayed map agrees with $\tau$. This
+proves the claim.
+
+The argument proves more: the full subcategory with one object
+$\mathbf{Z} \oplus \mathbf{Z}$ is dense in $\Ab$. Two summands of
+$\mathbf{Z}$ are needed because abelian groups are algebraic systems defined
+by binary operations.
+\end{example}
+
+\paragraph{Exercises.}
+
+\begin{exercise}
+\label{ex:10.6.1}
+In $R\text{-}\mathbf{Mod}$, show that the full subcategory with one object
+$R \oplus R$ is dense.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.6.2}
+Show that the full subcategory with one object $\mathbf{Z}$ is not dense in
+$\Ab$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.6.3}
+For $K \colon M \to C$, let the image category $K M$ be the subcategory of $C$
+with objects all $K m$ for $m \in M$ and morphisms all $K h$ for $h$ in $M$.
+Prove that if $K$ is dense, then $K M$ is a dense subcategory of $C$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.6.4}
+Prove that the objects of a subcategory $M$ generate $C$ if and only if the
+functor $C \to \mathbf{Ens}^{M^{\mathrm{op}}}$ defined by
+$c \mapsto C(K -, c)$ is faithful, where $K \colon M \to C$ is the inclusion.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.6.5}
+Suppose that all copowers $C(K m', c) \cdot K m$ exist in $C$. Prove that
+$K \colon M \to C$ is dense if and only if each object $c \in C$ is the coend
+\[
+  c = \int^{m} C(K m, c) \cdot K m,
+\]
+Here the coending wedge $\omega_m^c \colon C(K m, c) \cdot K m \to c$ is given
+on the injections $i_f$ of the copower by
+$\omega_m^c i_f = f \colon K m \to c$.
+\end{exercise}
+
+\section{All Concepts Are Kan Extensions}
+\label{sec:10.7}
+
+The notion of Kan extension contains all the other basic notions of category
+theory.
+
+\begin{theorem}
+\label{thm:10.7.1}
+A functor $T \colon M \to A$ has a colimit if and only if it has a left Kan
+extension along the unique functor $K_1 \colon M \to \mathbf{1}$. When this
+holds, $\operatorname{Colim} T$ is the value of $\operatorname{Lan}_{K_1} T$
+at the unique object of $\mathbf{1}$.
+\end{theorem}
+
+\begin{proof}
+A functor $S \colon \mathbf{1} \to A$ is an object $a = S(*)$. A natural
+transformation $\alpha \colon T \to S K_1$ has components
+$\alpha_m \colon T m \to a$. The naturality condition says that $\alpha$ is a
+cone with base $T$ and vertex $a$.
+
+Suppose $L = \operatorname{Lan}_{K_1} T$ exists with unit $\eta$. Then $\eta$
+is a universal cone with base $T$. Hence $L(*)$ is the colimit of $T$.
+
+Conversely, suppose that $T$ has a colimiting cone
+$\lambda \colon T \to a$. Let $S \colon \mathbf{1} \to A$ take the unique
+object to $a$. Then $\lambda$ is a natural transformation $T \to S K_1$.
+The universal property of the colimiting cone says that $\lambda$ is
+universal from $T$ to $A^{K_1}$. Hence $S = \operatorname{Lan}_{K_1} T$,
+and its value at the unique object is $a = \operatorname{Colim} T$.
+\end{proof}
+\lean{CategoriesBook.Ch10.hasColimit_iff_hasLeftKanExtension_star}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.ConeCategory
+import Mathlib.CategoryTheory.Functor.KanExtension.Basic
+
+open CategoryTheory
+open CategoryTheory.Functor
+open CategoryTheory.Limits
+
+namespace CategoriesBook.Ch10
+
+theorem hasColimit_iff_hasLeftKanExtension_star
+    {M A : Type*} [Category* M] [Category* A] (T : M ⥤ A) :
+    HasColimit T ↔
+      (Functor.star M : M ⥤ Discrete PUnit.{1}).HasLeftKanExtension T := by
+  let K1 : M ⥤ Discrete PUnit.{1} := Functor.star M
+  let e : (Discrete PUnit.{1} ⥤ A) ≌ A := Functor.equiv (C := A)
+  let R := (whiskeringLeft M (Discrete PUnit.{1}) A).obj K1
+  let α : T ⟶ (𝟭 (M ⥤ A)).obj T := 𝟙 T
+  let βiso : R ⋙ 𝟭 (M ⥤ A) ≅ e.functor ⋙ (Functor.const M) :=
+    NatIso.ofComponents (fun S => NatIso.ofComponents
+      (fun m => Iso.refl (S.obj ⟨⟨⟩⟩))
+      (fun f => by
+        change S.map (K1.map f) ≫ 𝟙 (S.obj ⟨⟨⟩⟩) = 𝟙 (S.obj ⟨⟨⟩⟩) ≫ 𝟙 (S.obj ⟨⟨⟩⟩)
+        rw [Category.comp_id, Category.id_comp]
+        have hK : K1.map f = 𝟙 (⟨⟨⟩⟩ : Discrete PUnit.{1}) := rfl
+        rw [hK]
+        exact S.map_id ⟨⟨⟩⟩))
+      (fun {S S'} τ => by
+        ext m
+        change τ.app ⟨⟨⟩⟩ ≫ 𝟙 (S'.obj ⟨⟨⟩⟩) = 𝟙 (S.obj ⟨⟨⟩⟩) ≫ τ.app ⟨⟨⟩⟩
+        rw [Category.comp_id, Category.id_comp])
+  let β := βiso.hom
+  let E₁ : (StructuredArrow T R) ≌ StructuredArrow T (Functor.const M) :=
+    (StructuredArrow.map₂ (F := e.functor) (G := 𝟭 (M ⥤ A)) α β).asEquivalence
+  rw [hasColimit_iff_hasInitial_cocone T]
+  change HasInitial (Cocone T) ↔ HasInitial (StructuredArrow T R)
+  exact (Equivalence.hasInitial_iff (Cocone.equivStructuredArrow T)).trans
+    (Equivalence.hasInitial_iff E₁).symm
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+Dually, right Kan extensions along the same functor $K_1$ give limits.
+
+\begin{theorem}[Formal criteria for the existence of an adjoint]
+\label{thm:10.7.2}
+A functor $G \colon A \to X$ has a left adjoint if and only if the right Kan
+extension $\operatorname{Ran}_G 1_A \colon X \to A$ exists and $G$ preserves
+it. When this holds, this right Kan extension is a left adjoint
+$F = \operatorname{Ran}_G 1_A$ for $G$. The counit
+$\varepsilon \colon (\operatorname{Ran}_G 1_A) G \to 1_A$ of the Kan
+extension is then the counit $\varepsilon \colon F G \to 1_A$ of the
+adjunction.
+\end{theorem}
+
+\begin{proof}
+Suppose first that $G$ has a left adjoint $F$, with unit
+$\eta \colon 1_X \to G F$ and counit $\varepsilon \colon F G \to 1_A$. Take
+any functor $H \colon A \to C$, and in particular $H = 1_A$. We construct a
+bijection
+\begin{equation}
+  \operatorname{Nat}(S, H F) \cong \operatorname{Nat}(S G, H),
+  \label{eq:10.7.1}
+\end{equation}
+natural in $S \colon X \to C$, by the maps
+\[
+\begin{aligned}
+  \{\sigma \colon S \to H F\}
+    &\longmapsto
+    \{S G \xrightarrow{\sigma G} H F G \xrightarrow{H \varepsilon} H\}, \\
+  \{\tau \colon S G \to H\}
+    &\longmapsto
+    \{S \xrightarrow{S \eta} S G F \xrightarrow{\tau F} H F\}.
+\end{aligned}
+\]
+We check that the two composites are identities. Take
+$\sigma \colon S \to H F$. The first map followed by the second sends
+$\sigma$ to $H\varepsilon F \circ \sigma G F \circ S\eta$. Naturality of
+$\sigma$ with respect to $\eta$ gives
+$\sigma G F \circ S\eta = H F \eta \circ \sigma$. One triangular identity
+gives $\varepsilon F \circ F\eta = 1_F$. Hence
+\[
+  H\varepsilon F \circ \sigma G F \circ S\eta
+  = H\varepsilon F \circ H F\eta \circ \sigma
+  = H(\varepsilon F \circ F\eta) \circ \sigma
+  = \sigma.
+\]
+Now take $\tau \colon S G \to H$. The second map followed by the
+first sends $\tau$ to $H\varepsilon \circ \tau F G \circ S\eta G$.
+Naturality of $\tau$ with respect to $\varepsilon$ gives
+$H\varepsilon \circ \tau F G = \tau \circ S(G\varepsilon)$. The other
+triangular identity gives $G\varepsilon \circ \eta G = 1_G$. Hence
+\[
+  H\varepsilon \circ \tau F G \circ S\eta G
+  = \tau \circ S(G\varepsilon \circ \eta G)
+  = \tau \circ S(1_G)
+  = \tau.
+\]
+Thus the two maps are inverse bijections. They are natural in $S$ by
+construction.
+
+Take $H = 1_A$. Then \eqref{eq:10.7.1} gives a bijection
+$\operatorname{Nat}(S, F) \cong \operatorname{Nat}(S G, 1_A)$ that sends
+$\sigma$ to $\varepsilon \circ \sigma G$. This is the defining property of
+$\operatorname{Ran}_G 1_A$ with counit $\varepsilon$. Hence
+$F = \operatorname{Ran}_G 1_A$ with counit $\varepsilon$. Now take $H = G$.
+Then \eqref{eq:10.7.1} gives a bijection
+$\operatorname{Nat}(S, G F) \cong \operatorname{Nat}(S G, G)$ that sends
+$\sigma$ to $G\varepsilon \circ \sigma G$. Hence
+$G F = \operatorname{Ran}_G G$ with counit $G\varepsilon$. Therefore $G$
+preserves the right Kan extension $\operatorname{Ran}_G 1_A$. This proves
+the first half of the theorem.
+
+The argument proves more. For every $H$, the functor $H F$ is the right Kan
+extension $\operatorname{Ran}_G H$, with counit $H \varepsilon$. Thus every
+functor preserves $\operatorname{Ran}_G 1_A$. It is an absolute Kan
+extension.
+\begin{remark}[Correction to the original]
+In this proof the original text calls $\varepsilon$, $G\varepsilon$, and
+$H\varepsilon$ the unit of the adjunction or of the Kan extension. They are
+counits. The morphism $\varepsilon \colon F G \to 1_A$ is the counit of
+$F \dashv G$, and the universal arrow of a right Kan extension is its counit.
+\end{remark}
+
+Conversely, suppose that $1_A$ has a right Kan extension $R$ along $G$, and
+that $G$ preserves this extension. Let
+$\varepsilon \colon R G \to 1_A$ be its counit. The universal properties
+give bijections
+\[
+\begin{aligned}
+  \varphi_S \colon \operatorname{Nat}(S, R)
+    &\cong \operatorname{Nat}(S G, 1_A),
+    & \varphi_S(\varrho) &= \varepsilon \circ \varrho G, \\
+  \psi_H \colon \operatorname{Nat}(H, G R)
+    &\cong \operatorname{Nat}(H G, G),
+    & \psi_H(\sigma) &= G \varepsilon \circ \sigma G,
+\end{aligned}
+\]
+natural in $S \colon X \to A$ and $H \colon X \to X$. These formulas give
+$\varphi_R(1_R) = \varepsilon \colon R G \to 1_A$ and
+$\psi_{G R}(1_{G R}) = G \varepsilon \colon G R G \to G$. Define
+$\eta \colon 1_X \to G R$ by $\psi_{1_X}(\eta) = 1_G$. Since
+$\psi_{1_X}(\eta) = G\varepsilon \circ \eta G$, we get
+\[
+  G \varepsilon \circ \eta G = 1_G.
+\]
+This is one of the two triangular identities for the proposed adjunction
+$\varepsilon \colon R G \to 1_A$, $\eta \colon 1_X \to G R$.
+
+For the second identity, we need $\varepsilon R \circ R\eta = 1_R$. Since
+$\varphi_R$ is a bijection and $\varphi_R(1_R) = \varepsilon$, it suffices
+to prove $\varphi_R(\varepsilon R \circ R\eta) = \varepsilon$. Let
+$\varrho = \varepsilon R \circ R\eta \colon R \to R$. For each $a \in A$
+the component of $\varphi_R(\varrho)$ at $a$ is
+\[
+  \varepsilon_a \circ \varrho_{G a}
+  = \varepsilon_a \circ \varepsilon_{R G a} \circ R(\eta_{G a}).
+\]
+Naturality of $\varepsilon$ with respect to the morphism
+$\varepsilon_a \colon R G a \to a$ gives
+\[
+  \varepsilon_a \circ R(G\varepsilon_a)
+  = \varepsilon_a \circ \varepsilon_{R G a}.
+\]
+Applying $R$ to the identity $G\varepsilon \circ \eta G = 1_G$ at $a$ gives
+$R(G\varepsilon_a) \circ R(\eta_{G a}) = R(1_{G a}) = 1_{R G a}$.
+Therefore
+\[
+  \varepsilon_a \circ \varepsilon_{R G a} \circ R(\eta_{G a})
+  = \varepsilon_a \circ R(G\varepsilon_a) \circ R(\eta_{G a})
+  = \varepsilon_a.
+\]
+This holds for every $a \in A$. Hence
+$\varphi_R(\varepsilon R \circ R\eta) = \varepsilon$. This proves
+$\varepsilon R \circ R\eta = 1_R$, the second triangular identity. Thus
+$R$ is left adjoint to $G$.
+\end{proof}
+\lean{CategoriesBook.Ch10.adjunction_rightKanExtension_identity}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Comma
+import Mathlib.CategoryTheory.Adjunction.Whiskering
+import Mathlib.CategoryTheory.Functor.KanExtension.Basic
+
+open CategoryTheory
+open CategoryTheory.Functor
+open CategoryTheory.Limits
+
+namespace CategoriesBook.Ch10
+
+theorem adjunction_rightKanExtension_identity {X A : Type*} [Category* X] [Category* A]
+    {F : X ⥤ A} {G : A ⥤ X} (adj : F ⊣ G) :
+    F.IsRightKanExtension adj.counit := by
+  refine ⟨⟨?_⟩⟩
+  let Ew : G.RightExtension (𝟭 A) :=
+    CostructuredArrow.mk ((adj.whiskerLeft A).counit.app (𝟭 A))
+  have hw : IsTerminal Ew :=
+    mkTerminalOfRightAdjoint ((whiskeringLeft X A A).obj F) (adj.whiskerLeft A) (𝟭 A)
+  have hcomm :
+      ((whiskeringLeft A X A).obj G).map (Functor.rightUnitor F).hom ≫ adj.counit =
+        (adj.whiskerLeft A).counit.app (𝟭 A) := by
+    ext a
+    simp [Adjunction.whiskerLeft]
+  let e : Ew ≅ (Functor.RightExtension.mk F adj.counit) :=
+    CostructuredArrow.isoMk (Functor.rightUnitor F) hcomm
+  exact IsTerminal.ofIso hw e
+
+end CategoriesBook.Ch10
+\end{leancode}
+\begin{remark}
+The Lean declaration above proves the forward direction, starting from a left
+adjoint. The text states the general converse, but the Lean file does not
+formalize it.
+\end{remark}
+
+\begin{proposition}
+\label{prop:10.7.3}
+Let $G \colon A \to X$ have a left adjoint $F$ with counit
+$\varepsilon \colon F G \to 1_A$. Then $\operatorname{Ran}_G 1_A$ exists,
+equals $F$ with counit $\varepsilon$, and is preserved by every functor.
+\end{proposition}
+\lean{CategoriesBook.Ch10.adjunction_rightKanExtension_absolute}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Comma
+import Mathlib.CategoryTheory.Adjunction.Whiskering
+import Mathlib.CategoryTheory.Functor.KanExtension.Basic
+
+open CategoryTheory
+open CategoryTheory.Functor
+open CategoryTheory.Limits
+
+namespace CategoriesBook.Ch10
+
+def adjunction_rightKanExtension_absolute {X A B : Type*} [Category* X]
+    [Category* A] [Category* B] {F : X ⥤ A} {G : A ⥤ X} (adj : F ⊣ G) (H : A ⥤ B) :
+    (Functor.RightExtension.mk (F ⋙ H)
+      ((Functor.associator G F H).inv ≫ Functor.whiskerRight adj.counit H)).IsUniversal := by
+  let w := (adj.whiskerLeft B).counit.app H
+  let Ew : G.RightExtension H := CostructuredArrow.mk w
+  have hw : IsTerminal Ew :=
+    mkTerminalOfRightAdjoint ((whiskeringLeft X A B).obj F) (adj.whiskerLeft B) H
+  have hcomm :
+      ((whiskeringLeft A X B).obj G).map (𝟙 (F ⋙ H)) ≫
+          ((Functor.associator G F H).inv ≫ Functor.whiskerRight adj.counit H) =
+        w := by
+    ext a
+    simp [w, Adjunction.whiskerLeft]
+  let e : Ew ≅ Functor.RightExtension.mk (F ⋙ H)
+      ((Functor.associator G F H).inv ≫ Functor.whiskerRight adj.counit H) :=
+    CostructuredArrow.isoMk (Iso.refl (F ⋙ H)) hcomm
+  exact IsTerminal.ofIso hw e
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+The arguments so far in this section use no formula for Kan extensions. We now
+examine these formulas in the simple case of Kan extensions along the identity
+functor $I \colon C \to C$. The universal property defining Kan extensions
+immediately shows that, for each $T \colon C \to A$,
+\[
+  \operatorname{Lan}_I T = T, \qquad
+  \operatorname{Ran}_I T = T.
+\]
+
+\begin{proposition}[Identity Kan extensions]
+\label{prop:10.7.4}
+For every functor $T \colon C \to A$, the functor $T$ is a left Kan extension
+of $T$ along $I \colon C \to C$ with unit the inverse of the left unitor. It
+is also a right Kan extension of $T$ along $I$ with counit the left unitor.
+\end{proposition}
+\lean{CategoriesBook.Ch10.leftKanExtension_id_identity}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+theorem leftKanExtension_id_identity {C A : Type*} [Category* C] [Category* A]
+    (T : C ⥤ A) : T.IsLeftKanExtension T.leftUnitor.inv :=
+  Functor.isLeftKanExtensionId T
+
+end CategoriesBook.Ch10
+\end{leancode}
+\lean{CategoriesBook.Ch10.rightKanExtension_id_identity}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.KanExtension.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch10
+
+theorem rightKanExtension_id_identity {C A : Type*} [Category* C] [Category* A]
+    (T : C ⥤ A) : T.IsRightKanExtension T.leftUnitor.hom :=
+  Functor.isRightKanExtensionId T
+
+end CategoriesBook.Ch10
+\end{leancode}
+
+Consider in particular a functor $T \colon C \to \Set$, and assume that $C$
+has small hom-sets. Then all the powers in the formula for
+$\operatorname{Ran}_I$ as an end exist. For every $c \in C$,
+\[
+  T c = (\operatorname{Ran}_I T) c = \int_m (T m)^{C(c, m)}.
+\]
+In $\Set$, $X^Y = \Set(Y, X)$, so the end reduces to the set of natural
+transformations:
+\[
+  T c = \int_m \Set(C(c, m), T m)
+  \cong \operatorname{Nat}(C(c, -), T).
+\]
+The result is the Yoneda lemma.
+
+\paragraph{Exercises.}
+
+\begin{exercise}
+\label{ex:10.7.1}
+Show that the bijection \eqref{eq:10.7.1} (and \eqref{eq:10.5.2} too) is a
+special case of the bijection of Exercise IV.7.4 for an adjoint square:
+\[
+  \operatorname{Nat}(H G, G' K) \cong
+  \operatorname{Nat}(F' H, K G).
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.7.2}
+Obtain the Yoneda lemma from the limit formula for $\operatorname{Ran}_K T$.
+This gives an independent proof of the Yoneda lemma; the proof in
+Section~\ref{sec:10.3} did not use it.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:10.7.3}
+\begin{enumerate}[label=(\alph*)]
+  \item Suppose that $K \colon M \to C$ has a right Kan extension $R$ along
+        itself, with a bijection
+        $\varphi \colon \operatorname{Nat}(S, R) \cong
+        \operatorname{Nat}(S K, K)$.
+        Prove that $\langle R, \eta, \mu\rangle$ is a monad in $C$, where
+        $\eta = \varphi^{-1}(\operatorname{Id}_K)$ and
+        $\mu = \varphi^{-1}(\varepsilon \cdot R \varepsilon)$. It is called
+        the \emph{codensity monad} of $K$.
+  \item Show that $K$ is codense if and only if $\eta$ is an isomorphism.
+  \item Let $G \colon A \to X$ have a left adjoint $F \colon X \to A$ with
+        unit $\eta \colon \operatorname{Id} \to G F$ and counit
+        $\varepsilon \colon F G \to \operatorname{Id}$. Then its codensity
+        monad exists and equals
+        $\langle G F, \eta, G \varepsilon F\rangle$, the monad defined by the
+        adjunction.
+\end{enumerate}
+\end{exercise}
+
+\subsection*{Notes}
+The formal criteria for adjoints are due to B\'enabou (1965). Kan
+constructed Kan extensions by limits and colimits in 1960, in the important
+case when the receiving category is $\Set$. Lawvere used these extensions in
+functorial semantics in 1963. Ulmer stressed their importance and gave the
+coend formula without the name ``coend''. B\'enabou and Day and Kelly
+described Kan extensions in relative categories, including
+$\Ab$-categories. Dubuc developed this idea further; the coend formula plays
+a central role there. See Mac Lane \cite[X.4]{MacLane1998}.
+
+The Cartan--Eilenberg notion of derived functors is, as noted in
+Section~\ref{sec:10.4}, the original and decisive example of a Kan extension.
+Verdier embedded each abelian category in a suitable derived category and gave
+an elegant form of this interpretation. Quillen gave an exposition. See Mac
+Lane \cite[X.4]{MacLane1998}.
+
+Isbell defined a functor $K \colon M \to C$ to be ``left adequate'' when
+the map $c \mapsto C(K -, c)$ is full and faithful. This map is the functor
+of the dual of Proposition~\ref{prop:10.6.4}. By that proposition, ``left
+adequate'' and ``dense'' agree. Isbell developed these ideas further in his
+work on categories of algebras. Mac Lane thanks his student Eduardo Dubuc and
+Max Kelly for improvements to this chapter, notably the use of pointwise Kan
+extensions \cite[X.7]{MacLane1998}.
+
+\subsection*{Selected answers}
+\begin{itemize}
+  \item \ref{ex:10.1.2}: Representability of $K$ means that
+        $(* \downarrow K)$ has an initial object. By \eqref{eq:10.1.2} and
+        Lemma~\ref{lem:10.1.1}, this is equivalent to the existence of a
+        limit of $\operatorname{Id}_{(* \downarrow K)}$. Since $K$ preserves
+        limits, the projection $Q \colon (* \downarrow K) \to C$ creates
+        limits, as the proof of Theorem~\ref{thm:10.1.2} shows. Thus a limit
+        of $Q$ lifts to a limit of $\operatorname{Id}$. Conversely, an
+        initial object of $(* \downarrow K)$ is a limit of
+        $\operatorname{Id}$. Then $Q$ has a limit at its value on that
+        object. When the limit $\lambda \colon r \to Q$ exists, its
+        components $\lambda_h \colon r \to c$ for $h \in K c$ give the
+        representation $K \cong C(r, -)$.
+  \item \ref{ex:10.3.2}: By the Yoneda lemma,
+        $\operatorname{Nat}(C(K m, -), S) \cong S(K m)$ and
+        $\operatorname{Nat}(M(m, -), S K) \cong S(K m)$, naturally in $S$.
+        Hence $C(K m, -)$ is a left Kan extension of $M(m, -)$ along $K$,
+        by \eqref{eq:10.3.9}. The unit
+        $\eta \colon M(m, -) \to C(K m, K -)$ sends
+        $h \in M(m, n)$ to $K h \in C(K m, K n)$. At $m$, it sends $1_m$ to
+        $1_{K m}$.
+  \item \ref{ex:10.3.5}: A functor $S \colon M_\infty \to A$ consists of a
+        functor on $M$, an object $S(\infty)$, and a cocone from
+        $S|_M$ to $S(\infty)$, because $\infty$ is terminal. A natural
+        transformation $T \to S|_M$ composed with this cocone is a cocone
+        from $T$. Thus a left Kan extension $L, \eta$ along
+        $M \subset M_\infty$ consists of the restriction $L|_M$, the object
+        $L(\infty)$, and a universal cocone from $T$ to $L(\infty)$. This is
+        exactly a colimiting cocone for $T$. Since the inclusion is full
+        and faithful, the dual of Corollary~\ref{cor:10.3.5} shows that
+        $\eta$ is an isomorphism, so $L$ extends $T$.
+  \item \ref{ex:10.5.1}: The universal property of
+        $R' = \operatorname{Ran}_K G T$ with counit $\varepsilon'$ gives a
+        unique natural transformation
+        $w \colon G \operatorname{Ran}_K T \to R'$ with
+        $\varepsilon' \circ w K = G\varepsilon$. If $G$ preserves
+        $\operatorname{Ran}_K T$, then $G \operatorname{Ran}_K T$ with
+        counit $G\varepsilon$ is a right Kan extension of $G T$ along $K$.
+        Uniqueness then gives that $w$ is an isomorphism. Conversely, suppose
+        that $w$ is an isomorphism. Take any $\beta \colon S K \to G T$.
+        Let $\tau \colon S \to R'$ satisfy
+        $\beta = \varepsilon' \circ \tau K$. Then the morphism
+        $\sigma = w^{-1} \circ \tau$ is the unique morphism with
+        $G\varepsilon \circ \sigma K = \beta$. Hence $G$ preserves the
+        extension.
+  \item \ref{ex:10.6.2}: Let $M$ be the full subcategory of $\Ab$ with the
+        single object $\mathbf{Z}$. By the dual of
+        Proposition~\ref{prop:10.6.4}, the inclusion $K \colon M \to \Ab$
+        is dense if and only if the functor
+        $F \colon \Ab \to \mathbf{Ens}^{M^{\mathrm{op}}}$,
+        $F(A) = \Ab(K -, A)$, is full and faithful. On the single object of
+        $M$, the value $F(A)$ is the set $\Ab(\mathbf{Z}, A) \cong A$, and
+        an endomorphism $k \colon \mathbf{Z} \to \mathbf{Z}$ acts by
+        multiplication by $k$. Thus a natural transformation
+        $F(A) \to F(B)$ is a function $\varphi \colon A \to B$ satisfying
+        $\varphi(k a) = k \varphi(a)$ for every $k \in \mathbf{Z}$. Take
+        $A = B = \mathbf{Z}/2\mathbf{Z} \oplus \mathbf{Z}/2\mathbf{Z}$ and
+        define $\varphi(0) = 0$ and $\varphi(a) = (1, 0)$ for $a \ne 0$.
+        Since $k$ acts as $0$ or the identity on $A$, we have
+        $\varphi(k a) = k \varphi(a)$ for every integer $k$. But
+        \[
+          \varphi\bigl((1,0) + (0,1)\bigr) = (1,0) \ne 0
+          = (1,0) + (1,0) = \varphi(1,0) + \varphi(0,1).
+        \]
+        Thus $\varphi$ is not a group homomorphism. Hence $F$ is not full,
+        so $K$ is not dense.
+  \item \ref{ex:10.7.3}: For (a), write $\varphi_S$ for the bijection
+        $\operatorname{Nat}(S, R) \cong \operatorname{Nat}(S K, K)$,
+        $\varphi_S(\rho) = \varepsilon \circ \rho K$. The choice
+        $\eta = \varphi_{\operatorname{Id}}^{-1}(\operatorname{Id}_K)$
+        gives $\varepsilon \circ \eta K = \operatorname{Id}_K$. Naturality
+        of $\varphi_S$ reduces each monad law to an equality in
+        $\operatorname{Nat}(S K, K)$. The identity
+        $\varepsilon \circ \eta K = \operatorname{Id}_K$ and the definition
+        of $\mu$ give these equalities. For (b), $K$ is codense exactly when
+        every object is a canonical limit of objects $K m$. This holds
+        exactly when the unit $\eta \colon \operatorname{Id}_C \to R$ is an
+        isomorphism. For (c), apply the adjunction bijection
+        $\operatorname{Nat}(S, G F) \cong \operatorname{Nat}(S G, G)$ from
+        Theorem~\ref{thm:10.7.2}; it identifies the codensity monad with
+        $\langle G F, \eta, G\varepsilon F\rangle$.
+\end{itemize}
+
+
+
+
+

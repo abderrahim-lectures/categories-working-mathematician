@@ -1,0 +1,2314 @@
+\chapter{Abelian Categories}\label{chap:8}
+
+This chapter adds two structures to a category. The first is a null object, an
+object that is both initial and terminal. The second is a zero morphism between
+any two objects. Together with kernels and cokernels, these structures give an
+abstract setting for linear algebra. We follow Mac Lane \cite[VIII]{MacLane1998}.
+
+\section{Kernels and Cokernels}\label{sec:8.1}
+
+Recall from \S\ref{sec:1.5} that a \emph{null object} $z$ of a category
+$\mathcal{C}$ is an object that is both initial and terminal
+\cite[I.5]{MacLane1998}. Suppose that $\mathcal{C}$ has a null object $z$.
+For objects $a$ and $b$ there is a unique arrow (morphism) $a \to z$ and a
+unique morphism $z \to b$. Their composite
+\[
+  0 = 0^a_b \colon a \to b
+\]
+is the \emph{zero morphism} from $a$ to $b$. A composite with one zero factor
+is again a zero morphism. The null object is unique up to unique isomorphism.
+The zero morphisms do not depend on the choice of the null object.
+
+\begin{definition}[Kernel]\label{def:8.1-kernel}
+\cite[VIII.1]{MacLane1998}
+Let $\mathcal{C}$ have a null object, and let $f \colon a \to b$ be a morphism.
+A \emph{kernel} of $f$ is an equalizer of the pair $f, 0 \colon a \to b$.
+Thus a morphism $k \colon s \to a$ is a kernel of $f$ when $f \circ k = 0$ and
+every morphism $h \colon d \to a$ with $f \circ h = 0$ factors uniquely through
+$k$. The factorization has the form $h = k \circ h'$ for a unique
+$h' \colon d \to s$.
+\end{definition}
+
+\lean{CategoriesBook.Ch8.IsKernel}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Kernels
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsKernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (k : X ⟶ Y) (f : Y ⟶ Z) : Prop :=
+  ∃ (h : k ≫ f = 0), Nonempty (IsLimit (KernelFork.ofι k h))
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+A kernel is unique up to unique isomorphism of its domain. A category with a
+null object and all equalizers has kernels for all morphisms. A category with a
+null object and all pullbacks, or all finite limits, also has all kernels.
+
+\begin{lemma}[A kernel is monic]\label{lem:8.1-kernel-monic}
+Let $k \colon s \to a$ be a kernel of $f \colon a \to b$. Then $k$ is monic.
+\end{lemma}
+
+\begin{proof}
+Take morphisms $g', h' \colon d \to s$ with $k \circ g' = k \circ h'$. Set
+$h = k \circ g' = k \circ h'$. Since $k$ is a kernel of $f$, we have
+$f \circ k = 0$, so $f \circ h = 0$. The unique factorization of $h$ through
+$k$ then gives $g' = h'$. Hence $k$ is monic.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.isKernel_mono}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Kernels
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsKernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (k : X ⟶ Y) (f : Y ⟶ Z) : Prop :=
+  ∃ (h : k ≫ f = 0), Nonempty (IsLimit (KernelFork.ofι k h))
+
+theorem isKernel_mono {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} {k : X ⟶ Y} {f : Y ⟶ Z} (hk : IsKernel k f) : Mono k := by
+  obtain ⟨h, ⟨hl⟩⟩ := hk
+  exact Fork.IsLimit.mono hl
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+For this reason we often view the kernel $k \colon s \to a$ as a subobject of
+$a$. By a subobject we mean an equivalence class of monic morphisms $s \to a$.
+
+\begin{example}[Kernels in groups and pointed sets]\label{ex:8.1-groups}
+In $\Grp$, the group with one element is a null object. For groups $G$ and $H$,
+the zero map sends every element of $G$ to the identity of $H$. The kernel of
+a homomorphism $f \colon G \to H$ is the inclusion $N \to G$ of the normal
+subgroup $N = \{x \in G : f(x) = 1\}$. The subgroup $N$ is normal. In contrast,
+a monic morphism in $\Grp$ is the inclusion of any subgroup. Thus every kernel
+in $\Grp$ is monic, and some monic morphisms are not kernels. In the category
+$\Set_*$ of pointed sets, the one-point set is a null object. The zero map
+sends every point to the base point. The kernel of a pointed map
+$f \colon P \to Q$ is the inclusion of the subset
+$\{x \in P : f(x) = *_Q\}$. The base point of this subset is the base point of
+$P$. The same description gives kernels in $\Top_*$.
+\end{example}
+
+\begin{definition}[Cokernel]\label{def:8.1-cokernel}
+\cite[VIII.1]{MacLane1998}
+Let $\mathcal{C}$ have a null object, and let $f \colon a \to b$ be a morphism.
+A \emph{cokernel} of $f$ is a coequalizer of the pair $f, 0 \colon a \to b$.
+Thus a morphism $c \colon b \to q$ is a cokernel of $f$ when $c \circ f = 0$ and
+every morphism $h \colon b \to d$ with $h \circ f = 0$ factors uniquely through
+$c$. The factorization has the form $h = h' \circ c$ for a unique
+$h' \colon q \to d$.
+\end{definition}
+
+\lean{CategoriesBook.Ch8.IsCokernel}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Kernels
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsCokernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (c : Y ⟶ Z) (f : X ⟶ Y) : Prop :=
+  ∃ (h : f ≫ c = 0), Nonempty (IsColimit (CokernelCofork.ofπ c h))
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+Dually, every cokernel is epi.
+
+\begin{lemma}[A cokernel is epi]\label{lem:8.1-cokernel-epi}
+Let $c \colon b \to q$ be a cokernel of $f \colon a \to b$. Then $c$ is epi.
+\end{lemma}
+
+\begin{proof}
+This is the dual statement of Lemma~\ref{lem:8.1-kernel-monic}. Let
+$g', h' \colon q \to d$ satisfy $g' \circ c = h' \circ c$. Then
+\[
+  (g' \circ c) \circ f = g' \circ (c \circ f) = 0, \qquad
+  (h' \circ c) \circ f = h' \circ (c \circ f) = 0,
+\]
+because $c \circ f = 0$. Since $c$ is a cokernel of $f$, a morphism
+$b \to d$ that sends $f$ to zero factors uniquely through $c$. Both
+$g' \circ c$ and $h' \circ c$ are factorizations of the same morphism. Hence
+$g' = h'$, and $c$ is epi.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.isCokernel_epi}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Kernels
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsCokernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (c : Y ⟶ Z) (f : X ⟶ Y) : Prop :=
+  ∃ (h : f ≫ c = 0), Nonempty (IsColimit (CokernelCofork.ofπ c h))
+
+theorem isCokernel_epi {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} {c : Y ⟶ Z} {f : X ⟶ Y} (hc : IsCokernel c f) : Epi c := by
+  obtain ⟨h, ⟨hl⟩⟩ := hc
+  exact Cofork.IsColimit.epi hl
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+Example~\ref{ex:8.1-groups} shows that every kernel is monic, and that some
+monic morphisms are not kernels. In $\Grp$, an epimorphism is determined up to
+isomorphism by its kernel. In $\Set_*$ and in $\Top_*$ this fails.
+
+In any Ab-category (Section~\ref{sec:8.2}) all equalizers are kernels. Each
+hom-set $\mathcal{C}(b,c)$ is an abelian group. For a parallel pair $f, g \colon b \to c$
+and a morphism $h \colon a \to b$ we have
+\[
+  f \circ h = g \circ h \quad \Longleftrightarrow \quad (f - g) \circ h = 0.
+\]
+Thus a morphism is the equalizer of $f$ and $g$ if and only if it is the kernel
+of $f - g$. For this reason we use kernels instead of equalizers in $\Ab$,
+$R\text{-}\mathbf{Mod}$ and similar categories.
+
+\begin{lemma}[Equalizers are kernels in an Ab-category]\label{lem:8.1-equalizer-kernel}
+Let $\mathcal{C}$ be an Ab-category, and let $f, g \colon X \to Y$ be parallel
+morphisms. A morphism $k \colon S \to X$ is a kernel of $f - g$ if and only if
+$k$ is an equalizer of $f$ and $g$.
+\end{lemma}
+
+\begin{proof}
+For any morphism $t \colon T \to X$, the equation $f \circ t = g \circ t$ is
+equivalent to $(f - g) \circ t = 0$. So both conditions on $k$ state the same
+two facts: $f \circ k = g \circ k$, and every morphism $t$ with
+$f \circ t = g \circ t$ factors uniquely through $k$. Therefore $k$ is a
+kernel of $f - g$ if and only if $k$ is an equalizer of $f$ and $g$.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.equalizer_is_kernel}
+\begin{leancode}
+import Mathlib.CategoryTheory.Preadditive.Biproducts
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+open CategoryTheory.Preadditive
+
+theorem equalizer_is_kernel {C : Type u} [Category.{v} C] [Preadditive C]
+    {X Y : C} (f g : X ⟶ Y) [HasKernel (f - g)] [HasEqualizer f g] :
+    Nonempty (IsLimit (forkOfKernelFork
+      (KernelFork.ofι (kernel.ι (f - g)) (kernel.condition (f - g))))) ∧
+    Nonempty (IsLimit (kernelForkOfFork (equalizer.fork f g))) :=
+  ⟨⟨isLimitForkOfKernelFork (kernelIsKernel (f - g))⟩,
+   ⟨isLimitKernelForkOfFork (limit.isLimit (parallelPair f g))⟩⟩
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+Now suppose that $\mathcal{C}$ has a null object and kernels and cokernels for
+all morphisms. For an object $c$, let $P_c$ be the set of morphisms with
+codomain $c$. Define $g \le f$ when $g$ factors through $f$; that is,
+$g = f \circ g'$ for some morphism $g'$. This relation is reflexive and
+transitive. Its equivalence relation is written $f \equiv g$. The equivalence
+classes form a partially ordered set. The subobjects of $c$ form a subset of
+this set: take $f$ to be monic. On monic morphisms, the order $g \le f$ is the
+inclusion order of subobjects \cite[V.7]{MacLane1998}.
+
+Dually, let $Q^c$ be the set of morphisms with domain $c$. Preorder it by
+$u \ge v$ when $v$ factors through $u$. Choose a kernel for each morphism from
+$c$ and a cokernel for each morphism to $c$. Then the definitions of kernel
+and cokernel give
+\begin{equation}\label{eq:8.1-galois}
+  f \le \ker u \quad \Longleftrightarrow \quad u \circ f = 0
+  \quad \Longleftrightarrow \quad \operatorname{coker} f \ge u.
+\end{equation}
+The maps $\ker \colon Q^c \to P_c$ and $\operatorname{coker} \colon P_c \to Q^c$
+form a Galois connection \cite[IV.5]{MacLane1998}. Its triangular identities
+are
+\[
+  \ker(\operatorname{coker}(\ker u)) \equiv \ker u,
+  \qquad
+  \operatorname{coker}(\ker(\operatorname{coker} f)) \equiv \operatorname{coker} f.
+\]
+Moreover, a morphism $g$ is a kernel if and only if
+$g \equiv \ker(\operatorname{coker} g)$. These identities follow directly from
+the definitions.
+
+If $\mathcal{C}$ has a null object, kernels and cokernels, every morphism $f$
+has a canonical factorization
+\begin{equation}\label{eq:8.1-canonical}
+  f = m \circ q, \qquad m = \ker(\operatorname{coker} f).
+\end{equation}
+
+\begin{lemma}[Canonical factorization]\label{lem:8.1-canonical-factorization}
+Suppose also that $f = m' \circ q'$, where $m'$ is a kernel. Then there is a
+unique morphism $t$ with $m = m' \circ t$ and $q' = t \circ q$. If $\mathcal{C}$
+has equalizers and every monic morphism in $\mathcal{C}$ is a kernel, then $q$
+is epi.
+\end{lemma}
+
+\begin{proof}
+By assumption $m' = \ker p'$, where $p' = \operatorname{coker} m'$. Put
+$p = \operatorname{coker} m = \operatorname{coker} f$. Then $p' \circ m' = 0$,
+so
+\[
+  p' \circ f = p' \circ m' \circ q' = 0.
+\]
+The universal property of $p$ gives a morphism $w$ with $p' = w \circ p$. Then
+$p' \circ m = w \circ p \circ m = 0$. Since $m' = \ker p'$, the morphism $m$
+factors through $m'$ as $m = m' \circ t$ for a unique $t$. We have
+$m' \circ q' = f = m \circ q = m' \circ t \circ q$. Since $m'$ is monic, this
+gives $q' = t \circ q$.
+
+Now let $r, s$ be parallel morphisms with $r \circ q = s \circ q$. Let
+$e \colon E \to I$ be their equalizer, where $q \colon a \to I$. Then $q$
+factors through $e$ as $q = e \circ q_0$ for some morphism $q_0 \colon a \to E$.
+Hence $f = m \circ e \circ q_0$. The morphism $m \circ e$ is monic, because it
+is a composite of monic morphisms. By assumption it is a kernel. The first part
+of the lemma, applied to the factorization $f = (m \circ e) \circ q_0$, gives a
+morphism $t$ with $m = m \circ e \circ t$. Cancel the monic $m$ to get
+$1_I = e \circ t$. Thus $e$ has a right inverse $t$. Since $e$ is monic, we
+also have $t \circ e = 1_E$: indeed, $e \circ (t \circ e) = (e \circ t) \circ e = e =
+e \circ 1_E$, and $e$ is monic. Hence $e$ is an isomorphism. Now $e$ is the
+equalizer of $r$ and $s$, so $r \circ e = s \circ e$ gives $r = s$.
+Therefore $q$ is epi.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.canonical_factorization}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Kernels
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsKernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (k : X ⟶ Y) (f : Y ⟶ Z) : Prop :=
+  ∃ (h : k ≫ f = 0), Nonempty (IsLimit (KernelFork.ofι k h))
+
+theorem kernel_isKernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y : C} (f : X ⟶ Y) [HasKernel f] : IsKernel (kernel.ι f) f :=
+  ⟨kernel.condition f, ⟨kernelIsKernel f⟩⟩
+
+theorem canonical_factorization {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y : C} (f : X ⟶ Y) [HasCokernel f] [HasKernel (cokernel.π f)] :
+    IsKernel (kernel.ι (cokernel.π f)) (cokernel.π f) ∧
+      kernel.lift (cokernel.π f) f (cokernel.condition f) ≫
+        kernel.ι (cokernel.π f) = f :=
+  ⟨kernel_isKernel (cokernel.π f), kernel.lift_ι _ _ _⟩
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+\lean{CategoriesBook.Ch8.canonical_factorization_diagonal}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Kernels
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsKernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (k : X ⟶ Y) (f : Y ⟶ Z) : Prop :=
+  ∃ (h : k ≫ f = 0), Nonempty (IsLimit (KernelFork.ofι k h))
+
+theorem isKernel_mono {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} {k : X ⟶ Y} {f : Y ⟶ Z} (hk : IsKernel k f) : Mono k := by
+  obtain ⟨h, ⟨hl⟩⟩ := hk
+  exact Fork.IsLimit.mono hl
+
+theorem canonical_factorization_diagonal {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z W : C} (f : X ⟶ Y) [HasCokernel f] [HasKernel (cokernel.π f)]
+    (m' : Z ⟶ Y) (q' : X ⟶ Z) (hf : q' ≫ m' = f)
+    (p' : Y ⟶ W) (hk' : IsKernel m' p') :
+    ∃! t : kernel (cokernel.π f) ⟶ Z,
+      kernel.ι (cokernel.π f) = t ≫ m' ∧
+        q' = kernel.lift (cokernel.π f) f (cokernel.condition f) ≫ t := by
+  obtain ⟨h0, ⟨lim⟩⟩ := hk'
+  have hfp : f ≫ p' = 0 := by
+    rw [← hf, Category.assoc, h0, comp_zero]
+  have hm : kernel.ι (cokernel.π f) ≫ p' = 0 := by
+    have hw : cokernel.π f ≫ cokernel.desc f p' hfp = p' := cokernel.π_desc f p' hfp
+    calc kernel.ι (cokernel.π f) ≫ p'
+        = kernel.ι (cokernel.π f) ≫
+            (cokernel.π f ≫ cokernel.desc f p' hfp) := by rw [hw]
+      _ = (kernel.ι (cokernel.π f) ≫ cokernel.π f) ≫
+            cokernel.desc f p' hfp := by rw [Category.assoc]
+      _ = 0 := by rw [kernel.condition]; simp
+  let t : kernel (cokernel.π f) ⟶ Z :=
+    (KernelFork.IsLimit.lift' lim (kernel.ι (cokernel.π f)) hm).1
+  have ht : t ≫ m' = kernel.ι (cokernel.π f) := by
+    have := (KernelFork.IsLimit.lift' lim (kernel.ι (cokernel.π f)) hm).2
+    simpa using this
+  have hq : q' = kernel.lift (cokernel.π f) f (cokernel.condition f) ≫ t := by
+    haveI : Mono m' := isKernel_mono ⟨h0, ⟨lim⟩⟩
+    apply (cancel_mono m').1
+    calc q' ≫ m' = f := hf
+      _ = kernel.lift (cokernel.π f) f (cokernel.condition f) ≫
+            kernel.ι (cokernel.π f) := (kernel.lift_ι _ _ _).symm
+      _ = kernel.lift (cokernel.π f) f (cokernel.condition f) ≫ (t ≫ m') := by
+            rw [ht]
+      _ = (kernel.lift (cokernel.π f) f (cokernel.condition f) ≫ t) ≫ m' := by
+            rw [Category.assoc]
+  refine ⟨t, ⟨ht.symm, hq⟩, ?_⟩
+  intro t' ⟨ht', _⟩
+  haveI : Mono m' := isKernel_mono ⟨h0, ⟨lim⟩⟩
+  exact (cancel_mono m').1 (by rw [← ht', ht])
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+The Lean statements record the canonical factorization~\eqref{eq:8.1-canonical},
+with $m = \ker(\operatorname{coker} f)$, and the diagonal morphism $t$ of the
+lemma. The epi conclusion in an abelian category appears as
+Proposition~\ref{prop:8.3-factorization}.
+
+\section{Additive Categories}\label{sec:8.2}
+
+We write $A$ for an Ab-category, as Mac Lane does, in place of the letter
+$\mathcal{C}$ used in Section~\ref{sec:8.1}. An \emph{Ab-category} $A$ is a
+category in which each hom-set $A(b,c)$ is an additive abelian group (not
+necessarily small). Here an arrow (morphism) means a morphism of the category.
+Composition of morphisms is bilinear with respect to this addition
+\cite[I.8]{MacLane1998}. Thus each $A(b,c)$ has a zero element
+$0 \colon b \to c$, called the zero morphism. The category $A$ need not have a
+null object. A composite with a zero morphism is zero, because composition is
+additive in each variable.
+
+\begin{example}[Modules and abelian groups]\label{ex:8.2-abelian-groups}
+In $\Ab$, the set of homomorphisms $G \to H$ is an abelian group under
+addition of values. Composition of homomorphisms is bilinear. Thus $\Ab$ is an
+Ab-category. The same holds for $R\text{-}\mathbf{Mod}$, $\mathbf{Mod}\text{-}R$
+and the category $\mathbf{Vct}_K$ of vector spaces over a field $K$. In all
+these categories the zero morphism sends every element to the zero element.
+\end{example}
+
+\begin{proposition}\label{prop:8.2-zero-characterizations}
+\cite[VIII.2, Proposition 1]{MacLane1998}
+Let $z$ be an object of an Ab-category $A$. The following statements are
+equivalent:
+\begin{enumerate}[label=(\roman*)]
+  \item $z$ is initial;
+  \item $z$ is terminal;
+  \item the identity morphism $1_z$ equals the zero morphism $0 \colon z \to z$;
+  \item the abelian group $A(z,z)$ is the zero group.
+\end{enumerate}
+Thus every initial object and every terminal object in $A$ is a null object.
+\end{proposition}
+
+\begin{proof}
+We prove the cycle (i) $\Rightarrow$ (iii) $\Rightarrow$ (ii) $\Rightarrow$
+(i), and the equivalence (iii) $\Leftrightarrow$ (iv).
+
+(i) $\Rightarrow$ (iii): if $z$ is initial, there is a unique morphism
+$z \to z$. Hence $1_z = 0$.
+
+(iii) $\Leftrightarrow$ (iv): if $A(z,z)$ is the zero group, then its two
+elements $1_z$ and $0$ agree, so $1_z = 0$. Conversely, suppose $1_z = 0$.
+For every morphism $f \colon z \to z$ we have
+\[
+  f = f \circ 1_z = f \circ 0 = 0.
+\]
+Thus $A(z,z)$ has one element, so it is the zero group.
+
+(iii) $\Rightarrow$ (ii): suppose $1_z = 0$. For any morphism
+$f \colon b \to z$ we have
+\[
+  f = 1_z \circ f = 0 \circ f = 0.
+\]
+Thus there is a unique morphism from $b$ to $z$, namely $0$. Hence $z$ is
+terminal.
+
+(ii) $\Rightarrow$ (i): apply the implication (i) $\Rightarrow$ (ii) in the
+opposite category. Initial and terminal objects exchange, so this proves the
+claim.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.initial_iff_terminal}
+\begin{leancode}
+import Mathlib.CategoryTheory.Preadditive.Biproducts
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+open CategoryTheory.Preadditive
+
+theorem initial_iff_terminal {C : Type u} [Category.{v} C] [Preadditive C]
+    (z : C) : Nonempty (IsInitial z) ↔ Nonempty (IsTerminal z) := by
+  constructor
+  · rintro ⟨h⟩
+    have h1 : (𝟙 z : z ⟶ z) = 0 := h.hom_ext (𝟙 z) 0
+    exact ⟨(IsZero.iff_id_eq_zero z).2 h1 |>.isTerminal⟩
+  · rintro ⟨h⟩
+    have h1 : (𝟙 z : z ⟶ z) = 0 := h.hom_ext (𝟙 z) 0
+    exact ⟨(IsZero.iff_id_eq_zero z).2 h1 |>.isInitial⟩
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+\lean{CategoriesBook.Ch8.zero_object_iff_identity_zero}
+\begin{leancode}
+import Mathlib.CategoryTheory.Preadditive.Biproducts
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+open CategoryTheory.Preadditive
+
+theorem zero_object_iff_identity_zero {C : Type u} [Category.{v} C] [Preadditive C]
+    (z : C) : IsZero z ↔ ((𝟙 z : z ⟶ z) = 0) :=
+  IsZero.iff_id_eq_zero z
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+When a null object $z$ exists in an Ab-category, the unique morphism $b \to z$
+and the unique morphism $z \to c$ are the zero elements of $A(b,z)$ and
+$A(z,c)$. Their composite $b \to z \to c$ is both the zero morphism of
+\S\ref{sec:8.1} and the zero element of the group $A(b,c)$.
+
+\begin{definition}[Biproduct diagram]\label{def:8.2-biproduct}
+\cite[VIII.2]{MacLane1998}
+Let $a, b$ be objects of an Ab-category $A$. A \emph{biproduct diagram} for
+$a$ and $b$ is a diagram
+\[
+  a \xleftarrow{\;p_1\;} c \xrightarrow{\;p_2\;} b,
+  \qquad
+  a \xrightarrow{\;i_1\;} c \xleftarrow{\;i_2\;} b
+\]
+with morphisms $p_1, p_2, i_1, i_2$ satisfying
+\begin{equation}\label{eq:8.2-biproduct}
+  p_1 \circ i_1 = 1_a, \qquad p_2 \circ i_2 = 1_b, \qquad
+  i_1 \circ p_1 + i_2 \circ p_2 = 1_c.
+\end{equation}
+\end{definition}
+
+\lean{CategoriesBook.Ch8.BiproductDiagram}
+\begin{leancode}
+import Mathlib.CategoryTheory.Preadditive.Biproducts
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+open CategoryTheory.Preadditive
+
+structure BiproductDiagram {C : Type u} [Category.{v} C] [Preadditive C] (a b c : C) where
+  p1 : c ⟶ a
+  p2 : c ⟶ b
+  i1 : a ⟶ c
+  i2 : b ⟶ c
+  p1_i1 : i1 ≫ p1 = 𝟙 a
+  p2_i2 : i2 ≫ p2 = 𝟙 b
+  sum : p1 ≫ i1 + p2 ≫ i2 = 𝟙 c
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+In $\Ab$ and $R\text{-}\mathbf{Mod}$ the biproduct is the usual direct sum.
+The definition above is internal: it uses only the objects $a, b, c$ and the
+morphisms between them. The definition of a product or coproduct is external,
+because it refers to morphisms from all objects of the category.
+
+\begin{theorem}\label{thm:8.2-product-biproduct}
+\cite[VIII.2, Theorem 2]{MacLane1998}
+Two objects $a$ and $b$ in an Ab-category $A$ have a product if and only if
+they have a biproduct. For a biproduct diagram with middle object $c$, the
+morphisms $p_1, p_2$ make $c$ a product of $a$ and $b$. Dually, the morphisms
+$i_1, i_2$ make $c$ a coproduct of $a$ and $b$. In particular, $a$ and $b$
+have a product if and only if they have a coproduct.
+\end{theorem}
+
+\begin{proof}
+Suppose first that $a, b$ have a biproduct diagram with equations
+\eqref{eq:8.2-biproduct}. Then
+\[
+  p_1 \circ i_2
+  = p_1 \circ (i_1 \circ p_1 + i_2 \circ p_2) \circ i_2
+  = p_1 \circ i_2 + p_1 \circ i_2.
+\]
+Subtracting gives $p_1 \circ i_2 = 0$. By symmetry, $p_2 \circ i_1 = 0$.
+Now let $f_1 \colon d \to a$ and $f_2 \colon d \to b$ be morphisms. The
+morphism $h = i_1 \circ f_1 + i_2 \circ f_2 \colon d \to c$ satisfies
+$p_j \circ h = f_j$ for $j = 1, 2$. Conversely, suppose
+$h' \colon d \to c$ satisfies $p_j \circ h' = f_j$ for $j = 1, 2$. Then
+\[
+  h' = (i_1 \circ p_1 + i_2 \circ p_2) \circ h'
+  = i_1 \circ p_1 \circ h' + i_2 \circ p_2 \circ h'
+  = i_1 \circ f_1 + i_2 \circ f_2.
+\]
+Thus there is a unique $h$ with $p_j \circ h = f_j$. Therefore $c$, with
+$p_1, p_2$, is a product of $a$ and $b$. The map
+\[
+  A(d,c) \longrightarrow A(d,a) \oplus A(d,b), \qquad
+  h \longmapsto (p_1 \circ h, p_2 \circ h),
+\]
+is an isomorphism of abelian groups. Its inverse sends $(f_1, f_2)$ to
+$i_1 \circ f_1 + i_2 \circ f_2$. The statement for the coproduct is dual.
+
+Conversely, suppose that $a$ and $b$ have a product with projections
+$p_1 \colon a \times b \to a$ and $p_2 \colon a \times b \to b$. The product
+property gives a unique morphism $i_1 \colon a \to a \times b$ with
+$p_1 \circ i_1 = 1_a$ and $p_2 \circ i_1 = 0$. It also gives a unique morphism
+$i_2 \colon b \to a \times b$ with $p_1 \circ i_2 = 0$ and
+$p_2 \circ i_2 = 1_b$. Then
+\[
+  p_1 \circ (i_1 \circ p_1 + i_2 \circ p_2) = p_1, \qquad
+  p_2 \circ (i_1 \circ p_1 + i_2 \circ p_2) = p_2.
+\]
+Thus the morphism $i_1 \circ p_1 + i_2 \circ p_2$ has components $p_1$ and
+$p_2$. By uniqueness it equals $1_{a \times b}$. Hence the product diagram is
+a biproduct diagram.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.hasBinaryProduct_iff_hasBinaryBiproduct}
+\begin{leancode}
+import Mathlib.CategoryTheory.Preadditive.Biproducts
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+open CategoryTheory.Preadditive
+
+theorem hasBinaryProduct_iff_hasBinaryBiproduct {C : Type u} [Category.{v} C]
+    [Preadditive C] (X Y : C) :
+    HasBinaryProduct X Y ↔ HasBinaryBiproduct X Y := by
+  constructor
+  · intro h
+    exact HasBinaryBiproduct.of_hasBinaryProduct X Y
+  · intro h
+    have := h
+    exact inferInstance
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+Given objects $a, b \in A$, a biproduct diagram is determined uniquely up to
+unique isomorphism of $c$. If all such biproducts exist, choose $c = a \oplus b$
+for each pair $\langle a, b \rangle$. This choice gives a bifunctor
+$\oplus \colon A \times A \to A$. For morphisms $f_1 \colon a \to a'$ and
+$f_2 \colon b \to b'$, the morphism $f_1 \oplus f_2$ is determined by either
+of the equations
+\begin{equation}\label{eq:8.2-bifunctor}
+  p'_j \circ (f_1 \oplus f_2) = f_j \circ p_j, \quad j = 1, 2,
+  \qquad
+  (f_1 \oplus f_2) \circ i_k = i'_k \circ f_k, \quad k = 1, 2.
+\end{equation}
+The first pair of equations determines $f_1 \oplus f_2$ uniquely as the
+morphism with components $f_1, f_2$. The second pair follows from the defining
+equations of the second biproduct and from $p'_1 \circ i'_2 = 0$. Therefore the
+product functor $a \times b$, with its action defined by the first equations,
+is naturally isomorphic to the coproduct functor $a \amalg b$, with its action
+defined by the second equations.
+
+Iteration for $a_1, \dots, a_n \in A$ gives a biproduct $\bigoplus_j a_j$.
+It is characterized up to unique isomorphism by morphisms
+\[
+  a_j \xrightarrow{i_j} \bigoplus_j a_j \xrightarrow{p_k} a_k,
+  \qquad j,k = 1, \dots, n,
+\]
+and the equations
+\begin{equation}\label{eq:8.2-finite-biproduct}
+  i_1 \circ p_1 + \cdots + i_n \circ p_n = 1, \qquad
+  p_k \circ i_j = \delta_{kj}.
+\end{equation}
+For objects $c_1, \dots, c_m \in A$ there is an isomorphism of abelian groups
+\[
+  A\!\left(\bigoplus_k c_k,\; \bigoplus_j a_j\right)
+  \cong \sum_{j,k} A(c_k, a_j),
+\]
+where the sum on the right is the iterated biproduct of abelian groups.
+Thus every morphism $f \colon \bigoplus_k c_k \to \bigoplus_j a_j$ is
+determined by the $n \times m$ matrix of its components
+$f_{jk} = p_j \circ f \circ i_k \colon c_k \to a_j$. Composition of morphisms
+is given by matrix multiplication. The equations
+\eqref{eq:8.2-finite-biproduct} give the usual calculus of matrices
+\cite[III.5]{MacLane1998}.
+
+\begin{remark}[Correction to the original]
+The original text writes the components of $f$ as
+$f_{kj} = p_k f i_j \colon a_j \to c_k$. Since
+$f \colon \bigoplus_k c_k \to \bigoplus_j a_j$, the projection $p_j$
+belongs to the target biproduct and the injection $i_k$ to the source
+biproduct. The correct components are
+$f_{jk} = p_j \circ f \circ i_k \colon c_k \to a_j$, as written above.
+\end{remark}
+
+\begin{definition}[Additive category]\label{def:8.2-additive-category}
+\cite[VIII.2]{MacLane1998}
+An \emph{additive category} is an Ab-category that has a null object and a
+biproduct for each pair of its objects.
+\end{definition}
+
+\begin{proposition}\label{prop:8.2-sum-via-biproduct}
+\cite[VIII.2, Proposition 3]{MacLane1998}
+Let $A$ be an additive category, and let $f, f' \colon a \to b$ be parallel
+morphisms. Then
+\begin{equation}\label{eq:8.2-sum}
+  f + f' = \check{\delta}^b \circ (f \oplus f') \circ \delta_a \colon a \to b,
+\end{equation}
+where $\delta_a \colon a \to a \times a$ is the diagonal morphism and
+$\check{\delta}^b \colon b \oplus b = b \amalg b \to b$ is the codiagonal
+morphism.
+\end{proposition}
+
+The diagonal satisfies $p_1 \circ \delta_a = 1_a = p_2 \circ \delta_a$.
+The codiagonal satisfies $\check{\delta}^b \circ i_1 = 1_b = \check{\delta}^b \circ i_2$.
+Here $p_1, p_2$ are the projections of $a \times a = a \oplus a$, and
+$i_1, i_2$ are the injections of $b \oplus b = b \amalg b$.
+
+\begin{proof}
+Let $i_1, i_2$ and $p_1, p_2$ be the injections and projections for
+$a \oplus a$. Let $i'_1, i'_2$ and $p'_1, p'_2$ be those for $b \oplus b$.
+The equation for a biproduct gives
+$i_1 \circ p_1 + i_2 \circ p_2 = 1_{a \oplus a}$. We compute
+\[
+\begin{aligned}
+  \check{\delta}^b \circ (f \oplus f') \circ \delta_a
+  &= \check{\delta}^b \circ (f \oplus f') \circ (i_1 \circ p_1 + i_2 \circ p_2) \circ \delta_a \\
+  &= \check{\delta}^b \circ (f \oplus f') \circ i_1 \circ p_1 \circ \delta_a
+     + \check{\delta}^b \circ (f \oplus f') \circ i_2 \circ p_2 \circ \delta_a \\
+  &= \check{\delta}^b \circ i'_1 \circ f \circ p_1 \circ \delta_a
+     + \check{\delta}^b \circ i'_2 \circ f' \circ p_2 \circ \delta_a \\
+  &= f + f'.
+\end{aligned}
+\]
+The third step uses $(f \oplus f') \circ i_k = i'_k \circ f_k$, where
+$f_1 = f$ and $f_2 = f'$. The last step uses
+$p_1 \circ \delta_a = 1_a = p_2 \circ \delta_a$ and
+$\check{\delta}^b \circ i'_1 = 1_b = \check{\delta}^b \circ i'_2$.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.add_eq_biprod_diag}
+\begin{leancode}
+import Mathlib.CategoryTheory.Preadditive.Biproducts
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+open CategoryTheory.Preadditive
+
+theorem add_eq_biprod_diag {C : Type u} [Category.{v} C] [Preadditive C]
+    [HasBinaryBiproducts C] {X Y : C} (f g : X ⟶ Y) :
+    f + g = biprod.lift (𝟙 X) (𝟙 X) ≫ biprod.map f g ≫ biprod.desc (𝟙 Y) (𝟙 Y) := by
+  rw [biprod.lift_eq, biprod.map_eq, biprod.desc_eq]
+  simp only [Category.id_comp, Category.comp_id, Category.assoc, Preadditive.add_comp,
+    Preadditive.comp_add, biprod.inl_fst, biprod.inl_snd, biprod.inr_fst, biprod.inr_snd,
+    biprod.inl_fst_assoc, biprod.inl_snd_assoc, biprod.inr_fst_assoc, biprod.inr_snd_assoc,
+    zero_comp, comp_zero, zero_add, add_zero, add_comm]
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+The additive structure of $A$ can be derived from its biproducts
+(cf.~Exercise~\ref{ex:8.2.4}).
+
+If $A$ and $B$ are Ab-categories, an \emph{additive functor}
+$T \colon A \to B$ is a functor with
+\begin{equation}\label{eq:8.2-additive-functor}
+  T(f + f') = T f + T f'
+\end{equation}
+for every parallel pair of morphisms $f, f' \colon b \to c$ in $A$. It follows
+that $T(0) = 0$: for any zero morphism $0$ we have
+$T(0) = T(0 + 0) = T(0) + T(0)$, and subtracting $T(0)$ in the abelian group
+$B(Tb,Tc)$ gives $T(0) = 0$. Since the additive structure of $A$ is described
+by its biproduct structure, condition \eqref{eq:8.2-additive-functor} can be
+stated as follows.
+
+\begin{proposition}\label{prop:8.2-additive-biproduct}
+\cite[VIII.2, Proposition 4]{MacLane1998}
+Let $A$ and $B$ be Ab-categories, and suppose that $A$ has all binary
+biproducts. A functor $T \colon A \to B$ is additive if and only if $T$
+carries each binary biproduct diagram in $A$ to a biproduct diagram in $B$.
+\end{proposition}
+
+\begin{proof}
+An additive functor preserves the equations $p_1 \circ i_1 = 1_a$,
+$p_2 \circ i_2 = 1_b$ and $i_1 \circ p_1 + i_2 \circ p_2 = 1_c$ that define a
+biproduct. Applying $T$ gives the same equations for the image diagram.
+Therefore $T$ sends every biproduct diagram to a biproduct diagram.
+
+Conversely, suppose that $T$ preserves all binary biproducts. For parallel
+morphisms $f_1, f_2 \colon a \to a'$ we have
+$T(f_1 \oplus f_2) = T f_1 \oplus T f_2$. Indeed, $T$ sends the biproduct
+diagrams of $a \oplus a$ and $a' \oplus a'$ to biproduct diagrams, and
+$T(f_1 \oplus f_2)$ satisfies the defining equations of
+$T f_1 \oplus T f_2$. Formula \eqref{eq:8.2-sum}, which writes the sum in
+terms of the biproduct, the diagonal and the codiagonal, gives
+\[
+  T(f_1 + f_2) = T f_1 + T f_2.
+\]
+Here we use $T(\delta_a) = \delta_{T a}$ and
+$T(\check{\delta}^{a'}) = \check{\delta}^{T a'}$. These equations follow from
+the definitions of the diagonal and the codiagonal. For example,
+$T p_1 \circ T \delta_a = 1_{Ta}$ and $T p_2 \circ T \delta_a = 1_{Ta}$, so
+$T \delta_a$ is the diagonal of $Ta$ by uniqueness. The same argument works
+for the codiagonal. Thus $T$ is additive.
+\end{proof}
+
+\begin{remark}[Correction to the original]
+The original text prints $T(\check{\delta}^a) = \check{\delta}^{Ta}$ for
+parallel morphisms $f_1, f_2 \colon a \to a'$. The codiagonal in
+formula~\eqref{eq:8.2-sum} for these morphisms has codomain $a'$, so the
+correct equation is $T(\check{\delta}^{a'}) = \check{\delta}^{T a'}$, as
+written above.
+\end{remark}
+
+\lean{CategoriesBook.Ch8.additive_iff_preserves_binary_biproducts}
+\begin{leancode}
+import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+open CategoryTheory.Preadditive
+
+theorem additive_iff_preserves_binary_biproducts {C : Type u} [Category.{v} C]
+    {D : Type u'} [Category.{v'} D] [Preadditive C] [Preadditive D]
+    [HasBinaryBiproducts C] (F : C ⥤ D) [Functor.PreservesZeroMorphisms F] :
+    Functor.Additive F ↔ PreservesBinaryBiproducts F := by
+  constructor
+  · intro hF
+    let _ : Functor.Additive F := hF
+    exact preservesBinaryBiproducts_of_preservesBiproducts F
+  · intro hF
+    let _ : PreservesBinaryBiproducts F := hF
+    exact Functor.additive_of_preservesBinaryBiproducts F
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+The Lean statement takes preservation of zero morphisms as a hypothesis. A
+functor that maps every biproduct diagram to a biproduct diagram already sends
+the cross term $p_1 \circ i_2 = 0$ to zero, and hence preserves zero
+morphisms.
+
+The proposition also has two variants. A functor $T$ is additive if and only if
+it carries each binary product diagram in $A$ to a product diagram in $B$.
+Also, $T$ is additive if and only if it carries each binary coproduct diagram
+in $A$ to a coproduct diagram in $B$.
+
+Many familiar functors between Ab-categories are additive. Suppose that $A$
+has small hom-sets. Then each hom-functor
+\[
+  A(a,-) \colon A \to \Ab, \qquad A(-,a) \colon A^{\mathrm{op}} \to \Ab
+\]
+is additive. If $A$ and $B$ are Ab-categories, then $A \times B$ is an
+Ab-category, and the two projections are additive functors. The tensor product
+of abelian groups is a functor $\Ab \times \Ab \to \Ab$ that is additive in
+each argument. The torsion product is also additive in each argument.
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{ex:8.2.1}
+In an additive category $A$, show that the canonical map
+\[
+  \kappa \colon a_1 \amalg \cdots \amalg a_n \longrightarrow
+  a_1 \times \cdots \times a_n
+\]
+is an isomorphism. This map is defined in \cite[III.5]{MacLane1998}. The
+exercise restates Theorem~\ref{thm:8.2-product-biproduct}.
+\end{exercise}
+
+\begin{exercise}\label{ex:8.2.2}
+Define the canonical map $\kappa$ from an infinite coproduct to the
+corresponding infinite product. Give an example of an additive category in
+which this map is not an isomorphism.
+\end{exercise}
+
+\begin{exercise}\label{ex:8.2.3}
+In an additive category, show that the biproduct is associative and
+commutative up to a natural isomorphism.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, VIII.2, Exercise 4]\label{ex:8.2.4}
+This exercise gives an alternative definition of the addition of morphisms.
+\begin{enumerate}[label=(\alph*)]
+  \item Let $A$ be a category with a null object, finite products and finite
+  coproducts. Suppose that the canonical morphism
+  $a_1 \amalg a_2 \to a_1 \times a_2$ from \cite[III.5]{MacLane1998} is
+  always an isomorphism. For $f, f' \colon a \to b$, define
+  \[
+    f + f' = \check{\delta}^b \circ (f \times f') \circ \delta_a.
+  \]
+  Show that this addition makes each set $A(a,b)$ a commutative monoid, and
+  that composition is distributive over this addition.
+  \item Suppose moreover that for each $a \in A$ there is a morphism
+  $v_a \colon a \to a$ with $v_a + 1_a = 0 \colon a \to a$. Show that each
+  $A(a,b)$ is a group under this addition. Hence this addition makes $A$ an
+  additive category \cite{MacLane1998}.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{ex:8.2.5}
+Let $C$ be a category. Construct an Ab-category $A$ and a functor $C \to A$
+that is universal from $C$ to an Ab-category. Hint: take the objects of $A$ to
+be those of $C$, and let $A(b,c)$ be the free abelian group on the set
+$C(b,c)$.
+\end{exercise}
+
+\begin{exercise}\label{ex:8.2.6}
+This exercise constructs the free additive category.
+\begin{enumerate}[label=(\alph*)]
+  \item Let $A$ be an Ab-category. Construct an additive category
+  $\mathbf{Add}(A)$ and an additive functor $A \to \mathbf{Add}(A)$ that is
+  universal from $A$ to an additive category. The objects of $\mathbf{Add}(A)$
+  are $n$-tuples of objects of $A$ for $n = 0,1,2,\dots$, and the morphisms
+  are matrices of morphisms of $A$.
+  \item Let $K$ be a commutative ring, viewed as an additive category with one
+  object. Show that $\mathbf{Add}(K)$ is the category
+  $\mathbf{Matr}_K$ of \cite[I.2]{MacLane1998}.
+\end{enumerate}
+\end{exercise}
+
+\section{Abelian Categories}\label{sec:8.3}
+
+Here an arrow (morphism) means a morphism in the category under study.
+
+\begin{definition}[Abelian category]\label{def:8.3-abelian}
+\cite[VIII.3]{MacLane1998}
+An \emph{abelian category} $A$ is an Ab-category satisfying the following
+conditions:
+\begin{enumerate}[label=(\roman*)]
+  \item $A$ has a null object;
+  \item $A$ has binary biproducts;
+  \item every morphism in $A$ has a kernel and a cokernel;
+  \item every monic morphism is a kernel, and every epi morphism is a cokernel.
+\end{enumerate}
+\end{definition}
+
+\lean{CategoriesBook.Ch8.IsAbelianCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Basic
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsAbelianCategory (C : Type u) [Category.{v} C] : Prop :=
+  Nonempty (Abelian C)
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+Here \texttt{Abelian C} is Mathlib's class for abelian categories.
+
+The first two conditions make $A$ an additive category. By
+Proposition~\ref{prop:8.2-zero-characterizations}, in condition (i) we may
+replace ``null object'' by ``terminal object'' or ``initial object''. By
+Theorem~\ref{thm:8.2-product-biproduct}, in condition (ii) we may require all
+binary products or all binary coproducts.
+
+With conditions (i) and (ii), kernels in (iii) imply that $A$ has all finite
+limits. The
+equalizer of $f, g \colon a \to b$ is the kernel of $f - g$. Conditions (i)
+and (ii) give finite products. Finite products and equalizers give all finite
+limits. Dually, cokernels give all finite colimits.
+
+Condition (iv) is strong. For example, it implies the following statement.
+
+\begin{corollary}[Monic and epi implies isomorphism]\label{cor:8.3-balanced}
+In an abelian category, every morphism that is both monic and epi is an
+isomorphism.
+\end{corollary}
+
+\begin{proof}
+Let $f \colon a \to b$ be both monic and epi. Since $f$ is monic, condition
+(iv) gives a morphism $g$ with $f = \ker g$. Then $g \circ f = 0 = 0 \circ f$.
+Since $f$ is epi, we can cancel $f$ to get $g = 0$. The kernel of the zero
+morphism $g = 0 \colon b \to c$ is equivalent to the identity morphism $1_b$.
+Since $f$ is also a kernel of this zero morphism, $f$ is equivalent to $1_b$,
+so $f$ is an isomorphism. The Lean proof uses the general fact that an
+abelian category is balanced.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.mono_epi_isIso}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Basic
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+theorem mono_epi_isIso {C : Type u} [Category.{v} C] [Abelian C]
+    {X Y : C} (f : X ⟶ Y) [Mono f] [Epi f] : IsIso f :=
+  isIso_of_mono_of_epi f
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+We record the two parts of condition (iv) as follows.
+
+\lean{CategoriesBook.Ch8.mono_isKernel_cokernel}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Basic
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsKernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (k : X ⟶ Y) (f : Y ⟶ Z) : Prop :=
+  ∃ (h : k ≫ f = 0), Nonempty (IsLimit (KernelFork.ofι k h))
+
+theorem mono_isKernel_cokernel {C : Type u} [Category.{v} C] [Abelian C]
+    {X Y : C} (f : X ⟶ Y) [Mono f] : IsKernel f (cokernel.π f) := by
+  refine ⟨cokernel.condition f, ⟨?_⟩⟩
+  exact Abelian.monoIsKernelOfCokernel
+    (CokernelCofork.ofπ (cokernel.π f) (cokernel.condition f)) (cokernelIsCokernel f)
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+\lean{CategoriesBook.Ch8.epi_isCokernel_kernel}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Basic
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsCokernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (c : Y ⟶ Z) (f : X ⟶ Y) : Prop :=
+  ∃ (h : f ≫ c = 0), Nonempty (IsColimit (CokernelCofork.ofπ c h))
+
+theorem epi_isCokernel_kernel {C : Type u} [Category.{v} C] [Abelian C]
+    {X Y : C} (f : X ⟶ Y) [Epi f] : IsCokernel f (kernel.ι f) := by
+  refine ⟨kernel.condition f, ⟨?_⟩⟩
+  exact Abelian.epiIsCokernelOfKernel
+    (KernelFork.ofι (kernel.ι f) (kernel.condition f)) (kernelIsKernel f)
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+\begin{example}[Modules and abelian groups]\label{ex:8.3-abelian}
+The category $R\text{-}\mathbf{Mod}$, the category $\mathbf{Mod}\text{-}R$ and
+the category $\Ab$ are all abelian categories. Kernels, cokernels, finite
+products and finite coproducts are the usual ones. Every monic morphism is the
+inclusion of a submodule, and it is the kernel of the quotient map. Every epi
+morphism is the quotient map to a quotient module, and it is the cokernel of
+the inclusion of its kernel.
+\end{example}
+
+If $A$ is abelian, then the functor category $A^J$ is abelian for every
+category $J$. Specifically, if $S, T \colon J \to A$ are functors, the set
+$\mathrm{Nat}(S,T) = A^J(S,T)$ of natural transformations is an abelian group.
+Addition is defined at each object by $(\alpha + \beta)_j = \alpha_j + \beta_j$.
+The functor $N \colon J \to A$ constant at the null object of $A$ is the null
+object of $A^J$. The biproduct $S \oplus T$ is defined at each object, by
+$(S \oplus T)_j = S_j \oplus T_j$. The kernel $K$ of a natural transformation
+$\alpha \colon S \to T$ is defined at each object: at each $j$, the morphism
+$K_j \to S_j$ is the kernel of $\alpha_j$. All axioms hold at each object, so
+$A^J$ is abelian.
+
+\begin{proposition}[Monic-epi factorization]\label{prop:8.3-factorization}
+\cite[VIII.3, Proposition 1]{MacLane1998}
+In an abelian category $A$, every morphism $f$ has a factorization
+$f = m \circ e$ with $m$ monic and $e$ epi. Moreover,
+\begin{equation}\label{eq:8.3-factorization}
+  m = \ker(\operatorname{coker} f), \qquad
+  e = \operatorname{coker}(\ker f).
+\end{equation}
+Given any other factorization $f' = m' \circ e'$ with $m'$ monic and $e'$ epi,
+and a commutative square $f' \circ g = h \circ f$, there is a unique morphism
+$k$ with $e' \circ g = k \circ e$ and $m' \circ k = h \circ m$.
+\end{proposition}
+
+\begin{proof}
+To construct the factorization, take $m = \ker(\operatorname{coker} f)$. Since
+$(\operatorname{coker} f) \circ f = 0$, the morphism $f$ factors as
+$f = m \circ e$ for a unique $e$. An abelian category has equalizers: the
+equalizer of $f$ and $0$ is the kernel of $f - 0 = f$. By condition (iv),
+every monic morphism is a kernel. Hence
+Lemma~\ref{lem:8.1-canonical-factorization} applies, and $e$ is epi. Now $m$
+is monic, because a kernel is monic
+(Lemma~\ref{lem:8.1-kernel-monic}). Thus, for any composable $t$, we have
+$f \circ t = 0$ if and only if $m \circ e \circ t = 0$. This holds if and
+only if $e \circ t = 0$. This gives $\ker f = \ker e$. Since $e$ is epi, $e$
+is the cokernel of its kernel. Hence
+$e = \operatorname{coker}(\ker e) = \operatorname{coker}(\ker f)$. This proves
+\eqref{eq:8.3-factorization}.
+
+Now regard $f$ and $f'$ as objects of the arrow category $A^{\mathbf{2}}$.
+A morphism $\langle g, h \rangle \colon f \to f'$ is a commutative square
+as in the statement. Consider the factorizations $f = m \circ e$ and
+$f' = m' \circ e'$, and set $u = \ker f = \ker e$. Then
+$0 = h \circ f \circ u = m' \circ e' \circ g \circ u$, so
+$e' \circ g \circ u = 0$, because $m'$ is monic. Since $e$ is epi, we have
+$e = \operatorname{coker}(\ker e) = \operatorname{coker} u$. Thus the morphism
+$e' \circ g$ factors through $e$ as $e' \circ g = k \circ e$ for a unique
+$k$. Then
+\[
+  m' \circ k \circ e = m' \circ e' \circ g = h \circ m \circ e.
+\]
+Since $e$ is epi, cancel $e$ to get $m' \circ k = h \circ m$. Thus both squares
+commute.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.epi_mono_factorization}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Basic
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsKernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (k : X ⟶ Y) (f : Y ⟶ Z) : Prop :=
+  ∃ (h : k ≫ f = 0), Nonempty (IsLimit (KernelFork.ofι k h))
+
+theorem kernel_isKernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y : C} (f : X ⟶ Y) [HasKernel f] : IsKernel (kernel.ι f) f :=
+  ⟨kernel.condition f, ⟨kernelIsKernel f⟩⟩
+
+theorem epi_mono_factorization {C : Type u} [Category.{v} C] [Abelian C]
+    {X Y : C} (f : X ⟶ Y) :
+    Epi (Abelian.factorThruImage f) ∧ Mono (Abelian.image.ι f) ∧
+      Abelian.factorThruImage f ≫ Abelian.image.ι f = f ∧
+      IsKernel (Abelian.image.ι f) (cokernel.π f) := by
+  refine ⟨inferInstance, inferInstance, Abelian.image.fac f, ?_⟩
+  exact kernel_isKernel (cokernel.π f)
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+\lean{CategoriesBook.Ch8.coimage_factorization}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Basic
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsCokernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (c : Y ⟶ Z) (f : X ⟶ Y) : Prop :=
+  ∃ (h : f ≫ c = 0), Nonempty (IsColimit (CokernelCofork.ofπ c h))
+
+theorem cokernel_isCokernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y : C} (f : X ⟶ Y) [HasCokernel f] : IsCokernel (cokernel.π f) f :=
+  ⟨cokernel.condition f, ⟨cokernelIsCokernel f⟩⟩
+
+theorem coimage_factorization {C : Type u} [Category.{v} C] [Abelian C]
+    {X Y : C} (f : X ⟶ Y) :
+    Mono (Abelian.factorThruCoimage f) ∧ Epi (Abelian.coimage.π f) ∧
+      Abelian.coimage.π f ≫ Abelian.factorThruCoimage f = f ∧
+      IsCokernel (Abelian.coimage.π f) (kernel.ι f) := by
+  refine ⟨inferInstance, inferInstance, Abelian.coimage.fac f, ?_⟩
+  exact cokernel_isCokernel (kernel.ι f)
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+\lean{CategoriesBook.Ch8.epi_mono_factorization_commutes}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Basic
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+theorem epi_mono_factorization_commutes {C : Type u} [Category.{v} C] [Abelian C]
+    {X Y X' Y' Z' : C} (f : X ⟶ Y) (f' : X' ⟶ Y')
+    (e' : X' ⟶ Z') (m' : Z' ⟶ Y') (hf' : e' ≫ m' = f')
+    (_he' : Epi e') (hm' : Mono m')
+    (g : X ⟶ X') (h : Y ⟶ Y') (sq : g ≫ f' = f ≫ h) :
+    ∃! k : Abelian.coimage f ⟶ Z',
+      g ≫ e' = Abelian.coimage.π f ≫ k ∧
+      k ≫ m' = Abelian.factorThruCoimage f ≫ h := by
+  haveI : Mono m' := hm'
+  have kill : kernel.ι f ≫ (g ≫ e') = 0 := by
+    apply (cancel_mono m').1
+    rw [zero_comp]
+    calc (kernel.ι f ≫ (g ≫ e')) ≫ m'
+        = kernel.ι f ≫ (g ≫ (e' ≫ m')) := by simp only [Category.assoc]
+      _ = kernel.ι f ≫ (g ≫ f') := by rw [hf']
+      _ = kernel.ι f ≫ (f ≫ h) := by rw [sq]
+      _ = (kernel.ι f ≫ f) ≫ h := by rw [Category.assoc]
+      _ = 0 := by rw [kernel.condition, zero_comp]
+  let k : Abelian.coimage f ⟶ Z' :=
+    cokernel.desc (kernel.ι f) (g ≫ e') kill
+  have h1 : g ≫ e' = Abelian.coimage.π f ≫ k := by
+    simp [k, Abelian.coimage.π]
+  have h2 : k ≫ m' = Abelian.factorThruCoimage f ≫ h := by
+    apply (cancel_epi (Abelian.coimage.π f)).1
+    calc Abelian.coimage.π f ≫ (k ≫ m')
+        = (Abelian.coimage.π f ≫ k) ≫ m' := by rw [Category.assoc]
+      _ = (g ≫ e') ≫ m' := by rw [← h1]
+      _ = g ≫ (e' ≫ m') := by rw [Category.assoc]
+      _ = g ≫ f' := by rw [hf']
+      _ = f ≫ h := sq
+      _ = (Abelian.coimage.π f ≫ Abelian.factorThruCoimage f) ≫ h := by
+            rw [Abelian.coimage.fac]
+      _ = Abelian.coimage.π f ≫ (Abelian.factorThruCoimage f ≫ h) := by
+            rw [Category.assoc]
+  refine ⟨k, ⟨h1, h2⟩, ?_⟩
+  intro k' ⟨hk'1, _⟩
+  apply (cancel_epi (Abelian.coimage.π f)).1
+  rw [← hk'1, h1]
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+The Lean declaration \texttt{epi\_mono\_factorization\_commutes} states the
+second part for the canonical coimage factorization
+$e = \operatorname{coimage}.\pi\,f$, $m = \operatorname{factorThruCoimage}\,f$
+of $f$ and an arbitrary monic-epi factorization of $f'$.
+
+The second part of the proposition shows that any morphism
+$\langle g, h \rangle \colon f \to f'$ carries a factorization of $f$ to a
+factorization of $f'$. Thus the factorization is functorial. In particular,
+for the identity morphism $\langle 1, 1 \rangle \colon f \to f$, any two
+monic-epi factorizations $f = m \circ e$ and $f = m' \circ e'$ are isomorphic,
+with the morphism $k$ of the proposition an isomorphism.
+
+From this factorization we define the \emph{image} and \emph{coimage} of
+$f = m \circ e$ by
+\begin{equation}\label{eq:8.3-image-coimage}
+  m = \operatorname{im} f, \qquad e = \operatorname{coim} f.
+\end{equation}
+They are unique up to unique isomorphism. The image of $f$ is a subobject of
+its codomain $b$, and the coimage is a quotient object of its domain $a$. More
+generally, if $f = m_1 \circ t \circ e_1$ with $m_1$ monic, $t$ an isomorphism
+and $e_1$ epi, then $m_1 \equiv \operatorname{im} f$,
+$e_1 \equiv \operatorname{coim} f$, and $t$ is the usual isomorphism from the
+coimage to the image.
+
+This is the situation in concrete categories such as $\Ab$. Let
+$f \colon B \to C$ be a homomorphism of abelian groups. Let $K$ be the kernel
+of $f$ and let $S$ be the image of $f$. Then $f$ factors as the three-fold
+composite
+\[
+  B \xrightarrow{\;e_1\;} B/K \xrightarrow{\;u\;} S \xrightarrow{\;m_1\;} C.
+\]
+Here $e_1$ is the quotient map, $m_1$ is the inclusion, and $u$ is the
+isomorphism from the coimage $B/K$ to the image $S$. This three-fold
+factorization occurs because each quotient object $B/K$ has a canonical
+coset representation.
+
+Exact sequences work as usual in any abelian category.
+
+\begin{definition}[Exact pair]\label{def:8.3-exact}
+\cite[VIII.3]{MacLane1998}
+Let $A$ be an abelian category. A composable pair of morphisms
+\[
+  X \xrightarrow{\;f\;} Y \xrightarrow{\;g\;} Z
+\]
+is \emph{exact at} $Y$ when $\operatorname{im} f \equiv \ker g$ as subobjects
+of $Y$. Equivalently, it is exact at $Y$ when
+$\operatorname{coker} f \equiv \operatorname{coim} g$.
+\end{definition}
+
+\lean{CategoriesBook.Ch8.IsExactAt}
+\begin{leancode}
+import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+open CategoryTheory.Preadditive
+
+def IsExactAt {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) (h : f ≫ g = 0) : Prop :=
+  (ShortComplex.mk f g h).Exact
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+Observe that $\operatorname{im} f \le \ker g$ if and only if $g \circ f = 0$.
+Also, $\operatorname{im} f \ge \ker g$ if and only if every morphism $k$ with
+$g \circ k = 0$ factors as $k = m \circ k'$. Here $m$ is the first factor in
+the monic-epi factorization $f = m \circ e$. This two-part definition of
+exactness is the usual one. In $\Ab$ it says that $g \circ f = 0$, and that
+every element sent to zero by $g$ lies in the image of $f$.
+
+\begin{definition}[Short exact sequence]\label{def:8.3-short-exact}
+\cite[VIII.3]{MacLane1998}
+The diagram
+\begin{equation}\label{eq:8.3-short-exact}
+  0 \longrightarrow A \xrightarrow{\;f\;} B \xrightarrow{\;g\;} C
+  \longrightarrow 0
+\end{equation}
+with $0$ the null object is a \emph{short exact sequence} when it is exact at
+$A$, at $B$ and at $C$.
+\end{definition}
+
+Since $0 \to A$ is the zero morphism, exactness at $A$ means simply that $f$ is
+monic. Dually, exactness at $C$ means that $g$ is epi. Thus
+\eqref{eq:8.3-short-exact} is a short exact sequence if and only if
+\begin{equation}\label{eq:8.3-short-exact-kernel}
+  f = \ker g, \qquad g = \operatorname{coker} f.
+\end{equation}
+Similarly, $h = \operatorname{coker} f$ means that the sequence
+\[
+  A \xrightarrow{\;f\;} B \xrightarrow{\;h\;} C \longrightarrow 0
+\]
+is exact at $B$ and at $C$. Classically, this sequence was called a short
+right exact sequence. Likewise, $k = \ker f$ is expressed by a short left
+exact sequence.
+
+\lean{CategoriesBook.Ch8.shortExact_iff_kernel_cokernel}
+\begin{leancode}
+import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsKernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (k : X ⟶ Y) (f : Y ⟶ Z) : Prop :=
+  ∃ (h : k ≫ f = 0), Nonempty (IsLimit (KernelFork.ofι k h))
+
+theorem isKernel_mono {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} {k : X ⟶ Y} {f : Y ⟶ Z} (hk : IsKernel k f) : Mono k := by
+  obtain ⟨h, ⟨hl⟩⟩ := hk
+  exact Fork.IsLimit.mono hl
+
+def IsCokernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (c : Y ⟶ Z) (f : X ⟶ Y) : Prop :=
+  ∃ (h : f ≫ c = 0), Nonempty (IsColimit (CokernelCofork.ofπ c h))
+
+theorem isCokernel_epi {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} {c : Y ⟶ Z} {f : X ⟶ Y} (hc : IsCokernel c f) : Epi c := by
+  obtain ⟨h, ⟨hl⟩⟩ := hc
+  exact Cofork.IsColimit.epi hl
+
+theorem shortExact_iff_kernel_cokernel {C : Type u} [Category.{v} C] [Abelian C]
+    {X Y Z : C} {f : X ⟶ Y} {g : Y ⟶ Z} (h : f ≫ g = 0) :
+    (ShortComplex.mk f g h).ShortExact ↔ IsKernel f g ∧ IsCokernel g f := by
+  constructor
+  · intro hS
+    exact ⟨⟨h, ⟨hS.fIsKernel⟩⟩, ⟨h, ⟨hS.gIsCokernel⟩⟩⟩
+  · rintro ⟨⟨hk, ⟨hklim⟩⟩, ⟨hc, ⟨hclim⟩⟩⟩
+    have hExact : (ShortComplex.mk f g h).Exact :=
+      ShortComplex.exact_of_f_is_kernel _ hklim
+    have hMono : Mono f := isKernel_mono ⟨hk, ⟨hklim⟩⟩
+    have hEpi : Epi g := isCokernel_epi ⟨hc, ⟨hclim⟩⟩
+    exact ShortComplex.ShortExact.mk' hExact hMono hEpi
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+The monic-epi factorization $f = m \circ e$ determines two short exact
+sequences:
+\[
+  0 \longrightarrow \ker f \longrightarrow a \xrightarrow{\;e\;}
+  \operatorname{coim} f \longrightarrow 0,
+\qquad
+  0 \longrightarrow \operatorname{im} f \xrightarrow{\;m\;} b
+  \longrightarrow \operatorname{coker} f \longrightarrow 0.
+\]
+They fit in a commutative diagram with the canonical isomorphism from the
+coimage to the image.
+A functor $T \colon A \to B$ between abelian categories is \emph{exact} when
+it preserves all finite limits and all finite colimits. An exact functor
+preserves kernels and cokernels. Thus
+\begin{equation}\label{eq:8.3-exact-kernel}
+  \ker(Tf) = T(\ker f), \qquad
+  \operatorname{coker}(Tf) = T(\operatorname{coker} f).
+\end{equation}
+It also preserves images, coimages and exact sequences. By the usual
+construction of limits from products and equalizers, and its dual, $T$ is
+exact if and only if it is additive and preserves kernels and cokernels.
+
+A functor $T$ is \emph{left exact} when it preserves all finite limits. Thus
+$T$ is left exact if and only if it is additive and
+$\ker(Tf) = T(\ker f)$ for all $f$. The last condition is equivalent to the
+requirement that $T$ preserves short left exact sequences.
+
+\lean{CategoriesBook.Ch8.IsExactFunctor}
+\begin{leancode}
+import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsExactFunctor {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
+    (F : C ⥤ D) : Prop :=
+  PreservesFiniteLimits F ∧ PreservesFiniteColimits F
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+\lean{CategoriesBook.Ch8.exact_preserves_shortExact}
+\begin{leancode}
+import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsExactFunctor {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
+    (F : C ⥤ D) : Prop :=
+  PreservesFiniteLimits F ∧ PreservesFiniteColimits F
+
+theorem exact_preserves_shortExact {C : Type u} [Category.{v} C]
+    {D : Type u'} [Category.{v'} D] [Abelian C] [Abelian D]
+    (F : C ⥤ D) [Functor.Additive F] (hF : IsExactFunctor F)
+    (S : ShortComplex C) (hS : S.ShortExact) : (S.map F).ShortExact := by
+  let _ : PreservesFiniteLimits F := hF.1
+  let _ : PreservesFiniteColimits F := hF.2
+  exact hS.map_of_exact F
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+Abelian categories have a simpler description. Let $A$ be a category
+satisfying axioms (i), (ii$'$), (iii) and (iv) above, where (ii$'$) replaces
+(ii):
+\begin{enumerate}[label=(\roman*),start=2]
+  \item[(ii$'$)] $A$ has binary products and binary coproducts.
+\end{enumerate}
+Then formula \eqref{eq:8.2-sum} introduces an addition in each hom-set
+$A(a,b)$. With this addition $A$ is an abelian category. We omit the proof
+here, because the categories used in practice already carry the addition on
+each $A(a,b)$.
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{ex:8.3.1}
+Let $A$ and $B$ be abelian categories. Show that an additive functor
+$T \colon A \to B$ is exact if and only if it carries every short exact
+sequence in $A$ to a short exact sequence in $B$.
+\end{exercise}
+
+\begin{exercise}\label{ex:8.3.2}
+Show that if $A$ and $B$ are abelian categories, then the product category
+$A \times B$ is abelian.
+\end{exercise}
+
+\begin{exercise}\label{ex:8.3.3}
+Show that the category of all free abelian groups is not abelian.
+\end{exercise}
+
+\begin{exercise}\label{ex:8.3.4}
+Show that the category of all finite abelian groups, with all group
+homomorphisms as morphisms, is abelian.
+\end{exercise}
+
+\begin{exercise}\label{ex:8.3.5}
+Let $R$ be a left noetherian ring. Show that the category of all finitely
+generated left $R$-modules, with all module homomorphisms as morphisms, is
+abelian.
+\end{exercise}
+
+\begin{exercise}\label{ex:8.3.6}
+Let $u \le v$ be subobjects of an object $a$ in an abelian category. Define a
+quotient object $v/u$ that agrees with the usual notion in $\Ab$. If
+$g \circ f = 0$, prove that $\ker g / \operatorname{im} f$ is isomorphic to
+the dual object $\operatorname{coim} g / \operatorname{coker} f$.
+\end{exercise}
+
+\section{Diagram Lemmas}\label{sec:8.4}
+
+Let $A$ be an abelian category. Here an arrow (morphism) means a morphism of
+the category. A \emph{chain complex} in $A$ is a sequence
+\begin{equation}\label{eq:8.4-complex}
+  \cdots \longrightarrow c_{n+1} \xrightarrow{\;\partial_{n+1}\;} c_n
+  \xrightarrow{\;\partial_n\;} c_{n-1} \xrightarrow{\;\partial_{n-1}\;} \cdots
+\end{equation}
+of composable morphisms with $\partial_n \circ \partial_{n+1} = 0$ for all
+$n$. The sequence need not be exact at $c_n$. The distance from exactness is
+measured by the $n$-th homology object
+\begin{equation}\label{eq:8.4-homology}
+  H_n c = \ker(\partial_n \colon c_n \to c_{n-1}) /
+          \operatorname{im}(\partial_{n+1} \colon c_{n+1} \to c_n).
+\end{equation}
+The quotient is defined as in Exercise~\ref{ex:8.3.6}. In algebraic topology,
+chain complexes were first used only in $\Ab$ or in $K\text{-}\mathbf{Mod}$,
+especially for $K$ the integers modulo a prime. Sheaf theory and homological
+algebra use complexes in many other abelian categories. The definition
+\eqref{eq:8.4-homology} of homology applies in any abelian category. Its
+properties come from manipulations of exact sequences. In $\Ab$, one usually
+proves these by chasing elements around diagrams. We now show that the basic
+diagram lemmas hold in any fixed abelian category $A$.
+
+A morphism $\langle f, g, h \rangle \colon \langle m, e \rangle \to
+\langle m', e' \rangle$ of short exact sequences is a triple of morphisms such
+that the diagram
+\begin{equation}\label{eq:8.4-ses-morphism}
+\begin{array}{ccccccccc}
+  0 & \longrightarrow & A & \xrightarrow{\;m\;} & B & \xrightarrow{\;e\;} & C & \longrightarrow & 0 \\
+  & & \downarrow f & & \downarrow g & & \downarrow h & & \\
+  0 & \longrightarrow & A' & \xrightarrow{\;m'\;} & B' & \xrightarrow{\;e'\;} & C' & \longrightarrow & 0
+\end{array}
+\end{equation}
+commutes. The short exact sequences with these morphisms form a category
+$\mathbf{Ses}\,A$. This category is additive.
+
+\begin{lemma}[Short five lemma]\label{lem:8.4-short-five}
+\cite[VIII.4, Lemma 1]{MacLane1998}
+In any commutative diagram \eqref{eq:8.4-ses-morphism} with short exact rows,
+if $f$ and $h$ are monic, then $g$ is monic. If $f$ and $h$ are epi, then
+$g$ is epi.
+\end{lemma}
+
+\begin{proof}
+In $\Ab$, take an element $x$ in $\ker g$ and chase it. Its image $g(x)$ is
+$0$, so $h(e(x)) = 0$, and $h$ monic gives $e(x) = 0$. Exactness of the first
+row gives $x'$ with $m(x') = x$. By commutativity,
+$m'(f(x')) = g(m(x')) = 0$. Since $m'$ and $f$ are monic, $x' = 0$ and so
+$x = 0$. The following argument does the same without elements.
+
+Take $k = \ker g$. Then
+\[
+  h \circ e \circ k = e' \circ g \circ k = 0.
+\]
+Since $h$ is monic, $e \circ k = 0$. The top row is exact at $B$, so
+$m = \ker e$. Hence $k$ factors through $m$ as $k = m \circ k'$. But then
+\[
+  0 = g \circ k = g \circ m \circ k' = m' \circ f \circ k'.
+\]
+The morphism $m' \circ f$ is monic, because $m'$ and $f$ are monic. Thus
+$k' = 0$, and so $k = 0$. Since $k = \ker g$, the equalizer of $g$ and $0$
+is the zero morphism. In an additive category this means that $g$ is monic:
+if $g \circ u = g \circ v$, then $g \circ (u - v) = 0$, so $u - v$ factors
+through the zero morphism and $u = v$. The proof that $g$ is epi when $f$ and
+$h$ are epi is dual: apply this argument in the opposite category.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.short_five_lemma_mono}
+\begin{leancode}
+import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+open CategoryTheory.Preadditive
+
+theorem short_five_lemma_mono {C : Type u} [Category.{v} C] [Abelian C]
+    {S₁ S₂ : ShortComplex C} (φ : S₁ ⟶ S₂) (h₁ : S₁.ShortExact) (h₂ : S₂.ShortExact)
+    [Mono φ.τ₁] [Mono φ.τ₃] : Mono φ.τ₂ := by
+  have _ : Mono S₁.f := h₁.mono_f
+  have _ : Mono S₂.f := h₂.mono_f
+  exact ShortComplex.mono_τ₂_of_exact_of_mono φ h₁.exact
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+\lean{CategoriesBook.Ch8.short_five_lemma_epi}
+\begin{leancode}
+import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+open CategoryTheory.Preadditive
+
+theorem short_five_lemma_epi {C : Type u} [Category.{v} C] [Abelian C]
+    {S₁ S₂ : ShortComplex C} (φ : S₁ ⟶ S₂) (h₁ : S₁.ShortExact) (h₂ : S₂.ShortExact)
+    [Epi φ.τ₁] [Epi φ.τ₃] : Epi φ.τ₂ := by
+  have _ : Epi S₁.g := h₁.epi_g
+  have _ : Epi S₂.g := h₂.epi_g
+  exact ShortComplex.epi_τ₂_of_exact_of_epi φ h₂.exact
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+In $\Ab$, the pullback of a monic is monic, and the pullback of an epi is
+epi. The first statement holds for pullbacks of monics in any category
+\cite[V.7]{MacLane1998}. The second statement holds in any abelian category.
+
+\begin{proposition}[Pullback of an epi]\label{prop:8.4-pullback-epi}
+\cite[VIII.4, Proposition 2]{MacLane1998}
+Consider a pullback square
+\[
+  \begin{array}{ccc}
+    S & \xrightarrow{\;f'\;} & B \\
+    \downarrow g' & & \downarrow g \\
+    A & \xrightarrow{\;f\;} & C
+  \end{array}
+\]
+in an abelian category. If $f$ is epi, then $f'$ is epi. Also, the kernel
+$k$ of $f$ factors as $k = g' \circ k'$ for a morphism $k'$ that is the kernel
+of $f'$.
+\end{proposition}
+
+\begin{proof}
+Construct the pullback $S$ from products and equalizers. Take $A \oplus B$ with
+projections $p_1 \colon A \oplus B \to A$ and $p_2 \colon A \oplus B \to B$.
+Form the left exact sequence
+\[
+  0 \longrightarrow S \xrightarrow{\;m\;} A \oplus B
+  \xrightarrow{\;f \circ p_1 - g \circ p_2\;} C.
+\]
+Thus $m$ is a kernel. Set $g' = p_1 \circ m$ and $f' = p_2 \circ m$.
+
+The morphism $f \circ p_1 - g \circ p_2$ is epi. Suppose that
+$h \circ (f \circ p_1 - g \circ p_2) = 0$. Using the injection $i_1$ of the
+biproduct, with $p_1 \circ i_1 = 1_A$ and $p_2 \circ i_1 = 0$, we have
+\[
+  0 = h \circ (f \circ p_1 - g \circ p_2) \circ i_1
+  = h \circ f \circ p_1 \circ i_1 - h \circ g \circ p_2 \circ i_1
+  = h \circ f.
+\]
+Since $f$ is epi, $h = 0$. Since $m$ is the kernel of this epi morphism, the
+morphism $f \circ p_1 - g \circ p_2$ is the cokernel of $m$.
+
+Now suppose that $u \circ f' = 0$. Since $f' = p_2 \circ m$, we have
+$u \circ p_2 \circ m = 0$. Thus $u \circ p_2$ factors through the cokernel of
+$m$, which is $f \circ p_1 - g \circ p_2$. So
+$u \circ p_2 = u' \circ (f \circ p_1 - g \circ p_2)$ for some $u'$. Again
+$p_2 \circ i_1 = 0$, so
+\[
+  0 = u \circ p_2 \circ i_1 = u' \circ (f \circ p_1 - g \circ p_2) \circ i_1
+  = u' \circ f \circ p_1 \circ i_1 = u' \circ f.
+\]
+Since $f$ is epi, $u' = 0$. Thus $u \circ p_2 = 0$. The projection $p_2$ has
+a right inverse, namely the injection $i_2$, with $p_2 \circ i_2 = 1_B$.
+Hence $u = u \circ 1_B = u \circ p_2 \circ i_2 = 0$. Therefore $f'$ is epi.
+
+Finally, let $k = \ker f$. The morphisms $k \colon D \to A$ and $0 \colon D \to B$
+satisfy $f \circ k = 0 = g \circ 0$. By the definition of the pullback there
+is a unique morphism $k' \colon D \to S$ with $g' \circ k' = k$ and
+$f' \circ k' = 0$. Since $k$ is monic, $k'$ is monic: if $k' \circ a =
+k' \circ b$, then $k \circ a = g' \circ k' \circ a = g' \circ k' \circ b =
+k \circ b$, so $a = b$. Let $v$ satisfy $f' \circ v = 0$. Then
+\[
+  f \circ g' \circ v = g \circ f' \circ v = g \circ 0 = 0,
+\]
+so $g' \circ v$ factors through $k = \ker f$ as $g' \circ v = k \circ v'$.
+Then
+\[
+  g' \circ v = g' \circ k' \circ v', \qquad
+  f' \circ v = 0 = f' \circ k' \circ v'.
+\]
+By uniqueness in the definition of the pullback, $v = k' \circ v'$.
+Therefore $k'$ is the kernel of $f'$.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.pullback_epi_of_epi}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Basic
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+theorem pullback_epi_of_epi {C : Type u} [Category.{v} C] [Abelian C]
+    {X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z) [Epi f] : Epi (pullback.snd f g) :=
+  Abelian.epi_pullback_of_epi_f f g
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+\lean{CategoriesBook.Ch8.pullback_kernel_isKernel}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Basic
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+def IsKernel {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {X Y Z : C} (k : X ⟶ Y) (f : Y ⟶ Z) : Prop :=
+  ∃ (h : k ≫ f = 0), Nonempty (IsLimit (KernelFork.ofι k h))
+
+theorem pullback_kernel_isKernel {C : Type u} [Category.{v} C] [Abelian C]
+    {X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    IsKernel (kernel.ι (pullback.snd f g) ≫ pullback.fst f g) f := by
+  have hzero : (kernel.ι (pullback.snd f g) ≫ pullback.fst f g) ≫ f = 0 := by
+    rw [Category.assoc, pullback.condition, ← Category.assoc, kernel.condition, zero_comp]
+  refine ⟨hzero, ⟨?_⟩⟩
+  let liftFun : ∀ {W : C} (h : W ⟶ X), h ≫ f = 0 →
+      (W ⟶ kernel (pullback.snd f g)) :=
+    fun {W} h hh =>
+      (KernelFork.IsLimit.lift'
+        (kernelIsKernel (pullback.snd f g))
+        (pullback.lift h 0 (by simpa using hh)) (by simp)).1
+  apply KernelFork.IsLimit.ofι _ _ liftFun
+  · intro W h hh
+    have hl := (KernelFork.IsLimit.lift'
+      (kernelIsKernel (pullback.snd f g))
+      (pullback.lift h 0 (by simpa using hh)) (by simp)).2
+    have hl' : (KernelFork.IsLimit.lift'
+        (kernelIsKernel (pullback.snd f g))
+        (pullback.lift h 0 (by simpa using hh)) (by simp)).1 ≫
+          kernel.ι (pullback.snd f g) = pullback.lift h 0 (by simpa using hh) := by
+      simpa using hl
+    dsimp [liftFun]
+    rw [← Category.assoc, hl', pullback.lift_fst]
+  · intro W h hh m hm
+    let u : W ⟶ pullback f g := pullback.lift h 0 (by simpa using hh)
+    have hl := (KernelFork.IsLimit.lift'
+      (kernelIsKernel (pullback.snd f g)) u (by simp [u])).2
+    have hl' : (KernelFork.IsLimit.lift'
+        (kernelIsKernel (pullback.snd f g)) u (by simp [u])).1 ≫
+          kernel.ι (pullback.snd f g) = u := by
+      simpa using hl
+    have hfst : (m ≫ kernel.ι (pullback.snd f g)) ≫ pullback.fst f g = h := by
+      rw [Category.assoc, hm]
+    have hsnd : (m ≫ kernel.ι (pullback.snd f g)) ≫ pullback.snd f g = 0 := by
+      rw [Category.assoc, kernel.condition, comp_zero]
+    have hu : m ≫ kernel.ι (pullback.snd f g) = u := by
+      apply pullback.hom_ext
+      · simp only [u, pullback.lift_fst]
+        exact hfst
+      · simp only [u, pullback.lift_snd]
+        exact hsnd
+    dsimp [liftFun]
+    exact (cancel_mono (kernel.ι (pullback.snd f g))).1 (by rw [hu, hl'])
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+Here $f \colon X \to Z$ corresponds to $f \colon A \to C$ and
+$g \colon Y \to Z$ to $g \colon B \to C$ in the square above; the morphism
+$\operatorname{pullback.fst} f g$ is $g'$ and
+$\operatorname{pullback.snd} f g$ is $f'$. The second Lean statement says
+that the composite of the kernel of $f'$ with $g'$ is a kernel of $f$.
+
+By this proposition, given a short exact sequence $A \to B \to C$ and an
+morphism $g \colon D \to C$, pullback gives a short exact sequence
+$A \to S \to D$. This operation, and its dual, is central to the description
+of $\operatorname{Ext}(C,A)$ as a bifunctor in an abelian category
+\cite[VIII.4]{MacLane1998}.
+
+Call a morphism $x$ with codomain $a \in A$ a \emph{member} of $a$, and write
+$x \in_m a$. For two members $x, y$ of $a$, write $x \equiv y$ when there are
+epis $u, v$ with $x \circ u = y \circ v$. This relation is reflexive and
+symmetric. It is transitive. Indeed, suppose that $x \equiv y$ and $y \equiv
+z$. Then there are epis $u, v$ with $x \circ u = y \circ v$ and epis $w, r$
+with $y \circ w = z \circ r$. Form the pullback of $v$ and $w$. Let
+$q \colon P \to \operatorname{dom} v$ and $q' \colon P \to \operatorname{dom} w$
+be its projections, so $v \circ q = w \circ q'$. By
+Proposition~\ref{prop:8.4-pullback-epi}, both $q$ and $q'$ are epi, because
+$v$ and $w$ are epi. Then
+\[
+  x \circ u \circ q = y \circ v \circ q = y \circ w \circ q' = z \circ r \circ q'.
+\]
+Since $u \circ q$ and $r \circ q'$ are epi, this gives $x \equiv z$. A member
+of $a$ is an equivalence class of morphisms to $a$ under $\equiv$.
+
+Every morphism $x$ has a factorization $x = m \circ e$. Hence every member of $a$
+is represented by a subobject (a monic $m$) of $a$: since $e$ is epi, $x
+\equiv m$. Each object $a$ has a zero member, the class of the zero morphism
+$0 \to a$. Each member $x \in_m a$ has a negative member $-x$. For a morphism
+$f \colon a \to b$, each member $x \in_m a$ gives a member $f \circ x \in_m b$.
+If $x \equiv y$ in $a$, then $f \circ x \equiv f \circ y$ in $b$: apply $f$ to
+the equation $x \circ u = y \circ v$. Thus morphisms act on members as functions
+act on elements of sets.
+
+\begin{theorem}[Elementary rules for chasing diagrams]\label{thm:8.4-rules}
+\cite[VIII.4, Theorem 3]{MacLane1998}
+For members in any abelian category, the following rules hold.
+\begin{enumerate}[label=(\roman*)]
+  \item A morphism $f \colon a \to b$ is monic if and only if, for all
+  $x \in_m a$, the relation $f x \equiv 0$ implies $x \equiv 0$.
+  \item A morphism $f \colon a \to b$ is monic if and only if, for all
+  $x, x' \in_m a$, the relation $f x \equiv f x'$ implies $x \equiv x'$.
+  \item A morphism $g \colon b \to c$ is epi if and only if, for each
+  $z \in_m c$, there exists $y \in_m b$ with $g y \equiv z$.
+  \item A morphism $h \colon r \to s$ is the zero morphism if and only if
+  $h x \equiv 0$ for all $x \in_m r$.
+  \item A sequence $a \xrightarrow{f} b \xrightarrow{g} c$ is exact at $b$ if
+  and only if $g f = 0$ and, for every $y \in_m b$ with $g y \equiv 0$, there
+  exists $x \in_m a$ with $f x \equiv y$.
+  \item (Subtraction) Given $g \colon b \to c$ and $x, y \in_m b$ with
+  $g x \equiv g y$, there is a member $z \in_m b$ with $g z \equiv 0$.
+  Moreover, every $f \colon b \to d$ with $f x \equiv 0$ has $f y \equiv f z$,
+  and every $h \colon b \to a$ with $h y \equiv 0$ has $h x \equiv -h z$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For rule (i), suppose first that $f$ is monic and $f x \equiv 0$. Then there
+are epis $u,v$ with $f \circ x \circ u = 0 \circ v = 0$. Since $f$ is monic,
+$x \circ u = 0$, so $x \equiv 0$. Conversely, suppose the implication holds
+for all $x \in_m a$. Let $t$ be a morphism with $f \circ t = 0$. Then
+$f t \equiv 0$, so $t \equiv 0$. Thus there is an epi $u$ with $t \circ u = 0$.
+Cancel the epi $u$ to get $t = 0$. Hence $f$ is monic.
+
+For rule (ii), if $f$ is monic and $f x \equiv f x'$, choose epis $u,v$ with
+$f \circ x \circ u = f \circ x' \circ v$. Monicity gives $x \circ u =
+x' \circ v$, so $x \equiv x'$. Conversely, if the implication holds for all
+$x,x' \in_m a$, take any $t$ with $f \circ t = 0$. Then
+$f t \equiv f 0 = 0$, so $t \equiv 0$. As in (i), this gives $t = 0$, and
+hence $f$ is monic.
+
+For rule (iii), suppose $g$ is epi and let $z \in_m c$. Form the pullback of
+$g \colon b \to c$ and $z$. Let $y$ and $z'$ be the projections, with
+$g \circ y = z \circ z'$. Since $g$ is epi, the projection $z'$ is epi by
+Proposition~\ref{prop:8.4-pullback-epi}. Thus $g y = z z'$ with $z'$ epi, so
+$g y \equiv z$. Conversely, suppose every $z \in_m c$ has the form
+$z \equiv g y$ for some $y \in_m b$. Take $z = 1_c$. Then $1_c \equiv g y$,
+so there are epis $u,v$ with $1_c \circ u = g \circ y \circ v$. Thus
+$u = g \circ (y \circ v)$. Since $u$ is epi, $g$ is epi.
+
+For rule (iv), if $h = 0$, then $h x = 0$ for every member $x$. Conversely,
+suppose $h x \equiv 0$ for every $x \in_m r$. Take $x = 1_r$. Then
+$h = h \circ 1_r \equiv 0$, so there are epis $u,v$ with $h \circ u = 0$.
+Since $u$ is epi, $h = 0$.
+
+For rule (v), take the standard factorization $f = m \circ e$, with $m$
+monic and $e$ epi. Suppose first that the sequence is exact at $b$. Then
+$m = \ker g$ up to isomorphism, and we choose $m = \ker g$. Let $y \in_m b$
+satisfy $g y \equiv 0$. Then there is an epi $u$ with $g \circ y \circ u = 0$.
+Since $m = \ker g$, the morphism $y \circ u$ factors through $m$ as
+$y \circ u = m \circ y_1$ for some $y_1$. Hence $y \equiv m \circ y_1$.
+Form the pullback of $e$ and $y_1$. Let $p \colon P \to a$ and
+$q \colon P \to \operatorname{dom} y_1$ be its projections, so
+$e \circ p = y_1 \circ q$. Since $e$ is epi,
+Proposition~\ref{prop:8.4-pullback-epi} shows that $q$ is epi. Then
+\[
+  y \circ u \circ q = m \circ y_1 \circ q = m \circ e \circ p = f \circ p.
+\]
+The composite $u \circ q$ is epi, so $y \equiv f \circ p$.
+
+Conversely, suppose that for every $y \in_m b$ with $g y \equiv 0$ there is
+$x \in_m a$ with $f x \equiv y$. Assume also that $g f = 0$. Take
+$k = \ker g$. Then $k \in_m b$ and $g k = 0$, so the hypothesis gives
+$x \in_m a$ with $f x \equiv k$. Thus there are epis $u,v$ with
+$f \circ x \circ u = k \circ v$. Write $f = m \circ e$. Then
+$m \circ e \circ x \circ u = k \circ v$. Let $r = \operatorname{coker} m$.
+Since $r \circ m = 0$, we get
+\[
+  r \circ k \circ v = r \circ m \circ e \circ x \circ u = 0.
+\]
+The morphism $v$ is epi, so $r \circ k = 0$. Now
+$m = \ker(\operatorname{coker} f)$, and the epi morphism $\operatorname{coker} f$
+is the cokernel of its kernel $m$. Thus $r = \operatorname{coker} m$ is
+$(\operatorname{coker} f)$ up to isomorphism, and $m = \ker r$. Therefore
+$k$ factors through $m$. This gives $\ker g \le \operatorname{im} f$. The
+equation $g f = 0$ gives $\operatorname{im} f \le \ker g$. Therefore
+$\operatorname{im} f \equiv \ker g$, and the sequence is exact at $b$.
+
+For rule (vi), suppose $g x \equiv g y$. Then there are epis $u,v$ with a
+common domain and $g \circ x \circ u = g \circ y \circ v$. Put $z = y \circ v - x \circ u \in_m b$. Then
+$g \circ z = g \circ y \circ v - g \circ x \circ u = 0$, so $g z \equiv 0$.
+On the common domain one has $y \circ v = x \circ u + z$.
+This is the difference member of the rule.
+
+For the remaining identities, let $f \colon b \to d$ satisfy $f x \equiv 0$.
+Then there is an epi $p$ with $f \circ x \circ p = 0$. Form the pullback of
+$u$ and $p$, with projections $q \colon Q \to \operatorname{dom} u$ and
+$q' \colon Q \to \operatorname{dom} p$, so $u \circ q = p \circ q'$. Since
+$u$ and $p$ are epi, Proposition~\ref{prop:8.4-pullback-epi} shows that $q$
+and $q'$ are epi. Also
+\[
+  f \circ x \circ u \circ q = f \circ x \circ p \circ q' = 0.
+\]
+Hence
+\[
+  f \circ z \circ q = f \circ y \circ v \circ q
+  - f \circ x \circ u \circ q = f \circ y \circ v \circ q.
+\]
+Since $v \circ q$ is epi, this gives $f y \equiv f z$.
+
+Now let $h \colon b \to a$ satisfy $h y \equiv 0$. Then there is an epi $r$
+with $h \circ y \circ r = 0$. Form the pullback of $v$ and $r$, with
+projections $q_1 \colon Q' \to \operatorname{dom} v$ and
+$q_2 \colon Q' \to \operatorname{dom} r$, so $v \circ q_1 = r \circ q_2$.
+Both projections are epi. Then
+\[
+  h \circ z \circ q_1 = h \circ y \circ v \circ q_1 - h \circ x \circ u \circ q_1
+  = h \circ y \circ r \circ q_2 - h \circ x \circ u \circ q_1
+  = - h \circ x \circ u \circ q_1.
+\]
+Since $u \circ q_1$ and $q_1$ are epi, this gives $h x \equiv -h z$.
+\end{proof}
+
+The Lean companion states rules (i), (iii) and (v) in terms of Mathlib
+pseudoelements. The other rules follow by the same arguments.
+
+\lean{CategoriesBook.Ch8.pseudo_mono_iff}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Pseudoelements
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+theorem pseudo_mono_iff {C : Type u} [Category.{v} C] [Abelian C]
+    {X Y : C} (f : X ⟶ Y) :
+    Mono f ↔ (∀ x : Abelian.Pseudoelement X,
+      Abelian.Pseudoelement.pseudoApply f x = 0 → x = 0) := by
+  constructor
+  · intro hf x hx
+    exact Abelian.Pseudoelement.zero_of_map_zero f
+      (Abelian.Pseudoelement.pseudo_injective_of_mono f) x hx
+  · intro h
+    exact Abelian.Pseudoelement.mono_of_zero_of_map_zero f h
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+\lean{CategoriesBook.Ch8.pseudo_epi_iff}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Pseudoelements
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+theorem pseudo_epi_iff {C : Type u} [Category.{v} C] [Abelian C]
+    {X Y : C} (f : X ⟶ Y) :
+    Epi f ↔ (∀ y : Abelian.Pseudoelement Y,
+      ∃ x : Abelian.Pseudoelement X, Abelian.Pseudoelement.pseudoApply f x = y) := by
+  constructor
+  · intro hf
+    exact Abelian.Pseudoelement.pseudo_surjective_of_epi f
+  · intro h
+    exact Abelian.Pseudoelement.epi_of_pseudo_surjective f h
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+\lean{CategoriesBook.Ch8.pseudo_exact_iff}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.Pseudoelements
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+theorem pseudo_exact_iff {C : Type u} [Category.{v} C] [Abelian C]
+    (S : ShortComplex C) :
+    S.Exact ↔ (∀ b : Abelian.Pseudoelement S.X₂,
+      Abelian.Pseudoelement.pseudoApply S.g b = 0 →
+        ∃ a : Abelian.Pseudoelement S.X₁,
+          Abelian.Pseudoelement.pseudoApply S.f a = b) := by
+  constructor
+  · intro hS
+    exact Abelian.Pseudoelement.pseudo_exact_of_exact hS
+  · intro h
+    exact Abelian.Pseudoelement.exact_of_pseudo_exact S h
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+Here is an example of a diagram chase with these rules.
+
+\begin{lemma}[Five lemma]\label{lem:8.4-five}
+\cite[VIII.4, Lemma 4]{MacLane1998}
+In a commutative diagram
+\[
+  \begin{array}{ccccccccc}
+    a_1 & \xrightarrow{g_1} & a_2 & \xrightarrow{g_2} & a_3 &
+    \xrightarrow{g_3} & a_4 & \xrightarrow{g_4} & a_5 \\
+    \downarrow f_1 & & \downarrow f_2 & & \downarrow f_3 & &
+    \downarrow f_4 & & \downarrow f_5 \\
+    b_1 & \xrightarrow{h_1} & b_2 & \xrightarrow{h_2} & b_3 &
+    \xrightarrow{h_3} & b_4 & \xrightarrow{h_4} & b_5
+  \end{array}
+\]
+with exact rows, if $f_1, f_2, f_4, f_5$ are isomorphisms, then $f_3$ is an
+isomorphism.
+\end{lemma}
+
+\begin{proof}
+By duality, it is enough to prove that $f_3$ is monic. Let $x \in_m a_3$ with
+$f_3 x \equiv 0$. Then $f_4 g_3 x \equiv h_3 f_3 x \equiv 0$. Since $f_4$ is
+monic, rule (ii) gives $g_3 x \equiv 0$. By exactness at $a_3$ and rule (v) of
+Theorem~\ref{thm:8.4-rules}, there is $y \in_m a_2$ with $g_2 y \equiv x$. Then
+\[
+  0 \equiv f_3 x \equiv f_3 g_2 y \equiv h_2 f_2 y.
+\]
+By exactness at $b_2$, there is $y' \in_m b_1$ with
+$h_1 y' \equiv f_2 y$. Since $f_1$ is epi, rule (iii) gives
+$z \in_m a_1$ with $f_1 z \equiv y'$. Applying $h_1$ gives
+$h_1 f_1 z \equiv h_1 y' \equiv f_2 y$, that is, $f_2 g_1 z \equiv f_2 y$.
+Since $f_2$ is monic, rule (ii) gives
+$g_1 z \equiv y$. Thus
+\[
+  x \equiv g_2 y \equiv g_2 g_1 z \equiv 0.
+\]
+Hence $f_3$ is monic by rule (i). The dual argument proves that $f_3$ is epi.
+By Corollary~\ref{cor:8.3-balanced}, $f_3$ is an isomorphism.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.five_lemma}
+\begin{leancode}
+import Mathlib.CategoryTheory.Abelian.DiagramLemmas.Four
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+theorem five_lemma {C : Type u} [Category.{v} C] [Abelian C]
+    {R₁ R₂ : ComposableArrows C 4} (hR₁ : R₁.Exact) (hR₂ : R₂.Exact) (φ : R₁ ⟶ R₂)
+    (h0 : IsIso (ComposableArrows.app' φ 0)) (h1 : IsIso (ComposableArrows.app' φ 1))
+    (h3 : IsIso (ComposableArrows.app' φ 3))
+    (h4 : IsIso (ComposableArrows.app' φ 4)) :
+    IsIso (ComposableArrows.app' φ 2) := by
+  let _ : IsIso (ComposableArrows.app' φ 0) := h0
+  let _ : IsIso (ComposableArrows.app' φ 4) := h4
+  exact Abelian.isIso_of_epi_of_isIso_of_isIso_of_mono hR₁ hR₂ φ
+    (inferInstance : Epi (ComposableArrows.app' φ 0)) h1 h3
+    (inferInstance : Mono (ComposableArrows.app' φ 4))
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+As another illustration, consider a morphism $\langle f, g, h \rangle$ of
+short exact sequences as in \eqref{eq:8.4-ses-morphism}. Add the kernels and
+cokernels of $f$, $g$ and $h$ to form a diagram. Its columns, with zeros added
+at the top and bottom, are exact sequences by construction. Both middle rows
+are exact by hypothesis. The definitions of kernel and cokernel give unique
+morphisms $m_0, e_0$ in the top row and $m_1, e_1$ in the bottom row that make
+the added squares commute. A diagram chase by the method of
+Theorem~\ref{thm:8.4-rules} shows that the first row is exact at the kernels
+of $f$ and $g$. Dually, the last row is exact at the cokernels of $g$ and
+$h$. The first row need not be a short exact sequence, because the morphism
+$e_0$ need not be epi. This happens exactly when $m_1$ is not monic.
+
+The next lemma repairs this failure of exactness. It constructs a morphism
+$\delta$ called the \emph{connecting homomorphism}. This morphism is the
+connecting homomorphism used for relative homology and for derived functors.
+
+\begin{lemma}[Snake lemma, or ker-coker sequence]\label{lem:8.4-snake}
+\cite[VIII.4, Lemma 5]{MacLane1998}
+Given a morphism $\langle f, g, h \rangle$ of short exact sequences as in
+\eqref{eq:8.4-ses-morphism}, there is a morphism
+$\delta \colon \operatorname{Ke} h \to \operatorname{Co} f$ such that the
+following sequence is exact:
+\[
+  0 \longrightarrow \operatorname{Ke} f
+  \xrightarrow{\;m_0\;} \operatorname{Ke} g
+  \xrightarrow{\;e_0\;} \operatorname{Ke} h
+  \xrightarrow{\;\delta\;} \operatorname{Co} f
+  \xrightarrow{\;m_1\;} \operatorname{Co} g
+  \xrightarrow{\;e_1\;} \operatorname{Co} h \longrightarrow 0.
+\]
+Here $\operatorname{Ke} f$ is the domain of $\ker f$, and
+$\operatorname{Co} f$ is the codomain of $\operatorname{coker} f$, and
+similarly for $g$ and $h$. The morphisms $m_0$ and $e_0$ are induced by $m$
+and $e$, and $m_1$ and $e_1$ are induced by $m'$ and $e'$.
+\end{lemma}
+
+\begin{proof}
+From the morphism of short exact sequences we build a different diagram.
+Write the rows as $A \xrightarrow{m} B \xrightarrow{e} C$ and
+$A' \xrightarrow{m'} B' \xrightarrow{e'} C'$, with vertical morphisms $f, g, h$.
+Let $c_0 = \operatorname{Ke} h$. Let $d$ be the pullback of $e$ and
+$k = \ker h$, with projections $k' \colon d \to B$ and
+$u \colon d \to c_0$, so $e \circ k' = k \circ u$. Since $e$ is epi,
+Proposition~\ref{prop:8.4-pullback-epi} shows that $u$ is epi. Let
+$s \colon \operatorname{Ke} u \to d$ be its kernel. The same proposition shows
+that $k' \circ s = m$.
+
+Dually, let $d'$ be the pushout of $p = \operatorname{coker} f$ and $m'$, with
+maps $p' \colon B' \to d'$ and $u' \colon \operatorname{Co} f \to d'$ satisfying
+$p' \circ m' = u' \circ p$. Let $s' \colon d' \to C'$ be the map with
+$s' \circ p' = e'$ and $s' \circ u' = 0$; then $u' = \ker s'$. Down the middle
+runs the composite morphism
+\[
+  \delta_0 = p' \circ g \circ k' \colon d \longrightarrow d'.
+\]
+We compute
+\[
+  s' \circ \delta_0 = s' \circ p' \circ g \circ k'
+  = e' \circ g \circ k' = h \circ e \circ k' = h \circ k \circ u = 0,
+\]
+because $e' \circ g = h \circ e$ and $h \circ k = 0$. Also
+\[
+  \delta_0 \circ s = p' \circ g \circ k' \circ s
+  = p' \circ g \circ m = p' \circ m' \circ f = u' \circ p \circ f = 0,
+\]
+because $g \circ m = m' \circ f$ and $p \circ f = 0$.
+
+Since $\delta_0 \circ s = 0$ and $u = \operatorname{coker} s$, the morphism
+$\delta_0$ factors as $\delta_0 = \delta_1 \circ u$ for a unique
+$\delta_1 \colon c_0 \to d'$. Then $s' \circ \delta_1 \circ u = 0$. Since $u$
+is epi, $s' \circ \delta_1 = 0$. Since $u' = \ker s'$, the morphism $\delta_1$
+factors as $\delta_1 = u' \circ \delta$ for a unique
+$\delta \colon c_0 \to \operatorname{Co} f$. Thus
+\[
+  \delta_0 = u' \circ \delta \circ u \colon
+  d \xrightarrow{\;u\;} c_0 \xrightarrow{\;\delta\;} \operatorname{Co} f
+  \xrightarrow{\;u'\;} d'.
+\]
+The middle factor is the required connecting morphism.
+
+The effect of $\delta$ on a member $x \in_m c_0$ is described by a zig-zag.
+Since $e$ is epi, rule (iii) of Theorem~\ref{thm:8.4-rules} gives
+$y \in_m B$ with $e y \equiv k x$. Then
+\[
+  e' g y \equiv h e y \equiv h k x = 0.
+\]
+By exactness of the bottom row at $B'$ and rule (v), there is $z \in_m A'$
+with $m' z \equiv g y$. Then $\delta x \equiv p z \in_m
+\operatorname{Co} f$. To see this, write $k x \equiv e y$ as
+$k \circ x \circ \alpha = e \circ y \circ \beta$ for epis $\alpha,\beta$
+with a common domain. The pair $(x \circ \alpha, y \circ \beta)$ satisfies the
+pullback condition, so it gives $x_0 \in_m d$ with $u x_0 \equiv x$ and
+$k' x_0 \equiv y$. Then
+\[
+  u' \delta x \equiv u' \delta u x_0 = \delta_0 x_0
+  \equiv p' g k' x_0 \equiv p' g y \equiv p' m' z = u' p z.
+\]
+Since $u'$ is monic, rule (ii) gives $\delta x \equiv p z$. This argument
+also shows that the member $p z$ does not depend on the choices made in the
+zig-zag. This zig-zag is the usual description of a connecting morphism
+$\delta$ on the elements of abelian groups.
+
+Using this description, we prove exactness at $\operatorname{Ke} h$; the
+other places are similar or dual. To show that $\delta \circ e_0 = 0$, it is
+enough by rule (iv) to show $\delta e_0 w \equiv 0$ for every member
+$w \in_m \operatorname{Ke} g$. Here $e_0 \colon \operatorname{Ke} g \to
+\operatorname{Ke} h$ is induced by $e$, so $k \circ e_0 = e \circ j$, where
+$j = \ker g$. Put $x = e_0 w \in_m c_0$. Then
+$k x = k e_0 w = e j w$. In the zig-zag we may choose $y = j w$. Then
+$g y = g j w = 0$, and the member $z$ may be taken to be $0$. Thus
+$\delta x \equiv p 0 = 0$.
+
+Conversely, take $x \in_m c_0$ with $\delta x \equiv 0$. In the zig-zag this
+means $p z \equiv 0$. Since $p = \operatorname{coker} f$, the sequence
+$A \xrightarrow{f} A' \xrightarrow{p} \operatorname{Co} f$ is exact at $A'$.
+By rule (v), there is $z_2 \in_m A$ with $f z_2 \equiv z$. Commutativity of
+the middle square gives $m' \circ f = g \circ m$. Hence
+\[
+  m' z \equiv m' f z_2 = g m z_2.
+\]
+Since $m' z \equiv g y$, we get $g m z_2 \equiv g y$. Apply rule (vi) of
+Theorem~\ref{thm:8.4-rules} to the members $m z_2$ and $y$. It gives a member
+$y_0 \in_m B$ with $g y_0 \equiv 0$ and $e y_0 \equiv e y$, because
+$e m z_2 = 0$. From the zig-zag, $e y \equiv k x$. Thus
+$e y_0 \equiv k x$. Since $j = \ker g$, rule (v) gives
+$x_0 \in_m \operatorname{Ke} g$ with $j x_0 \equiv y_0$. Then
+\[
+  k e_0 x_0 = e j x_0 \equiv e y_0 \equiv k x.
+\]
+Since $k$ is monic, rule (ii) gives $e_0 x_0 \equiv x$. Thus every $x$ with
+$\delta x \equiv 0$ is equivalent to some $e_0 x_0$. By rule (v), the
+sequence is exact at $\operatorname{Ke} h$. The argument is the usual
+exactness proof with elements of abelian groups.
+\end{proof}
+
+\lean{CategoriesBook.Ch8.snake_lemma}
+\begin{leancode}
+import Mathlib.Algebra.Homology.ShortComplex.SnakeLemma
+
+namespace CategoriesBook.Ch8
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+theorem snake_lemma {C : Type u} [Category.{v} C] [Abelian C]
+    (S : ShortComplex.SnakeInput C) [Mono S.L₁.f] [Epi S.L₂.g] :
+    S.composableArrows.Exact ∧ Mono S.L₀.f ∧ Epi S.L₃.g :=
+  ⟨S.snake_lemma, S.mono_L₀_f, S.epi_L₃_g⟩
+
+end CategoriesBook.Ch8
+\end{leancode}
+
+The two hypotheses on $S.L_1.f$ and $S.L_2.g$ say that both rows of the
+morphism of short complexes are short exact. The first conjunct is
+exactness of the six-term sequence in the middle; the other two conjuncts
+are exactness at its two ends, which is the content of the bordering zeros
+in the displayed sequence.
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{ex:8.4.1}
+In the five lemma, find minimal hypotheses on $f_1, f_2$ and $f_4$ only that
+force $f_3$ to be monic.
+\end{exercise}
+
+\begin{exercise}\label{ex:8.4.2}
+In the five lemma, prove that $f_3$ is epi using members instead of comembers.
+Hint: this proof needs rule (vi) of Theorem~\ref{thm:8.4-rules}.
+\end{exercise}
+
+\begin{exercise}\label{ex:8.4.3}
+Complete the proof of the exactness of the ker-coker sequence.
+\end{exercise}
+
+\begin{exercise}\label{ex:8.4.4}
+Show that the connecting morphism $\delta$ is natural. It is a natural
+transformation between suitable functors defined on the category whose objects
+are morphisms of short exact sequences as in \eqref{eq:8.4-ses-morphism}.
+\end{exercise}
+
+\begin{exercise}[Three by three lemma]\label{ex:8.4.5}
+A $3 \times 3$ diagram is one of the following form, bordered by zeros:
+\[
+  \begin{array}{ccccccccc}
+    & & 0 & & 0 & & 0 & & \\
+    & & \downarrow & & \downarrow & & \downarrow & & \\
+    0 & \longrightarrow & A_1 & \longrightarrow & A_2 & \longrightarrow & A_3 & \longrightarrow & 0 \\
+    & & \downarrow & & \downarrow & & \downarrow & & \\
+    0 & \longrightarrow & B_1 & \longrightarrow & B_2 & \longrightarrow & B_3 & \longrightarrow & 0 \\
+    & & \downarrow & & \downarrow & & \downarrow & & \\
+    0 & \longrightarrow & C_1 & \longrightarrow & C_2 & \longrightarrow & C_3 & \longrightarrow & 0 \\
+    & & \downarrow & & \downarrow & & \downarrow & & \\
+    & & 0 & & 0 & & 0 & &
+  \end{array}
+\]
+\begin{enumerate}[label=(\alph*)]
+  \item Give a direct proof of the $3 \times 3$ lemma. If a $3 \times 3$
+  diagram commutes and all three columns and the last two rows are short exact
+  sequences, then the first row is short exact.
+  \item Show that this lemma follows from the ker-coker sequence.
+  \item Prove the middle $3 \times 3$ lemma. If a $3 \times 3$ diagram commutes
+  and all three columns and the first and third rows are short exact sequences,
+  then the middle row is short exact.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{ex:8.4.6}
+For two morphisms $f \colon a \to b$ and $g \colon b \to c$, establish the exact
+sequence
+\[
+  0 \longrightarrow \operatorname{Ke} f \longrightarrow \operatorname{Ke}(gf)
+  \longrightarrow \operatorname{Ke} g \longrightarrow \operatorname{Co} f
+  \longrightarrow \operatorname{Co}(gf) \longrightarrow \operatorname{Co} g
+  \longrightarrow 0.
+\]
+\end{exercise}
+
+\begin{exercise}\label{ex:8.4.7}
+Show explicitly that the category $\mathbf{Ses}\,A$ is not in general abelian.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:8.2.1}: Use induction on $n$. For $n = 2$, the map $\kappa$
+        is the isomorphism of Theorem~\ref{thm:8.2-product-biproduct}. For
+        $n > 2$, write the coproduct as
+        $(a_1 \amalg \cdots \amalg a_{n-1}) \amalg a_n$ and the product as
+        $(a_1 \times \cdots \times a_{n-1}) \times a_n$. The map $\kappa_n$
+        is built from $\kappa_{n-1}$ on the first $n-1$ factors and the
+        isomorphism $\kappa$ for two factors. Hence $\kappa_n$ is an
+        isomorphism by induction.
+  \item \ref{ex:8.2.2}: Define $\kappa$ on each summand by the injection into
+        the product. For an infinite set $I$, take the coproduct
+        $C = \bigoplus_{i \in I} \mathbf{Z}$ and the product
+        $P = \prod_{i \in I} \mathbf{Z}$ in $\Ab$. A point $(x_i)$ of $P$
+        with infinitely many nonzero coordinates is not in the image of $C$,
+        because elements of $C$ have only finitely many nonzero coordinates.
+        Thus $\kappa$ need not be an isomorphism.
+  \item \ref{ex:8.2.3}: Use the universal property of products and coproducts.
+        The swap map $a \oplus b \to b \oplus a$ satisfies
+        $p_1 \circ \sigma = p_2$ and $p_2 \circ \sigma = p_1$. The associator
+        is defined in the same way from the canonical projections and
+        injections. To check that a map is an identity, it is enough to check
+        its composites with the projections. The biproduct equations show that
+        the two composites are identities. Naturality follows because the
+        definitions use only the canonical projections and injections.
+  \item \ref{ex:8.2.4}(a): The universal property of products shows that
+        $f + 0 = f = 0 + f$. The symmetry of products and coproducts gives
+        $f + f' = f' + f$. Associativity follows from the canonical
+        isomorphism between the two iterated products. The universal
+        properties also give distributivity of composition over addition.
+        Part (b): if $v_a + 1_a = 0$, then
+        $f \circ v_a + f = f \circ (v_a + 1_a) = 0$ and
+        $v_b \circ f + f = (v_b + 1_b) \circ f = 0$. Thus every $f$ has an
+        additive inverse, so each $A(a,b)$ is a group and $A$ is additive.
+  \item \ref{ex:8.3.1}: If $T$ is exact, it preserves finite limits and finite
+        colimits, so it preserves kernels and cokernels. Hence it carries
+        short exact sequences to short exact sequences. Conversely, suppose
+        $T$ carries every short exact sequence to a short exact sequence. For
+        a morphism $f \colon a \to b$ with factorization $f = m \circ e$, use
+        the short exact sequences
+        $0 \to \ker f \to a \to \operatorname{coim} f \to 0$ and
+        $0 \to \operatorname{im} f \to b \to \operatorname{coker} f \to 0$.
+        Applying $T$ shows that $T(\ker f) = \ker(Tf)$ and
+        $T(\operatorname{coker} f) = \operatorname{coker}(Tf)$. Since $T$ is
+        additive by hypothesis, the characterization in \S\ref{sec:8.3}
+        shows that $T$ is exact.
+  \item \ref{ex:8.3.2}: Define kernels, cokernels, products and biproducts
+        componentwise in $A \times B$. For example, $(f_1, f_2)$ is monic
+        when each $f_i$ is monic, because equality of morphisms in $A \times B$
+        is componentwise. Each axiom holds in both components, so it holds in
+        $A \times B$.
+  \item \ref{ex:8.3.3}: The inclusion $i \colon 2\mathbf{Z} \to \mathbf{Z}$
+        is monic in the category of free abelian groups. Suppose that $i$ is
+        a kernel of some morphism $g \colon \mathbf{Z} \to Q$ to a free abelian
+        group $Q$. Then $g(2) = 0$, so $2g(1) = 0$. Since $Q$ is
+        torsion-free, $g = 0$. The kernel of the zero morphism is an isomorphism
+        (the identity of $\mathbf{Z}$), while $i$ is not an isomorphism.
+        Hence $i$ is not a kernel, and the category is not abelian.
+  \item \ref{ex:8.3.4}: Finite abelian groups have finite products and finite
+        coproducts (finite direct sums), kernels and cokernels. All these are
+        finite abelian groups. Each monic is the inclusion of a subgroup and
+        is the kernel of the quotient map. Each epi is a quotient map and is
+        the cokernel of its kernel. Hence the category is abelian.
+  \item \ref{ex:8.4.1}: The needed hypotheses are: $f_1$ epi, $f_2$ monic and
+        $f_4$ monic. The proof in Lemma~\ref{lem:8.4-five} uses only these
+        properties of $f_1$, $f_2$ and $f_4$.
+  \item \ref{ex:8.4.2}: The dual of the monic proof applies to the opposite
+        category and uses $f_2$ epi, $f_4$ epi and $f_5$ monic. For a proof
+        with members, start with a member $z \in_m b_3$. Since $f_4$ is epi,
+        choose $w \in_m a_4$ with $f_4 w \equiv h_3 z$. Then
+        $h_4 f_4 w \equiv h_4 h_3 z = 0$. Since $f_5$ is monic and
+        $f_5 g_4 w = h_4 f_4 w$, rule (ii) gives $g_4 w \equiv 0$. By
+        exactness at $a_4$, choose $u \in_m a_3$ with $g_3 u \equiv w$. Then
+        $h_3 f_3 u \equiv f_4 g_3 u \equiv f_4 w \equiv h_3 z$.
+        Apply rule (vi) to the members $x = f_3 u$ and $z$ of $b_3$, using
+        its proof: choose epis $\alpha, \beta$ with a common domain $W$ such
+        that $h_3 x \alpha = h_3 z \beta$, and put
+        $y = z \beta - x \alpha$. Then $h_3 y = 0$ and
+        $z \beta = f_3(u \alpha) + y$, so $z \equiv z \beta$.
+        By exactness at $b_3$ and rule (v), there are epis $\gamma, \delta$
+        with a common domain $W'$ such that $h_2 y' \gamma = y \delta$ for
+        some $y' \in_m b_2$. Since $f_2$ is epi, choose $v \in_m a_2$ and
+        epis $\mu, \nu$ with a common domain $P$ such that
+        $f_2 v \mu = y' \gamma \nu$. Pulling these equations back to $P$
+        and using $h_2 f_2 = f_3 g_2$ and the additivity of $f_3$ gives
+        \[
+          z \beta \delta \nu
+          = f_3(u \alpha) \delta \nu + y \delta \nu
+          = f_3(u \alpha \delta \nu) + f_3(g_2 v \mu)
+          = f_3(u \alpha \delta \nu + g_2 v \mu).
+        \]
+        Since $\beta \delta \nu$ is epi, this shows $z \equiv f_3 w'$ for
+        the member $w' = u \alpha \delta \nu + g_2 v \mu \in_m a_3$.
+        Every member of $b_3$ is therefore equivalent to an $f_3$ image.
+        By rule (iii), $f_3$ is epi.
+  \item \ref{ex:8.4.3}: The proof of exactness at $\operatorname{Ke} h$ in
+        Lemma~\ref{lem:8.4-snake} uses the zig-zag description. The other
+        places use the same description, or dual arguments, or direct
+        properties of kernels and cokernels.
+\end{itemize}
+
+\section*{Notes}
+\label{sec:8.notes}
+
+Mac Lane's notes to Chapter~VIII record the history of abelian categories.
+Eilenberg and Steenrod used the language of categories for the homology of
+topological spaces. Mac Lane then described categories in which homology
+could take values. Buchsbaum gave an axiomatic study. Grothendieck showed
+that categories of sheaves over a topological space are abelian. This gave
+new energy to homological algebra. The member method
+of this chapter adapts Mac Lane's later treatment, and the snake lemma
+follows an argument of Andr\'e. Embedding theorems of Freyd and Mitchell
+prove the diagram lemmas from the case of modules. The notes also mention
+later developments: the Krull--Remak--Schmidt theorem, Morita duality,
+injective envelopes, Grothendieck categories and locally Noetherian
+categories \cite[VIII.Notes]{MacLane1998}.

@@ -1,0 +1,1726 @@
+\chapter{Structures in Categories}
+\label{chap:12}
+
+Categories can hold algebraic objects as internal structures. A group inside
+the category of sets is an ordinary group. A group inside the category of
+topological spaces is a topological group. Following Mac Lane
+\cite[XII]{MacLane1998}, we define categories, 2-categories and bicategories
+inside a category. We also study the nerve of a category, crossed modules and
+elementary toposes, together with higher-dimensional categories.
+
+\section{Internal Categories}
+\label{sec:12.1}
+
+Let $\mathcal{E}$ be a category with finite products, pullbacks and a terminal
+object. We call such a category finitely complete. A monoid in $\mathcal{E}$
+is an object $M$ with morphisms $m \colon M \times M \to M$ and
+$e \colon 1 \to M$ that satisfy the associative and unit diagrams. The category
+$\Set$ gives ordinary monoids. The category $\Top$ gives topological monoids.
+We can define a category inside $\mathcal{E}$ in the same way.
+
+Before the general definition, consider the case $\mathcal{E} = \Set$. A
+small category $C$ has a set $C_0$ of objects and a set $C_1$ of morphisms.
+The domain and codomain are functions $d_0, d_1 \colon C_1 \to C_0$.
+The identity is a function $i \colon C_0 \to C_1$. Composition is a function
+$\gamma$ on the set of composable pairs. This set is the pullback of $d_0$
+and $d_1$ over $C_0$. As in Mac Lane \cite[XII.1]{MacLane1998}, the letter
+$\gamma$ names composition. It differs from the braiding $\gamma$ of
+Chapter~XI.
+
+\begin{definition}[Internal category]
+\label{def:12.1}
+Let $\mathcal{E}$ be a category with pullbacks. An \emph{internal category}
+or \emph{category object} in $\mathcal{E}$ is a tuple
+$(C_0, C_1, i, d_0, d_1, \gamma)$. Here $C_0, C_1$ are objects of
+$\mathcal{E}$, called the object of objects and the object of morphisms. The
+other entries are morphisms
+\[
+  i \colon C_0 \to C_1, \qquad
+  d_0, d_1 \colon C_1 \to C_0, \qquad
+  \gamma \colon C_1 \times_{C_0} C_1 \to C_1 .
+\]
+Here $C_1 \times_{C_0} C_1$ is the pullback of $d_1 \colon C_1 \to C_0$ and
+$d_0 \colon C_1 \to C_0$. Let $\pi_1, \pi_2$ be its two projections, so
+$d_1 \circ \pi_1 = d_0 \circ \pi_2$. We write $(f, g)$ for the morphism into
+the pullback with $\pi_1(f,g) = f$ and $\pi_2(f,g) = g$ when
+$d_1 f = d_0 g$. The following equations hold.
+\begin{enumerate}[label=(\roman*)]
+  \item $d_0 \circ i = 1_{C_0}$ and $d_1 \circ i = 1_{C_0}$.
+  \item $\gamma(f, i \circ d_1 \circ f) = f$ and
+        $\gamma(i \circ d_0 \circ f, f) = f$.
+  \item $d_0 \circ \gamma = d_0 \circ \pi_1$ and
+        $d_1 \circ \gamma = d_1 \circ \pi_2$.
+  \item $\gamma(\gamma(f,g), h) = \gamma(f, \gamma(g,h))$ whenever the
+        three morphisms are composable.
+\end{enumerate}
+These are the usual category axioms. The first equation gives the domain and
+codomain of identity morphisms. The second gives the unit laws. The third
+gives the domain and codomain of composites. The fourth gives associativity.
+\end{definition}
+\lean{CategoriesBook.Ch12.InternalCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Category.Basic
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+structure InternalCategory (E : Type u) [Category.{v} E] where
+  C0 : E
+  C1 : E
+  i : C0 ⟶ C1
+  d0 : C1 ⟶ C0
+  d1 : C1 ⟶ C0
+  P : E
+  π1 : P ⟶ C1
+  π2 : P ⟶ C1
+  pullback : IsPullback π1 π2 d1 d0
+  γ : P ⟶ C1
+  id_dom : i ≫ d0 = 𝟙 C0
+  id_cod : i ≫ d1 = 𝟙 C0
+  comp_d0 : γ ≫ d0 = π1 ≫ d0
+  comp_d1 : γ ≫ d1 = π2 ≫ d1
+  unit_right : ∀ {W : E} (f : W ⟶ C1),
+    pullback.lift f (f ≫ d1 ≫ i)
+      (by rw [Category.assoc, Category.assoc, id_dom, Category.comp_id]) ≫ γ = f
+  unit_left : ∀ {W : E} (f : W ⟶ C1),
+    pullback.lift (f ≫ d0 ≫ i) f
+      (by rw [Category.assoc, Category.assoc, id_cod, Category.comp_id]) ≫ γ = f
+  assoc : ∀ {W : E} (f g h : W ⟶ C1)
+      (hf : f ≫ d1 = g ≫ d0) (hg : g ≫ d1 = h ≫ d0),
+    pullback.lift f (pullback.lift g h hg ≫ γ)
+      (by rw [Category.assoc, comp_d0, ← Category.assoc, pullback.lift_fst]; exact hf) ≫ γ =
+    pullback.lift (pullback.lift f g hf ≫ γ) h
+      (by rw [Category.assoc, comp_d1, ← Category.assoc, pullback.lift_snd]; exact hg) ≫ γ
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+The Lean code gives the same data and equations. The type \texttt{P} is the
+pullback object, and \texttt{IsPullback} states that the square is a
+pullback. The composition morphism is written \texttt{γ}. The helper
+\texttt{InternalCategory.comp} applies \texttt{γ} to a composable pair.
+
+\begin{example}[Categories in $\Set$]
+\label{ex:12.1}
+Take $\mathcal{E} = \Set$. Then an internal category in $\Set$ is exactly an
+ordinary small category. The object $C_0$ is the set of objects, and $C_1$ is
+the set of morphisms. The map $i$ sends each object to its identity morphism.
+The maps $d_0$ and $d_1$ give the domain and codomain. The pullback
+$C_1 \times_{C_0} C_1$ is the set of composable pairs of morphisms. The map
+$\gamma$ is composition. The four conditions are the axioms of a category.
+Conversely, every small category gives an internal category in $\Set$ in this
+way.
+\end{example}
+
+\begin{example}[Categories in $\Grp$]
+\label{ex:12.2}
+Let $\mathcal{E} = \Grp$. An internal category in $\Grp$ is a category whose
+set $C_0$ of objects is a group and whose set $C_1$ of morphisms is a group.
+The four structure maps $i, d_0, d_1, \gamma$ are group homomorphisms. Thus
+the group multiplications $m_0$ on $C_0$ and $m_1$ on $C_1$ commute with
+$i, d_0, d_1$. Together the two multiplications define a functor
+$m \colon C \times C \to C$ that is associative and has an inverse. Hence an
+internal category in $\Grp$ is the same thing as a group object in $\Cat$.
+\end{example}
+
+This exchange of structures is a general pattern. The category of $X$-objects
+in the category of $Y$-objects is also the category of $Y$-objects in the
+category of all $X$-objects. This interchange of algebraic structures is
+general. We return to the case $X = \Cat$ and $Y = \Grp$ in
+Section~\ref{sec:12.8}.
+
+\begin{definition}[Internal functor]
+\label{def:12.2}
+An \emph{internal functor} $f \colon C \to D$ between two internal categories
+in $\mathcal{E}$ consists of two morphisms $f_0 \colon C_0 \to D_0$ and
+$f_1 \colon C_1 \to D_1$ of $\mathcal{E}$. They satisfy
+\[
+  f_1 \circ i_C = i_D \circ f_0, \qquad
+  d_0^D \circ f_1 = f_0 \circ d_0^C, \qquad
+  d_1^D \circ f_1 = f_0 \circ d_1^C ,
+\]
+and $\gamma_D \circ (f_1 \times f_1) = f_1 \circ \gamma_C$ on composable
+pairs. In other words, $f_0$ and $f_1$ preserve identities, domains,
+codomains and composition.
+\end{definition}
+\lean{CategoriesBook.Ch12.InternalFunctor}
+\begin{leancode}
+import Mathlib.CategoryTheory.Category.Basic
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
+
+noncomputable section
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+structure InternalCategory (E : Type u) [Category.{v} E] where
+  C0 : E
+  C1 : E
+  i : C0 ⟶ C1
+  d0 : C1 ⟶ C0
+  d1 : C1 ⟶ C0
+  P : E
+  π1 : P ⟶ C1
+  π2 : P ⟶ C1
+  pullback : IsPullback π1 π2 d1 d0
+  γ : P ⟶ C1
+  id_dom : i ≫ d0 = 𝟙 C0
+  id_cod : i ≫ d1 = 𝟙 C0
+  comp_d0 : γ ≫ d0 = π1 ≫ d0
+  comp_d1 : γ ≫ d1 = π2 ≫ d1
+  unit_right : ∀ {W : E} (f : W ⟶ C1),
+    pullback.lift f (f ≫ d1 ≫ i)
+      (by rw [Category.assoc, Category.assoc, id_dom, Category.comp_id]) ≫ γ = f
+  unit_left : ∀ {W : E} (f : W ⟶ C1),
+    pullback.lift (f ≫ d0 ≫ i) f
+      (by rw [Category.assoc, Category.assoc, id_cod, Category.comp_id]) ≫ γ = f
+  assoc : ∀ {W : E} (f g h : W ⟶ C1)
+      (hf : f ≫ d1 = g ≫ d0) (hg : g ≫ d1 = h ≫ d0),
+    pullback.lift f (pullback.lift g h hg ≫ γ)
+      (by rw [Category.assoc, comp_d0, ← Category.assoc, pullback.lift_fst]; exact hf) ≫ γ =
+    pullback.lift (pullback.lift f g hf ≫ γ) h
+      (by rw [Category.assoc, comp_d1, ← Category.assoc, pullback.lift_snd]; exact hg) ≫ γ
+
+/-- The composite of a composable pair in an internal category. -/
+def InternalCategory.comp {E : Type u} [Category.{v} E] (C : InternalCategory E)
+    {W : E} (f g : W ⟶ C.C1) (h : f ≫ C.d1 = g ≫ C.d0) : W ⟶ C.C1 :=
+  C.pullback.lift f g h ≫ C.γ
+structure InternalFunctor {E : Type u} [Category.{v} E] (C D : InternalCategory E) where
+  f0 : C.C0 ⟶ D.C0
+  f1 : C.C1 ⟶ D.C1
+  map_id : C.i ≫ f1 = f0 ≫ D.i
+  map_d0 : C.d0 ≫ f0 = f1 ≫ D.d0
+  map_d1 : C.d1 ≫ f0 = f1 ≫ D.d1
+  map_comp : ∀ {W : E} (f g : W ⟶ C.C1) (h : f ≫ C.d1 = g ≫ C.d0),
+    C.comp f g h ≫ f1 =
+      D.comp (f ≫ f1) (g ≫ f1)
+        (by
+          calc (f ≫ f1) ≫ D.d1 = f ≫ (f1 ≫ D.d1) := Category.assoc f f1 D.d1
+            _ = f ≫ (C.d1 ≫ f0) := by rw [← map_d1]
+            _ = (f ≫ C.d1) ≫ f0 := (Category.assoc f C.d1 f0).symm
+            _ = (g ≫ C.d0) ≫ f0 := by rw [h]
+            _ = g ≫ (C.d0 ≫ f0) := Category.assoc g C.d0 f0
+            _ = g ≫ (f1 ≫ D.d0) := by rw [map_d0]
+            _ = (g ≫ f1) ≫ D.d0 := (Category.assoc g f1 D.d0).symm)
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+One can also describe an internal natural transformation between two internal
+functors from $C$ to $D$. Internal functors go from one internal category $C$
+to another internal category $D$. No internal category plays the role of the
+surrounding category $\mathcal{E}$. Thus internal functors in $\Set$ do not
+include functors $H \colon C \to \Set$. Mac Lane replaces such a functor by an
+internal diagram.
+
+\begin{definition}[Internal diagram]
+\label{def:12.3}
+Let $C$ be an internal category in $\mathcal{E}$. A \emph{left $C_0$-object}
+or \emph{internal diagram} on $C$ is an object $\pi \colon H \to C_0$ over
+$C_0$, together with an action morphism
+\[
+  \mu \colon C_1 \times_{C_0} H \to H .
+\]
+Here $C_1$ is an object over $C_0$ through $d_0$. We write $\mu(f,h)$ for the
+value of $\mu$ on a pair $(f,h)$ with $d_0 f = \pi h$. The morphism $\mu$
+lies over $C_0$, so $\pi(\mu(f,h)) = d_1 f$. It satisfies the unit law
+\[
+  \mu(i(\pi h), h) = h
+\]
+for each $h \in H$, and the associative law
+\[
+  \mu(\gamma(f,g), h) = \mu(g, \mu(f,h))
+\]
+whenever $d_0 f = \pi h$ and $d_1 f = d_0 g$. These are diagrams (10) and
+(11) of Mac Lane \cite[XII.1]{MacLane1998}. A morphism
+$\phi \colon H \to K$ of internal diagrams is a morphism over $C_0$ that
+commutes with the action morphisms. Thus $\pi_K \circ \phi = \pi_H$ and
+$\phi(\mu_H(f,h)) = \mu_K(f, \phi h)$ for each composable pair $(f,h)$.
+\end{definition}
+
+When $\mathcal{E} = \Set$, an internal diagram is an ordinary functor
+$C \to \Set$. The set $H$ is the coproduct of the sets $H(c)$ over the
+objects $c$ of $C$. The map $\pi$ sends each element to its index $c$. The
+action of a morphism sends $x \in H(c)$ to $(Hf)x \in H(c')$. A morphism of
+internal diagrams is an ordinary natural transformation.
+
+\section{The Nerve of a Category}
+\label{sec:12.2}
+
+Let $C$ be a category in $\Set$. The pullback $C_2 = C_1 \times_{C_0} C_1$
+is the set of composable pairs of morphisms. We can also take longer strings
+of composable morphisms.
+
+Consider a string
+\[
+  \bullet \xrightarrow{f_1} \bullet \xrightarrow{f_2} \cdots
+  \xrightarrow{f_n} \bullet
+\]
+of $n$ morphisms with $d_1 f_j = d_0 f_{j+1}$ for $1 \le j < n$. Here $d_0$
+and $d_1$ are the domain and codomain maps of $C$. These strings are the
+elements of the iterated pullback
+\[
+  C_n = C_1 \times_{C_0} C_1 \times_{C_0} \cdots \times_{C_0} C_1
+\]
+with $n$ factors. For $n = 0$ this is $C_0$ itself.
+
+\begin{definition}[Nerve of a category]
+\label{def:12.4}
+The \emph{nerve} of a category $C$ \cite[XII.2]{MacLane1998} is the sequence of sets
+\[
+  C_0, C_1, C_2, \ldots .
+\]
+We write $\delta_i \colon C_n \to C_{n-1}$ for the face maps of the nerve.
+They differ from the structure maps $d_0$ (domain) and $d_1$ (codomain) of
+$C$. For $n = 1$, the two face maps are $\delta_0 = d_1$ (the codomain map)
+and $\delta_1 = d_0$ (the domain map).
+
+For $n > 1$, the face maps $\delta_i \colon C_n \to C_{n-1}$ are given by
+\[
+\begin{array}{rcl}
+  \delta_0(f_1, \ldots, f_n) &=& (f_2, \ldots, f_n), \\
+  \delta_i(f_1, \ldots, f_n) &=& (f_1, \ldots, f_{i+1} \circ f_i, \ldots, f_n),
+  \quad 1 \le i \le n-1, \\
+  \delta_n(f_1, \ldots, f_n) &=& (f_1, \ldots, f_{n-1}).
+\end{array}
+\]
+The degeneracy maps $s_j \colon C_n \to C_{n+1}$ insert identity morphisms.
+For $n = 0$, the map $s_0 \colon C_0 \to C_1$ sends an object $a$ to
+$i(a)$. For $n \ge 1$,
+\[
+  s_j(f_1, \ldots, f_n) =
+  (f_1, \ldots, f_j, i_{d_1 f_j}, f_{j+1}, \ldots, f_n)
+\]
+for $1 \le j \le n$, and $s_0$ inserts $i_{d_0 f_1}$ at the front.
+\end{definition}
+\lean{CategoriesBook.Ch12.nerveSimplex}
+\begin{leancode}
+import Mathlib.CategoryTheory.ComposableArrows.Basic
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+abbrev nerveSimplex (C : Type u) [Category.{v} C] (n : ℕ) :=
+  ComposableArrows C n
+
+end CategoriesBook.Ch12
+\end{leancode}
+\lean{CategoriesBook.Ch12.nerveSimplicialSet}
+\begin{leancode}
+import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+def nerveSimplicialSet (C : Type u) [Category.{v} C] : SSet.{max u v} :=
+  nerve C
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+The face maps delete a morphism or compose two adjacent morphisms. The
+degeneracy maps insert an identity morphism. In the geometric picture, the
+morphisms $f_1, \ldots, f_n$ lie on the edges of an $n$-simplex. Each face of
+the simplex comes from deleting one edge or composing two adjacent edges.
+
+\begin{proposition}
+\label{prop:12.1}
+The sets $C_n$ with these face and degeneracy maps form a simplicial set.
+The maps satisfy the simplicial identities of Mac Lane \cite[VII.5]{MacLane1998}.
+\end{proposition}
+
+\begin{proof}
+We check the simplicial identities of Mac Lane \cite[VII.5]{MacLane1998}.
+In a string of composable morphisms, $\delta_0$ deletes the first morphism,
+$\delta_n$ deletes the last morphism, and each interior $\delta_i$ replaces
+$f_i, f_{i+1}$ by $f_{i+1} \circ f_i$. The identities are
+\[
+  \delta_i \delta_{j+1} = \delta_j \delta_i \quad (i \le j), \qquad
+  s_{j+1} s_i = s_i s_j \quad (i \le j),
+\]
+\[
+  \delta_i s_j =
+  \begin{cases}
+    s_{j-1} \delta_i, & i < j,\\
+    1, & i = j \text{ or } i = j+1,\\
+    s_j \delta_{i-1}, & i > j+1.
+  \end{cases}
+\]
+
+First take $\delta_i \delta_{j+1} = \delta_j \delta_i$ with $i \le j$. Suppose first that
+$i > 0$. Then $\delta_i$ acts on positions $i$ and $i+1$. It leaves all
+later positions unchanged except for a shift by one. Hence $\delta_i$ and
+$\delta_{j+1}$ act on disjoint parts of the string when $j > i$, so their
+composites agree. When $j = i$, both sides compose three consecutive
+morphisms: one side gives $(f_{i+2} \circ f_{i+1}) \circ f_i$ and the other
+gives $f_{i+2} \circ (f_{i+1} \circ f_i)$. These are equal by the
+associative law. If $i = 0$, then $\delta_0$ deletes the first morphism. For
+$j > 0$, the maps $\delta_0$ and $\delta_{j+1}$ act at different positions and
+commute. For $j = 0$, the map $\delta_0 \delta_1$ deletes the composite
+$f_2 \circ f_1$, while $\delta_0 \delta_0$ deletes $f_1$ and then $f_2$. Both
+results are $(f_3, \ldots, f_n)$. Thus $\delta_i \delta_{j+1} = \delta_j \delta_i$.
+
+Next take $s_{j+1} s_i = s_i s_j$ with $i \le j$. The map $s_0$ inserts
+an identity at the front, and $s_k$ inserts an identity after $f_k$.
+Thus both sides insert two identity morphisms at the same two positions.
+When the positions coincide, the same identity morphism is inserted twice,
+so the strings agree. This proves the degeneracy identity.
+
+Now consider $\delta_i s_j$. If $i < j$, then $\delta_i$ acts before the inserted
+identity. Removing or composing an earlier morphism moves the insertion one
+place to the left. Hence $\delta_i s_j = s_{j-1} \delta_i$. If $i = j$, then $\delta_j$
+deletes the inserted identity, or composes it with $f_j$, and the unit
+law gives the original string. If $i = j+1$, then $\delta_{j+1}$ composes the
+inserted identity with $f_{j+1}$, or deletes it at the end, and again the
+unit law gives the original string. Thus $\delta_i s_j = 1$ in both cases.
+Finally, if $i > j+1$, then $\delta_i$ acts after the inserted identity. Its
+position in the shorter string is $i-1$, so $\delta_i s_j = s_j \delta_{i-1}$.
+These cases prove all the identities, so the sets $C_n$ form a simplicial
+set.
+\end{proof}
+
+For $n = 2$, we can write the three faces of a composable pair $(f,g)$
+explicitly.
+
+\begin{proposition}[First face]
+\label{prop:12.2}
+For morphisms $f \colon X_0 \to X_1$ and $g \colon X_1 \to X_2$, the first
+face deletes $f$: $\delta_0(f,g) = g$.
+\end{proposition}
+\lean{CategoriesBook.Ch12.nerve_face_zero}
+\begin{leancode}
+import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+theorem nerve_face_zero {C : Type u} [Category.{v} C] {X₀ X₁ X₂ : C}
+    (f : X₀ ⟶ X₁) (g : X₁ ⟶ X₂) :
+    (nerve C).δ 0 (ComposableArrows.mk₂ f g) = ComposableArrows.mk₁ g :=
+  nerve.δ₀_mk₂_eq f g
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+\begin{proposition}[Middle face]
+\label{prop:12.3}
+For morphisms $f \colon X_0 \to X_1$ and $g \colon X_1 \to X_2$, the middle
+face replaces the pair by its composite: $\delta_1(f,g) = g \circ f$.
+\end{proposition}
+\lean{CategoriesBook.Ch12.nerve_face_middle}
+\begin{leancode}
+import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+theorem nerve_face_middle {C : Type u} [Category.{v} C] {X₀ X₁ X₂ : C}
+    (f : X₀ ⟶ X₁) (g : X₁ ⟶ X₂) :
+    (nerve C).δ 1 (ComposableArrows.mk₂ f g) = ComposableArrows.mk₁ (f ≫ g) :=
+  nerve.δ₁_mk₂_eq f g
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+\begin{proposition}[Last face]
+\label{prop:12.4}
+For morphisms $f \colon X_0 \to X_1$ and $g \colon X_1 \to X_2$, the last
+face deletes $g$: $\delta_2(f,g) = f$.
+\end{proposition}
+\lean{CategoriesBook.Ch12.nerve_face_last}
+\begin{leancode}
+import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+theorem nerve_face_last {C : Type u} [Category.{v} C] {X₀ X₁ X₂ : C}
+    (f : X₀ ⟶ X₁) (g : X₁ ⟶ X₂) :
+    (nerve C).δ 2 (ComposableArrows.mk₂ f g) = ComposableArrows.mk₁ f :=
+  nerve.δ₂_mk₂_eq f g
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+In Lean, a length $n$ string of composable morphisms is a
+\texttt{ComposableArrows C n}. Mathlib's \texttt{nerve C} is a simplicial
+set. The three propositions use the standard face maps of a simplicial set.
+
+The nerve of an internal category in $\mathcal{E}$ is defined in the same
+way. It is a simplicial object in $\mathcal{E}$.
+
+\begin{exercise}
+\label{ex:12.9}
+Verify the face and degeneracy identities for the operations defined above
+on the nerve. Use the category axioms for the identities that involve a
+composition or an identity morphism.
+\end{exercise}
+
+\section{2-Categories}
+\label{sec:12.3}
+
+There are two ways to compose natural transformations. Let $R, S, T \colon
+C \to B$ be functors, and let $\sigma \colon R \to S$ and $\tau \colon S \to
+T$ be natural transformations. Their vertical composite $\tau \bullet \sigma
+\colon R \to T$ has components $(\tau \bullet \sigma)c = \tau c \circ \sigma c$.
+
+There is also a horizontal composite. Let $\sigma \colon R \to S$ and
+$\sigma' \colon R' \to S'$ be natural transformations with $R,S \colon C \to
+B$ and $R',S' \colon B \to A$. The horizontal composite $\sigma' \circ
+\sigma \colon R' R \to S' S$ has components
+\[
+  (\sigma' \circ \sigma)c = \sigma'(S c) \circ R'(\sigma c).
+\]
+Both compositions are associative. By Theorem~II.5.1 of Mac Lane, they also
+commute with each other. Topology gives another example. A homotopy between
+continuous maps is a map $X \times I \to Y$. Vertical composition of homotopies
+is associative only up to homotopy. We use homotopy classes of homotopies to
+get a second example. On these classes, horizontal composition commutes with
+vertical composition.
+
+\begin{definition}[2-category]
+\label{def:12.5}
+A \emph{2-category} consists of objects $a, b, \ldots$, morphisms
+$f \colon a \to b$ called \emph{1-cells}, and 2-cells
+$\alpha \colon f \Rightarrow g$ between parallel 1-cells $f, g \colon a \to b$.
+The 2-cells have two compositions.
+\begin{enumerate}[label=(\roman*)]
+  \item For each pair of objects $a, b$, the 2-cells from $a$ to $b$ form
+        the morphisms of a category under \emph{vertical composition} $\bullet$.
+        The identity 2-cell on $f$ is written $1_f \colon f \Rightarrow f$.
+  \item Let $\alpha \colon f \Rightarrow g$ be a 2-cell from $a$ to $b$, and
+        let $\alpha' \colon f' \Rightarrow g'$ be a 2-cell from $b$ to $c$.
+        There is a \emph{horizontal composite} $\alpha' \circ \alpha$, a
+        2-cell $f' f \Rightarrow g' g$. For each object $b$ there is an
+        identity 2-cell $1_b \colon 1_b \Rightarrow 1_b$.
+  \item The domain and codomain assignments are functors from the horizontal
+        category of 2-cells to the horizontal category of morphisms.
+\end{enumerate}
+The compositions satisfy two further laws:
+\[
+  1_{f' f} = 1_{f'} \circ 1_f
+\]
+for composable 1-cells, and the middle four exchange law
+\[
+  (\beta' \circ \beta) \bullet (\alpha' \circ \alpha)
+  = (\beta' \bullet \alpha') \circ (\beta \bullet \alpha)
+\]
+for 2-cells
+$\alpha \colon f \Rightarrow g$ and $\beta \colon g \Rightarrow h$ from $a$ to $b$,
+and 2-cells
+$\alpha' \colon f' \Rightarrow g'$ and $\beta' \colon g' \Rightarrow h'$ from $b$ to $c$,
+as in Mac Lane \cite[XII.3]{MacLane1998}.
+\end{definition}
+\lean{CategoriesBook.Ch12.TwoCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Bicategory.Basic
+import Mathlib.CategoryTheory.Bicategory.Strict.Basic
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+abbrev TwoCategory (B : Type u) [CategoryTheory.Bicategory.{w, v, u} B] : Prop :=
+  CategoryTheory.Bicategory.Strict (B := B)
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+We can compose a 2-cell with a 1-cell on either side. This is called
+whiskering. For $f' \colon b \to c$ and $\alpha \colon f \Rightarrow g$ with
+$f, g \colon a \to b$, the whiskered 2-cell $f' \circ \alpha$ is the
+horizontal composite of $1_{f'}$ and $\alpha$. It goes from $f' f$ to
+$f' g$. The whisker on the other side is defined in the same way. In Lean we
+take a 2-category to be a strict bicategory, using Mathlib's
+\texttt{Bicategory.Strict}. In a strict bicategory, the associators and
+unitors are equalities. Section~\ref{sec:12.6} defines general bicategories,
+where these isomorphisms are part of the data.
+
+\begin{example}[The 2-category $\Cat$]
+\label{ex:12.4}
+Small categories, functors and natural transformations form a 2-category.
+The objects are small categories. The 1-cells are functors. The 2-cells are
+natural transformations. Vertical and horizontal composition are the two
+compositions described above. This 2-category is called $2$-$\Cat$ or simply
+$\Cat$. Topological spaces, continuous maps and homotopy classes of
+homotopies form another 2-category.
+\end{example}
+\lean{CategoriesBook.Ch12.cat_is_two_category}
+\begin{leancode}
+import Mathlib.CategoryTheory.Bicategory.Strict.Basic
+import Mathlib.CategoryTheory.Category.Cat
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+theorem cat_is_two_category :
+    CategoryTheory.Bicategory.Strict (B := CategoryTheory.Cat.{v, u}) :=
+  inferInstance
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+For objects $a, b$ of a 2-category, let $T(a,b)$ be the vertical category
+whose objects are the 1-cells $a \to b$ and whose morphisms are the 2-cells
+between them. Horizontal composition, the identity law for vertical
+identities and the exchange law together give a bifunctor
+\[
+  K_{a,b,c} \colon T(b,c) \times T(a,b) \to T(a,c).
+\]
+The identity morphism $1_a$ gives a functor $U_a \colon \mathbf{1} \to T(a,a)$.
+These functors satisfy an associative law and the unit laws. Conversely, this
+data defines a 2-category.
+
+\begin{proposition}[Middle four exchange]
+\label{prop:12.5}
+In a 2-category, horizontal and vertical composition satisfy the middle four
+exchange law. Let $\eta \colon f \Rightarrow g$ be a 2-cell from $a$ to $b$
+and let $\theta \colon h \Rightarrow i$ be a 2-cell from $b$ to $c$. Then
+the two whiskered composites are equal:
+\[
+  (\theta \circ g) \bullet (h \circ \eta)
+  = (i \circ \eta) \bullet (\theta \circ f).
+\]
+\end{proposition}
+\lean{CategoriesBook.Ch12.middle_four_exchange}
+\begin{leancode}
+import Mathlib.CategoryTheory.Bicategory.Basic
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+theorem middle_four_exchange {B : Type u} [CategoryTheory.Bicategory.{w, v, u} B]
+    {a b c : B} {f g : a ⟶ b} {h i : b ⟶ c}
+    (η : f ⟶ g) (θ : h ⟶ i) :
+    CategoryTheory.Bicategory.whiskerLeft f θ ≫
+        CategoryTheory.Bicategory.whiskerRight η i =
+    CategoryTheory.Bicategory.whiskerRight η h ≫
+        CategoryTheory.Bicategory.whiskerLeft g θ :=
+  CategoryTheory.Bicategory.whisker_exchange η θ
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+This description of a 2-category replaces hom-sets by hom-categories. It is
+the first example of an enriched category. The hom-objects $T(a,b)$ are
+objects of $\Cat$. More generally, one can use a monoidal category
+$\mathcal{V}$ in place of $\Cat$ and study categories enriched in
+$\mathcal{V}$. Mac Lane cites Kelly (1982) and Dubuc (1970) for this theory.
+
+\section{Operations in 2-Categories}
+\label{sec:12.4}
+
+Many notions from ordinary category theory extend to 2-categories. Consider
+an ordinary adjunction $F \dashv G$ between functors. It has a unit
+$\eta \colon 1 \Rightarrow G F$ and a counit $\varepsilon \colon F G
+\Rightarrow 1$. The triangular identities state that
+$(\varepsilon F) \bullet (F \eta) = 1_F$ and
+$(G \varepsilon) \bullet (\eta G) = 1_G$. These equations use only vertical
+and horizontal composition of 2-cells. Hence they make sense in any
+2-category.
+
+\begin{definition}[Adjunction in a 2-category]
+\label{def:12.6}
+Let $T$ be a 2-category and let $f \colon a \to b$ and $g \colon b \to a$ be
+1-cells. An \emph{adjunction} $f \dashv g$ consists of 2-cells
+\[
+  \eta \colon 1_a \Rightarrow g f \colon a \to a, \qquad
+  \varepsilon \colon f g \Rightarrow 1_b \colon b \to b
+\]
+called the unit and the counit. They satisfy
+\[
+  (\varepsilon f) \bullet (f \eta) = 1_f, \qquad
+  (g \varepsilon) \bullet (\eta g) = 1_g .
+\]
+Here $\varepsilon f$ is the horizontal composite of $\varepsilon$ with
+$1_f$, and $f \eta$ is the horizontal composite of $1_f$ with $\eta$.
+\end{definition}
+\lean{CategoriesBook.Ch12.TwoAdjunction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+abbrev TwoAdjunction {B : Type u} [CategoryTheory.Bicategory.{w, v, u} B]
+    {a b : B} (f : a ⟶ b) (g : b ⟶ a) :=
+  CategoryTheory.Bicategory.Adjunction f g
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+In a 2-category one can also define a right Kan extension. Let $c, m, a$ be
+objects, and let $k \colon c \to m$ and $t \colon c \to a$ be 1-cells. A
+\emph{right Kan extension} of $t$ along $k$ is a 1-cell $r \colon m \to a$
+with a 2-cell $\varepsilon \colon r k \Rightarrow t$. For every 1-cell
+$s \colon m \to a$ and every 2-cell $\alpha \colon s k \Rightarrow t$, there
+is a unique 2-cell $\sigma \colon s \Rightarrow r$ such that
+\[
+  \alpha = \varepsilon \bullet (\sigma k).
+\]
+Here $\sigma k$ is the whiskered 2-cell from $s k$ to $r k$. This is the
+universal property of Kan extensions from Chapter~X, written in
+2-categorical form.
+
+\begin{definition}[2-functor]
+\label{def:12.7}
+A \emph{2-functor} $F \colon T \to U$ between 2-categories is a triple of
+functions. It sends objects to objects, 1-cells to 1-cells and 2-cells to
+2-cells. It preserves domains, codomains, identities and both compositions.
+\end{definition}
+\lean{CategoriesBook.Ch12.TwoFunctor}
+\begin{leancode}
+import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+abbrev TwoFunctor (B : Type u) [CategoryTheory.Bicategory.{w, v, u} B]
+    (C : Type u) [CategoryTheory.Bicategory.{w, v, u} C] :=
+  CategoryTheory.StrictPseudofunctor B C
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+Let $F, G \colon T \to U$ be 2-functors. A \emph{2-natural transformation}
+$\theta \colon F \Rightarrow G$ sends each object $a$ of $T$ to a 1-cell
+$\theta a \colon F a \to G a$ of $U$. For every 2-cell
+$\alpha \colon f \Rightarrow g$ from $a$ to $b$ in $T$, the two horizontal composites are equal:
+\[
+  \theta_b \circ F\alpha = G\alpha \circ \theta_a .
+\]
+In particular, $\theta$ gives an ordinary natural transformation
+between the ordinary functors induced on 1-cells. The 2-categories,
+2-functors and 2-natural transformations form a 2-category, called
+$2$-$\Cat$.
+
+Let $\theta, \varphi \colon F \Rightarrow G$ be 2-natural transformations.
+A \emph{modification} $\mu \colon \theta \Rightarrow \varphi$ assigns to each
+object $a$ of $T$ a 2-cell $\mu_a \colon \theta_a \Rightarrow \varphi_a$.
+For every 2-cell $\alpha \colon f \Rightarrow g$ from $a$ to $b$, the two
+horizontal composites are equal:
+\[
+  \mu_b \circ F\alpha = G\alpha \circ \mu_a .
+\]
+Mac Lane describes this condition as the equality of the two paths around a
+cube \cite[XII.4]{MacLane1998}. A modification is a 3-cell. 2-functors are
+the morphisms of $2$-$\Cat$, and 2-natural transformations are its 2-cells.
+Adding modifications gives the data of a 3-category. A 2-category can be
+defined as a category with hom-sets enriched in $\Cat$. In the same way, a
+3-category can be defined as a category with hom-sets enriched in
+$2$-$\Cat$.
+
+\begin{exercise}
+\label{ex:12.10}
+Show that an adjunction in the 2-category $\Cat$ is exactly an ordinary
+adjunction of functors. Use the definition of horizontal composition of
+natural transformations to write the two triangle equations.
+\end{exercise}
+
+\section{Single-Set Categories}
+\label{sec:12.5}
+
+A category is usually given by a set of objects and a set of morphisms. Another
+definition uses only one set, the set of morphisms. The objects are then
+special morphisms, namely the identity morphisms. Mac Lane already described
+a morphism-only definition in \S I.1. Here is a different formulation, which
+we use below for $n$-categories \cite[XII.5]{MacLane1998}.
+
+Let $C$ be a set of morphisms. Let $s, t \colon C \to C$ be two functions,
+called source and target. Let $\#$ be a partially defined binary operation
+called composition. The value $x \# y$ is defined exactly when
+$s x = t y$. For all $x, y, z \in C$ we require the following axioms.
+\begin{equation}
+  s(x \# y) = s y, \qquad t(x \# y) = t x,
+  \label{eq:12.1}
+\end{equation}
+\begin{equation}
+  x \# s x = x, \qquad t x \# x = x,
+  \label{eq:12.2}
+\end{equation}
+\begin{equation}
+  (x \# y) \# z = x \# (y \# z) \quad \text{if either side is defined},
+  \label{eq:12.3}
+\end{equation}
+\begin{equation}
+  s s x = s x = t s x, \qquad t t x = t x = s t x .
+  \label{eq:12.4}
+\end{equation}
+
+\begin{definition}[Single-set category]
+\label{def:12.8}
+A \emph{single-set category} is a set $C$ with functions $s, t$ and a
+partial composition $\#$ satisfying \eqref{eq:12.1}--\eqref{eq:12.4}. A
+morphism $x$ is an \emph{identity} when $x = s x$, or equivalently when
+$x = t x$.
+\end{definition}
+\lean{CategoriesBook.Ch12.SingleSetCategory}
+\begin{leancode}
+namespace CategoriesBook.Ch12
+
+universe u
+
+structure SingleSetCategory (X : Type u) where
+  s : X → X
+  t : X → X
+  comp : (x y : X) → s x = t y → X
+  comp_s : ∀ (x y : X) (h : s x = t y), s (comp x y h) = s y
+  comp_t : ∀ (x y : X) (h : s x = t y), t (comp x y h) = t x
+  s_s : ∀ x, s (s x) = s x
+  t_s : ∀ x, t (s x) = s x
+  t_t : ∀ x, t (t x) = t x
+  s_t : ∀ x, s (t x) = t x
+  comp_s_id : ∀ x, comp x (s x) (by rw [t_s x]) = x
+  comp_t_id : ∀ x, comp (t x) x (s_t x) = x
+  assoc : ∀ {x y z : X} (h1 : s x = t y) (h2 : s y = t z),
+    comp x (comp y z h2)
+      (by rw [comp_t y z h2]; exact h1) =
+    comp (comp x y h1) z
+      (by rw [comp_s x y h1]; exact h2)
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+\begin{proposition}[Identity arrows]
+\label{prop:12.6}
+In a single-set category, a morphism $x$ satisfies $s x = x$ if and only if
+$t x = x$.
+\end{proposition}
+\lean{CategoriesBook.Ch12.isIdentity_iff}
+\begin{leancode}
+namespace CategoriesBook.Ch12
+
+universe u
+
+structure SingleSetCategory (X : Type u) where
+  s : X → X
+  t : X → X
+  comp : (x y : X) → s x = t y → X
+  comp_s : ∀ (x y : X) (h : s x = t y), s (comp x y h) = s y
+  comp_t : ∀ (x y : X) (h : s x = t y), t (comp x y h) = t x
+  s_s : ∀ x, s (s x) = s x
+  t_s : ∀ x, t (s x) = s x
+  t_t : ∀ x, t (t x) = t x
+  s_t : ∀ x, s (t x) = t x
+  comp_s_id : ∀ x, comp x (s x) (by rw [t_s x]) = x
+  comp_t_id : ∀ x, comp (t x) x (s_t x) = x
+  assoc : ∀ {x y z : X} (h1 : s x = t y) (h2 : s y = t z),
+    comp x (comp y z h2)
+      (by rw [comp_t y z h2]; exact h1) =
+    comp (comp x y h1) z
+      (by rw [comp_s x y h1]; exact h2)
+
+theorem SingleSetCategory.t_eq_of_s_eq {X : Type u} (C : SingleSetCategory X) {x : X}
+    (h : C.s x = x) : C.t x = x :=
+  calc C.t x = C.t (C.s x) := by rw [h]
+    _ = C.s x := C.t_s x
+    _ = x := h
+
+theorem SingleSetCategory.s_eq_of_t_eq {X : Type u} (C : SingleSetCategory X) {x : X}
+    (h : C.t x = x) : C.s x = x :=
+  calc C.s x = C.s (C.t x) := by rw [h]
+    _ = C.t x := C.s_t x
+    _ = x := h
+theorem isIdentity_iff {X : Type u} (C : SingleSetCategory X) (x : X) :
+    C.s x = x ↔ C.t x = x :=
+  ⟨C.t_eq_of_s_eq, C.s_eq_of_t_eq⟩
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+\begin{proof}
+If $s x = x$, then $t x = t(s x) = s x = x$ by \eqref{eq:12.4}. The converse
+uses $s x = s(t x) = t x$. Both equations are part of \eqref{eq:12.4}.
+\end{proof}
+
+A functor $F \colon C \to D$ between single-set categories is a function
+$F \colon C \to D$ such that
+\[
+  s F = F s, \qquad t F = F t,
+\]
+and $F(x \# y) = F x \# F y$ whenever $x \# y$ is defined. The first two
+equations imply that $Fx \# Fy$ is defined when $x \# y$ is defined. This
+definition is equivalent to the standard definition with a set of objects
+and a set of morphisms. From a single-set category we take the image of $s$ as
+the set of objects. From a usual category we take the set of all morphisms as
+the single set, with source and target as $s$ and $t$.
+
+\begin{proposition}
+\label{prop:12.7}
+The single-set definition of a category is equivalent to the standard
+definition by objects and morphisms.
+\end{proposition}
+
+\begin{proof}
+First take a single-set category $C$. Let the objects be the morphisms $x$
+with $x = s x$. By Proposition~\ref{prop:12.6}, these are also the morphisms
+with $x = t x$. Define a morphism from $a$ to $b$ to be an $x$ with
+$s x = a$ and $t x = b$. The identity on $a$ is the morphism $a$ itself.
+For $f \colon a \to b$ and $g \colon b \to c$, their composite is
+$g \# f$. By \eqref{eq:12.1}--\eqref{eq:12.4}, this gives a category.
+In particular, $s(g \# f) = s f = a$ and $t(g \# f) = t g = c$.
+Condition \eqref{eq:12.2} gives the unit laws. Condition \eqref{eq:12.3}
+gives associativity. Condition \eqref{eq:12.4} shows that $s x$ and
+$t x$ are identity morphisms for every $x$.
+
+Conversely, let a category be given. Let $C$ be the set of all its morphisms.
+Let $s$ be the domain map and let $t$ be the codomain map. Define $x \# y$
+to be the composite $x \circ y$ of $y$ followed by $x$, when $s x = t y$.
+Then $s(x \# y) = s y$ and $t(x \# y) = t x$, so \eqref{eq:12.1} holds.
+The identities $x \# s x = x$ and $t x \# x = x$ are
+\eqref{eq:12.2}. Associativity of composition gives \eqref{eq:12.3}. The
+equations $s s x = s x = t s x$ and $t t x = t x = s t x$ are
+\eqref{eq:12.4}, because every object is its own identity morphism. A
+functor between single-set categories satisfies the two equations above
+exactly when it preserves domains, codomains and composition. Hence the
+two definitions are equivalent.
+\end{proof}
+
+Now consider a 2-category. We can write it using a single set $X$ of 2-cells.
+The 1-cells and 0-cells become special degenerate 2-cells. On $X$ there are
+two category structures. The horizontal structure is $(\#_0, s_0, t_0)$ and
+the vertical structure is $(\#_1, s_1, t_1)$. Each structure satisfies the
+axioms above. Two further conditions hold.
+\begin{enumerate}[label=(\roman*)]
+  \item Every identity for the horizontal structure is an identity for the
+        vertical structure.
+  \item The two category structures commute with each other.
+\end{enumerate}
+Condition (ii) means that the source and target maps commute:
+\[
+  s_0 s_1 = s_1 s_0, \quad
+  s_0 t_1 = t_1 s_0, \quad
+  t_0 s_1 = s_1 t_0, \quad
+  t_0 t_1 = t_1 t_0,
+\]
+and that for $\alpha, \beta$ equal to $0, 1$ or $1, 0$ we have
+\[
+  (x \#_\alpha y) \#_\beta (u \#_\alpha v)
+  = (x \#_\beta u) \#_\alpha (y \#_\beta v),
+\]
+\[
+  t_\alpha(x \#_\beta y) = (t_\alpha x) \#_\beta (t_\alpha y), \qquad
+  s_\alpha(x \#_\beta y) = (s_\alpha x) \#_\beta (s_\alpha y),
+\]
+whenever both sides are defined. These are the exchange laws. Since $s_0 x$
+and $t_0 x$ are identities for the $0$-structure, condition (i) makes them
+identities for the $1$-structure. Hence
+\[
+  s_1 s_0 = s_0, \quad t_1 s_0 = s_0, \quad
+  s_1 t_0 = t_0, \quad t_1 t_0 = t_0 .
+\]
+Together with the commuting equations above, this also gives
+\[
+  s_0 s_1 = s_0, \quad s_0 t_1 = s_0, \quad
+  t_0 s_1 = t_0, \quad t_0 t_1 = t_0 .
+\]
+Together with \eqref{eq:12.4}, these rules compute every composite of a
+source or target map with a source or target map.
+
+An \emph{$n$-category} is a set $X$ with $n$ category structures
+$(\#_i, s_i, t_i)$ for $i = 0, \ldots, n-1$. These structures commute with
+each other. An identity for structure $i$ is also an identity for every
+structure $j$ with $j > i$. Equivalently, each pair $\#_i$ and $\#_j$ with
+$j > i$ forms a 2-category. An $\omega$-category has structures indexed by
+$i = 0, 1, 2, \ldots$.
+
+\section{Bicategories}
+\label{sec:12.6}
+
+Sometimes the composition of morphisms in a would-be category is associative
+only up to an isomorphism. This suggests the notion of a bicategory. A
+bicategory is like a 2-category, except that its composition of 1-cells is
+associative only up to a chosen natural isomorphism given by a 2-cell.
+
+\begin{definition}[Bicategory]
+\label{def:12.9}
+A \emph{bicategory} $B$ consists of 0-cells $a, b, \ldots$, 1-cells
+$f, g, \ldots$ and 2-cells $\rho, \sigma, \ldots$. Each 1-cell
+$f \colon a \to b$ has source $a$ and target $b$. Each 2-cell has parallel
+1-cells as domain and codomain. For each pair of 0-cells $a, b$ there is a
+category $B(a,b)$. Its objects are the 1-cells from $a$ to $b$, and its
+morphisms are the 2-cells between them. Vertical composition of 2-cells is the
+composition in $B(a,b)$; Mac Lane writes it by placing the 2-cells side by
+side or by $\circ$. In this section $\circ$ denotes vertical composition and $*$
+denotes horizontal composition. The vertical identity on $f$ is written
+$1_f \colon f \Rightarrow f$.
+
+For each triple $a, b, c$ there is a bifunctor
+\[
+  * \colon B(b,c) \times B(a,b) \to B(a,c)
+\]
+called horizontal composition. For each object $a$ there is an identity
+1-cell $1_a \colon a \to a$. Horizontal composition is associative up to a
+natural isomorphism
+\[
+  \alpha \colon h * (g * f) \Rightarrow (h * g) * f .
+\]
+The identity 1-cells are identities up to natural isomorphisms
+\[
+  \lambda_{a,b} \colon 1_b * f \Rightarrow f, \qquad
+  \rho_{a,b} \colon f * 1_a \Rightarrow f
+\]
+for $f \in B(a,b)$. The isomorphism $\alpha$ is natural in $f, g, h$. For
+2-cells $\rho \colon f \Rightarrow f'$, $\sigma \colon g \Rightarrow g'$
+and $\tau \colon h \Rightarrow h'$, naturality gives the commutative square
+\[
+\begin{array}{ccc}
+  h*(g*f) & \xrightarrow{\ \alpha\ } & (h*g)*f \\
+  \big\downarrow_{\scriptstyle \tau*(\sigma*\rho)} & &
+  \big\downarrow_{\scriptstyle (\tau*\sigma)*\rho} \\
+  h'*(g'*f') & \xrightarrow{\ \alpha\ } & (h'*g')*f' .
+\end{array}
+\]
+This is diagram (5) of Mac Lane \cite[XII.6]{MacLane1998}.
+
+The associator $\alpha$ satisfies the pentagon axiom. For four composable
+1-cells $f, g, h, k$, the pentagon diagram commutes:
+\[
+\begin{array}{ccccc}
+  k*(h*(g*f)) & \xrightarrow{\ \alpha\ } & (k*h)*(g*f) &
+  \xrightarrow{\ \alpha\ } & ((k*h)*g)*f \\[2mm]
+  \big\downarrow_{\scriptstyle k*\alpha} & & & &
+  \big\uparrow_{\scriptstyle \alpha*f} \\[2mm]
+  k*((h*g)*f) & \multicolumn{3}{c}
+  {\xrightarrow{\hspace{3em}\alpha\hspace{3em}}} & (k*(h*g))*f .
+\end{array}
+\]
+This is diagram (7) of Mac Lane.
+\begin{remark}[Correction to the original]
+In diagram (7) of Mac Lane \cite[XII.6]{MacLane1998}, the right vertical
+arrow labeled $\alpha*f$ is drawn downward from $((k*h)*g)*f$ to
+$(k*(h*g))*f$. The component $\alpha_{k,h,g}*f$ goes from
+$(k*(h*g))*f$ to $((k*h)*g)*f$, so this arrow points upward. With this
+direction the diagram states the pentagon axiom for $\alpha$.
+\end{remark}
+
+The unitors satisfy the triangle axiom.
+For composable 1-cells $f \colon a \to b$ and $g \colon b \to c$, the
+diagram commutes:
+\[
+\begin{array}{ccc}
+  g*(1_b*f) & \xrightarrow{\ \alpha\ } & (g*1_b)*f \\
+  \big\downarrow_{\scriptstyle 1_g*\lambda_{a,b}} & &
+  \big\downarrow_{\scriptstyle \rho_{b,c}*1_f} \\
+  g*f & = & g*f .
+\end{array}
+\]
+This is diagram (8) of Mac Lane.
+\end{definition}
+\lean{CategoriesBook.Ch12.Bicategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Bicategory.Basic
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+set_option linter.checkUnivs false in
+abbrev Bicategory (B : Type u) := CategoryTheory.Bicategory.{w, v, u} B
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+\begin{proposition}[Pentagon axiom]
+\label{prop:12.8}
+Let $B$ be a bicategory. For four composable 1-cells $f, g, h, k$, the
+pentagon diagram with the associator $\alpha$ commutes. In symbols, the two
+composites in the diagram (7) of Mac Lane \cite[XII.6]{MacLane1998} are
+equal.
+\end{proposition}
+\lean{CategoriesBook.Ch12.bicategory_pentagon}
+\begin{leancode}
+import Mathlib.CategoryTheory.Bicategory.Basic
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+theorem bicategory_pentagon {B : Type u} [CategoryTheory.Bicategory.{w, v, u} B]
+    {a b c d e : B} (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d) (i : d ⟶ e) :
+    CategoryTheory.Bicategory.whiskerRight
+        (CategoryTheory.Bicategory.associator f g h).hom i ≫
+      (CategoryTheory.Bicategory.associator f (g ≫ h) i).hom ≫
+      CategoryTheory.Bicategory.whiskerLeft f
+        (CategoryTheory.Bicategory.associator g h i).hom =
+    (CategoryTheory.Bicategory.associator (f ≫ g) h i).hom ≫
+      (CategoryTheory.Bicategory.associator f g (h ≫ i)).hom :=
+  CategoryTheory.Bicategory.pentagon f g h i
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+A bicategory has two duals. The first reverses the direction of all 1-cells.
+The second reverses the direction of all 2-cells. These constructions also
+work for a 2-category. They extend the opposite category construction for
+ordinary categories. A morphism of bicategories is called a functor of
+bicategories. Mac Lane recommends that the reader write the definition or
+consult B\'enabou [1967].
+
+\section{Examples of Bicategories}
+\label{sec:12.7}
+
+Let $M$ be a monoidal category. Its objects become the 1-cells of a
+bicategory, and its morphisms become the 2-cells. The tensor product of $M$ is
+horizontal composition. The unit object of $M$ is the identity 1-cell. The
+associator and unitors of $M$ give the isomorphisms $\alpha$, $\lambda$ and
+$\rho$ of the bicategory. The pentagon and triangle axioms match those of
+$M$. Thus every monoidal category gives a bicategory with one 0-cell
+\cite[XII.7]{MacLane1998}.
+Conversely, every bicategory with one 0-cell is a monoidal category. The
+coherence theorem for monoidal categories also gives coherence for the maps
+$\rho$, $\lambda$ and $\alpha$ in a bicategory.
+
+\begin{example}[Monoidal categories as bicategories]
+\label{ex:12.5}
+Let $M$ be a monoidal category. The type \texttt{MonoidalSingleObj C} of
+Mathlib has one object. Its 1-cells are the objects of $M$, and horizontal
+composition is the tensor product. Its 2-cells are the morphisms of $M$. It is
+a bicategory with one 0-cell.
+\end{example}
+\lean{CategoriesBook.Ch12.monoidalToBicategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Bicategory.SingleObj
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+abbrev monoidalToBicategory (C : Type u) [Category.{v} C] [MonoidalCategory C] :=
+  CategoryTheory.MonoidalSingleObj C
+
+end CategoriesBook.Ch12
+\end{leancode}
+\lean{CategoriesBook.Ch12.monoidalToBicategory_is_bicategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Bicategory.SingleObj
+
+namespace CategoriesBook.Ch12
+
+open CategoryTheory
+
+universe u v w
+
+abbrev monoidalToBicategory (C : Type u) [Category.{v} C] [MonoidalCategory C] :=
+  CategoryTheory.MonoidalSingleObj C
+
+set_option warn.classDefReducibility false in
+def monoidalToBicategory_is_bicategory (C : Type u) [Category.{v} C]
+    [MonoidalCategory C] :
+    CategoryTheory.Bicategory.{v, u, 0} (monoidalToBicategory C) :=
+  inferInstance
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+A second example is the bicategory of rings and bimodules. Its 0-cells are
+rings $R, S, T$. Its 1-cells are bimodules ${}_S A_R \colon R \to S$. Its
+2-cells are bimodule homomorphisms $A \to A'$. Take a left $T$, right $S$
+bimodule ${}_T B_S$ and a left $S$, right $R$ bimodule ${}_S A_R$. The usual
+tensor product $B \otimes_S A$ is a left $T$, right $R$ bimodule. For a left $U$, right $T$ bimodule ${}_U C_T$, associativity of the
+tensor product gives the isomorphism
+\[
+  C \otimes_T (B \otimes_S A) \cong (C \otimes_T B) \otimes_S A .
+\]
+This is the associator $\alpha$. Vertical composition is the usual
+composition of bimodule homomorphisms. Hence rings, bimodules and bimodule
+homomorphisms form a bicategory.
+
+A third example is the bicategory of spans. Let $C$ be a category with all
+pullbacks. For each pair of morphisms $s, t$ with a common target $b$ in $C$,
+choose a pullback and call it the canonical pullback. A \emph{span} from $a$
+to $b$ is a pair of morphisms from some common object $v$ to $a$ and to $b$.
+The bicategory $\operatorname{Span}(C)$ has the following data.
+\begin{enumerate}[label=(\roman*)]
+  \item The 0-cells are the objects of $C$.
+  \item The 1-cells are the spans in $C$.
+  \item A 2-cell between two spans from $a$ to $b$ is a morphism
+        $x \colon v \to v'$ of $C$ that makes the two triangles commute.
+\end{enumerate}
+The vertical composite of two 2-cells is the composite of the middle morphisms.
+Take a span from $a$ to $b$ and a span from $b$ to $c$. Their horizontal
+composite uses the canonical pullback of the two middle morphisms. For
+associativity, take three successive spans. The chosen pullbacks give three
+pullback squares. A composite of two pullback squares is again a pullback.
+Thus both associations of the triple composite give a pullback over the top
+object. Uniqueness of the pullback gives the natural isomorphism $\alpha$.
+The pentagon axiom follows from the same uniqueness. The identity span on
+$a$ is a pair of identity morphisms of $C$. The pullback with a second span
+from $a$ to $b$ gives the unitor $\rho_{a,b} \colon f*1_a \Rightarrow f$.
+The remaining verifications are left to the reader.
+\begin{remark}[Correction to the original]
+The original text says that the pullback with a second span exhibits the
+natural transformation $\lambda$. The identity span on $a$ is a right
+identity for horizontal composition, so the resulting unitor is
+$\rho_{a,b} \colon f*1_a \Rightarrow f$ of \cite[XII.6]{MacLane1998}.
+The unitor $\lambda_{a,b} \colon 1_b*f \Rightarrow f$ uses the identity
+span on $b$.
+\end{remark}
+
+A bicategory is also called a \emph{weak 2-category}. This suggests the
+notion of a weak $n$-category. Such objects appear in several definitions in
+theoretical physics. Mac Lane cites Baez et al. [1995, 1996].
+
+\begin{exercise}
+\label{ex:12.11}
+Verify the unit axioms and part of the pentagon axiom for the bicategory of
+spans in a category with pullbacks. Use the universal property of pullbacks.
+\end{exercise}
+
+\section{Crossed Modules and Categories in Grp}
+\label{sec:12.8}
+
+We now return to categories internal to $\Grp$. Let $H$ and $P$ be groups.
+Suppose that $P$ acts on $H$. We write $h^p$ for the action of
+$p \in P$ on $h \in H$. Thus we have
+\[
+  h^1 = h, \qquad (h^p)^q = h^{qp}, \qquad (hk)^p = h^p k^p
+\]
+for $h, k \in H$ and $p, q \in P$. Let $\alpha \colon H \to P$ be a group
+homomorphism that respects the action:
+\[
+  \alpha(h^p) = p(\alpha h)p^{-1}.
+\]
+
+\begin{definition}[Crossed module]
+\label{def:12.10}
+A \emph{crossed module} consists of two groups $H$ and $P$, an action of $P$
+on $H$, and a homomorphism $\alpha \colon H \to P$. We require the three
+action identities above and the identity
+$\alpha(h^p) = p(\alpha h)p^{-1}$.
+\end{definition}
+\begin{remark}[Correction to the original]
+The original text writes $(h^p)^q = h^{pq}$. With the conjugation
+$h^p = i(p)h\,i(p)^{-1}$ by the identity morphism $i(p)$ of $p$ used in the
+construction below, we have
+$(h^p)^q = i(q)i(p)h\,i(p)^{-1}i(q)^{-1} = h^{qp}$. This agrees with
+$\alpha(h^p) = p(\alpha h)p^{-1}$ when $\alpha$ is the restriction of
+$d_1$ to $\ker d_0$.
+\end{remark}
+\lean{CategoriesBook.Ch12.CrossedModule}
+\begin{leancode}
+import Mathlib.Algebra.Group.Hom.Defs
+
+namespace CategoriesBook.Ch12
+
+universe u
+
+structure CrossedModule (H P : Type u) [Group H] [Group P] where
+  act : P → H → H
+  act_one : ∀ h : H, act 1 h = h
+  act_mul : ∀ (p q : P) (h : H), act q (act p h) = act (q * p) h
+  act_mul_hom : ∀ (p : P) (h k : H), act p (h * k) = act p h * act p k
+  α : H →* P
+  respect : ∀ (p : P) (h : H), α (act p h) = p * α h * p⁻¹
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+Crossed modules arise in homotopy theory. We show that they are equivalent
+to categories internal to $\Grp$. Recall from Section~\ref{sec:12.1} that an
+internal category in $\Grp$ consists of two groups $C_0$ and $C_1$ and four
+group homomorphisms
+\[
+  i \colon C_0 \to C_1, \qquad
+  d_0, d_1 \colon C_1 \to C_0, \qquad
+  \gamma \colon C_1 \times_{C_0} C_1 \to C_1
+\]
+that satisfy the category axioms. Mac Lane \cite[XII.8]{MacLane1998} gives
+the following result in a proof of George Janelidze.
+
+\begin{proposition}[Composition in a category in $\Grp$]
+\label{prop:12.9}
+Let $C$ be an internal category in $\Grp$. Write the group product in $C_1$
+by juxtaposition. For composable morphisms $f \colon a \to b$ and
+$g \colon b \to c$, let $1_b = i(b)$ be the identity morphism on $b$. Then
+\[
+  g \circ f = f \, 1_b^{-1} \, g .
+\]
+Also $f \, 1_b^{-1} \, g = g \, 1_b^{-1} \, f$.
+\end{proposition}
+
+\begin{proof}
+The composition map $\gamma$ is a homomorphism of groups on the pullback.
+Write a composable pair as $f_i \colon a_i \to b_i$ followed by
+$g_i \colon b_i \to c_i$. Then $\gamma$ satisfies the middle four exchange
+law
+\[
+  (g_1 g_2) \circ (f_1 f_2) = (g_1 \circ f_1)(g_2 \circ f_2).
+\]
+Here the right hand side is defined when the two pairs are composable. We
+write $1_b$ for $i(b)$. The maps $d_0$ and $d_1$ are group homomorphisms
+with $d_0 i = 1 = d_1 i$. Hence $d_0(1_b) = b = d_1(1_b)$, and
+$d_0(1_b^{-1}) = b^{-1} = d_1(1_b^{-1})$.
+
+We apply the exchange law twice to the products $1_b\,1_b^{-1}\,g$ and
+$f\,1_b^{-1}\,1_b$. Each factor pair is composable, so
+\[
+\begin{array}{rcl}
+  g \circ f &=& (1_b 1_b^{-1} g) \circ (f 1_b^{-1} 1_b) \\
+            &=& (1_b \circ f)(1_b^{-1} \circ 1_b^{-1})(g \circ 1_b) \\
+            &=& f (1_b^{-1} \circ 1_b^{-1}) g .
+\end{array}
+\]
+Here we used $1_b \circ f = f$ and $g \circ 1_b = g$.
+
+Set $f = g = 1_b$. Since $1_b$ is an identity morphism, the last formula
+gives $1_b = 1_b(1_b^{-1} \circ 1_b^{-1})1_b$. Multiplying on the left
+and on the right by $1_b^{-1}$ in the group $C_1$ gives
+$1_b^{-1} \circ 1_b^{-1} = 1_b^{-1}$. Substitution in the formula for
+$g \circ f$ yields $g \circ f = f 1_b^{-1} g$.
+
+A second grouping gives
+\[
+\begin{array}{rcl}
+  g \circ f &=& (g 1_b^{-1} 1_b) \circ (1_b 1_b^{-1} f) \\
+            &=& (g \circ 1_b)(1_b^{-1} \circ 1_b^{-1})(1_b \circ f) \\
+            &=& g 1_b^{-1} f .
+\end{array}
+\]
+Together with the first formula, this proves $f 1_b^{-1} g = g 1_b^{-1} f$.
+\end{proof}
+
+Suppose the object $b$ is the unit of the group $C_0$. Then $1_b = i(b)$ is
+the unit element of the group $C_1$. For composable morphisms $f \colon a \to b$
+and $g \colon b \to c$, the first formula gives $g \circ f = f g$. The
+second formula gives $f g = g f$. Hence $f g = g f$. Since $d_0 g = b = 1$,
+the morphism $g$ lies in $\ker d_0$. Since $d_1 f = b = 1$, the morphism $f$
+lies in $\ker d_1$. Hence the commutator subgroup satisfies
+\[
+  [\ker d_0, \ker d_1] = 1.
+\]
+We also have $d_0 i = 1 = d_1 i$.
+
+Conversely, suppose we are given two groups $C_0, C_1$ and homomorphisms
+$d_0, d_1 \colon C_1 \to C_0$ and $i \colon C_0 \to C_1$ with $d_0 i = 1 =
+d_1 i$ and $[\ker d_0, \ker d_1] = 1$. For composable morphisms
+$f \colon a \to b$ and $g \colon b \to c$, we have $d_1 f = d_0 g = b$.
+Define
+\[
+  \gamma(f,g) = f 1_b^{-1} g,
+\]
+where $1_b = i(b)$. We check that this gives an internal category in $\Grp$.
+
+First, $\gamma$ is a group homomorphism on the pullback
+$C_1 \times_{C_0} C_1$. Let $(f_1, g_1)$ and $(f_2, g_2)$ be elements of
+this pullback, with $d_1 f_r = d_0 g_r = b_r$ for $r = 1, 2$. Their
+product is $(f_1 f_2, g_1 g_2)$. Since $i$ is a homomorphism, we have
+\[
+  \gamma(f_1 f_2, g_1 g_2)
+  = f_1 f_2 i(b_1 b_2)^{-1} g_1 g_2
+  = f_1 f_2 i(b_2)^{-1} i(b_1)^{-1} g_1 g_2 .
+\]
+On the other hand,
+\[
+  \gamma(f_1, g_1)\gamma(f_2, g_2)
+  = f_1 i(b_1)^{-1} g_1 f_2 i(b_2)^{-1} g_2 .
+\]
+Put $L = i(b_1)^{-1} g_1$ and $R = f_2 i(b_2)^{-1}$. Then
+$d_0 L = b_1^{-1} b_1 = 1$, so $L \in \ker d_0$, and
+$d_1 R = b_2 b_2^{-1} = 1$, so $R \in \ker d_1$. By hypothesis $L$ and
+$R$ commute. Multiplying $LR = RL$ on the left by $f_1$ and on the right
+by $g_2$ shows $\gamma(f_1, g_1)\gamma(f_2, g_2) = \gamma(f_1 f_2, g_1 g_2)$.
+Thus $\gamma$ is a homomorphism.
+
+Next we check the four axioms of Definition~\ref{def:12.1}.
+Axiom (i) is $d_0 i = 1 = d_1 i$, which holds by assumption.
+For a morphism $f \colon a \to b$, axiom (ii) gives
+\[
+  \gamma(f, i(b)) = f i(b)^{-1} i(b) = f, \qquad
+  \gamma(i(a), f) = i(a)i(a)^{-1} f = f .
+\]
+For composable $f \colon a \to b$ and $g \colon b \to c$, axiom (iii) follows from
+\[
+  d_0 \gamma(f,g) = d_0(f i(b)^{-1} g) = a b^{-1} b = a = d_0 f,
+\]
+and similarly $d_1 \gamma(f,g) = b b^{-1} c = c = d_1 g$.
+For composable $f \colon a \to b$, $g \colon b \to c$ and
+$h \colon c \to d$, axiom (iv) gives
+\[
+  \gamma(\gamma(f,g), h)
+  = (f i(b)^{-1} g) i(c)^{-1} h
+  = f i(b)^{-1} (g i(c)^{-1} h)
+  = \gamma(f, \gamma(g,h)).
+\]
+Thus the system $C_0, C_1, d_0, d_1, i$ determines an internal category in
+$\Grp$. Its composition $\gamma$ is determined by the group structure of
+$C_1$.
+
+For Lean we record the group data and the composition formula without
+dependent pairs. The function \texttt{comp} is defined on all pairs; its
+axioms restrict the values to composable pairs.
+
+\begin{definition}[Group category data]
+\label{def:12.11}
+A \emph{group category datum} consists of groups $C_0, C_1$, homomorphisms
+$d_0, d_1 \colon C_1 \to C_0$ and $i \colon C_0 \to C_1$, and a function
+$\mathrm{comp} \colon C_1 \times C_1 \to C_1$. We require
+$d_0 i = 1 = d_1 i$. For composable $f,g$, we require the domain and codomain
+laws $d_0(\mathrm{comp}(f,g)) = d_0 f$ and $d_1(\mathrm{comp}(f,g)) = d_1 g$.
+We also require the identity laws $\mathrm{comp}(f, i(d_1 f)) = f$ and
+$\mathrm{comp}(i(d_0 f), f) = f$, associativity on composable pairs, and
+the middle four exchange law on composable pairs.
+\end{definition}
+\lean{CategoriesBook.Ch12.GroupCategoryData}
+\begin{leancode}
+import Mathlib.Algebra.Group.Hom.Defs
+
+namespace CategoriesBook.Ch12
+
+universe u
+
+structure GroupCategoryData (C0 C1 : Type u) [Group C0] [Group C1] where
+  d0 : C1 →* C0
+  d1 : C1 →* C0
+  i : C0 →* C1
+  d0_i : ∀ b : C0, d0 (i b) = b
+  d1_i : ∀ b : C0, d1 (i b) = b
+  comp : C1 → C1 → C1
+  comp_d0 : ∀ f g : C1, d1 f = d0 g → d0 (comp f g) = d0 f
+  comp_d1 : ∀ f g : C1, d1 f = d0 g → d1 (comp f g) = d1 g
+  comp_id_right : ∀ f : C1, comp f (i (d1 f)) = f
+  comp_id_left : ∀ f : C1, comp (i (d0 f)) f = f
+  assoc : ∀ f g h : C1, d1 f = d0 g → d1 g = d0 h →
+    comp (comp f g) h = comp f (comp g h)
+  exchange : ∀ f₁ f₂ g₁ g₂ : C1, d1 f₁ = d0 g₁ → d1 f₂ = d0 g₂ →
+    comp (f₁ * f₂) (g₁ * g₂) = comp f₁ g₁ * comp f₂ g₂
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+\begin{theorem}[Composition formula]
+\label{thm:12.1}
+Let $C$ be a group category datum, and let $f, g \in C_1$ satisfy
+$d_1 f = d_0 g$. Then
+\[
+  \mathrm{comp}(f,g) = f \, (i(d_1 f))^{-1} \, g .
+\]
+\end{theorem}
+\lean{CategoriesBook.Ch12.GroupCategoryData.comp_formula}
+\begin{leancode}
+import Mathlib.Algebra.Group.Basic
+import Mathlib.Tactic.Group
+
+namespace CategoriesBook.Ch12
+
+universe u
+
+structure GroupCategoryData (C0 C1 : Type u) [Group C0] [Group C1] where
+  d0 : C1 →* C0
+  d1 : C1 →* C0
+  i : C0 →* C1
+  d0_i : ∀ b : C0, d0 (i b) = b
+  d1_i : ∀ b : C0, d1 (i b) = b
+  comp : C1 → C1 → C1
+  comp_d0 : ∀ f g : C1, d1 f = d0 g → d0 (comp f g) = d0 f
+  comp_d1 : ∀ f g : C1, d1 f = d0 g → d1 (comp f g) = d1 g
+  comp_id_right : ∀ f : C1, comp f (i (d1 f)) = f
+  comp_id_left : ∀ f : C1, comp (i (d0 f)) f = f
+  assoc : ∀ f g h : C1, d1 f = d0 g → d1 g = d0 h →
+    comp (comp f g) h = comp f (comp g h)
+  exchange : ∀ f₁ f₂ g₁ g₂ : C1, d1 f₁ = d0 g₁ → d1 f₂ = d0 g₂ →
+    comp (f₁ * f₂) (g₁ * g₂) = comp f₁ g₁ * comp f₂ g₂
+
+namespace GroupCategoryData
+
+variable {C0 C1 : Type u} [Group C0] [Group C1] (C : GroupCategoryData C0 C1)
+
+lemma d0_inv (x : C1) : C.d0 x⁻¹ = (C.d0 x)⁻¹ := map_inv C.d0 x
+
+lemma d1_inv (x : C1) : C.d1 x⁻¹ = (C.d1 x)⁻¹ := map_inv C.d1 x
+
+theorem comp_formula (f g : C1) (h : C.d1 f = C.d0 g) :
+    C.comp f g = f * (C.i (C.d1 f))⁻¹ * g := by
+  let b : C0 := C.d1 f
+  let e : C1 := C.i b
+  have he0 : C.d0 e = b := C.d0_i b
+  have he1 : C.d1 e = b := C.d1_i b
+  have hd0g : C.d0 g = b := h.symm
+  have hd1f : C.d1 f = b := rfl
+  have hf_eq : f * (e⁻¹ * e) = f := by group
+  have hg_eq : e * (e⁻¹ * g) = g := by group
+  have cond_f_e : C.d1 f = C.d0 e := by
+    rw [he0]
+  have cond1b : C.d1 (e⁻¹ * e) = C.d0 (e⁻¹ * g) := by
+    calc C.d1 (e⁻¹ * e) = (C.d1 e)⁻¹ * C.d1 e := by rw [map_mul, C.d1_inv]
+      _ = b⁻¹ * b := by rw [he1]
+      _ = (C.d0 e)⁻¹ * C.d0 g := by rw [he0, hd0g]
+      _ = C.d0 e⁻¹ * C.d0 g := by rw [← C.d0_inv e]
+      _ = C.d0 (e⁻¹ * g) := by rw [map_mul]
+  have hraw1 := C.exchange f (e⁻¹ * e) e (e⁻¹ * g) cond_f_e cond1b
+  rw [hf_eq, hg_eq] at hraw1
+  have cond_einv : C.d1 e⁻¹ = C.d0 e⁻¹ := by
+    rw [C.d1_inv, C.d0_inv, he1, he0]
+  have cond_e_g : C.d1 e = C.d0 g := by
+    rw [he1]
+    exact hd0g.symm
+  have hraw2 := C.exchange e⁻¹ e e⁻¹ g cond_einv cond_e_g
+  have hfe : C.comp f e = f := C.comp_id_right f
+  have hce : C.comp e g = g := by
+    change C.comp (C.i (C.d1 f)) g = g
+    rw [h]
+    exact C.comp_id_left g
+  have hstep1 : C.comp f g = f * ((C.comp e⁻¹ e⁻¹) * g) := by
+    rw [hraw1, hfe, hraw2, hce]
+  have hcee : C.comp e e = e := by
+    change C.comp (C.i b) (C.i b) = C.i b
+    have hleft := C.comp_id_left (C.i b)
+    rw [show C.d0 (C.i b) = b from C.d0_i b] at hleft
+    exact hleft
+  have cond_ee : C.d1 (e⁻¹ * e) = C.d0 (e⁻¹ * e) := by
+    calc C.d1 (e⁻¹ * e) = (C.d1 e)⁻¹ * C.d1 e := by rw [map_mul, C.d1_inv]
+      _ = b⁻¹ * b := by rw [he1]
+      _ = (C.d0 e)⁻¹ * C.d0 e := by rw [he0]
+      _ = C.d0 e⁻¹ * C.d0 e := by rw [← C.d0_inv e]
+      _ = C.d0 (e⁻¹ * e) := by rw [map_mul]
+  have hcond_ee1 : C.d1 e = C.d0 e := by rw [he1, he0]
+  have hex1 := C.exchange e (e⁻¹ * e) e (e⁻¹ * e) hcond_ee1 cond_ee
+  rw [show e * (e⁻¹ * e) = e from by group] at hex1
+  have hex2 := C.exchange e⁻¹ e e⁻¹ e cond_einv hcond_ee1
+  rw [hcee] at hex2
+  rw [hex2, hcee] at hex1
+  have hXe : C.comp e⁻¹ e⁻¹ * e = 1 := by
+    calc C.comp e⁻¹ e⁻¹ * e = e⁻¹ * (e * (C.comp e⁻¹ e⁻¹ * e)) := by group
+      _ = e⁻¹ * e := by rw [← hex1]
+      _ = 1 := by group
+  have hXX : C.comp e⁻¹ e⁻¹ = e⁻¹ := by
+    calc C.comp e⁻¹ e⁻¹ = C.comp e⁻¹ e⁻¹ * e * e⁻¹ := by group
+      _ = 1 * e⁻¹ := by rw [hXe]
+      _ = e⁻¹ := by rw [one_mul]
+  rw [hstep1, hXX]
+  dsimp only [e, b]
+  rw [← mul_assoc]
+
+end GroupCategoryData
+
+end CategoriesBook.Ch12
+\end{leancode}
+
+Now construct a crossed module from an internal category in $\Grp$. Put
+\[
+  H = \ker d_0, \qquad P = C_0 .
+\]
+Let $\alpha \colon H \to P$ be the restriction of $d_1$ to $\ker d_0$.
+The sequence
+\[
+  1 \to \ker d_0 \to C_1 \xrightarrow{d_0} C_0 \to 1
+\]
+is exact. The map $i$ splits it, because $d_0 i = 1$. The group $C_0$ acts on
+$H = \ker d_0$ by $h^p = i(p)h\,i(p)^{-1}$ for $p \in C_0$. Indeed,
+$d_0(i(p)h\,i(p)^{-1}) = p\cdot 1\cdot p^{-1} = 1$, and the action law is
+$(h^p)^q = h^{qp}$. The homomorphism $\alpha$ respects this action, because
+\[
+  \alpha(h^p) = d_1(i(p)h\,i(p)^{-1}) = p\,\alpha(h)\,p^{-1}.
+\]
+Thus every internal category in $\Grp$ gives a crossed module.
+
+Conversely, Mac Lane leaves it to the reader to check that a crossed module
+$\alpha \colon H \to P$ determines such a split short exact sequence of
+groups. Its kernel is $H$ and its quotient is $P$. These two constructions
+are inverse up to isomorphism. Hence the category of crossed modules is
+equivalent to the category of diagrams in $\Grp$ that satisfy
+$d_0 i = 1 = d_1 i$ and $[\ker d_0, \ker d_1] = 1$. These diagrams are in
+turn equivalent to internal categories in $\Grp$.
+
+Mac Lane closes the chapter with a direct description of categories as a
+foundation for mathematics. Here objects and morphisms are primitive. A
+category consists of objects $a, b, c, \ldots$ and morphisms $f, g, h$.
+Sets form a category with sets as objects and functions as morphisms. Each
+morphism $f$ has a domain $a$ and a codomain $b$, and we write $f \colon a \to
+b$. Given $f \colon a \to b$ and $g \colon b \to c$, there is a composite
+$g \circ f \colon a \to c$. If also $h \colon c \to d$, then
+$h \circ (g \circ f) = (h \circ g) \circ f$. Each object $b$ has an
+identity $1_b$ with $1_b \circ f = f$ and $g \circ 1_b = g$.
+
+An elementary topos adds structure to a category. It has a terminal object
+$1$, so every object $a$ has exactly one morphism $a \to 1$. Every pair of
+morphisms with a common codomain has a pullback. In particular, taking codomain
+$1$ gives products $a \times c$. There is an object $\Omega$ of truth values
+and a monomorphism $t \colon 1 \to \Omega$. For every monomorphism
+$m \colon a \to b$, there is a unique morphism $\psi \colon b \to \Omega$ such
+that the square with $m$ and $t$ is a pullback. For each object $b$ there is
+an object $P b$ of power objects and a morphism $\varepsilon_b \colon b \times
+P b \to \Omega$. For every $f \colon b \times a \to \Omega$ there is a
+unique $g \colon a \to P b$ with $f = \varepsilon_b \circ (1 \times g)$.
+
+\begin{definition}[Elementary topos]
+\label{def:12.12}
+An \emph{elementary topos} is a category with a terminal object and pullbacks.
+It also has an object $\Omega$ with a truth morphism $t \colon 1 \to \Omega$
+that classifies monomorphisms. Finally, it has power objects $P b$ with
+membership morphisms $\varepsilon_b \colon b \times P b \to \Omega$ as
+above.
+\end{definition}
+
+These axioms hold in the category $\Set$. Take $1$ to be a one-point set.
+Then every set has a unique map to $1$. The pullback of two maps to $1$ is
+the product of the two sets. Take $\Omega$ to be a two-element set
+$\{0,1\}$, and let $t \colon 1 \to \Omega$ pick out $1$. A monomorphism
+$m \colon a \to b$ is a subset of $b$. Its characteristic function
+$\psi \colon b \to \Omega$ has $\psi(y) = 1$ for $y \in a$ and
+$\psi(y) = 0$ otherwise. This gives the pullback square. The power object
+$P b$ is the set of subsets of $b$. Let $\varepsilon_b(x,s) = 0$ when
+$x \in s$ and $1$ otherwise.
+
+The topos axioms imply that finite products, pullbacks and finite
+coproducts exist, including an initial object $\varnothing$. They also give
+a right adjoint to the functor $a \times b$. This right adjoint is the
+exponential $c^b$ with
+\[
+  \hom(a \times b, c) \cong \hom(a, c^b).
+\]
+\begin{remark}[Correction to the original]
+The original text writes $\hom(a \times b, c) \cong (a, c^b)$ and omits the
+second $\hom$.
+\end{remark}
+
+A category of sets can be described as an elementary topos with three more
+properties. It is well-pointed. It satisfies the axiom of choice. It has a
+natural-numbers object. It is useful to think of the objects as sets and the
+morphisms as functions. Well-pointed means that if two morphisms $f, g \colon
+a \to b$ differ, then there is a morphism $p \colon 1 \to a$ with $f p \ne g p$.
+The axiom of choice says that every surjection $f \colon a \to b$ has a
+right inverse $\tau \colon b \to a$, so $f \circ \tau = 1_b$.
+\begin{remark}[Correction to the original]
+The original text writes $f \circ \tau = b$. A right inverse of $f$
+satisfies $f \circ \tau = 1_b$, the identity morphism on $b$.
+\end{remark}
+
+A natural-numbers object is an object $N$ with morphisms $o \colon 1 \to N$ and
+$s \colon N \to N$. For every pair of morphisms $h \colon 1 \to b$ and
+$k \colon b \to b$, there is a unique morphism $f \colon N \to b$ with
+$f o = h$ and $f s = k f$.
+
+\begin{theorem}
+\label{thm:12.2}
+The category $\Set$ is a well-pointed elementary topos with the axiom of
+choice and a natural-numbers object. These axioms are weakly consistent with
+a bounded form of Zermelo set theory (the so-called bounded Zermelo set
+theory; see Mac Lane and Moerdijk [1992]).
+\end{theorem}
+
+Lawvere [1964] introduced these axioms as the elementary theory of the
+category of sets. Mac Lane and Moerdijk [1992] show that sheaves on a
+topological space give other examples of elementary toposes. If the
+truth-value object $\Omega$ has just two elements, it is a Boolean algebra.
+
+\begin{exercise}
+\label{ex:12.12}
+Let $C$ be an internal category in $\Grp$. Show that composition is
+determined by the group structure of $C_1$ using Proposition~\ref{prop:12.9}.
+Then show that the commutator $[\ker d_0, \ker d_1]$ is trivial.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:12.13}
+Let $M$ be a monoidal category. Show that the one-object bicategory attached
+to $M$ recovers $M$ as the endomorphism category of its unique object.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:12.14}
+Write the two triangle identities for an adjunction in a 2-category using
+only vertical composition and whiskering. Check that they match the ordinary
+adjunction equations in the 2-category $\Cat$.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:12.9}: write a string as $(f_1, \ldots, f_n)$. A face map
+        deletes an end morphism or replaces two adjacent morphisms by their
+        composite. For the identity between face maps, $\delta_i \delta_{j+1} = \delta_j \delta_i$ with
+        $i \le j$, both sides act at the same two positions. When both sides
+        compose, associativity gives the same result. When both sides delete,
+        the remaining string is the same. For the degeneracy identity
+        $s_{j+1} s_i = s_i s_j$ with $i \le j$, both sides insert identity
+        morphisms at the same two positions. For $\delta_i s_j$, first suppose
+        $i < j$. Then $\delta_i$ acts before the inserted identity, so that
+        identity moves one place to the left. This gives $s_{j-1} \delta_i$. If
+        $i = j$ or $i = j+1$, the face map removes the inserted identity or
+        composes it with an adjacent morphism. The unit laws give the original
+        string, so the result is the identity. Finally, if $i > j+1$, then
+        $\delta_i$ acts after the insertion. In the shorter string its position is
+        $i-1$, so $\delta_i s_j = s_j \delta_{i-1}$.
+  \item \ref{ex:12.10}: let $F \dashv G$ be an adjunction with unit
+        $\eta \colon 1 \Rightarrow G F$ and counit
+        $\varepsilon \colon F G \Rightarrow 1$. In $\Cat$, horizontal
+        composition is composition of natural transformations. Thus the
+        component of $(\varepsilon F) \bullet (F \eta)$ at an object $c$ is
+        \[
+          \varepsilon_{F c} \circ F(\eta_c) \colon F c \to F c.
+        \]
+        The component of $(G \varepsilon) \bullet (\eta G)$ at an object $d$
+        is $G(\varepsilon_d) \circ \eta_{G d} \colon G d \to G d$. The two
+        equations in Definition~\ref{def:12.6} say exactly that these
+        components are $1_{F c}$ and $1_{G d}$. These are the usual
+        triangle identities for an adjunction. Conversely, any 2-cells
+        $\eta$ and $\varepsilon$ in $\Cat$ are natural transformations. If
+        they satisfy the two 2-category equations, their components satisfy
+        the triangle identities and give an ordinary adjunction $F \dashv G$.
+  \item \ref{ex:12.12}: let $f \colon a \to 1$ and $g \colon 1 \to c$ be
+        composable morphisms, where $1$ is the unit object of $C_0$. Then
+        $d_1 f = 1$, so $f \in \ker d_1$, and $d_0 g = 1$, so
+        $g \in \ker d_0$. Proposition~\ref{prop:12.9} gives
+        \[
+          g \circ f = f 1_b^{-1} g = f g,
+        \]
+        because $1_b = i(1)$ is the unit element of $C_1$. The same
+        proposition gives $f 1_b^{-1} g = g 1_b^{-1} f$, so $f g = g f$.
+        Thus every element of $\ker d_1$ commutes with every element of
+        $\ker d_0$. Hence $[\ker d_0, \ker d_1] = 1$. Also
+        $\gamma(f,g) = g \circ f = f 1_b^{-1} g$, so the formula and the
+        group structure of $C_1$ determine the composition.
+  \item \ref{ex:12.13}: let $M$ be a monoidal category, with tensor product
+        $\otimes$, unit object $I$, associator $\alpha$ and unitors
+        $\lambda, \rho$. In the one-object bicategory $B_M$ attached to $M$,
+        the 1-cells are the objects of $M$. The 2-cells are the morphisms of
+        $M$, and vertical composition is composition in $M$. Horizontal
+        composition is $\otimes$, and the identity 1-cell is $I$. The
+        associator and unitors are $\alpha$, $\lambda$ and $\rho$. The
+        endomorphism category of the unique object therefore has objects the
+        objects of $M$ and morphisms the morphisms of $M$. Its composition is the
+        composition of $M$, so it is exactly $M$.
+\end{itemize}

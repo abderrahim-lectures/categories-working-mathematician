@@ -1,0 +1,116 @@
+\section*{Selected answers}
+\label{sec:1.answers}
+
+\begin{itemize}
+  \item \ref{ex:1.2}: Let
+        $T\colon\mathcal{C}\to\mathcal{D}$ and
+        $S\colon\mathcal{D}\to\mathcal{E}$ be full functors. Let
+        $h\colon S(Tc)\to S(Tc')$ be a morphism of $\mathcal{E}$. Fullness
+        of $S$ gives a morphism $g\colon Tc\to Tc'$ with $Sg=h$. Fullness
+        of $T$ gives a morphism $f\colon c\to c'$ with $Tf=g$. Then
+        $(S\circ T)f=S(Tf)=Sg=h$. Thus $S\circ T$ is full.
+
+        Now let $T$ and $S$ be faithful. Suppose that
+        $(S\circ T)f_1=(S\circ T)f_2$ for parallel morphisms
+        $f_1,f_2\colon c\to c'$. Faithfulness of $S$ gives
+        $Tf_1=Tf_2$. Faithfulness of $T$ then gives $f_1=f_2$. Thus
+        $S\circ T$ is faithful.
+
+  \item \ref{ex:1.7}: Let $f\colon a\to b$ and $g\colon b\to c$ be monic.
+        Suppose $(g\circ f)\circ u=(g\circ f)\circ v$ for parallel
+        morphisms $u,v\colon d\to a$. Associativity gives
+        $g\circ(f\circ u)=g\circ(f\circ v)$. Since $g$ is monic,
+        $f\circ u=f\circ v$. Since $f$ is monic, $u=v$. Thus $g\circ f$
+        is monic.
+
+        Now let $f\colon a\to b$ and $g\colon b\to c$ be epi. Suppose
+        $k\circ(g\circ f)=l\circ(g\circ f)$ for parallel morphisms
+        $k,l\colon c\to d$. Associativity gives
+        $(k\circ g)\circ f=(l\circ g)\circ f$. Since $f$ is epi,
+        $k\circ g=l\circ g$. Since $g$ is epi, $k=l$. Thus $g\circ f$
+        is epi.
+
+  \item \ref{ex:1.8}: Suppose $g\circ f$ is monic. Let
+        $u,v\colon d\to a$ satisfy $f\circ u=f\circ v$. Composing on the
+        left with $g$ gives
+        $g\circ(f\circ u)=g\circ(f\circ v)$. By associativity,
+        $(g\circ f)\circ u=(g\circ f)\circ v$. Since $g\circ f$ is
+        monic, $u=v$. Thus $f$ is monic. This is also the third part of
+        Proposition~\ref{prop:mono-epi-composite}.
+
+        The composite need not make $g$ monic. Work in $\Set$. Let
+        $f\colon\{1,2\}\to\{1,2,3\}$ be the inclusion, and define
+        $g\colon\{1,2,3\}\to\{1,2\}$ by $g(1)=1$, $g(2)=2$ and
+        $g(3)=1$. Then $g\circ f$ is the identity on $\{1,2\}$, which is
+        injective and hence monic. But $g(1)=g(3)$ while $1\ne3$. Thus
+        $g$ is not injective, and it is not monic in $\Set$.
+
+  \item \ref{ex:1.10}: Let $e\colon X\to X$ satisfy $e^2=e$. Let
+        $A=e(X)\subset X$ be the image of $e$, and let $g\colon A\to X$
+        be the inclusion. Define $h\colon X\to A$ by $h(x)=e(x)$. This
+        definition makes sense because $e(x)\in A$. For every $x\in X$,
+        $(g\circ h)(x)=g(e(x))=e(x)$. Hence $e=g\circ h$. Now let
+        $a\in A$. Write $a=e(x)$ for some $x\in X$. Then
+        $e(a)=e(e(x))=e^2(x)=e(x)=a$. Thus $h(a)=e(a)=a$, and
+        $(h\circ g)(a)=a$ for every $a\in A$. Hence $h\circ g=1_A$.
+        Therefore $e$ splits.
+
+  \item \ref{ex:1.11}: Let $f\colon a\to b$ have a left inverse
+        $g\colon b\to a$, so $g\circ f=1_a$. Let
+        $u,v\colon d\to a$ satisfy $f\circ u=f\circ v$. Then
+        \[
+          u=1_a\circ u=(g\circ f)\circ u=g\circ(f\circ u)
+           =g\circ(f\circ v)=(g\circ f)\circ v=1_a\circ v=v.
+        \]
+        Thus $f$ is monic. This proves the first part of
+        Proposition~\ref{prop:section-retraction}.
+
+        Now let $f$ have a right inverse $s\colon b\to a$, so
+        $f\circ s=1_b$. Let $u,v\colon b\to c$ satisfy
+        $u\circ f=v\circ f$. Then
+        \[
+          u=u\circ1_b=u\circ(f\circ s)=(u\circ f)\circ s
+           =(v\circ f)\circ s=v\circ(f\circ s)=v\circ1_b=v.
+        \]
+        Thus $f$ is epi. This proves the second part of
+        Proposition~\ref{prop:section-retraction}.
+\end{itemize}
+
+\section*{Notes}
+\label{sec:1.notes}
+
+These remarks follow Mac Lane \cite[Notes to Chapter I]{MacLane1998}. The
+fundamental idea of representing a function by an arrow first appeared in
+topology around 1940. It probably appeared in papers or lectures of
+Hurewicz on relative homotopy groups. His work attracted Fox and Steenrod,
+whose 1941 paper used arrows and implicitly functors. The notation
+$f\colon X\to Y$ quickly replaced the occasional notation
+$f(X)\subset Y$ for a function. It described a central interest of
+topology well. Thus a notation, the arrow, led to a concept, the category.
+Commutative diagrams were probably also first used by Hurewicz.
+
+Eilenberg and Mac Lane discovered categories, functors and natural
+transformations themselves in 1942. They were studying limits via natural
+transformations for universal coefficient theorems in Čech cohomology. In
+this paper commutative diagrams appeared in print, probably for the first
+time. Thus $\operatorname{Ext}$ was one of the first functors considered.
+A direct treatment of categories in their own right appeared in 1945. The
+discovery of ideas as general as these came from a willingness to make a
+bold abstraction. In this case it was supported by the pleasure of taking
+words from philosophy. ``Category'' comes from Aristotle and Kant,
+``functor'' from Carnap, and ``natural transformation'' from current
+informal speech. At first, categories were used mainly as a language.
+They were used in the Eilenberg--Steenrod axioms for homology and
+cohomology theories. As their use has grown, the question of proper
+foundations has become important. Experts are still not in agreement. The
+present assumption of one universe is an adequate temporary solution. It
+is not a prediction about the future.
+
+Category theory asks of every type of mathematical object: ``What are the
+morphisms?'' It suggests that these morphisms should be described at the
+same time as the objects. Category theorists, however, usually name their
+large categories by the common name of the objects, as in $\Set$ and
+$\Cat$. Only Ehresmann and his school name each category by the common
+name of its morphisms. Our $\Cat$ is their category of functors. This
+emphasis on morphisms is largely due to Emmy Noether, who stressed the use
+of homomorphisms of groups and rings.

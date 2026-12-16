@@ -1,0 +1,2410 @@
+\chapter{Constructions on Categories}
+\label{chap:2}
+
+In this chapter we build new categories from old ones. Reversing every morphism
+gives the opposite category. Products of categories describe maps in two
+variables. Functor categories and comma categories collect functors and morphisms
+into new categories. A graph generates a free category. A relation on hom-sets
+gives a quotient category. We follow Mac Lane \cite[II]{MacLane1998}.
+
+The printed excerpts write Lean code in ASCII. For example,
+\texttt{Functor C D} is the functor type, and \texttt{Quiver.Hom X Y} is the
+morphism type. Also, \texttt{CategoryStruct.comp} is composition,
+\texttt{CategoryStruct.id} is an identity, \texttt{Prod} is a product, and
+\texttt{Opposite} is an opposite category. The Lean file uses the standard
+notation.
+
+\section{Duality}
+\label{sec:2.1}
+
+We follow Mac Lane \cite[II.1]{MacLane1998}. Categorical duality reverses the
+direction of every arrow (morphism). In this section we use the axioms of
+Section~\ref{sec:1.1} to describe a category.
+
+\begin{definition}[Elementary theory of an abstract category]
+\label{def:etac}
+The elementary theory of an abstract category (ETAC) uses letters
+$a,b,c,\dots$ for objects and $f,g,h,\dots$ for morphisms. Its atomic statements
+say that $a$ is the domain of $f$, that $b$ is the codomain of $f$, and that
+$i$ is the identity morphism of $a$. They also say that $g$ can be composed
+with $f$, and that $h=g\circ f$ is the composite. Finally, they say that
+$a=b$ and that $f=g$. We build statements from atomic statements with the
+usual connectives and quantifiers. A sentence is a statement in which every
+variable is bound. For example, ``for every $f$ there exist $a$ and $b$ with
+$f\colon a\to b$'' is a sentence. The axioms of ETAC are certain such
+sentences, as in Section~\ref{sec:1.1}.
+\end{definition}
+
+\begin{definition}[Dual statement]
+\label{def:dual-statement}
+We obtain the dual $\Sigma^*$ of a statement $\Sigma$ of ETAC by three
+replacements. Replace ``domain'' by ``codomain'', and ``codomain'' by
+``domain''. Replace ``$h$ is the composite of $g$ with $f$'' by ``$h$ is the
+composite of $f$ with $g$''. Logic stays the same. Thus a morphism
+$f\colon a\to b$ becomes $f\colon b\to a$, the identity $1_a$ stays fixed,
+and the composite $h=g\circ f$ becomes $h=f\circ g$. The dual of the dual is
+the original statement: $\Sigma^{**}=\Sigma$.
+\end{definition}
+
+The following pairs of statements are dual:
+\begin{itemize}
+  \item $f\colon a\to b$ and $f\colon b\to a$;
+  \item $a=\operatorname{dom} f$ and $a=\operatorname{cod} f$;
+  \item $i=1_a$ and $i=1_a$;
+  \item $h=g\circ f$ and $h=f\circ g$;
+  \item $f$ is monic and $f$ is epi;
+  \item $u$ is a right inverse of $h$ and $u$ is a left inverse of $h$;
+  \item $f$ is invertible and $f$ is invertible;
+  \item $t$ is a terminal object and $t$ is an initial object.
+\end{itemize}
+
+\begin{remark}[Duality principle]
+\label{rem:duality-principle}
+The dual of each axiom for a category is also an axiom. Hence a proof of a
+statement $\Sigma$ from the axioms gives a proof of $\Sigma^*$ by reversing
+every step. If $\Sigma$ follows from the axioms, then so does
+$\Sigma^*$. For example, a terminal object is unique up to isomorphism, so an
+initial object is also unique up to isomorphism.
+\end{remark}
+
+The principle also applies to statements about several categories and functors
+between them. Such a statement reverses morphisms in each category. It keeps
+each functor in the same direction. For example, take categories
+$\mathcal{C}$ and $\mathcal{B}$ and a functor $T\colon\mathcal{C}\to
+\mathcal{B}$. The statement that $T$ is a functor is self-dual: its axioms
+$T(gf)=(Tg)(Tf)$ and $T(1_a)=1_{Ta}$ become the same statements when morphisms
+in $\mathcal{C}$ and in $\mathcal{B}$ are reversed. Thus the duality
+principle still holds.
+
+\begin{proposition}[Duality for monics and epis]
+\label{prop:dual-monics-epis}
+Let $f\colon a\to b$ be a morphism of a category $\mathcal{C}$. Then $f$ is
+monic in $\mathcal{C}$ if and only if $f\op\colon b\to a$ is epi in
+$\mathcal{C}\op$. Also, $f$ is epi in $\mathcal{C}$ if and only if $f\op$ is
+monic in $\mathcal{C}\op$.
+\end{proposition}
+\lean{CategoriesBook.Ch2.epi_op_iff_mono}
+%
+\lean{CategoriesBook.Ch2.mono_op_iff_epi}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.EpiMono
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+theorem epi_op_iff_mono {C : Type u} [Category.{v} C] {X Y : C}
+    (f : Quiver.Hom X Y) :
+    CategoryTheory.Epi f.op <-> CategoryTheory.Mono f :=
+  CategoryTheory.op_epi_iff f
+
+theorem mono_op_iff_epi {C : Type u} [Category.{v} C] {X Y : C}
+    (f : Quiver.Hom X Y) :
+    CategoryTheory.Mono f.op <-> CategoryTheory.Epi f :=
+  Iff.intro
+    (fun h => by
+      have h' : CategoryTheory.Epi f.op.unop :=
+        CategoryTheory.unop_epi_of_mono f.op
+      have hf : f.op.unop = f := Quiver.Hom.unop_op f
+      rw [hf] at h'
+      exact h')
+    (fun h => CategoryTheory.op_mono_of_epi f)
+
+end CategoriesBook.Ch2
+\end{leancode}
+\begin{proof}
+The first equivalence follows straight from the definitions. A morphism $f$ is monic in
+$\mathcal{C}$ when $f\circ u=f\circ v$ implies $u=v$. In $\mathcal{C}\op$,
+the morphism $f\op$ is epi when $u\op\circ f\op=v\op\circ f\op$ implies
+$u\op=v\op$. Taking opposites in the equation gives $f\circ u=f\circ v$, so
+the two conditions agree. The second equivalence is the dual statement,
+proved in the same way. The Lean file uses the Mathlib lemmas
+\texttt{op\_epi\_iff}, \texttt{unop\_epi\_of\_mono}, and
+\texttt{op\_mono\_of\_epi}.
+\end{proof}
+
+\section{Contravariance and Opposites}
+\label{sec:2.2}
+
+The power-set functor sends a function $f\colon X\to Y$ to the inverse-image
+map $\mathcal{P}Y\to\mathcal{P}X$. This map reverses the order of
+composition. The dual vector space behaves in the same way. To describe these
+functors, we reverse every arrow (morphism) in the source category. We follow Mac Lane
+\cite[II.2]{MacLane1998}.
+
+\begin{definition}[Opposite category]
+\label{def:opposite-category}
+Let $\mathcal{C}$ be a category. The opposite category $\mathcal{C}\op$ has
+the same objects as $\mathcal{C}$. For each morphism $f\colon a\to b$ of
+$\mathcal{C}$, there is a morphism $f\op\colon b\to a$ of $\mathcal{C}\op$.
+The composite $f\op g\op$ is defined in $\mathcal{C}\op$ exactly when the
+composite $gf$ is defined in $\mathcal{C}$, and then
+$f\op g\op=(gf)\op$. The identities are the same as in $\mathcal{C}$. Thus
+$\mathcal{C}\op$ is a category, and its domain and codomain functions are
+interchanged. Reversing morphisms twice gives the original category. In Lean,
+there is an equivalence $(\mathcal{C}\op)\op\simeq\mathcal{C}$.
+\end{definition}
+\lean{CategoriesBook.Ch2.oppositeCategory}
+%
+\lean{CategoriesBook.Ch2.doubleOppositeEquivalence}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Opposites
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+abbrev oppositeCategory (C : Type u) [Category.{v} C] := Opposite C
+
+def doubleOppositeEquivalence (C : Type u) [Category.{v} C] :
+    CategoryTheory.Equivalence (Opposite (Opposite C)) C :=
+  CategoryTheory.opOpEquivalence C
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+For any statement $\Sigma$ of ETAC with free variables $f,g,\dots$, induction
+on the construction of $\Sigma$ from atomic statements shows the
+following fact. The statement $\Sigma$ is true for morphisms $f,g,\dots$ in
+$\mathcal{C}$ if and only if the dual statement $\Sigma^*$ is true for
+$f\op,g\op,\dots$ in $\mathcal{C}\op$. In particular, a sentence $\Sigma$
+is true in $\mathcal{C}\op$ if and only if $\Sigma^*$ is true in
+$\mathcal{C}$. Thus we can read the dual of a property as that property
+applied to the opposite category.
+
+\begin{definition}[Opposite functor]
+\label{def:opposite-functor}
+If $T\colon\mathcal{C}\to\mathcal{B}$ is a functor, the object function
+$c\mapsto Tc$ and the morphism function $f\op\mapsto(Tf)\op$ define a functor
+$T\op\colon\mathcal{C}\op\to\mathcal{B}\op$. The assignments
+$\mathcal{C}\mapsto\mathcal{C}\op$ and $T\mapsto T\op$ define a covariant
+functor $\Cat\to\Cat$.
+\end{definition}
+\lean{CategoriesBook.Ch2.oppositeFunctor}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Opposites
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def oppositeFunctor {C D : Type u} [Category.{v} C] [Category.{v} D]
+    (F : Functor C D) : Functor (Opposite C) (Opposite D) :=
+  F.op
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+\begin{definition}[Covariant and contravariant functor]
+\label{def:contravariant}
+A contravariant functor from $\mathcal{C}$ to $\mathcal{B}$ is a functor
+$\mathcal{C}\op\to\mathcal{B}$. Equivalently, write $\bar S$ for such a
+functor. It sends each object $c$ of $\mathcal{C}$ to an object
+$\bar S c$ of $\mathcal{B}$, and each morphism $f\colon a\to b$ of
+$\mathcal{C}$ to a morphism $\bar S f\colon\bar S b\to\bar S a$ of
+$\mathcal{B}$, with
+\[
+  \bar S(1_c)=1_{\bar S c}, \qquad \bar S(fg)=(\bar S g)(\bar S f)
+\]
+whenever $fg$ is defined in $\mathcal{C}$. A functor
+$T\colon\mathcal{C}\to\mathcal{B}$ in the sense of
+Definition~\ref{def:functor} is called covariant. In this book we write every
+contravariant functor as a covariant functor on the opposite category.
+\end{definition}
+\lean{CategoriesBook.Ch2.contravariantFunctor}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Opposites
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+abbrev contravariantFunctor (C B : Type u) [Category.{v} C] [Category.{v} B] :=
+  Functor (Opposite C) B
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+\begin{example}[Contravariant power-set functor]
+\label{ex:contravariant-powerset}
+For a set $X$, let $\overline{\mathcal{P}} X=\{S\mid S\subseteq X\}$ be the
+set of all subsets of $X$. For a function $f\colon X\to Y$, let
+$\overline{\mathcal{P}} f\colon\overline{\mathcal{P}}Y\to
+\overline{\mathcal{P}}X$ send a subset $T\subseteq Y$ to its inverse image
+$f^{-1}T\subseteq X$. This defines a contravariant functor
+$\overline{\mathcal{P}}$ from $\Set$ to $\Set$.
+\end{example}
+\lean{CategoriesBook.Ch2.contravariantPowerSet}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Hom
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def contravariantPowerSet : Functor (Opposite (Type u)) (Type u) where
+  obj X := Set X.unop
+  map {X Y} f := TypeCat.ofHom (fun S : Set X.unop => Set.preimage f.unop S)
+  map_id X := by
+    apply TypeCat.Hom.ext
+    apply TypeCat.Fun.ext
+    funext S
+    ext x
+    exact Iff.rfl
+  map_comp {X Y Z} f g := by
+    apply TypeCat.Hom.ext
+    apply TypeCat.Fun.ext
+    funext S
+    ext x
+    rw [CategoryTheory.unop_comp]
+    exact Iff.rfl
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+\begin{example}[Dual vector space]
+\label{ex:dual-vector-space}
+Let $V$ be a vector space over a field $K$, and let $V^*$ be its dual space.
+For a linear map $f\colon V\to W$, let $f^*\colon W^*\to V^*$ be the
+transpose $\varphi\mapsto\varphi\circ f$. The assignments $V\mapsto V^*$ and
+$f\mapsto f^*$ define a contravariant functor from vector spaces over $K$ to
+themselves.
+\end{example}
+
+\begin{definition}[Hom-functors]
+\label{def:hom-functors}
+Let $\mathcal{C}$ be a category with small hom-sets. For an object $a$ of
+$\mathcal{C}$, the covariant hom-functor $\mathcal{C}(a,-)\colon\mathcal{C}\to\Set$
+sends an object $b$ to $\mathcal{C}(a,b)$ and a morphism
+$k\colon b\to b'$ to the function
+$\mathcal{C}(a,k)\colon\mathcal{C}(a,b)\to
+\mathcal{C}(a,b')$, $f\mapsto k\circ f$. We also write this function as
+$k_*$. For an object $b$ of $\mathcal{C}$, the contravariant hom-functor
+$\mathcal{C}(-,b)\colon\mathcal{C}\op\to\Set$ sends $a$ to $\mathcal{C}(a,b)$
+and a morphism $g\colon a\to a'$ of $\mathcal{C}$ to the function
+$\mathcal{C}(g,b)\colon\mathcal{C}(a',b)\to
+\mathcal{C}(a,b)$, $f\mapsto f\circ g$. We also write this function as
+$g^*$.
+\end{definition}
+\lean{CategoriesBook.Ch2.homCovariant}
+%
+\lean{CategoriesBook.Ch2.homContravariant}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Hom
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def homCovariant (C : Type u) [Category.{v} C] (a : C) :
+    Functor C (Type v) :=
+  Functor.comp (Prod.sectR (Opposite.op a) C) (Functor.hom C)
+
+def homContravariant (C : Type u) [Category.{v} C] (b : C) :
+    Functor (Opposite C) (Type v) :=
+  Functor.comp (Prod.sectL (Opposite C) b) (Functor.hom C)
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+For morphisms $g\colon a\to a'$ and $k\colon b\to b'$, the diagram
+\[
+\begin{CD}
+  \mathcal{C}(a',b) @>{g^*}>> \mathcal{C}(a,b) \\
+  @V{k_*}VV @VV{k_*}V \\
+  \mathcal{C}(a',b') @>>{g^*}> \mathcal{C}(a,b')
+\end{CD}
+\]
+commutes in $\Set$. Both paths send $f$ to $kfg$.
+
+\begin{remark}[Receiving category of sets]
+\label{rem:ens}
+If the hom-sets of $\mathcal{C}$ are not small sets, choose a set $V$ that
+contains every subset of the set of morphisms of $\mathcal{C}$. Let
+$\mathbf{Ens}_V$ be the category of sets $X\in V$ and functions
+between them. Then each hom-set $\mathcal{C}(a,b)$ is an object
+of $\mathbf{Ens}_V$. The hom-functors of
+Definition~\ref{def:hom-functors} therefore take values in
+$\mathbf{Ens}_V$. When $V$ is the universe of all small sets,
+$\mathbf{Ens}_V=\Set$.
+\end{remark}
+
+\begin{example}[Sheaf of germs of continuous functions]
+\label{ex:sheaf-germs}
+Let $X$ be a topological space. Let $\operatorname{Open}(X)$ be the set of
+open subsets of $X$, ordered by inclusion and viewed as a category. There is a
+morphism $V\to U$ precisely when $V\subseteq U$. For an open set $U$, let
+$\overline C(U)$ be the set of continuous functions $h\colon U\to\mathbb{R}$.
+Restriction $h\mapsto h|_V$ gives a function
+$\overline C(U)\to\overline C(V)$ for each $V\subseteq U$. These maps make
+$\overline C$ a contravariant functor from $\operatorname{Open}(X)$ to $\Set$.
+\end{example}
+
+\begin{example}[Modules over rings]
+\label{ex:mod-r}
+Let $\rho\colon R\to S$ be a map of small rings. Each right $S$-module $B$
+becomes a right $R$-module $B\rho$ by $b\cdot r=b\cdot(\rho r)$. This gives
+a functor $\operatorname{Mod}\rho\colon\operatorname{Mod}\text{-}S\to
+\operatorname{Mod}\text{-}R$. Since
+$\operatorname{Mod}(\rho_1\rho_2)=(\operatorname{Mod}\rho_2)
+(\operatorname{Mod}\rho_1)$, the assignment $\operatorname{Mod}$ is a
+contravariant functor from $\Rng$ to the category of large categories.
+\end{example}
+
+\begin{remark}[The category of all modules]
+\label{rem:all-modules}
+We can also form the category $\operatorname{Mod}$ of all right modules
+over all small rings. An object is a pair $\langle R,A\rangle$, where $R$ is
+a small ring and $A$ is a small right $R$-module. A morphism
+$\langle R,A\rangle\to\langle S,B\rangle$ is a pair $\langle\rho,f\rangle$,
+where $\rho\colon R\to S$ is a ring map and $f\colon A\to
+(\operatorname{Mod}\rho)B$ is a map of right $R$-modules. Composition is
+clear. The projection $\langle R,A\rangle\mapsto R$ is a functor to $\Rng$.
+This is the beginning of the theory of fibered categories.
+\end{remark}
+
+\section{Products of Categories}
+\label{sec:2.3}
+
+A functor of two variables needs a source category of pairs. We therefore
+construct the product of two categories. It contains the usual products of
+monoids, groups and sets as special cases. We follow Mac Lane
+\cite[II.3]{MacLane1998}.
+
+\begin{definition}[Product category and projections]
+\label{def:product-category}
+Let $\mathcal{B}$ and $\mathcal{C}$ be categories. The product category
+$\mathcal{B}\times\mathcal{C}$ has as objects the pairs $\langle b,c\rangle$, with
+$b$ an object of $\mathcal{B}$ and $c$ an object of $\mathcal{C}$. A morphism
+$\langle b,c\rangle\to\langle b',c'\rangle$ is a pair $\langle f,g\rangle$ of
+morphisms $f\colon b\to b'$ and $g\colon c\to c'$. The composite is defined by
+\[
+  \langle f',g'\rangle\circ\langle f,g\rangle
+  =\langle f'\circ f,\ g'\circ g\rangle .
+\]
+Identities are pairs of identities. The projections
+$P\colon\mathcal{B}\times\mathcal{C}\to\mathcal{B}$ and
+$Q\colon\mathcal{B}\times\mathcal{C}\to\mathcal{C}$ are the functors given
+by $P\langle f,g\rangle=f$ and $Q\langle f,g\rangle=g$.
+\end{definition}
+\lean{CategoriesBook.Ch2.productCategory}
+%
+\lean{CategoriesBook.Ch2.prodFst}
+%
+\lean{CategoriesBook.Ch2.prodSnd}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Products.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+@[instance_reducible]
+def productCategory (B C : Type u) [Category.{v} B] [Category.{v} C] :
+    Category.{max v v} (Prod B C) :=
+  inferInstance
+
+def prodFst (B C : Type u) [Category.{v} B] [Category.{v} C] :
+    Functor (Prod B C) B :=
+  CategoryTheory.Prod.fst B C
+
+def prodSnd (B C : Type u) [Category.{v} B] [Category.{v} C] :
+    Functor (Prod B C) C :=
+  CategoryTheory.Prod.snd B C
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+\begin{proposition}[Universal property of the product]
+\label{prop:product-universal}
+Let $\mathcal{B}$, $\mathcal{C}$ and $\mathcal{D}$ be categories. For
+functors $R\colon\mathcal{D}\to\mathcal{B}$ and
+$T\colon\mathcal{D}\to\mathcal{C}$, there is a unique functor
+$F\colon\mathcal{D}\to\mathcal{B}\times\mathcal{C}$ such that
+$P\circ F=R$ and $Q\circ F=T$. It is given on objects and morphisms by
+\[
+  Fd=\langle Rd,Td\rangle,\qquad Fh=\langle Rh,Th\rangle .
+\]
+\end{proposition}
+\lean{CategoriesBook.Ch2.prodLift}
+%
+\lean{CategoriesBook.Ch2.prodLift_unique}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Products.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def prodFst (B C : Type u) [Category.{v} B] [Category.{v} C] :
+    Functor (Prod B C) B :=
+  CategoryTheory.Prod.fst B C
+
+def prodSnd (B C : Type u) [Category.{v} B] [Category.{v} C] :
+    Functor (Prod B C) C :=
+  CategoryTheory.Prod.snd B C
+
+def prodLift {D B C : Type u} [Category.{v} D] [Category.{v} B] [Category.{v} C]
+    (R : Functor D B) (T : Functor D C) : Functor D (Prod B C) :=
+  R.prod' T
+
+theorem prodLift_unique {D B C : Type u} [Category.{v} D] [Category.{v} B] [Category.{v} C]
+    (F : Functor D (Prod B C)) (R : Functor D B) (T : Functor D C)
+    (hP : Functor.comp F (prodFst B C) = R)
+    (hQ : Functor.comp F (prodSnd B C) = T) :
+    F = prodLift R T := by
+  cases hP
+  cases hQ
+  exact Functor.hext (fun X => Prod.eta _)
+    (fun X Y f => heq_of_eq (Prod.hom_ext rfl rfl))
+
+end CategoriesBook.Ch2
+\end{leancode}
+\begin{proof}
+Define $F$ on objects and morphisms by the displayed formulas. For an identity
+morphism $1_d$ of $\mathcal{D}$,
+\[
+  F(1_d)=\langle R1_d,T1_d\rangle
+  =\langle 1_{Rd},1_{Td}\rangle=1_{Fd} .
+\]
+For composable morphisms $d\xrightarrow{h}d'\xrightarrow{h'}$ of $\mathcal{D}$,
+\[
+  F(h'h)=\langle R(h'h),T(h'h)\rangle
+  =\langle Rh'\circ Rh,\ Th'\circ Th\rangle
+  =F(h')\circ F(h) .
+\]
+Hence $F$ is a functor. Also $PF=R$ and $QF=T$ by the definitions of $P$
+and $Q$. Conversely, suppose a functor $F$ satisfies $P\circ F=R$ and
+$Q\circ F=T$. Then the first component of $Fd$ is $Rd$, and the second
+component is $Td$. The same holds for morphisms, because the components of
+$Fh$ are $PFh=Rh$ and $QFh=Th$. Hence $F$ is unique.
+\end{proof}
+
+\begin{definition}[Product of functors]
+\label{def:functor-product}
+For functors $U\colon\mathcal{B}\to\mathcal{B}'$ and
+$V\colon\mathcal{C}\to\mathcal{C}'$, the product functor
+$U\times V\colon\mathcal{B}\times\mathcal{C}\to
+\mathcal{B}'\times\mathcal{C}'$ sends $\langle b,c\rangle$ to
+$\langle Ub,Vc\rangle$ and $\langle f,g\rangle$ to $\langle Uf,Vg\rangle$.
+Equivalently, it is the unique functor with $P'\circ(U\times V)=U\circ P$
+and $Q'\circ(U\times V)=V\circ Q$, where $P'$ and $Q'$ are the projections
+of $\mathcal{B}'\times\mathcal{C}'$.
+\end{definition}
+\lean{CategoriesBook.Ch2.functorProd}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Products.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def functorProd {B B' C C' : Type u}
+    [Category.{v} B] [Category.{v} B'] [Category.{v} C] [Category.{v} C']
+    (U : Functor B B') (V : Functor C C') : Functor (Prod B C) (Prod B' C') :=
+  U.prod V
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+The product operation is itself a functor. When the composites $U'\circ U$
+and $V'\circ V$ are defined, we have
+$(U'\times V')\circ(U\times V)=U'U\times V'V$. Hence, on small categories,
+it gives a functor $\times\colon\Cat\times\Cat\to\Cat$. There are similar
+functors $\Grp\times\Grp\to\Grp$, $\Top\times\Top\to\Top$, and so on. A
+functor $S\colon\mathcal{B}\times\mathcal{C}\to\mathcal{D}$ is called a
+\emph{bifunctor} on $\mathcal{B}$ and $\mathcal{C}$, or a functor of two
+variables. For instance, the cartesian product $X\times Y$ of two sets is
+the object function of a bifunctor $\Set\times\Set\to\Set$. Fixing one
+argument of $S$ gives an ordinary functor of the other argument. The whole
+bifunctor is determined by these two families of one-variable functors in
+the following elementary way.
+
+\begin{proposition}[Mac Lane, II.3, Proposition 1]
+\label{prop:bifunctor}
+Let $\mathcal{B}$, $\mathcal{C}$ and $\mathcal{D}$ be categories. For each
+$c\in\mathcal{C}$ and each $b\in\mathcal{B}$, let $L_c\colon\mathcal{B}\to
+\mathcal{D}$ and $M_b\colon\mathcal{C}\to\mathcal{D}$ be functors with
+$M_b(c)=L_c(b)$ for all $b$ and $c$. There is a bifunctor
+$S\colon\mathcal{B}\times\mathcal{C}\to\mathcal{D}$ with $S(-,c)=L_c$ for
+all $c$ and $S(b,-)=M_b$ for all $b$ if and only if the following condition
+holds. For every pair of morphisms $f\colon b\to b'$ and $g\colon c\to c'$ we
+have
+\[
+  M_{b'}g\circ L_c f=L_{c'}f\circ M_b g .
+\]
+These equal morphisms are then the value $S(f,g)$.
+\end{proposition}
+\lean{CategoriesBook.Ch2.bifunctor_comm}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Products.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+theorem bifunctor_comm {B C D : Type u}
+    [Category.{v} B] [Category.{v} C] [Category.{v} D]
+    (S : Functor (Prod B C) D) {b b' : B} {c c' : C}
+    (f : Quiver.Hom b b') (g : Quiver.Hom c c') :
+    CategoryStruct.comp (S.map (Prod.mkHom f (CategoryStruct.id c)))
+        (S.map (Prod.mkHom (CategoryStruct.id b') g)) =
+      CategoryStruct.comp (S.map (Prod.mkHom (CategoryStruct.id b) g))
+        (S.map (Prod.mkHom f (CategoryStruct.id c'))) := by
+  have h : CategoryStruct.comp (Prod.mkHom f (CategoryStruct.id c))
+        (Prod.mkHom (CategoryStruct.id b') g) =
+      CategoryStruct.comp (Prod.mkHom (CategoryStruct.id b) g)
+        (Prod.mkHom f (CategoryStruct.id c')) :=
+    Prod.hom_ext
+      (calc CategoryStruct.comp f (CategoryStruct.id b') = f := Category.comp_id f
+        _ = CategoryStruct.comp (CategoryStruct.id b) f := (Category.id_comp f).symm)
+      (calc CategoryStruct.comp (CategoryStruct.id c) g = g := Category.id_comp g
+        _ = CategoryStruct.comp g (CategoryStruct.id c') := (Category.comp_id g).symm)
+  rw [<- S.map_comp, <- S.map_comp, h]
+
+end CategoriesBook.Ch2
+\end{leancode}
+\lean{CategoriesBook.Ch2.bifunctor_of_families}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Products.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+private noncomputable def bifunctorAlpha {B C D : Type u}
+    [Category.{v} B] [Category.{v} C] [Category.{v} D]
+    (L : C -> Functor B D) (M : B -> Functor C D)
+    (hobj : forall (b : B) (c : C), (L c).obj b = (M b).obj c)
+    {c c' : C} (g : Quiver.Hom c c') (b : B) :
+    Quiver.Hom ((L c).obj b) ((L c').obj b) :=
+  CategoryStruct.comp (eqToHom (hobj b c))
+    (CategoryStruct.comp ((M b).map g) (eqToHom (hobj b c').symm))
+
+private lemma bifunctorAlpha_comp {B C D : Type u}
+    [Category.{v} B] [Category.{v} C] [Category.{v} D]
+    (L : C -> Functor B D) (M : B -> Functor C D)
+    (hobj : forall (b : B) (c : C), (L c).obj b = (M b).obj c)
+    {c c' c'' : C} (g : Quiver.Hom c c') (g' : Quiver.Hom c' c'') (b : B) :
+    CategoryStruct.comp (bifunctorAlpha L M hobj g b)
+        (bifunctorAlpha L M hobj g' b) =
+      bifunctorAlpha L M hobj (CategoryStruct.comp g g') b := by
+  simp [bifunctorAlpha, Category.assoc, CategoryTheory.Functor.map_comp]
+
+private noncomputable def bifunctorAux {B C D : Type u}
+    [Category.{v} B] [Category.{v} C] [Category.{v} D]
+    (L : C -> Functor B D) (M : B -> Functor C D)
+    (hobj : forall (b : B) (c : C), (L c).obj b = (M b).obj c)
+    (hcomm : forall {b b' : B} {c c' : C}
+      (f : Quiver.Hom b b') (g : Quiver.Hom c c'),
+      CategoryStruct.comp ((L c).map f) (bifunctorAlpha L M hobj g b') =
+        CategoryStruct.comp (bifunctorAlpha L M hobj g b) ((L c').map f)) :
+    Functor (Prod B C) D where
+  obj X := (L X.2).obj X.1
+  map {X Y} h := CategoryStruct.comp (bifunctorAlpha L M hobj h.2 X.1)
+    ((L Y.2).map h.1)
+  map_id X := by
+    simp [bifunctorAlpha]
+  map_comp {X Y Z} h k := by
+    dsimp
+    rw [CategoryTheory.Functor.map_comp]
+    simp only [Category.assoc]
+    conv_rhs =>
+      rw [<- Category.assoc ((L Y.2).map h.1) (bifunctorAlpha L M hobj k.2 Y.1)
+        ((L Z.2).map k.1)]
+      rw [hcomm h.1 k.2]
+      rw [Category.assoc]
+    rw [<- Category.assoc (bifunctorAlpha L M hobj h.2 X.1)
+      (bifunctorAlpha L M hobj k.2 X.1)
+      (CategoryStruct.comp ((L Z.2).map h.1) ((L Z.2).map k.1))]
+    rw [<- bifunctorAlpha_comp L M hobj h.2 k.2 X.1]
+
+theorem bifunctor_of_families {B C D : Type u}
+    [Category.{v} B] [Category.{v} C] [Category.{v} D]
+    (L : C -> Functor B D) (M : B -> Functor C D)
+    (hobj : forall (b : B) (c : C), (L c).obj b = (M b).obj c)
+    (hcomm : forall {b b' : B} {c c' : C}
+      (f : Quiver.Hom b b') (g : Quiver.Hom c c'),
+      CategoryStruct.comp ((L c).map f)
+          (CategoryStruct.comp (eqToHom (hobj b' c))
+            (CategoryStruct.comp ((M b').map g) (eqToHom (hobj b' c').symm))) =
+        CategoryStruct.comp (eqToHom (hobj b c))
+          (CategoryStruct.comp ((M b).map g)
+            (CategoryStruct.comp (eqToHom (hobj b c').symm) ((L c').map f)))) :
+    Exists (fun S : Functor (Prod B C) D =>
+      And (forall c, Functor.comp (CategoryTheory.Prod.sectL B c) S = L c)
+        (forall b, Functor.comp (CategoryTheory.Prod.sectR b C) S = M b)) := by
+  have hc : forall {b b' : B} {c c' : C}
+      (f : Quiver.Hom b b') (g : Quiver.Hom c c'),
+      CategoryStruct.comp ((L c).map f) (bifunctorAlpha L M hobj g b') =
+        CategoryStruct.comp (bifunctorAlpha L M hobj g b) ((L c').map f) := by
+    intro b b' c c' f g
+    simpa [bifunctorAlpha] using hcomm f g
+  refine Exists.intro (bifunctorAux L M hobj hc) (And.intro ?_ ?_)
+  · intro c
+    apply Functor.hext
+    · intro b; rfl
+    · intro b b' f
+      apply heq_of_eq
+      dsimp [bifunctorAux, bifunctorAlpha, CategoryTheory.Prod.sectL]
+      simp
+  · intro b
+    apply Functor.hext
+    · intro c; exact hobj b c
+    · intro c c' g
+      dsimp [bifunctorAux, bifunctorAlpha, CategoryTheory.Prod.sectR]
+      rw [CategoryTheory.Functor.map_id, Category.comp_id]
+      exact (conj_eqToHom_iff_heq _ _ (hobj b c) (hobj b c')).mp rfl
+
+end CategoriesBook.Ch2
+\end{leancode}
+\begin{proof}
+Suppose first that a bifunctor $S$ exists. Write $b$ and $c$ also for the
+identity morphisms $1_b$ and $1_c$. In $\mathcal{B}\times\mathcal{C}$, the
+composite $\langle b',g\rangle\circ\langle f,c\rangle$ has components
+$1_{b'}\circ f=f$ and $g\circ 1_c=g$, so it equals $\langle f,g\rangle$.
+In the same way, $\langle f,c'\rangle\circ\langle b,g\rangle=\langle f,g\rangle$.
+Hence
+\[
+  \langle b',g\rangle\circ\langle f,c\rangle
+  =\langle f,g\rangle
+  =\langle f,c'\rangle\circ\langle b,g\rangle .
+\]
+Apply $S$ and use that $S$ preserves composition. Since $S(-,c)=L_c$ and
+$S(b,-)=M_b$, this gives
+\[
+  S(b',g)S(f,c)=S(f,c')S(b,g),
+\]
+that is, $M_{b'}g\circ L_c f=L_{c'}f\circ M_b g$. Thus the displayed
+condition is necessary.
+
+Conversely, suppose this condition holds for all morphisms $f\colon b\to b'$
+and $g\colon c\to c'$. On objects define $S(b,c)=L_c(b)=M_b(c)$. On a
+morphism $\langle f,g\rangle$ of $\mathcal{B}\times\mathcal{C}$, define
+\[
+  S(f,g)=M_{b'}g\circ L_c f=L_{c'}f\circ M_b g .
+\]
+The two formulas agree by hypothesis. For $g=1_c$ we get
+\[
+  S(f,1_c)=M_{b'}1_c\circ L_c f=1_{L_c(b')}\circ L_c f=L_c f ,
+\]
+because $M_{b'}(c)=L_c(b')$. For $f=1_b$ we get
+\[
+  S(1_b,g)=M_b g\circ L_c 1_b=M_b g\circ 1_{M_b(c)}=M_b g .
+\]
+Thus $S(-,c)=L_c$ and $S(b,-)=M_b$ on morphisms as well as on objects. For
+identities, $S(1_b,1_c)=M_b 1_c\circ L_c 1_b=1_{M_b(c)}\circ1_{L_c(b)}
+=1_{S(b,c)}$. For composable morphisms $(f,g)$ and $(f',g')$, the condition
+applied to $f'$ and $g$ gives $L_{c'}f'\circ M_{b'}g=M_{b''}g\circ L_c f'$.
+Using functoriality of $M_{b''}$ and $L_c$,
+\[
+\begin{aligned}
+  S(f',g')\circ S(f,g)
+  &=M_{b''}g'\circ L_{c'}f'\circ M_{b'}g\circ L_c f \\
+  &=M_{b''}g'\circ M_{b''}g\circ L_c f'\circ L_c f \\
+  &=M_{b''}(g'g)\circ L_c(f'f)
+  =S(f'f,g'g).
+\end{aligned}
+\]
+Hence $S$ is a bifunctor. The Lean declaration \texttt{bifunctor\_comm}
+proves the necessity direction, and \texttt{bifunctor\_of\_families} proves
+the converse.
+\end{proof}
+
+We can also form products of three or more categories, or combine the
+construction of product categories with opposite categories. There is an
+evident isomorphism $(\mathcal{B}\times\mathcal{C})\op\cong
+\mathcal{B}\op\times\mathcal{C}\op$. A functor
+$\mathcal{B}\op\times\mathcal{C}\to\mathcal{D}$ is often called a
+bifunctor, contravariant in $\mathcal{B}$ and covariant in
+$\mathcal{C}$. For example, if $\mathcal{C}$ is a category with small
+hom-sets, the hom-sets define such a bifunctor
+\[
+  \operatorname{hom}\colon\mathcal{C}\op\times\mathcal{C}\to\Set .
+\]
+The commutative diagram of Section~\ref{sec:2.2} shows that the
+contravariant and covariant hom-functors
+$\mathcal{C}(-,c)\colon\mathcal{C}\op\to\Set$ and
+$\mathcal{C}(b,-)\colon\mathcal{C}\to\Set$ satisfy the condition of
+Proposition~\ref{prop:bifunctor}.
+
+\begin{remark}[Correction to the original]
+\label{rem:hom-variance-order}
+The original text lists the ``co- and contravariant hom-functors'' in the
+order $\mathcal{C}(-,c)$ and $\mathcal{C}(b,-)$. By the
+definitions of Section~\ref{sec:2.2}, $\mathcal{C}(-,c)$ is
+contravariant, and $\mathcal{C}(b,-)$ is covariant.
+\end{remark}
+
+\begin{definition}[The hom bifunctor]
+\label{def:hom-bifunctor}
+Let $\mathcal{C}$ be a category with small hom-sets. For morphisms $g\colon a'\to a$ and $f\colon b\to b'$ of $\mathcal{C}$,
+the assignments $(a,b)\mapsto\operatorname{hom}(a,b)$ and
+$(g\op,f)\mapsto(f\circ -\circ g)$ define a bifunctor
+$\operatorname{hom}\colon\mathcal{C}\op\times\mathcal{C}\to\Set$.
+It is contravariant in the first variable and covariant in the second.
+\end{definition}
+\lean{CategoriesBook.Ch2.homBifunctor}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Hom
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def homBifunctor (C : Type u) [Category.{v} C] :
+    Functor (Prod (Opposite C) C) (Type v) :=
+  Functor.hom C
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+\begin{proposition}[Opposite of a product]
+\label{prop:product-opposite}
+For categories $\mathcal{B}$ and $\mathcal{C}$, there is an evident
+isomorphism $(\mathcal{B}\times\mathcal{C})\op\cong
+\mathcal{B}\op\times\mathcal{C}\op$. The Lean companion gives the
+equivalence $(\mathcal{B}\times\mathcal{C})\op\simeq
+\mathcal{B}\op\times\mathcal{C}\op$.
+\end{proposition}
+\lean{CategoriesBook.Ch2.productOpEquivalence}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Products.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def productOpEquivalence (B C : Type u) [Category.{v} B] [Category.{v} C] :
+    CategoryTheory.Equivalence (Opposite (Prod B C))
+      (Prod (Opposite B) (Opposite C)) :=
+  CategoryTheory.prodOpEquiv B C
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+\begin{proposition}[Mac Lane, II.3, Proposition 2]
+\label{prop:bifunctor-natural}
+Let $S,S'\colon\mathcal{B}\times\mathcal{C}\to\mathcal{D}$ be bifunctors. A
+function $\alpha$ assigns to each pair $b\in\mathcal{B}$, $c\in\mathcal{C}$
+a morphism $\alpha(b,c)\colon S(b,c)\to S'(b,c)$. The function $\alpha$ is a
+natural transformation $S\to S'$ if and only if $\alpha(b,c)$ is natural in
+$b$ for each $c\in\mathcal{C}$ and natural in $c$ for each
+$b\in\mathcal{B}$.
+\end{proposition}
+\lean{CategoriesBook.Ch2.bifunctorNatTrans}
+%
+\lean{CategoriesBook.Ch2.natTrans_natural_left}
+%
+\lean{CategoriesBook.Ch2.natTrans_natural_right}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Products.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def bifunctorNatTrans {B C D : Type u}
+    [Category.{v} B] [Category.{v} C] [Category.{v} D]
+    {S S' : Functor (Prod B C) D}
+    (alpha : forall (b : B) (c : C),
+      Quiver.Hom (S.obj (b, c)) (S'.obj (b, c)))
+    (h_b : forall (c : C) {b b' : B} (f : Quiver.Hom b b'),
+      CategoryStruct.comp (S.map (Prod.mkHom f (CategoryStruct.id c))) (alpha b' c) =
+        CategoryStruct.comp (alpha b c) (S'.map (Prod.mkHom f (CategoryStruct.id c))))
+    (h_c : forall (b : B) {c c' : C} (g : Quiver.Hom c c'),
+      CategoryStruct.comp (S.map (Prod.mkHom (CategoryStruct.id b) g)) (alpha b c') =
+        CategoryStruct.comp (alpha b c) (S'.map (Prod.mkHom (CategoryStruct.id b) g))) :
+    NatTrans S S' where
+  app X := alpha X.1 X.2
+  naturality {X Y} f := by
+    have hfac : CategoryStruct.comp (Prod.mkHom f.1 (CategoryStruct.id X.2))
+        (Prod.mkHom (CategoryStruct.id Y.1) f.2) = f :=
+      Prod.hom_ext (Category.comp_id f.1) (Category.id_comp f.2)
+    have hS : S.map f = CategoryStruct.comp (S.map (Prod.mkHom f.1 (CategoryStruct.id X.2)))
+        (S.map (Prod.mkHom (CategoryStruct.id Y.1) f.2)) := by
+      rw [<- S.map_comp, hfac]
+    have hS' : S'.map f = CategoryStruct.comp (S'.map (Prod.mkHom f.1 (CategoryStruct.id X.2)))
+        (S'.map (Prod.mkHom (CategoryStruct.id Y.1) f.2)) := by
+      rw [<- S'.map_comp, hfac]
+    rw [hS, Category.assoc, h_c Y.1 f.2, <- Category.assoc, h_b X.2 f.1,
+      Category.assoc, <- hS']
+
+theorem natTrans_natural_left {B C D : Type u}
+    [Category.{v} B] [Category.{v} C] [Category.{v} D]
+    {S S' : Functor (Prod B C) D} (alpha : NatTrans S S') (c : C)
+    {b b' : B} (f : Quiver.Hom b b') :
+    CategoryStruct.comp (S.map (Prod.mkHom f (CategoryStruct.id c))) (alpha.app (b', c)) =
+      CategoryStruct.comp (alpha.app (b, c)) (S'.map (Prod.mkHom f (CategoryStruct.id c))) :=
+  alpha.naturality (Prod.mkHom f (CategoryStruct.id c))
+
+theorem natTrans_natural_right {B C D : Type u}
+    [Category.{v} B] [Category.{v} C] [Category.{v} D]
+    {S S' : Functor (Prod B C) D} (alpha : NatTrans S S') (b : B)
+    {c c' : C} (g : Quiver.Hom c c') :
+    CategoryStruct.comp (S.map (Prod.mkHom (CategoryStruct.id b) g)) (alpha.app (b, c')) =
+      CategoryStruct.comp (alpha.app (b, c)) (S'.map (Prod.mkHom (CategoryStruct.id b) g)) :=
+  alpha.naturality (Prod.mkHom (CategoryStruct.id b) g)
+
+end CategoriesBook.Ch2
+\end{leancode}
+\begin{proof}
+Suppose first that $\alpha$ is a natural transformation $S\to S'$. Apply
+its naturality to the morphisms $\langle f,1_c\rangle$ and
+$\langle 1_b,g\rangle$ of $\mathcal{B}\times\mathcal{C}$. This gives
+naturality of $\alpha(b,c)$ in $b$ for each fixed $c$, and naturality in $c$
+for each fixed $b$.
+
+Conversely, suppose $\alpha$ is natural in $b$ for each fixed $c$ and
+natural in $c$ for each fixed $b$. Let
+$\langle f_1,f_2\rangle\colon\langle b,c\rangle\to\langle b',c'\rangle$
+be a morphism of $\mathcal{B}\times\mathcal{C}$. Compute its composite in two
+steps:
+\[
+  \langle f_1,f_2\rangle
+  =\langle 1_{b'},f_2\rangle\circ\langle f_1,1_c\rangle .
+\]
+Naturality in $b$ for $f_1$ says
+\[
+  S'\langle f_1,1_c\rangle\circ\alpha(b,c)
+  =\alpha(b',c)\circ S\langle f_1,1_c\rangle .
+\]
+Naturality in $c$ for $f_2$ at $b'$ says
+\[
+  S'\langle 1_{b'},f_2\rangle\circ\alpha(b',c)
+  =\alpha(b',c')\circ S\langle 1_{b'},f_2\rangle .
+\]
+Combining these two equations and using functoriality of $S$ and $S'$ gives
+\[
+\begin{aligned}
+  S'\langle f_1,f_2\rangle\circ\alpha(b,c)
+  &=S'\langle 1_{b'},f_2\rangle\circ S'\langle f_1,1_c\rangle\circ\alpha(b,c) \\
+  &=S'\langle 1_{b'},f_2\rangle\circ\alpha(b',c)\circ S\langle f_1,1_c\rangle \\
+  &=\alpha(b',c')\circ S\langle 1_{b'},f_2\rangle\circ S\langle f_1,1_c\rangle \\
+  &=\alpha(b',c')\circ S\langle f_1,f_2\rangle .
+\end{aligned}
+\]
+Thus $\alpha$ is natural for every morphism of $\mathcal{B}\times\mathcal{C}$,
+so it is a natural transformation $S\to S'$.
+\end{proof}
+
+Such natural transformations appear in the definition of adjoint functors in
+Chapter~IV. A functor $F\colon\mathcal{X}\to\mathcal{C}$ is left adjoint to
+a functor $G\colon\mathcal{C}\to\mathcal{X}$ when there is a bijection
+\[
+  \operatorname{hom}_{\mathcal{C}}(Fx,c)\cong
+  \operatorname{hom}_{\mathcal{X}}(x,Gc)
+\]
+natural in $x\in\mathcal{X}$ and $c\in\mathcal{C}$. Here
+$\operatorname{hom}_{\mathcal{C}}(F-,-)$ is the composite bifunctor
+\[
+  \mathcal{X}\op\times\mathcal{C}
+  \xrightarrow{F\op\times\operatorname{Id}}
+  \mathcal{C}\op\times\mathcal{C}
+  \xrightarrow{\operatorname{hom}_{\mathcal{C}}}\Set ,
+\]
+and $\operatorname{hom}_{\mathcal{X}}(-,G-)$ is defined in the same way.
+
+\begin{example}[Product with $\mathbf{2}$]
+\label{ex:product-two}
+Let $\mathbf{2}$ be the category with two objects $0,1$ and one non-identity
+morphism $\downarrow\colon0\to1$. The product $\mathcal{C}\times\mathbf{2}$
+consists of two copies of $\mathcal{C}$, one at $0$ and one at $1$, with
+morphisms joining the first copy to the second. We write $0$, $1$, and $c$ also
+for the identity morphisms at these objects. Define functors
+$T_0,T_1\colon\mathcal{C}\to\mathcal{C}\times\mathbf{2}$ by
+$T_0f=\langle f,0\rangle$ and $T_1f=\langle f,1\rangle$. The transformation
+$\mu\colon T_0\to T_1$ defined by $\mu c=\langle c,\downarrow\rangle$ is natural.
+It is universal for natural transformations from $\mathcal{C}$. Given a
+natural transformation $\tau\colon S\to T$ between functors
+$S,T\colon\mathcal{C}\to\mathcal{B}$, there is a unique functor
+$F\colon\mathcal{C}\times\mathbf{2}\to\mathcal{B}$ with $F\mu=\tau$. It is
+given by
+\[
+  F\langle f,0\rangle=Sf,\qquad F\langle f,1\rangle=Tf,\qquad
+  F\langle f,\downarrow\rangle=Tf\circ\tau c=\tau c'\circ Sf .
+\]
+These assignments define a bifunctor $F$ with $F\mu=\tau$.
+\end{example}
+
+\begin{exercise}
+\label{ex:2.3.1}
+Show that the product of categories includes the usual products of monoids
+(categories with one object), groups, and sets (discrete categories) as
+special cases.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.3.2}
+Prove that the product of two preorders is a preorder.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.3.3}
+Let $\{\mathcal{C}_i\mid i\in I\}$ be a family of categories indexed by a set
+$I$. Describe the product $\mathcal{C}=\prod_i\mathcal{C}_i$, its
+projections $P_i\colon\mathcal{C}\to\mathcal{C}_i$, and the universal
+property of these projections.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.3.4}
+Describe the opposite of the category $\mathbf{Matr}_K$ of
+Example~\ref{ex:matrices}.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.3.5}
+Show that the ring of continuous real-valued functions on a topological space
+is the object function of a contravariant functor from $\Top$ to $\Rng$.
+\end{exercise}
+
+\paragraph{Selected answers.}
+\begin{itemize}
+  \item \ref{ex:2.3.1}: for one-object categories, the product has one object,
+        and its morphisms form the product monoid. For discrete categories it
+        is the discrete category on the product set.
+  \item \ref{ex:2.3.2}: the product order is defined component by component.
+        There is at most one morphism between two pairs, so the axioms hold
+        immediately.
+  \item \ref{ex:2.3.3}: objects are tuples $(c_i)$, and morphisms are tuples
+        $(f_i)$. The projections $P_i$ send a tuple to its $i$-th entry. A
+        family of functors $R_i\colon\mathcal{D}\to\mathcal{C}_i$ gives a
+        unique functor $F\colon\mathcal{D}\to\mathcal{C}$ with $P_iF=R_i$.
+\end{itemize}
+
+\section{Functor Categories}
+\label{sec:2.4}
+
+View a set $\mathcal{C}$ as a discrete category. Then a functor
+$\mathcal{C}\to\mathcal{B}$ is a function on $\mathcal{C}$. The functor
+category $\mathcal{B}^{\mathcal{C}}$ collects all functors and all natural
+transformations between them. We follow Mac Lane \cite[II.4]{MacLane1998}.
+
+\begin{definition}[Functor category]
+\label{def:functor-category}
+Let $\mathcal{C}$ and $\mathcal{B}$ be categories. The functor category
+$\mathcal{B}^{\mathcal{C}}$ has functors $T\colon\mathcal{C}\to\mathcal{B}$
+as objects and natural transformations as morphisms. For
+$\sigma\colon R\to S$ and $\tau\colon S\to T$, the vertical composite
+$\tau\cdot\sigma\colon R\to T$ has components
+$(\tau\cdot\sigma)c=\tau c\circ\sigma c$. Composition is associative. The
+identity transformation $1_T\colon T\to T$ has components $1_{Tc}$. The
+collection of morphisms from $S$ to $T$ is
+$\operatorname{Nat}(S,T)=\mathcal{B}^{\mathcal{C}}(S,T)$. It need not be a
+small set.
+\end{definition}
+\lean{CategoriesBook.Ch2.functorCategory}
+%
+\lean{CategoriesBook.Ch2.natTransComp}
+%
+\lean{CategoriesBook.Ch2.natTransComp_app}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Category
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+@[instance_reducible]
+def functorCategory (C D : Type u) [Category.{v} C] [Category.{v} D] :
+    Category.{max u v} (Functor C D) :=
+  inferInstance
+
+def natTransComp {C D : Type u} [Category.{v} C] [Category.{v} D]
+    {R S T : Functor C D} (sigma : NatTrans R S) (tau : NatTrans S T) :
+    NatTrans R T :=
+  CategoryTheory.NatTrans.vcomp sigma tau
+
+theorem natTransComp_app {C D : Type u} [Category.{v} C] [Category.{v} D]
+    {R S T : Functor C D} (sigma : NatTrans R S) (tau : NatTrans S T) (c : C) :
+    (natTransComp sigma tau).app c =
+      CategoryStruct.comp (sigma.app c) (tau.app c) :=
+  rfl
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+The composite $\tau\cdot\sigma$ is natural. Let $f\colon c\to c'$ be a
+morphism of $\mathcal{C}$. Naturality of $\sigma$ gives
+$\sigma c'\circ Rf=Sf\circ\sigma c$, and naturality of $\tau$ gives
+$\tau c'\circ Sf=Tf\circ\tau c$. Therefore
+\[
+  (\tau\cdot\sigma)c'\circ Rf
+  =\tau c'\circ\sigma c'\circ Rf
+  =\tau c'\circ Sf\circ\sigma c
+  =Tf\circ\tau c\circ\sigma c
+  =Tf\circ(\tau\cdot\sigma)c .
+\]
+Thus the outer rectangle formed by the naturality squares of $\sigma$ and
+$\tau$ commutes, and $\tau\cdot\sigma$ is natural.
+
+\begin{example}[Discrete categories]
+\label{ex:functor-cat-discrete}
+Let $\mathcal{C}$ and $\mathcal{B}$ be sets viewed as discrete categories.
+Then the objects of $\mathcal{B}^{\mathcal{C}}$ are the functions
+$\mathcal{C}\to\mathcal{B}$, and the only morphisms are identities. Thus
+$\mathcal{B}^{\mathcal{C}}$ is the discrete category on the set of all
+functions $\mathcal{C}\to\mathcal{B}$. If $\mathcal{B}=\{0,1\}$ is a
+two-point set, then $\mathcal{B}^{\mathcal{C}}$ is isomorphic to the
+discrete category on the power set $\mathcal{P}\mathcal{C}$. For any
+category $\mathcal{B}$, the category
+$\mathcal{B}^{\mathbf{1}}$ is isomorphic to $\mathcal{B}$.
+\end{example}
+
+\begin{example}[The arrow category]
+\label{ex:arrow-category}
+For a category $\mathcal{B}$, the category $\mathcal{B}^{\mathbf{2}}$ is
+called the category of arrows of $\mathcal{B}$. Its objects are the morphisms
+$f\colon a\to b$ of $\mathcal{B}$. A morphism from $f\colon a\to b$ to
+$f'\colon a'\to b'$ is a pair $\langle h,k\rangle$ of morphisms of
+$\mathcal{B}$ such that the square
+\[
+\begin{CD}
+  a @>{f}>> b \\
+  @V{h}VV @VV{k}V \\
+  a' @>>{f'}> b'
+\end{CD}
+\]
+commutes, that is, $f'\circ h=k\circ f$.
+\end{example}
+\lean{CategoriesBook.Ch2.arrowCategory}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Comma.Arrow
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def arrowCategory (B : Type u) [Category.{v} B] :=
+  CategoryTheory.Arrow B
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+\begin{example}[Monoid actions]
+\label{ex:functor-cat-monoid}
+If $M$ is a monoid, viewed as a category with one object, then
+$\Set^M$ has objects the actions of $M$ on sets, and its morphisms are the
+morphisms of such actions. An object of $\Grp^M$ is a group with operators $M$.
+\end{example}
+
+\begin{example}[Representations of a group]
+\label{ex:functor-cat-representations}
+Let $K$ be a commutative ring and $G$ a group. The functor category
+$(K\text{-}\mathbf{Mod})^G$ is the category of $K$-linear representations of
+$G$. Each functor $T\colon G\to K\text{-}\mathbf{Mod}$ is determined by a
+$K$-module $V$ and a group map $T\colon G\to\operatorname{Aut}(V)$. A
+natural transformation between two such representations is one linear
+map $\sigma\colon V\to V'$, called an intertwining operator, such that
+\[
+  T'g\circ\sigma=\sigma\circ Tg
+\]
+for every $g\in G$.
+\end{example}
+
+\begin{remark}[Large functor categories]
+\label{rem:large-functor-category}
+When $\mathcal{C}$ is large, the functor category
+$\mathcal{B}^{\mathcal{C}}$ need not be small. For example, let
+$\mathcal{B}=\{0,1\}$ be a two-point set, and let $\mathcal{C}=U$ be a
+universe. A functor $U\to\mathcal{B}$ is a function from $U$ to a two-point
+set. Such functions correspond to the subsets of $U$. So the set of objects
+of $\{0,1\}^U$ corresponds to $\mathcal{P}(U)$, which has larger cardinality
+than $U$.
+\end{remark}
+
+\begin{exercise}
+\label{ex:2.4.1}
+For a ring $R$, describe $R\text{-}\mathbf{Mod}$ as a full subcategory of the
+functor category $\Ab^R$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.4.2}
+Describe $\mathcal{B}^X$ for $X$ a finite set (a finite discrete category).
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.4.3}
+Let $\mathbf{N}$ be the discrete category of natural numbers. Describe the
+functor category $\Ab^{\mathbf{N}}$, known as the category of graded abelian
+groups.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.4.4}
+If $P$ and $Q$ are preorders, describe the functor category $Q^P$ and show
+that it is a preorder.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.4.5}
+Let $\mathbf{Fin}$ be the category of all finite sets and let $G$ be a finite
+group. Describe $\mathbf{Fin}^G$, the category of permutation
+representations of $G$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.4.6}
+Let $M$ be the infinite cyclic monoid with elements $1,m,m^2,\dots$. Show
+that objects of the functor categories $(\mathbf{Matr}_K)^{\mathbf{2}}$ and
+$(\mathbf{Matr}_K)^M$ are matrices. Show that isomorphic
+objects are exactly equivalent matrices and similar matrices, respectively,
+in the usual sense of linear algebra.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.4.7}
+Given categories $\mathcal{B}$, $\mathcal{C}$ and the functor category
+$\mathcal{B}^{\mathbf{2}}$, show that each functor
+$H\colon\mathcal{C}\to\mathcal{B}^{\mathbf{2}}$ determines two functors
+$S,T\colon\mathcal{C}\to\mathcal{B}$ and a natural transformation
+$\tau\colon S\to T$. Show that the assignment
+$H\mapsto\langle S,T,\tau\rangle$ is a bijection.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.4.8}
+Relate the functor $H$ of Exercise~\ref{ex:2.4.7} to the functor $F$ of
+Example~\ref{ex:product-two}.
+\end{exercise}
+
+\paragraph{Selected answers.}
+\begin{itemize}
+  \item \ref{ex:2.4.2}: a functor from a finite discrete category $X$ to
+        $\mathcal{B}$ is a family of objects indexed by $X$. A natural
+        transformation is a family of morphisms. Hence $\mathcal{B}^X$ is the
+        product of $|X|$ copies of $\mathcal{B}$.
+  \item \ref{ex:2.4.4}: the objects of $Q^P$ are monotone maps $P\to Q$. A
+        natural transformation exists exactly when the first map is pointwise
+        less than or equal to the second. Thus $Q^P$ is a preorder.
+  \item \ref{ex:2.4.7}: the functor $H$ sends an object $c$ to a morphism
+        $Hc$ of $\mathcal{B}$. Put $Sc=\operatorname{dom}(Hc)$,
+        $Tc=\operatorname{cod}(Hc)$, and $\tau c=Hc$. The morphism part of $H$
+        gives the naturality square of $\tau$. Conversely, $S,T,\tau$
+        determine $H$.
+\end{itemize}
+
+\section{The Category of All Categories}
+\label{sec:2.5}
+
+Natural transformations have two compositions. The vertical composition
+$\tau\cdot\sigma$ composes transformations of functors. The horizontal
+composition $\tau'\circ\tau$ composes transformations of functors between
+different categories. We follow Mac Lane \cite[II.5]{MacLane1998}.
+
+\begin{definition}[Horizontal composition]
+\label{def:horizontal-composition}
+Let $S,T\colon\mathcal{C}\to\mathcal{B}$ and
+$S',T'\colon\mathcal{B}\to\mathcal{A}$ be functors. Let
+$\tau\colon S\to T$ and $\tau'\colon S'\to T'$ be natural transformations.
+The horizontal composite $\tau'\circ\tau\colon S'\circ S\to T'\circ T$ has
+component at $c\in\mathcal{C}$ equal to the diagonal
+\[
+  (\tau'\circ\tau)c
+  =T'\tau c\circ\tau' S c
+  =\tau' T c\circ S'\tau c .
+\]
+The square with these four sides commutes by naturality of $\tau'$ at the
+morphism $\tau c$. Horizontal composition is associative and has identity
+transformations.
+\end{definition}
+\lean{CategoriesBook.Ch2.natTransHcomp}
+%
+\lean{CategoriesBook.Ch2.natTransHcomp_app}
+%
+\lean{CategoriesBook.Ch2.natTransHcomp_app'}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Whiskering
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def natTransHcomp {C D E : Type u}
+    [Category.{v} C] [Category.{v} D] [Category.{v} E]
+    {S T : Functor C D} {S' T' : Functor D E}
+    (tau : NatTrans S T) (tau' : NatTrans S' T') :
+    NatTrans (Functor.comp S S') (Functor.comp T T') :=
+  NatTrans.hcomp tau tau'
+
+theorem natTransHcomp_app {C D E : Type u}
+    [Category.{v} C] [Category.{v} D] [Category.{v} E]
+    {S T : Functor C D} {S' T' : Functor D E}
+    (tau : NatTrans S T) (tau' : NatTrans S' T') (c : C) :
+    (natTransHcomp tau tau').app c =
+      CategoryStruct.comp (tau'.app (S.obj c)) (T'.map (tau.app c)) :=
+  rfl
+
+theorem natTransHcomp_app' {C D E : Type u}
+    [Category.{v} C] [Category.{v} D] [Category.{v} E]
+    {S T : Functor C D} {S' T' : Functor D E}
+    (tau : NatTrans S T) (tau' : NatTrans S' T') (c : C) :
+    (natTransHcomp tau tau').app c =
+      CategoryStruct.comp (S'.map (tau.app c)) (tau'.app (T.obj c)) := by
+  rw [natTransHcomp_app]
+  exact (tau'.naturality (tau.app c)).symm
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+To see that $\tau'\circ\tau$ is natural, let $f\colon c\to c'$ be a morphism
+of $\mathcal{C}$. Naturality of $\tau$ gives
+$\tau c'\circ Sf=Tf\circ\tau c$. Applying the functor $S'$ gives
+\[
+  S'\tau c'\circ S'Sf=S'Tf\circ S'\tau c .
+\]
+Naturality of $\tau'$ at the morphism $Tf\colon Tc\to Tc'$ gives
+\[
+  \tau'_{Tc'}\circ S'Tf=T'Tf\circ\tau'_{Tc} .
+\]
+Combining these equations,
+\[
+\begin{aligned}
+  (\tau'\circ\tau)c'\circ(S'\circ S)f
+  &=\tau'_{Tc'}\circ S'\tau c'\circ S'Sf \\
+  &=\tau'_{Tc'}\circ S'Tf\circ S'\tau c \\
+  &=T'Tf\circ\tau'_{Tc}\circ S'\tau c \\
+  &=(T'\circ T)f\circ(\tau'\circ\tau)c .
+\end{aligned}
+\]
+Thus $\tau'\circ\tau$ is natural. Horizontal composition is associative by
+the component formula and associativity of composition in the target
+category. Its identity at a category $\mathcal{C}$ is the identity
+transformation $1_{I_{\mathcal{C}}}$ of the identity functor
+$I_{\mathcal{C}}$. Indeed, $1_{I_{\mathcal{B}}}\circ\tau=\tau$ and
+$\tau'\circ1_{I_{\mathcal{B}}}=\tau'$ for every composable pair.
+
+\begin{theorem}[Mac Lane, II.5, Theorem 1]
+\label{thm:interchange}
+For small categories, the collection of all natural transformations is the
+set of morphisms of two different categories under the two compositions $\cdot$
+and $\circ$. The compositions satisfy the interchange law
+\[
+  (\tau'\cdot\sigma')\circ(\tau\cdot\sigma)
+  =(\tau'\circ\tau)\cdot(\sigma'\circ\sigma)
+\]
+whenever the composites on either side are defined. Moreover, a morphism that
+is an identity for $\circ$ is also an identity for $\cdot$.
+\end{theorem}
+\lean{CategoriesBook.Ch2.interchange}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Whiskering
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def natTransHcomp {C D E : Type u}
+    [Category.{v} C] [Category.{v} D] [Category.{v} E]
+    {S T : Functor C D} {S' T' : Functor D E}
+    (tau : NatTrans S T) (tau' : NatTrans S' T') :
+    NatTrans (Functor.comp S S') (Functor.comp T T') :=
+  NatTrans.hcomp tau tau'
+
+theorem interchange {C D E : Type u}
+    [Category.{v} C] [Category.{v} D] [Category.{v} E]
+    {R S T : Functor C D} {R' S' T' : Functor D E}
+    (sigma : NatTrans R S) (tau : NatTrans S T)
+    (sigma' : NatTrans R' S') (tau' : NatTrans S' T') :
+    natTransHcomp (CategoryTheory.NatTrans.vcomp sigma tau)
+        (CategoryTheory.NatTrans.vcomp sigma' tau') =
+      CategoryTheory.NatTrans.vcomp (natTransHcomp sigma sigma')
+        (natTransHcomp tau tau') :=
+  CategoryTheory.NatTrans.exchange sigma tau sigma' tau'
+
+end CategoriesBook.Ch2
+\end{leancode}
+\begin{proof}
+Vertical composition is associative, and for each functor $T$ the identity
+transformation $1_T$ with components $(1_T)c=1_{Tc}$ is its identity.
+Horizontal composition is associative by comparison of components, and its
+identity is the identity transformation $1_{I}$ of an identity functor $I$.
+Thus the objects for vertical composition are the functors, and the objects
+for horizontal composition are the categories.
+
+For the interchange law, take natural transformations
+$\sigma\colon R\to S$ and $\tau\colon S\to T$ between functors
+$\mathcal{C}\to\mathcal{D}$, and natural transformations
+$\sigma'\colon R'\to S'$ and $\tau'\colon S'\to T'$ between functors
+$\mathcal{D}\to\mathcal{E}$. Fix an object $c\in\mathcal{C}$. By
+Definition~\ref{def:horizontal-composition}, the component at $c$ of the
+left side is
+\[
+\begin{aligned}
+  \bigl((\tau'\cdot\sigma')\circ(\tau\cdot\sigma)\bigr)c
+  &=(\tau'\cdot\sigma')(Tc)\circ R'\bigl((\tau\cdot\sigma)c\bigr) \\
+  &=\tau'_{Tc}\circ\sigma'_{Tc}\circ R'\tau_c\circ R'\sigma_c .
+\end{aligned}
+\]
+The component at $c$ of the right side is
+\[
+\begin{aligned}
+  \bigl((\tau'\circ\tau)\cdot(\sigma'\circ\sigma)\bigr)c
+  &=(\tau'\circ\tau)_c\circ(\sigma'\circ\sigma)_c \\
+  &=(\tau'_{Tc}\circ S'\tau_c)\circ(\sigma'_{Sc}\circ R'\sigma_c) \\
+  &=\tau'_{Tc}\circ S'\tau_c\circ\sigma'_{Sc}\circ R'\sigma_c .
+\end{aligned}
+\]
+Naturality of $\sigma'$ at the morphism $\tau_c\colon Sc\to Tc$ of
+$\mathcal{D}$ says
+\[
+  \sigma'_{Tc}\circ R'\tau_c=S'\tau_c\circ\sigma'_{Sc} .
+\]
+Substituting this equality into the first expression gives the second.
+Hence the two natural transformations have equal components at every $c$,
+so they are equal. This proves the interchange law. An identity for
+horizontal composition is an identity transformation of an identity
+functor, and this is also a vertical identity. In the Lean file this law is
+the Mathlib theorem \texttt{NatTrans.exchange}.
+\end{proof}
+
+\begin{definition}[Double category and 2-category]
+\label{def:double-category}
+A \emph{double category} in the sense of Ehresmann is a set that is the set
+of morphisms for two different compositions which together satisfy the
+interchange law. A \emph{2-category} is a double category in which every
+identity morphism for the first composition is also an identity for the second
+composition.
+\end{definition}
+
+The set of all commutative squares in $\Set$ is a double category under the
+evident horizontal and vertical compositions. It is not a 2-category. There
+are also $n$-categories for higher $n$.
+
+The interchange law has other examples. Let $\cdot\colon\mathcal{C}\times
+\mathcal{C}\to\mathcal{C}$ be a functor, such as a tensor product. If
+morphisms $\sigma,\sigma',\tau,\tau'$ of $\mathcal{C}$ have composites
+$\sigma'\circ\sigma$ and $\tau'\circ\tau$, then the interchange law holds.
+Indeed, the law is the condition that the functor preserves composition.
+Next, let $\sigma,\sigma',\tau,\tau'$ be square matrices such that the usual
+matrix products $\sigma'\circ\sigma$ and $\tau'\circ\tau$ are defined. Let
+$\tau\cdot\sigma$ denote the matrix
+\[
+  \begin{pmatrix}
+    \tau & 0 \\
+    0 & \sigma
+  \end{pmatrix}
+\]
+with blocks $\tau$ and $\sigma$ on the diagonal and zeros elsewhere. Then
+the usual matrix product satisfies the interchange law, because both
+sides are the block matrix with blocks $\tau'\circ\tau$ and
+$\sigma'\circ\sigma$ on the diagonal.
+
+The functor category $\mathcal{B}^{\mathcal{C}}$ is itself a functor of the
+categories $\mathcal{B}$ and $\mathcal{C}$, covariant in $\mathcal{B}$ and
+contravariant in $\mathcal{C}$.
+
+\begin{definition}[The induced functor $F^G$]
+\label{def:functor-category-map}
+Let $F\colon\mathcal{B}\to\mathcal{B}'$ and
+$G\colon\mathcal{C}'\to\mathcal{C}$ be functors. The functor
+$F^G\colon\mathcal{B}^{\mathcal{C}}\to
+\mathcal{B}'^{\mathcal{C}'}$ sends a functor $S$ to $F\circ S\circ G$ and a
+natural transformation $\tau\colon S\to T$ to $F\circ\tau\circ G$. Thus
+$F^{\mathcal{C}}$ composes with $F$ on the left, and
+$\mathcal{B}^{G}$ composes with $G$ on the right.
+\end{definition}
+\lean{CategoriesBook.Ch2.functorCategoryMap}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Whiskering
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def functorCategoryMap {B B' C C' : Type u}
+    [Category.{v} B] [Category.{v} B'] [Category.{v} C] [Category.{v} C']
+    (F : Functor B B') (G : Functor C' C) :
+    Functor (Functor C B) (Functor C' B') where
+  obj S := Functor.comp G (Functor.comp S F)
+  map tau := Functor.whiskerLeft G (Functor.whiskerRight tau F)
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+On small categories, the assignments
+$\langle\mathcal{C},\mathcal{B}\rangle\mapsto\mathcal{B}^{\mathcal{C}}$
+and $\langle F,G\rangle\mapsto F^G$ define a functor
+$\Cat\op\times\Cat\to\Cat$. It is covariant in $\mathcal{B}$ and
+contravariant in $\mathcal{C}$. This functor is an analog of the
+hom-functor $\Set\op\times\Set\to\Set$.
+
+\begin{exercise}
+\label{ex:2.5.1}
+For small categories $\mathcal{A}$, $\mathcal{B}$ and $\mathcal{C}$,
+establish a bijection
+\[
+  \Cat(\mathcal{A}\times\mathcal{B},\mathcal{C})
+  \cong \Cat(\mathcal{A},\mathcal{C}^{\mathcal{B}})
+\]
+and show it is natural in $\mathcal{A}$, $\mathcal{B}$ and $\mathcal{C}$.
+Hence show that $-\times\mathcal{B}\colon\Cat\to\Cat$ has a right adjoint
+(see Chapter~IX).
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.5.2}
+For categories $\mathcal{A}$, $\mathcal{B}$ and $\mathcal{C}$, establish
+natural isomorphisms
+\[
+  (\mathcal{A}\times\mathcal{B})^{\mathcal{C}}
+  \cong \mathcal{A}^{\mathcal{C}}\times\mathcal{B}^{\mathcal{C}},
+  \qquad
+  \mathcal{C}^{\mathcal{A}\times\mathcal{B}}
+  \cong (\mathcal{C}^{\mathcal{B}})^{\mathcal{A}} .
+\]
+Compare the second isomorphism with the bijection of
+Exercise~\ref{ex:2.5.1}.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.5.3}
+Use Theorem~\ref{thm:interchange} to show that horizontal composition is a
+functor
+\[
+  \circ\colon\mathcal{A}^{\mathcal{B}}\times\mathcal{B}^{\mathcal{C}}
+  \to\mathcal{A}^{\mathcal{C}} .
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.5.4}
+Let $G$ be a topological group with identity element $e$. Let
+$\sigma,\sigma',\tau,\tau'$ be continuous paths in $G$ that start and end at
+$e$. Thus, for the unit interval $I$, each path is a continuous map
+$I\to G$ with value $e$ at $0$ and $1$. Define $\tau\circ\sigma$ to be the
+path $\sigma$ followed by the path $\tau$. Define
+$\tau\cdot\sigma$ to be the pointwise product, so that
+$(\tau\cdot\sigma)t=(\tau t)(\sigma t)$ for $0\le t\le1$. Prove that the
+interchange law holds.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.5.5}
+(Hilton--Eckmann.) Let $S$ be a set with two everywhere defined binary
+operations $\cdot\colon S\times S\to S$ and $\circ\colon S\times S\to S$.
+Suppose both operations have the same two-sided unit element $e$ and satisfy
+the interchange identity. Prove that $\cdot$ and $\circ$ are equal and that
+each is commutative.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.5.6}
+Combine Exercises~\ref{ex:2.5.4} and~\ref{ex:2.5.5} to prove that the
+fundamental group of a topological group is abelian.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.5.7}
+If $T\colon\mathcal{A}\to\mathcal{D}$ is a functor, show that its morphism
+functions $T_{a,b}\colon\mathcal{A}(a,b)\to\mathcal{D}(Ta,Tb)$ define a
+natural transformation between functors
+$\mathcal{A}\op\times\mathcal{A}\to\Set$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.5.8}
+For the identity functor $I_{\mathcal{C}}$ of any category, the natural
+transformations $\alpha\colon I_{\mathcal{C}}\to I_{\mathcal{C}}$ form a
+commutative monoid. Find this monoid in the cases
+$\mathcal{C}=\Grp$, $\Ab$, and $\Set$.
+\end{exercise}
+
+\paragraph{Selected answers.}
+\begin{itemize}
+  \item \ref{ex:2.5.1}: send a functor
+        $F\colon\mathcal{A}\times\mathcal{B}\to\mathcal{C}$ to the functor
+        $a\mapsto F(a,-)$. Its values are functors $\mathcal{B}\to
+        \mathcal{C}$, and this is natural in all three categories.
+  \item \ref{ex:2.5.4}: at each time $t$, expand both sides of the
+        interchange law. They both equal the product of the four paths at
+        $t$ in the same order, so the law holds.
+  \item \ref{ex:2.5.5}: write the interchange law as
+        $(a\cdot b)\circ(c\cdot d)=(a\circ c)\cdot(b\cdot d)$. Set
+        $b=c=e$. Since $e$ is a unit for both operations, this gives
+        $a\circ d=a\cdot d$. Set $a=d=e$; then $b\circ c=c\cdot b$. Hence
+        the two operations are equal, and the common operation is
+        commutative.
+\end{itemize}
+
+\section{Comma Categories}
+\label{sec:2.6}
+
+The points of a set and the morphisms from a fixed object are examples of
+categories whose objects are morphisms. Mac Lane collects these examples in one
+construction, the comma category. We follow Mac Lane \cite[II.6]{MacLane1998}.
+
+\begin{definition}[Objects under $b$ and over $a$]
+\label{def:under-over}
+Let $b$ be an object of a category $\mathcal{C}$. The category
+$(b\downarrow\mathcal{C})$ of objects under $b$ has as objects all pairs
+$\langle f,c\rangle$, where $c$ is an object of $\mathcal{C}$ and
+$f\colon b\to c$ is a morphism. A morphism
+$h\colon\langle f,c\rangle\to\langle f',c'\rangle$ is a morphism
+$h\colon c\to c'$ of $\mathcal{C}$ with $h\circ f=f'$. Composition is
+composition in $\mathcal{C}$. Dually, if $a$ is an object of
+$\mathcal{C}$, the category $(\mathcal{C}\downarrow a)$ of objects over $a$
+has objects the pairs $\langle c,f\rangle$ with $f\colon c\to a$. A morphism
+$\langle c,f\rangle\to\langle c',f'\rangle$ is a morphism $h\colon c\to c'$
+of $\mathcal{C}$ with $f'\circ h=f$. Composition is composition in
+$\mathcal{C}$.
+\end{definition}
+\lean{CategoriesBook.Ch2.objectsUnder}
+%
+\lean{CategoriesBook.Ch2.objectsOver}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Comma.Over.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def objectsUnder (C : Type u) [Category.{v} C] (b : C) :=
+  CategoryTheory.Under b
+
+def objectsOver (C : Type u) [Category.{v} C] (a : C) :=
+  CategoryTheory.Over a
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+\begin{example}[Pointed sets]
+\label{ex:comma-pointed}
+Let $*$ be a one-point set and let $X$ be any set. Each function $*\to X$
+selects one point of $X$. Hence $(*\downarrow\Set)$ is the category of
+pointed sets.
+\end{example}
+
+\begin{example}[Abelian groups with a selected element]
+\label{ex:comma-abelian}
+Similarly, $(\mathbb{Z}\downarrow\Ab)$ is the category of abelian groups,
+each with a selected element.
+\end{example}
+
+\begin{example}[Sets over a point]
+\label{ex:comma-set-over}
+The object $*$ is terminal in $\Set$, so there is a unique function $X\to*$
+for each set $X$. Hence $(\Set\downarrow *)$ is isomorphic to $\Set$.
+\end{example}
+
+\begin{example}[Augmented rings]
+\label{ex:comma-augmented-rings}
+Let $\mathbb{Z}$ be the ring of integers. Objects of
+$(\Rng\downarrow\mathbb{Z})$ are rings $R$ with a ring map
+$\varepsilon\colon R\to\mathbb{Z}$, called an augmentation. Morphisms are
+ring maps that preserve the augmentation.
+\end{example}
+
+\begin{definition}[Objects $S$-under $b$ and $T$-over $a$]
+\label{def:under-over-functor}
+Let $b$ be an object of $\mathcal{C}$ and let
+$S\colon\mathcal{D}\to\mathcal{C}$ be a functor. The category
+$(b\downarrow S)$ of objects $S$-under $b$ has objects the pairs
+$\langle f,d\rangle$ with $d$ an object of $\mathcal{D}$ and
+$f\colon b\to Sd$. A morphism
+$h\colon\langle f,d\rangle\to\langle f',d'\rangle$ is a morphism
+$h\colon d\to d'$ in $\mathcal{D}$ with $f'=Sh\circ f$. Composition is
+composition in $\mathcal{D}$. In particular, two morphisms in
+$(b\downarrow S)$ are equal exactly when they are equal as morphisms of
+$\mathcal{D}$. Dually, for $T\colon\mathcal{E}\to\mathcal{C}$ and
+$a\in\mathcal{C}$, the category $(T\downarrow a)$ has objects
+$\langle e,f\rangle$ with $f\colon Te\to a$. A morphism
+$\langle e,f\rangle\to\langle e',f'\rangle$ is a morphism $h\colon e\to e'$
+of $\mathcal{E}$ with $f'\circ Th=f$. Composition is composition in
+$\mathcal{E}$.
+\end{definition}
+\lean{CategoriesBook.Ch2.objectsUnderFunctor}
+%
+\lean{CategoriesBook.Ch2.objectsOverFunctor}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Comma.Over.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+def objectsUnderFunctor {D C : Type u} [Category.{v} D] [Category.{v} C]
+    (b : C) (S : Functor D C) :=
+  CategoryTheory.StructuredArrow b S
+
+def objectsOverFunctor {E C : Type u} [Category.{v} E] [Category.{v} C]
+    (T : Functor E C) (a : C) :=
+  CategoryTheory.CostructuredArrow T a
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+\begin{example}[Objects under a forgetful functor]
+\label{ex:comma-forgetful}
+Let $U\colon\Grp\to\Set$ be the forgetful functor. For a set $X$, an object
+of $(X\downarrow U)$ is a function from $X$ to the underlying set of a group
+$G$. The inclusion of $X$ into the underlying set of the free group on $X$
+gives an object of this category. Such categories are used to study
+adjoint functors.
+\end{example}
+
+\begin{definition}[Comma category]
+\label{def:comma-category}
+Given categories and functors
+$\mathcal{E}\xrightarrow{T}\mathcal{C}\xleftarrow{S}\mathcal{D}$, the comma
+category $(T\downarrow S)$, also written $(T,S)$, has as objects all triples
+$\langle e,d,f\rangle$, where $e\in\mathcal{E}$, $d\in\mathcal{D}$, and
+$f\colon Te\to Sd$. A morphism
+$\langle e,d,f\rangle\to\langle e',d',f'\rangle$ is a pair
+$\langle k,h\rangle$ of morphisms $k\colon e\to e'$ and $h\colon d\to d'$ such
+that
+\[
+  f'\circ Tk=Sh\circ f .
+\]
+The composite $\langle k',h'\rangle\circ\langle k,h\rangle$ is
+$\langle k'\circ k,h'\circ h\rangle$ when defined. The projections
+$P\colon(T\downarrow S)\to\mathcal{E}$ and
+$Q\colon(T\downarrow S)\to\mathcal{D}$ send $\langle e,d,f\rangle$ to $e$
+and $d$. The defining morphisms $f\colon Te\to Sd$ form a natural
+transformation $T\circ P\to S\circ Q$ with component $f$ at
+$\langle e,d,f\rangle$.
+\end{definition}
+\lean{CategoriesBook.Ch2.commaCategory}
+%
+\lean{CategoriesBook.Ch2.commaFst}
+%
+\lean{CategoriesBook.Ch2.commaSnd}
+%
+\lean{CategoriesBook.Ch2.commaNatTrans}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Comma.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+abbrev commaCategory {E D C : Type u}
+    [Category.{v} E] [Category.{v} D] [Category.{v} C]
+    (T : Functor E C) (S : Functor D C) :=
+  CategoryTheory.Comma T S
+
+def commaFst {E D C : Type u}
+    [Category.{v} E] [Category.{v} D] [Category.{v} C]
+    (T : Functor E C) (S : Functor D C) : Functor (commaCategory T S) E :=
+  CategoryTheory.Comma.fst T S
+
+def commaSnd {E D C : Type u}
+    [Category.{v} E] [Category.{v} D] [Category.{v} C]
+    (T : Functor E C) (S : Functor D C) : Functor (commaCategory T S) D :=
+  CategoryTheory.Comma.snd T S
+
+def commaNatTrans {E D C : Type u}
+    [Category.{v} E] [Category.{v} D] [Category.{v} C]
+    (T : Functor E C) (S : Functor D C) :
+    NatTrans (Functor.comp (commaFst T S) T) (Functor.comp (commaSnd T S) S) :=
+  CategoryTheory.Comma.natTrans T S
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+The general comma category includes all the cases listed above. An object $b$
+of $\mathcal{C}$ may be viewed as a functor $b\colon\mathbf{1}\to
+\mathcal{C}$. Taking $T=b$ gives $(b\downarrow S)$. If $S$ is the identity
+functor of $\mathcal{C}$, this becomes $(b\downarrow\mathcal{C})$. Taking
+$S=a$ for an object $a$ gives $(T\downarrow a)$. Taking $S=T$ to be the
+identity functor of $\mathcal{C}$ gives the category
+$(\mathcal{C}\downarrow\mathcal{C})$ of all morphisms of $\mathcal{C}$, which
+is $\mathcal{C}^{\mathbf{2}}$. Taking $S$ to be $a$ and $T$ to be $b$ gives
+$(b\downarrow a)$, the discrete category $\operatorname{hom}(b,a)$. This
+last case explains the name ``comma category'' and the notation $(T,S)$.
+
+Let $d_0,d_1\colon\mathbf{1}\to\mathbf{2}$ be the two functors selecting
+the objects $0$ and $1$ of $\mathbf{2}$. The functor category
+$\mathcal{C}^{\mathbf{2}}$ is the category of morphisms of $\mathcal{C}$. By
+Definition~\ref{def:functor-category-map}, the functors
+$\mathcal{C}^{d_0},\mathcal{C}^{d_1}\colon\mathcal{C}^{\mathbf{2}}\to\mathcal{C}$ send each
+morphism of $\mathcal{C}$ to its domain and its codomain. The functors
+$P$ and $Q$ are called the projections of the comma category. Define a
+functor $R\colon(T\downarrow S)\to\mathcal{C}^{\mathbf{2}}$ on objects by
+\[
+  R\langle e,d,f\rangle=f .
+\]
+Then $\mathcal{C}^{d_0}\circ R=T\circ P$ and $\mathcal{C}^{d_1}\circ R=S\circ Q$ on objects.
+Exercise~\ref{ex:2.6.3} asks for the definitions of $P$, $Q$ and $R$ on
+morphisms.
+
+\begin{exercise}
+\label{ex:2.6.1}
+If $K$ is a commutative ring, show that the comma category
+$(K\downarrow\mathbf{CRng})$ is the category of all small commutative
+$K$-algebras.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.6.2}
+If $t$ is a terminal object in $\mathcal{C}$, prove that
+$(\mathcal{C}\downarrow t)$ is isomorphic to $\mathcal{C}$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.6.3}
+Complete the definition of the projections $P$, $Q$ and the functor $R$ on
+morphisms.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.6.4}
+(S. A. Huq.) Given functors $T,S\colon\mathcal{D}\to\mathcal{C}$, show that
+a natural transformation $\tau\colon T\to S$ is the same thing as a functor
+$\tau\colon\mathcal{D}\to(T\downarrow S)$ such that
+$P\tau=Q\tau=\operatorname{id}_{\mathcal{D}}$. Here $P$ and $Q$ are the
+projections of $(T\downarrow S)$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.6.5}
+Given categories and functors $P'\colon\mathcal{X}\to\mathcal{E}$,
+$Q'\colon\mathcal{X}\to\mathcal{D}$, and
+$R'\colon\mathcal{X}\to\mathcal{C}^{\mathbf{2}}$ such that
+$\mathcal{C}^{d_0}R'=TP'$ and $\mathcal{C}^{d_1}R'=SQ'$, prove that there is a unique functor
+$L\colon\mathcal{X}\to(T\downarrow S)$ for which $P'=PL$, $Q'=QL$, and
+$R'=RL$. This describes $(T\downarrow S)$ as a pullback, cf.\
+Section~III.4.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.6.6}
+(a) For fixed small $\mathcal{C}$, $\mathcal{D}$ and $\mathcal{E}$, show
+that $\langle T,S\rangle\mapsto(T\downarrow S)$ is the object function of a
+functor $(\mathcal{C}^{\mathcal{E}})\op\times\mathcal{C}^{\mathcal{D}}\to
+\Cat$. (b) Describe a similar functor for variable $\mathcal{C}$,
+$\mathcal{D}$ and $\mathcal{E}$.
+\end{exercise}
+
+\paragraph{Selected answers.}
+\begin{itemize}
+  \item \ref{ex:2.6.2}: let $f_c\colon c\to t$ be the unique morphism to $t$.
+        Define $F\colon\mathcal{C}\to(\mathcal{C}\downarrow t)$ by
+        $Fc=\langle c,f_c\rangle$ on objects and $Fh=h$ on morphisms
+        $h\colon c\to c'$. The morphism $Fh$ is well defined, because
+        $f_{c'}\circ h=f_c$: both sides are morphisms from $c$ to the terminal
+        object $t$. The inverse functor sends $\langle c,f\rangle$ to $c$ and
+        a morphism $h$ to $h$. Hence $F$ is an isomorphism.
+  \item \ref{ex:2.6.4}: for an object $d$ of $\mathcal{D}$, set
+        $\tau(d)=\langle d,d,\tau_d\rangle$, where $\tau_d\colon Td\to Sd$
+        is the component of the natural transformation. For a morphism
+        $f\colon d\to d'$, take the morphism $\langle f,f\rangle$. It is a
+        morphism $\tau(d)\to\tau(d')$ because naturality of $\tau$ gives
+        $Sf\circ\tau_d=\tau_{d'}\circ Tf$. Conversely, a functor $\tau$ with
+        $P\tau=Q\tau=\operatorname{id}_{\mathcal{D}}$ has the form
+        $d\mapsto\langle d,d,g_d\rangle$, and its action on morphisms says
+        exactly that the components $g_d$ are natural. Thus the two
+        descriptions agree.
+\end{itemize}
+
+\section{Graphs and Free Categories}
+\label{sec:2.7}
+
+First recall the free monoid $FX$ generated by a set $X$. Its elements are
+finite strings $x_1x_2\cdots x_n$ of elements of $X$. Multiplication joins
+strings, and the empty string is the unit. For any monoid $M$, every function
+$f\colon X\to UM$ extends to a unique monoid morphism $FX\to M$. To describe
+a free category in the same way, we replace the set $X$ by a directed graph.
+We follow Mac Lane \cite[II.7]{MacLane1998}.
+
+\begin{definition}[Directed graph and graph morphism]
+\label{def:graph}
+A directed graph $G$ consists of a set $O$ of objects (vertices), a set $A$
+of arrows (edges), and two functions $\partial_0,\partial_1\colon A\to O$,
+where $\partial_0 f=\operatorname{dom} f$ and
+$\partial_1 f=\operatorname{cod} f$. A morphism $D\colon G\to G'$ of
+graphs is a pair of functions $D_O\colon O\to O'$ and
+$D_A\colon A\to A'$ such that
+\[
+  D_O\partial_0 f=\partial_0 D_A f,\qquad
+  D_O\partial_1 f=\partial_1 D_A f
+\]
+for every $f\in A$. These morphisms with their evident composition are
+the morphisms of the category $\mathbf{Grph}$ of all small graphs. A graph is
+small when both $O$ and $A$ are small sets. A graph is also called a
+diagram scheme or a precategory. We may picture a graph by a diagram of
+vertices and arrows, with no composite arrows and no identity arrows
+provided.
+\end{definition}
+\lean{CategoriesBook.Ch2.graphMorphism}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.PathCategory.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+abbrev graphMorphism (V W : Type u) [Quiver.{v} V] [Quiver.{v} W] :=
+  Prefunctor V W
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+Every category $\mathcal{C}$ determines a graph $U\mathcal{C}$ with the same
+objects and morphisms. We forget which morphisms are composites and which are
+identities. Every functor $F\colon\mathcal{C}\to\mathcal{C}'$ gives a graph
+morphism $UF\colon U\mathcal{C}\to U\mathcal{C}'$. This defines the
+forgetful functor $U\colon\Cat\to\mathbf{Grph}$ from small categories to
+small graphs.
+
+\begin{definition}[$O$-graph and product over $O$]
+\label{def:o-graph}
+Fix a set $O$. An $O$-graph is a graph with object set $O$. A morphism of
+$O$-graphs is a graph morphism whose object function is the identity on
+$O$. The simplest $O$-graph has arrow set $O$ and both domain and codomain
+functions equal to the identity on $O$. For two $O$-graphs with arrow sets
+$A$ and $B$, the product over $O$ is
+\[
+  A\times_O B
+  =\{\langle g,f\rangle\mid\partial_0 g=\partial_1 f,\ g\in A,\ f\in B\},
+\]
+the set of composable pairs, with
+$\partial_0\langle g,f\rangle=\partial_0 f$ and
+$\partial_1\langle g,f\rangle=\partial_1 g$. This product is associative:
+there is an evident isomorphism
+$A\times_O(B\times_O C)\cong(A\times_O B)\times_O C$. There are also
+isomorphisms $A\cong A\times_O O$, sending $f$ to
+$\langle f,\partial_0 f\rangle$, and $A\cong O\times_O A$.
+
+A category with object set $O$ is an $O$-graph $A$ together with morphisms
+$c\colon A\times_O A\to A$ and $i\colon O\to A$ of $O$-graphs, called
+composition and identity. They satisfy two conditions. Under the
+associativity isomorphism above, the composites $c\circ(c\times_O 1)$ and
+$c\circ(1\times_O c)$ are equal, where $1$ is the identity morphism. Under
+the isomorphisms $A\times_O O\cong A$ and $O\times_O A\cong A$, the
+composites $c\circ(1\times_O i)$ and $c\circ(i\times_O 1)$ are the identity
+on $A$.
+Indeed, a composable pair $\langle g,f\rangle$ has composite
+$c\langle g,f\rangle$, and each object $b\in O$ has identity morphism
+$i(b)\in A$. The first condition states that $c$ is associative, and the
+second states that each $i(b)$ acts as a left and right identity. Thus a
+category with object set $O$ is like a monoid: the category of sets is
+replaced by the category of $O$-graphs and the product of sets by $\times_O$.
+\end{definition}
+
+\begin{theorem}[Free category on a graph]
+\label{thm:free-category}
+Let $G$ be a small graph with object set $O$ and arrow set $A$. There is a
+small category $C_G$ with object set $O$, and a graph morphism
+$P\colon G\to UC_G$ with the following property. For every category
+$\mathcal{B}$ and every graph morphism $D\colon G\to U\mathcal{B}$, there
+is a unique functor $D'\colon C_G\to\mathcal{B}$ with $UD'\circ P=D$. If
+$\mathcal{B}$ has object set $O$ and $D$ is a morphism of $O$-graphs, then
+$D'$ is the identity on objects.
+\end{theorem}
+\lean{CategoriesBook.Ch2.freeCategory}
+%
+\lean{CategoriesBook.Ch2.freeCategoryInclusion}
+%
+\lean{CategoriesBook.Ch2.freeCategoryLift}
+%
+\lean{CategoriesBook.Ch2.freeCategoryLift_spec}
+%
+\lean{CategoriesBook.Ch2.freeCategoryLift_unique}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.PathCategory.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+abbrev freeCategory (V : Type u) [Quiver.{v} V] :=
+  CategoryTheory.Paths V
+
+def freeCategoryInclusion (V : Type u) [Quiver.{v} V] :
+    Prefunctor V (freeCategory V) :=
+  CategoryTheory.Paths.of V
+
+def freeCategoryLift {V : Type u} [Quiver.{v} V] {C : Type u} [Category.{v} C]
+    (phi : Prefunctor V C) : Functor (freeCategory V) C :=
+  CategoryTheory.Paths.lift phi
+
+theorem freeCategoryLift_spec {V : Type u} [Quiver.{v} V] {C : Type u} [Category.{v} C]
+    (phi : Prefunctor V C) :
+    Prefunctor.comp (freeCategoryInclusion V) (freeCategoryLift phi).toPrefunctor = phi :=
+  CategoryTheory.Paths.lift_spec phi
+
+theorem freeCategoryLift_unique {V : Type u} [Quiver.{v} V] {C : Type u} [Category.{v} C]
+    (phi : Prefunctor V C) (Phi : Functor (freeCategory V) C)
+    (hPhi : Prefunctor.comp (freeCategoryInclusion V) Phi.toPrefunctor = phi) :
+    Phi = freeCategoryLift phi :=
+  CategoryTheory.Paths.lift_unique phi Phi hPhi
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+The property of $P$ in Theorem~\ref{thm:free-category} says that the morphism
+$P\colon G\to UC_G$ is an initial object of the comma category
+$(G\downarrow U)$. Hence $P$ is unique up to a unique isomorphism of $C_G$. We
+say that $P$ is universal among morphisms from $G$ to the underlying-graph
+functor $U$.
+
+\begin{proof}
+Take the objects of $C_G$ to be the objects of $G$. Take the morphisms of $C_G$
+to be finite strings
+\[
+  a_1\xrightarrow{f_1}a_2\xrightarrow{f_2}a_3\xrightarrow{\phantom{f}}\cdots
+  \xrightarrow{f_{n-1}}a_n
+\]
+of objects of $G$ connected by morphisms of $G$. Regard such a string as a
+morphism $\langle a_1,f_1,\dots,f_{n-1},a_n\rangle\colon a_1\to a_n$ of $C_G$.
+Define composition of two strings by juxtaposition, identifying the common
+end. Composition is associative, because it is concatenation of strings.
+Strings $\langle a_1\rangle$ of length $n=1$ are the identities. Every
+string of length $n>1$ is a composite of strings of length $2$:
+\[
+  \langle a_1,f_1,\dots,f_{n-1},a_n\rangle
+  =\langle a_{n-1},f_{n-1},a_n\rangle\circ\cdots\circ
+  \langle a_1,f_1,a_2\rangle .
+\]
+The graph morphism $P\colon G\to UC_G$ sends each object $a$ to $a$ and
+each morphism $f\colon a_1\to a_2$ of $G$ to the string
+$\langle a_1,f,a_2\rangle$ of length $2$.
+
+Now let $D\colon G\to U\mathcal{B}$ be a graph morphism. Suppose a functor
+$D'\colon C_G\to\mathcal{B}$ satisfies $UD'\circ P=D$. Then
+$D'\langle a\rangle=Da$ on objects and
+$D'\langle a_1,f_1,a_2\rangle=Df_1$ on morphisms. Since every string of length
+$n>1$ is a composite as above, $D'$ must be given by
+\[
+  D'\langle a_1,f_1,\dots,f_{n-1},a_n\rangle
+  =Df_{n-1}\circ\cdots\circ Df_1 .
+\]
+Conversely, define $D'$ on objects by $D'\langle a\rangle=Da$ and on morphisms
+by this formula (with the empty composite $1_{Da}$ for $n=1$). For an
+identity string $\langle a\rangle$, the formula gives $1_{Da}$, so $D'$
+preserves identities. If strings $s\colon a_1\to a_m$ and
+$t\colon a_m\to a_n$ are composable, their composite in $C_G$ is
+concatenation, and the formula for $D'$ gives
+$D'(t\circ s)=D't\circ D's$. Hence $D'$ is a functor. For each morphism
+$f\colon a_1\to a_2$ of $G$, the morphism $P$ sends $f$ to
+$\langle a_1,f,a_2\rangle$, and $D'$ sends this string to $Df$. Thus
+$UD'\circ P=D$, and $D'$ is the unique functor with this property.
+\end{proof}
+
+\begin{remark}[Correction to the original]
+\label{rem:free-category-typo}
+In the converse direction of the proof, the original text (printed page 50)
+says that the formula defines a functor $D'\colon\mathcal{B}\to C_G$. The
+functor goes in the other direction, $D'\colon C_G\to\mathcal{B}$, as
+stated in Theorem~\ref{thm:free-category}.
+\end{remark}
+
+\begin{corollary}[Free monoid]
+\label{cor:free-monoid}
+For every set $X$ there is a monoid $M$ and a function $p\colon X\to UM$,
+where $UM$ is the underlying set of $M$, with the following universal
+property. For every monoid $L$ and every function $h\colon X\to UL$, there
+is a unique monoid morphism $h'\colon M\to L$ with $h=Uh'\circ p$.
+\end{corollary}
+\lean{CategoriesBook.Ch2.freeMonoidUnit}
+%
+\lean{CategoriesBook.Ch2.freeMonoidLift}
+%
+\lean{CategoriesBook.Ch2.freeMonoidLift_spec}
+%
+\lean{CategoriesBook.Ch2.freeMonoidLift_unique}
+%
+\begin{leancode}
+import Mathlib.Algebra.FreeMonoid.Basic
+
+namespace CategoriesBook.Ch2
+
+universe u
+
+def freeMonoidUnit (X : Type u) : X -> FreeMonoid X :=
+  FreeMonoid.of
+
+def freeMonoidLift {X M : Type u} [Monoid M] (f : X -> M) :
+    MonoidHom (FreeMonoid X) M :=
+  FreeMonoid.lift f
+
+theorem freeMonoidLift_spec {X M : Type u} [Monoid M] (f : X -> M) (x : X) :
+    freeMonoidLift f (freeMonoidUnit X x) = f x :=
+  rfl
+
+theorem freeMonoidLift_unique {X M : Type u} [Monoid M] (f : X -> M)
+    (g : MonoidHom (FreeMonoid X) M) (h : forall x : X, g (freeMonoidUnit X x) = f x) :
+    g = freeMonoidLift f := by
+  apply MonoidHom.ext
+  intro w
+  induction w using FreeMonoid.inductionOn with
+  | one => exact g.map_one.trans (freeMonoidLift f).map_one.symm
+  | of x => exact h x
+  | mul a b ha hb =>
+      calc
+        g (a * b) = g a * g b := g.map_mul a b
+        _ = freeMonoidLift f a * freeMonoidLift f b := by rw [ha, hb]
+        _ = freeMonoidLift f (a * b) := ((freeMonoidLift f).map_mul a b).symm
+
+end CategoriesBook.Ch2
+\end{leancode}
+\begin{proof}
+Take the graph $G$ with one object and arrow set $X$, and apply
+Theorem~\ref{thm:free-category}. The category $C_G$ has one object, so it is
+a monoid $M$: its elements are the morphisms, multiplication is composition
+(concatenation of strings), and the identity morphism is the unit. Its morphisms
+are the identity and the strings $\langle x_1,\dots,x_{n-1}\rangle$ with
+$x_i\in X$. The inclusion $p\colon X\to UM$ sends $x$ to the string of
+length $2$ with edge $x$. A monoid morphism $h'\colon M\to L$ is the same
+as a functor between the corresponding one-object categories. Hence the
+universal property of $C_G$ gives the unique morphism $h'$ with
+$Uh'\circ p=h$.
+\end{proof}
+
+\begin{example}[Small graphs and their free categories]
+\label{ex:free-category-graphs}
+For the graph with one arrow $f$ whose domain and codomain agree, the free
+category has morphisms $1,f,f^2,\dots$. For the graph with one arrow $g$ whose
+ends differ, the free category has $g$ and two identity morphisms, one at each
+end. For the graph $\cdot\to\cdot\to\cdot$ with three different vertices,
+the free category adds one composite morphism and three identity morphisms. The
+resulting category is a commutative triangle.
+\end{example}
+
+\begin{remark}[Diagrams of shape $G$]
+\label{rem:diagrams}
+Let $G$ be a graph. A diagram of shape $G$ in a category $\mathcal{B}$ is a
+graph morphism $D\colon G\to U\mathcal{B}$. By
+Theorem~\ref{thm:free-category}, these morphisms correspond bijectively to
+functors $D'\colon C_G\to\mathcal{B}$ via
+$D'\mapsto D=UD'\circ P$. The bijection
+\[
+  \Cat(C_G,\mathcal{B})\cong\mathbf{Grph}(G,U\mathcal{B})
+\]
+is natural in $G$ and $\mathcal{B}$. It says that the free category functor
+$C\colon\mathbf{Grph}\to\Cat$ is left adjoint to the forgetful functor
+$U\colon\Cat\to\mathbf{Grph}$ (see Chapter~IV).
+\end{remark}
+
+\begin{exercise}
+\label{ex:2.7.1}
+Define the opposite graph and the product of two graphs so that the functor
+$U$ preserves opposites and products.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.7.2}
+Show that every finite ordinal number is a free category.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.7.3}
+Show that each graph $G$ generates a free groupoid $F$. Thus $F$ satisfies
+Theorem~\ref{thm:free-category} with ``category'' replaced by ``groupoid''.
+Deduce that every set $X$ generates a free group.
+\end{exercise}
+
+\paragraph{Selected answers.}
+\begin{itemize}
+  \item \ref{ex:2.7.2}: for the ordinal $n$, take the graph with objects
+        $0,\dots,n-1$ and arrows $i\to i+1$ for $0\le i<n-1$. A path from
+        $i$ to $j$ exists exactly when $i\le j$, and it is unique.
+\end{itemize}
+
+\section{Quotient Categories}
+\label{sec:2.8}
+
+Some categories are described by generators and relations. For example,
+homotopy classes of continuous maps form the category $\Top_h$. This direct
+quotient works because homotopy is an equivalence relation preserved by
+composition. The general case needs a preliminary step, a closure. We follow Mac Lane
+\cite[II.8]{MacLane1998}.
+
+\begin{proposition}[Quotient category]
+\label{prop:quotient-category}
+Let $\mathcal{C}$ be a category. Let $R$ assign to each pair of objects
+$a,b$ of $\mathcal{C}$ a binary relation $R_{a,b}$ on the hom-set
+$\mathcal{C}(a,b)$. Then there exist a category $\mathcal{C}/R$ and a functor
+$Q_R\colon\mathcal{C}\to\mathcal{C}/R$ with the following properties:
+\begin{enumerate}[label=(\roman*)]
+  \item if $f\,R_{a,b}\,f'$ in $\mathcal{C}$, then $Q_Rf=Q_Rf'$;
+  \item let $H\colon\mathcal{C}\to\mathcal{D}$ be any functor such that
+        $f\,R_{a,b}\,f'$ implies $Hf=Hf'$ for all $f$ and $f'$. Then there
+        is a unique functor $H'\colon\mathcal{C}/R\to\mathcal{D}$ with
+        $H'\circ Q_R=H$.
+\end{enumerate}
+Moreover, the functor $Q_R$ is a bijection on objects.
+\end{proposition}
+\lean{CategoriesBook.Ch2.quotientCategory}
+%
+\lean{CategoriesBook.Ch2.quotientFunctor}
+%
+\lean{CategoriesBook.Ch2.quotientFunctor_sound}
+%
+\lean{CategoriesBook.Ch2.quotientFunctor_obj_bijective}
+%
+\lean{CategoriesBook.Ch2.quotientLift}
+%
+\lean{CategoriesBook.Ch2.quotientLift_spec}
+%
+\lean{CategoriesBook.Ch2.quotientLift_unique}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Quotient
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+abbrev quotientCategory {C : Type u} [Category.{v} C] (r : HomRel C) :=
+  CategoryTheory.Quotient r
+
+def quotientFunctor {C : Type u} [Category.{v} C] (r : HomRel C) :
+    Functor C (quotientCategory r) :=
+  CategoryTheory.Quotient.functor r
+
+theorem quotientFunctor_obj_bijective {C : Type u} [Category.{v} C] (r : HomRel C) :
+    Function.Bijective (quotientFunctor r).obj :=
+  And.intro
+    (fun a b h => congrArg CategoryTheory.Quotient.as h)
+    (fun y => by
+      cases y with
+      | mk a => exact Exists.intro a rfl)
+
+theorem quotientFunctor_sound {C : Type u} [Category.{v} C] (r : HomRel C)
+    {a b : C} {f f' : Quiver.Hom a b} (h : r f f') :
+    (quotientFunctor r).map f = (quotientFunctor r).map f' :=
+  CategoryTheory.Quotient.sound r h
+
+def quotientLift {C D : Type u} [Category.{v} C] [Category.{v} D]
+    (r : HomRel C) (F : Functor C D)
+    (H : forall (x y : C) (f1 f2 : Quiver.Hom x y),
+      r f1 f2 -> F.map f1 = F.map f2) :
+    Functor (quotientCategory r) D :=
+  CategoryTheory.Quotient.lift r F H
+
+theorem quotientLift_spec {C D : Type u} [Category.{v} C] [Category.{v} D]
+    (r : HomRel C) (F : Functor C D)
+    (H : forall (x y : C) (f1 f2 : Quiver.Hom x y),
+      r f1 f2 -> F.map f1 = F.map f2) :
+    Functor.comp (quotientFunctor r) (quotientLift r F H) = F :=
+  CategoryTheory.Quotient.lift_spec r F H
+
+theorem quotientLift_unique {C D : Type u} [Category.{v} C] [Category.{v} D]
+    (r : HomRel C) (F : Functor C D)
+    (H : forall (x y : C) (f1 f2 : Quiver.Hom x y),
+      r f1 f2 -> F.map f1 = F.map f2)
+    (Phi : Functor (quotientCategory r) D)
+    (hPhi : Functor.comp (quotientFunctor r) Phi = F) :
+    Phi = quotientLift r F H :=
+  CategoryTheory.Quotient.lift_unique r F H Phi hPhi
+
+end CategoriesBook.Ch2
+\end{leancode}
+\begin{proof}[Sketch of proof]
+Briefly, $Q_R$ is the universal functor on $\mathcal{C}$ that identifies
+$f$ and $f'$ whenever $f\,R\,f'$. Call $R$ a congruence on $\mathcal{C}$
+when each relation $R_{a,b}$ is reflexive, symmetric and transitive, and
+when $f\,R_{a,b}\,f'$ implies $(hfg)\,R_{a',b'}\,(hf'g)$ for all
+$g\colon a'\to a$ and $h\colon b\to b'$. Given any $R$, let $R'$ be the
+intersection of all congruences on $\mathcal{C}$ that contain $R$. An
+intersection of congruences is again a congruence, so $R'$ is the least
+congruence on $\mathcal{C}$ with $R\subseteq R'$.
+
+Take the objects of $\mathcal{C}/R$ to be the objects of $\mathcal{C}$.
+Take each hom-set $(\mathcal{C}/R)(a,b)$ to be the quotient
+$\mathcal{C}(a,b)/R'_{a,b}$. Suppose $f\,R'_{a,b}\,f'$. For $g\colon a'\to a$ and
+$h\colon b\to b'$ we then have $(hfg)\,R'_{a',b'}\,(hf'g)$. Hence the
+composite in $\mathcal{C}$ carries over to a well-defined operation on
+equivalence classes. Associativity and identities hold because they hold in
+$\mathcal{C}$. This gives the category $\mathcal{C}/R$ and the projection
+$Q_R\colon\mathcal{C}\to\mathcal{C}/R$. The functor $Q_R$ is the identity
+on objects, so it is a bijection on objects.
+
+For any functor $H\colon\mathcal{C}\to\mathcal{D}$, define
+\[
+  S_{a,b}=\{f,f'\colon a\to b\mid Hf=Hf'\} .
+\]
+Each $S_{a,b}$ is an equivalence relation. If $f\,S_{a,b}\,f'$, then for
+$g\colon a'\to a$ and $h\colon b\to b'$,
+\[
+  H(hfg)=Hh\circ Hf\circ Hg=Hh\circ Hf'\circ Hg=H(hf'g),
+\]
+so $(hfg)\,S_{a',b'}\,(hf'g)$. Thus $S$ is a congruence on
+$\mathcal{C}$. If $S\supseteq R$, then $S\supseteq R'$ because $R'$ is
+least. Define $H'$ on objects by $H'a=Ha$ and on classes by
+$H'[f]=Hf$. This is well defined because equivalent morphisms have the same
+image under $H$, and it is a functor because $H$ is a functor. Moreover
+$H'\circ Q_R=H$. The functor $H'$ is unique, since $Q_R$ is the identity
+on objects and surjective on each hom-set.
+\end{proof}
+
+\begin{definition}[Congruence]
+\label{def:congruence}
+A relation $R$ on the hom-sets of $\mathcal{C}$ is a congruence when each
+$R_{a,b}$ is reflexive, symmetric and transitive, and when
+$f\,R_{a,b}\,f'$ implies $(hfg)\,R_{a',b'}\,(hf'g)$ for all
+$g\colon a'\to a$ and $h\colon b\to b'$.
+\end{definition}
+\lean{CategoriesBook.Ch2.isCongruence}
+%
+\lean{CategoriesBook.Ch2.quotientFunctor_map_eq_iff}
+%
+\begin{leancode}
+import Mathlib.CategoryTheory.Quotient
+
+namespace CategoriesBook.Ch2
+
+universe u v
+
+open CategoryTheory
+
+abbrev quotientCategory {C : Type u} [Category.{v} C] (r : HomRel C) :=
+  CategoryTheory.Quotient r
+
+def quotientFunctor {C : Type u} [Category.{v} C] (r : HomRel C) :
+    Functor C (quotientCategory r) :=
+  CategoryTheory.Quotient.functor r
+
+def isCongruence {C : Type u} [Category.{v} C] (r : HomRel C) : Prop :=
+  CategoryTheory.Congruence r
+
+theorem quotientFunctor_map_eq_iff {C : Type u} [Category.{v} C]
+    (r : HomRel C) [CategoryTheory.Congruence r] {X Y : C}
+    (f f' : Quiver.Hom X Y) :
+    (quotientFunctor r).map f = (quotientFunctor r).map f' <-> r f f' :=
+  CategoryTheory.Quotient.functor_map_eq_iff r f f'
+
+
+end CategoriesBook.Ch2
+\end{leancode}
+
+For a congruence $R$, the quotient functor identifies exactly the related
+morphisms. That is, $Q_Rf=Q_Rf'$ if and only if $f\,R\,f'$.
+
+\begin{example}[Homotopy category]
+\label{ex:top-homotopy}
+Let $\mathcal{C}=\Top$ and let $f\,R\,f'$ mean that $f$ is homotopic to
+$f'$. Then $\mathcal{C}/R$ is the category $\Top_h$ with objects
+topological spaces and morphisms homotopy classes of continuous maps. Here
+the relation is already an equivalence relation preserved by composition.
+\end{example}
+
+\begin{example}[Categories by generators and relations]
+\label{ex:quotient-generators}
+If $\mathcal{C}$ is the free category generated by a graph $G$, then
+$\mathcal{C}/R$ is called the category with generators $G$ and relations
+$R$. For example, $\mathbf{3}$ is generated by three objects $0,1,2$, three
+morphisms $f\colon0\to1$, $g\colon1\to2$, $h\colon0\to2$, and one relation
+$h=g\circ f$. With one object this gives a monoid given by generators and
+relations.
+\end{example}
+
+\begin{exercise}
+\label{ex:2.8.1}
+Consider the graph with four objects $0,1,2,3$ and four arrows
+$f\colon0\to1$, $g'\colon1\to3$, $g\colon0\to2$, $f'\colon2\to3$, with the
+one relation $g'f=f'g$. Show that the generated category has four identity
+morphisms and exactly five nonidentity morphisms: $f$, $g$, $f'$, $g'$, and
+$g'f=f'g$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:2.8.2}
+Let $\mathcal{C}$ be a group $G$ regarded as a category with one object.
+Show that to each congruence $R$ on $\mathcal{C}$ there is a normal subgroup
+$N$ of $G$ such that $f\,R\,g$ if and only if $g^{-1}f\in N$.
+\end{exercise}
+
+\paragraph{Selected answers.}
+\begin{itemize}
+  \item \ref{ex:2.8.2}: put $N=\{f\in G\mid f\,R\,1\}$. Reflexivity gives
+        $1\in N$. If $f,g\in N$, then $g\,R\,1$. Composition on the right
+        with $g^{-1}$ gives $1=g g^{-1}\,R\,g^{-1}$, so $g^{-1}\in N$ by
+        symmetry. Composition of $f\,R\,1$ with $g^{-1}\,R\,1$ gives
+        $f g^{-1}\,R\,1$, so $f g^{-1}\in N$. Thus $N$ is a subgroup. For
+        $g\in G$, composition of $f\,R\,1$ on the left by $g$ and on the
+        right by $g^{-1}$ gives $g f g^{-1}\,R\,1$, so $N$ is normal. If
+        $f\,R\,g$, compose on the left with $g^{-1}$ to get
+        $g^{-1}f\,R\,1$. Conversely, if $g^{-1}f\in N$, compose on the
+        left with $g$ to get $f\,R\,g$.
+\end{itemize}
+
+\section*{Notes}
+\label{sec:2.notes}
+
+Mac Lane's notes to Chapter~II explain that the chapter applies the notion of
+a functor to complex cases. It does so by defining suitable complex categories. The
+opposite category handles contravariant functors. The product category
+handles bifunctors. The functor category is related to products by
+adjunction. The comma category reduces universal arrows to initial objects.
+Mac Lane also records historical remarks on duality, functor categories,
+comma categories, and the duality principle in projective geometry
+\cite[II.Notes]{MacLane1998}.

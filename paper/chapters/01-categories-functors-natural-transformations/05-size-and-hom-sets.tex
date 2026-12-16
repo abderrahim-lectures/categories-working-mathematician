@@ -1,0 +1,459 @@
+\section{Foundations}
+\label{sec:1.6}
+
+We follow Mac Lane \cite[I.6]{MacLane1998}. One main aim of category
+theory is to discuss properties of whole collections of mathematical
+objects. Examples are the ``set'' of all groups and the ``set'' of all
+homomorphisms between any two groups. We usually treat a group as a set
+with added structure. So we may try to form a set of all sets with some
+given structure. This amounts to a comprehension principle. Given a
+property $\varphi(x)$ of sets $x$, form the set $\{x\mid\varphi(x)\}$ of
+all sets $x$ with this property. We cannot adopt this principle in this
+generality. It would lead to paradoxical sets, such as the set of all sets
+that are not members of themselves.
+
+For this reason, the standard practice in naive set theory with membership
+$\in$ restricts comprehension. From given sets $u,v$ we allow the
+formation of the set $\{u,v\}$, the ordered pair $\langle u,v\rangle$, an
+infinite set $\omega=\{0,1,2,\dots\}$ of all finite ordinals, and the
+following constructions:
+\begin{itemize}
+  \item the Cartesian product
+        $u\times v=\{\langle x,y\rangle\mid x\in u\text{ and }y\in v\}$;
+  \item the power set $\mathcal{P}u=\{v\mid v\subset u\}$;
+  \item the union $\bigcup x=\{y\mid y\in z\text{ for some }z\in x\}$ of a
+        set $x$ of sets;
+  \item comprehension for elements of $u$:
+        $\{x\mid x\in u\text{ and }\varphi(x)\}$.
+\end{itemize}
+Here $\varphi(x)$ is a property expressed in terms of $x$, the membership
+relation, and the usual logical connectives, including ``for all sets $t$''
+and ``there exists a set $t$''. In plain words, we allow the set of all those
+$x$ with a given property $\varphi$ that are members of a given set $u$.
+
+To these rules we add one more assumption: the existence of a universe.
+
+\begin{definition}[Universe]
+\label{def:universe}
+A \emph{universe} is a set $U$ with the following properties, which are
+somewhat redundant:
+\begin{enumerate}[label=(\roman*)]
+  \item $x\in u\in U$ implies $x\in U$;
+  \item $u\in U$ and $v\in U$ imply that $\{u,v\}$, $\langle u,v\rangle$
+        and $u\times v$ are in $U$;
+  \item $x\in U$ implies $\mathcal{P}x\in U$ and $\bigcup x\in U$;
+  \item $\omega\in U$, where $\omega=\{0,1,2,\dots\}$;
+  \item if $f\colon a\to b$ is a surjective function with $a\in U$ and
+        $b\subset U$, then $b\in U$.
+\end{enumerate}
+\end{definition}
+
+These closure properties of $U$ ensure that any standard operation of set
+theory applied to elements of $U$ gives elements of $U$. In particular,
+$\omega\in U$ ensures that $U$ contains the usual sets of real numbers and
+related infinite sets. We can then view ``ordinary'' mathematics as taking
+place inside $U$, on elements of $U$. The set $U$ itself, and sets formed
+from $U$, serve to construct the large categories we need.
+
+Now fix the universe $U$, and call a set $u\in U$ a \emph{small set}. Thus
+the universe $U$ is the set of all small sets. Similarly, call a function
+$f\colon u\to v$ \emph{small} when $u$ and $v$ are small sets. Then $f$
+itself can be viewed as a small set, for example as the ordered triple
+$\langle u,G_f,v\rangle$. Here $G_f\subset u\times v$ is the usual set of
+all $\langle x,y\rangle$ with $x\in u$ and $y=fx$. The limited
+comprehension principle then allows us to construct the set $A$ of all
+small functions, since these functions are all elements of $U$. We can now
+define the category $\Set$ of all small sets. Its set of objects is $U$,
+the set of all small sets, and its set of morphisms is $A$, the set of all
+small functions. From now on, $\Set$ denotes this category.
+
+A \emph{small group} is similarly a small set with a group structure. It is
+an ordered pair $\langle u,m\rangle$, where $u$ is a small set and
+$m\colon u\times u\to u$ is a function satisfying the usual group axioms.
+Since any small group is an element of $U$, we may form the set of all
+small groups and the set of all homomorphisms between two small groups.
+They constitute the category $\Grp$ of all small groups. The same process
+constructs the category of all small mathematical objects of other types.
+For example, a category is \emph{small} if its set of morphisms and its
+set of objects are both small sets. We will soon form the category $\Cat$
+of all small categories. Note, however, that $\Set$ is not a small
+category. Its set of objects $U$ is not a small set, because $U\in U$
+would contradict the axiom of regularity. The axiom of regularity states
+that there are no infinite chains
+$\cdots\in x_n\in x_{n-1}\in\cdots\in x_0$. Similarly, $\Grp$ is not
+small.
+
+We can state this description of the foundations as axioms. We assume the
+standard Zermelo--Fraenkel axioms for set theory, plus the existence of a
+set $U$ that is a universe. The Zermelo--Fraenkel axioms for a membership
+relation $\in$ are as follows. Extensionality says that sets with the same
+elements are equal. The axioms also give the null set and the sets
+$\{u,v\}$, $\langle u,v\rangle$, $\mathcal{P}u$ and $\bigcup x$ for all
+sets $u,v,x$. Finally, there are the axiom of infinity, the axiom of
+choice, the axiom of regularity and the replacement axiom.
+
+\emph{Replacement.} Let $a$ be a set and let $\varphi(x,y)$ be a property
+that is functional for $x\in a$. This means that $\varphi(x,y)$ and
+$\varphi(x,y')$ with $x\in a$ imply $y=y'$, and that for each $x\in a$
+there is a $y$ with $\varphi(x,y)$. Then there is a set that consists of
+all those $y$ such that $\varphi(x,y)$ holds for some $x\in a$.
+
+In short, the replacement axiom states that the image of a set $a$ under a
+``function'' $\varphi$ is a set. One can show that replacement implies the
+comprehension axiom above. Moreover, the conditions that define a universe
+$U$ imply that all sets $x\in U$, the small sets, satisfy the
+Zermelo--Fraenkel axioms. For example, condition (v) in the definition of
+a universe corresponds to replacement. We will see that one universe is
+enough for the usual purposes of category theory.
+
+Some authors instead assume sets and ``classes'', using the Gödel--Bernays
+axioms. A \emph{class} $C$ is any subset $C\subset U$ of the universe.
+Since $x\in u\in U$ implies $x\in U$, every element of $U$ is also a
+subset of $U$. Therefore every small set is also a class. Conversely, some
+classes, such as $U$ itself, are not small sets. These classes are called
+\emph{proper classes}. Together, the small sets and the classes satisfy
+the standard Gödel--Bernays axioms.
+
+A \emph{large category} is one in which both the set of objects and the
+set of morphisms are classes, proper or otherwise. Using only small sets
+and all classes, one can describe many of the categories we need. In
+particular, our categories $\Set$, $\Grp$ and similar examples are proper
+classes, and hence large categories in this sense. At first, category
+theory was restricted to the study of small and large categories, based on
+the Gödel--Bernays axioms. However, we will often need categories that are
+not classes. One such is the category $\mathbf{Cls}$ of all classes. Its
+objects are all classes, and its morphisms are all functions
+$f\colon C\to C'$ between classes. Then the set of objects of
+$\mathbf{Cls}$ is $\mathcal{P}(U)$, the set of all subsets of $U$. It is
+not a class. Its cardinal number is larger than the cardinal of the
+universe $U$. Another useful category is $\Cat'$, the category of all
+large categories. It is not a class.
+
+From now on we drop the notation $U$ for the chosen universe and speak
+simply of small sets, classes and sets. The ``sets'' include the small
+sets and the classes, as well as many other sets such as $\mathcal{P}(U)$,
+$\mathcal{P}\mathcal{P}(U)$ and $\{U\}$. Note that $\{U\}$ is a set with
+only one element, namely the universe $U$. It looks very ``small'' to
+intuition, but it is not a small set in our sense. Indeed, $\{U\}\in U$
+would imply $U\in U$, which contradicts the axiom of regularity. Thus
+``small set'' means a member of the universe. It does not mean a set with
+a small cardinal number.
+
+Our foundation by one universe does give, inside set theory, an accurate
+way to discuss the category of all small sets and all small groups.
+However, it does not provide sets that represent certain metacategories,
+such as the metacategory of all sets or of all groups. Grothendieck uses
+another device. He assumes that for every set $X$ there is a universe $U$
+with $X\in U$. For each universe $U$, this stronger assumption gives a
+category of all groups that are members of $U$. However, it still gives no
+category of all groups. For this reason, there has been much discussion of
+a foundation for category theory, and for all of mathematics, that does
+not use set theory. This is why we first gave the definition of a category
+$\mathcal{C}$ in a set-free form. The axioms were first-order axioms on
+the undefined terms ``object of $\mathcal{C}$'', ``morphism of
+$\mathcal{C}$'', ``composite'', ``identity'', ``domain'' and
+``codomain''. In this style, one can give axioms for the elementary
+(first-order) theory of the category of all sets, as an alternative to the
+usual axioms on membership. This is an ``elementary topos''.
+
+\subsection*{Exercises}
+
+\begin{exercise}[Mac Lane, I.6, Exercise 1]
+\label{ex:1.27}
+Let $U$ be a universe, and let $f\colon I\to B$ be a function with domain
+$I\in U$. Suppose that every value $f_i$ is an element of $U$ for
+$i\in I$. Prove that the usual Cartesian product
+$\prod_{i\in I}f_i$ is an element of $U$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.6, Exercise 2]
+\label{ex:1.28}
+(a) Let $U$ be a universe and let $f\colon I\to B$ be a function with
+domain $I\in U$ and with every value $f_i$ an element of $U$. Show that
+the usual union $\bigcup_i f_i$ is an element of $U$.
+(b) Show that this one closure property of $U$ can replace condition (v)
+and the condition that $x\in U$ implies $\bigcup x\in U$ in the definition
+of a universe.
+\end{exercise}
+
+\begin{remark}[Correction to the original]
+The original text of Exercise~I.6.2(a) gives only the condition $I\in U$.
+The condition that every value $f_i$ is an element of $U$ is missing.
+Without that condition the claim is false: take $I=\{\emptyset\}\in U$ and
+let $f(\emptyset)=U$. Then $\bigcup_i f_i=U$, while $U\notin U$ by the
+axiom of regularity. The corrected condition is stated in Exercise~I.6.1.
+It is the condition under which the closure property in part (b) gives
+condition (v) and closure under $\bigcup x$.
+\end{remark}
+
+\section{Large Categories}
+\label{sec:1.7}
+
+We follow Mac Lane \cite[I.7]{MacLane1998}. In many examples a category
+consists of all small mathematical objects with a given structure. Its
+morphisms are all functions that preserve that structure. We list useful
+examples and describe their monics.
+
+$\Ab$ is the category of all small abelian groups. Its objects are all
+small (additive) abelian groups $A,B,\dots$. Its morphisms are all
+homomorphisms $f\colon A\to B$ of abelian groups, with the usual
+composition. In this category a morphism is monic if and only if it is a
+monomorphism, that is, a one-to-one homomorphism.
+
+Every epimorphism (a homomorphism onto) is clearly epi. Conversely, let
+$f\colon A\to B$ be epi as a morphism. We show that $f$ is onto as a
+function. Otherwise, the quotient group $B/fA$ is nonzero. Then there are
+two different morphisms $B\to B/fA$: the projection $p$ and the zero
+morphism $0$. They satisfy $pf=0=0f$. This contradicts the assumption that
+$f$ is epi. In $\Ab$, the zero group is both initial and terminal.
+
+A \emph{small ring} $R$ is a small set with binary operations of addition
+and multiplication satisfying the usual axioms for a ring. These include
+the existence of a two-sided identity $1$ for multiplication. Let $\Rng$
+denote the category of all small rings. Its objects are the small rings
+$R$, and its morphisms $f\colon R\to S$ are ring homomorphisms. A morphism
+of rings is assumed to carry the unit of $R$ to the unit of $S$. In this
+category the zero ring is terminal. The ring $\mathbf{Z}$ of integers is
+initial, since $\mathbf{Z}\to R$ is the unique morphism that carries
+$1\in\mathbf{Z}$ to the unit of $R$. The monic morphisms are exactly the
+monomorphisms of rings. Every epimorphism of rings is epi as a morphism.
+The inclusion $\mathbf{Z}\to\mathbf{Q}$ of $\mathbf{Z}$ in the field
+$\mathbf{Q}$ of rational numbers is epi, but it is not an epimorphism.
+
+If $R$ is any small ring, the category $R\text{-}\mathbf{Mod}$ has objects
+all small left $R$-modules $A,B,\dots$. Its morphisms $f\colon A\to B$ are
+all morphisms of $R$-modules, that is, $R$-linear maps. In this category
+monics are monomorphisms, epis are epimorphisms, and the zero module is
+initial and terminal. If $F$ is a field, the category
+$F\text{-}\mathbf{Mod}$, also written $\mathbf{Vect}_F$, is the category
+of all vector spaces (linear spaces) over $F$. By
+$\mathbf{Mod}\text{-}R$ we denote the category of all small right
+$R$-modules. If $R$ and $S$ are two rings, then
+$R\text{-}\mathbf{Mod}\text{-}S$ is the category of all small $R$-$S$-bimodules.
+These are left $R$-, right $S$-modules $A$ with $r(as)=(ra)s$ for all
+$r\in R$, $a\in A$ and $s\in S$. One can similarly construct categories
+of small algebraic objects of any given type.
+
+The category $\Top$ of topological spaces has objects all small
+topological spaces $X,Y,\dots$. Its morphisms are all continuous maps
+$f\colon X\to Y$. Again, the monics are the injections and the epis are
+the surjections. The one-point space is terminal, and the empty space is
+initial. Similarly, we may form the category of all small Hausdorff spaces
+or of all small compact Hausdorff spaces.
+
+The category $\mathbf{Toph}$ has objects all small topological spaces
+$X,Y,\dots$. A morphism $\alpha\colon X\to Y$ is a homotopy class of
+continuous maps $f\colon X\to Y$. In other words, two homotopic maps
+$f\simeq g\colon X\to Y$ determine the same morphism from $X$ to $Y$.
+Composition of morphisms is the usual composition of homotopy classes of
+maps. In this category, the homotopy class of an injection need not be
+monic. For example, consider the inclusion of a circle into a disc as its
+boundary. This category $\mathbf{Toph}$ arises naturally in homotopy
+theory. It shows that a morphism in a category need not be the same thing
+as a function. There are other useful categories in homotopy theory: the
+categories of CW-complexes, of simplicial sets, of compactly generated
+spaces (see Section~VII.8), and of Kan complexes.
+
+$\Set_*$ denotes the category of small pointed sets, often called based
+sets. A \emph{pointed set} is a set $P$ that is not empty, with a selected
+element, written $*$ or $*_P$, called the base point of $P$. A map
+$f\colon P\to Q$ of pointed sets is a function from $P$ to $Q$ that
+carries the base point to the base point. That is, $f(*_P)=*_Q$. The
+pointed sets with these maps as morphisms constitute the category
+$\Set_*$. In this category the set $\{*\}$ with just one point (the base
+point) is both initial and terminal. A morphism $f$ is monic in $\Set_*$
+if and only if it has a left inverse. It is epi if and only if it has a
+right inverse. It is invertible if and only if it is both monic and epi.
+
+Similarly, $\Top_*$ denotes the category of small pointed topological
+spaces. Its objects are spaces $X$ with a designated base point, and its
+morphisms are continuous maps $f\colon X\to Y$ that send the base point of
+$X$ to that of $Y$. Also $\mathbf{Toph}_*$ is the category with pointed
+spaces as objects and homotopy classes of continuous base-point-preserving
+maps as morphisms. Here the homotopies also preserve base points. Both
+categories arise in homotopy theory, where the choice of a base point is
+needed to define the fundamental group or higher homotopy groups of a
+space. See Section~\ref{sec:1.5}.
+
+We can view binary relations as the morphisms of a category $\mathbf{Rel}$.
+Its objects are all small sets $X,Y,\dots$. Its morphisms
+$R\colon X\to Y$ are binary relations from $X$ to $Y$, that is, subsets
+$R\subset X\times Y$. If $S\colon Y\to Z$ is another such relation, then
+the composite relation $S\circ R\colon X\to Z$ is the usual relative
+product
+\[
+  S\circ R=\{\langle x,z\rangle\mid\text{for some }y\in Y,\
+  \langle x,y\rangle\in R\ \text{and}\ \langle y,z\rangle\in S\}.
+\]
+The identity morphism $X\to X$ is the identity relation on $X$, consisting
+of all $\langle x,x\rangle$ for $x\in X$. The axioms for a category hold.
+This category $\mathbf{Rel}$ contains $\Set$ as a subcategory on the same
+objects. Here each function $f\colon X\to Y$ is viewed as the relation
+consisting of all pairs $\langle x,fx\rangle$ for $x\in X$. The category
+$\mathbf{Rel}$ also has extra structure. For each $R\colon X\to Y$ there
+is a converse relation $R^{\#}\colon Y\to X$, consisting of all pairs
+$\langle y,x\rangle$ with $\langle x,y\rangle\in R$.
+
+A \emph{concrete category} is a pair $\langle\mathcal{C},U\rangle$, where
+$\mathcal{C}$ is a category and $U\colon\mathcal{C}\to\Set$ is a faithful
+functor. Since $U$ is faithful, we may identify each morphism $f$ of
+$\mathcal{C}$ with the function $Uf$. In these terms, a concrete category
+may be described as a category $\mathcal{C}$ in which each object $c$ has
+an underlying set $Uc$. Each morphism $f\colon b\to c$ is an actual
+function $Ub\to Uc$, and composition of morphisms is composition of
+functions. Many of the explicit large categories above are concrete
+categories in this sense, each with its evident forgetful functor $U$. The
+categories $\mathbf{Toph}$ and $\mathbf{Rel}$ do not arise this way. For
+the applications, the notion of category is simpler, and more abstract,
+than the notion of concrete category.
+
+\section{Hom-Sets}
+\label{sec:1.8}
+
+We follow Mac Lane \cite[I.8]{MacLane1998}. For objects $a$ and $b$ in
+the category $\mathcal{C}$, the hom-set
+\[
+  \operatorname{hom}_{\mathcal{C}}(a,b)=\{f\mid f\text{ is an arrow }
+  f\colon a\to b\text{ in }\mathcal{C}\}
+\]
+consists of all morphisms of the category with domain $a$ and codomain
+$b$. The notation for this set has several common abbreviations:
+\[
+  \operatorname{hom}_{\mathcal{C}}(a,b)=\mathcal{C}(a,b)
+  =\operatorname{hom}(a,b)=(a,b)=(a,b)_{\mathcal{C}}.
+\]
+
+We can also define a category in terms of hom-sets as follows. A small
+category is given by the following data:
+\begin{enumerate}[label=(\roman*)]
+  \item a set of objects $a,b,c,\dots$;
+  \item a function that assigns to each ordered pair $\langle a,b\rangle$
+        of objects a set $\operatorname{hom}(a,b)$;
+  \item for each ordered triple $\langle a,b,c\rangle$ of objects, a
+        function
+        \[
+          \operatorname{hom}(b,c)\times\operatorname{hom}(a,b)\to
+          \operatorname{hom}(a,c),
+        \]
+        called composition, and written $\langle g,f\rangle\mapsto g\circ f$
+        for $g\in\operatorname{hom}(b,c)$ and
+        $f\in\operatorname{hom}(a,b)$;
+  \item for each object $b$, an element
+        $1_b\in\operatorname{hom}(b,b)$, called the identity of $b$.
+\end{enumerate}
+These data satisfy the usual associativity and unit axioms of
+Section~\ref{sec:1.1}. They also satisfy an extra disjointness axiom:
+\begin{enumerate}[label=(\roman*),start=5]
+  \item if $\langle a,b\rangle\ne\langle a',b'\rangle$, then
+        $\operatorname{hom}(a,b)\cap\operatorname{hom}(a',b')=\emptyset$,
+        where $\emptyset$ is the empty set.
+\end{enumerate}
+In particular, we can state the associativity axiom again as the
+requirement that the following diagram commutes. Each morphism in the diagram is given
+by composition in the obvious way:
+\[
+\begin{array}{ccc}
+  \operatorname{hom}(c,d)\times\operatorname{hom}(b,c)\times
+  \operatorname{hom}(a,b) & \longrightarrow &
+  \operatorname{hom}(b,d)\times\operatorname{hom}(a,b) \\[2pt]
+  \downarrow & & \downarrow \\[2pt]
+  \operatorname{hom}(c,d)\times\operatorname{hom}(a,c) & \longrightarrow &
+  \operatorname{hom}(a,d).
+\end{array}
+\]
+
+This definition of a category is equivalent to the original definition of
+Section~\ref{sec:1.2}. Axiom (v) above requires distinct hom-sets to be
+disjoint. It ensures that each morphism has a definite domain and a
+definite codomain. If this axiom fails in an example, we can restore it by
+adjusting the hom-sets. For example, replace each original set
+$\operatorname{hom}(a,b)$ by
+$\{a\}\times\operatorname{hom}(a,b)\times\{b\}$. This labels each
+$f\in\operatorname{hom}(a,b)$ with its domain $a$ and codomain $b$. Some
+authors omit axiom (v).
+
+A functor $T\colon\mathcal{C}\to\mathcal{B}$ can be described in terms of
+hom-sets by the usual object function $T$ together with a collection of
+functions
+\[
+  T_{c,c'}\colon\mathcal{C}(c,c')\to\mathcal{B}(Tc,Tc'),
+\]
+namely the functions $f\mapsto Tf$ for $f\in\mathcal{C}(c,c')$. These
+functions satisfy $T_{c,c}(1_c)=1_{Tc}$. Also every diagram
+\[
+\begin{array}{ccc}
+  \mathcal{C}(c',c'')\times\mathcal{C}(c,c') & \longrightarrow &
+  \mathcal{C}(c,c'') \\[2pt]
+  \downarrow & & \downarrow \\[2pt]
+  \mathcal{B}(Tc',Tc'')\times\mathcal{B}(Tc,Tc') & \longrightarrow &
+  \mathcal{B}(Tc,Tc'')
+\end{array}
+\]
+commutes. The top and bottom horizontal morphisms are composition in
+$\mathcal{C}$ and in $\mathcal{B}$. The left vertical morphism is
+$T_{c',c''}\times T_{c,c'}$, and the right vertical morphism is
+$T_{c,c''}$. We leave it to the reader to describe a natural
+transformation $\tau\colon S\to T$ in terms of functions
+$\mathcal{C}(c,c')\to\mathcal{B}(Sc,Tc')$.
+
+In many relevant examples the hom-sets of a category themselves have some
+structure. For example, in the category of vector spaces $V,W,\dots$ over
+a fixed field, each $\operatorname{hom}(V,W)$ is itself a vector space of
+all linear transformations $V\to W$. The simplest such case is when the
+hom-sets are abelian groups. Formally, an \emph{Ab-category} (also called
+a \emph{preadditive category}) is a category $\mathcal{A}$ in which each
+hom-set $\mathcal{A}(a,b)$ is an additive abelian group and composition is
+bilinear. For morphisms $f,f'\colon a\to b$ and $g,g'\colon b\to c$ this
+means
+\[
+  (g+g')\circ(f+f')=g\circ f+g\circ f'+g'\circ f+g'\circ f'.
+\]
+Thus $\Ab$, $R\text{-}\mathbf{Mod}$, $\mathbf{Mod}\text{-}R$ and similar
+categories are all Ab-categories.
+
+Because composition
+$\langle g,f\rangle\mapsto g\circ f$ is bilinear, the map
+\[
+  \mathcal{A}(b,c)\times\mathcal{A}(a,b)\to\mathcal{A}(a,c)
+\]
+can also be written using the tensor product
+$\otimes=\otimes_{\mathbf{Z}}$ as a linear map
+\[
+  \mathcal{A}(b,c)\otimes\mathcal{A}(a,b)\to\mathcal{A}(a,c).
+\]
+We can describe the Ab-category $\mathcal{A}$ completely in these terms,
+without assuming in advance that it is a category. Thus an Ab-category is
+given by the following data:
+\begin{enumerate}[label=(\roman*)]
+  \item a set of objects $a,b,c,\dots$;
+  \item a function that assigns to each ordered pair of objects
+        $\langle b,c\rangle$ an abelian group $\mathcal{A}(b,c)$;
+  \item for each ordered triple of objects $\langle a,b,c\rangle$, a
+        morphism
+        $\mathcal{A}(b,c)\otimes\mathcal{A}(a,b)\to\mathcal{A}(a,c)$
+        of abelian groups, called composition and written
+        $g\otimes f\mapsto g\circ f$;
+  \item for each object $a$, a morphism
+        $\mathbf{Z}\to\mathcal{A}(a,a)$. Here $\mathbf{Z}$ is the
+        additive abelian group of integers. This morphism is determined by
+        the image of $1\in\mathbf{Z}$, which may be written $1_a$.
+\end{enumerate}
+These data satisfy the associative and unit laws for composition, stated
+as in Section~\ref{sec:1.1} or by diagrams. The definition of Ab-category
+is like the definition of category by hom-sets. $\Set$ is replaced by
+$\Ab$, the Cartesian product $\times$ of sets by the tensor product in
+$\Ab$, and the one-point set by $\mathbf{Z}$. There is an obvious
+generalization to categories $\mathcal{A}$ whose hom-objects
+$\mathcal{A}(b,c)$ lie in a category like $\Ab$. That category comes with
+a multiplication like $\otimes$ and a unit like $\mathbf{Z}$. These are
+called \emph{enriched categories} (Kelly, 1982).
+
+If $\mathcal{A}$ and $\mathcal{B}$ are Ab-categories, a functor
+$T\colon\mathcal{A}\to\mathcal{B}$ is \emph{additive} when every function
+$T\colon\mathcal{A}(a,a')\to\mathcal{B}(Ta,Ta')$ is a homomorphism of
+abelian groups. That is, $T(f+f')=Tf+Tf'$ for all parallel pairs $f$ and
+$f'$. The composite of additive functors is additive. Indeed, if $S$ is
+another additive functor, then
+$S(T(f+f'))=S(Tf+Tf')=STf+STf'$. Let
+$\mathbf{Ab}\text{-}\mathbf{cat}$ denote the category of all small
+Ab-categories, with additive functors as morphisms.

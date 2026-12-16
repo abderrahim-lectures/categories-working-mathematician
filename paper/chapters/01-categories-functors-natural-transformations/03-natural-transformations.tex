@@ -1,0 +1,295 @@
+\section{Natural Transformations}
+\label{sec:1.4}
+
+We follow Mac Lane \cite[I.4]{MacLane1998}. Functors compare categories.
+A natural transformation compares two functors with the same domain and
+codomain.
+
+\begin{definition}[Natural transformation]
+\label{def:natural-transformation}
+Let $S,T\colon\mathcal{C}\to\mathcal{D}$ be functors. A \emph{natural
+transformation} $\tau\colon S\to T$ is a function that assigns to each
+object $c$ of $\mathcal{C}$ a morphism $\tau_c=\tau c\colon Sc\to Tc$ of
+$\mathcal{D}$. Every morphism $f\colon c\to c'$ in $\mathcal{C}$ gives a
+diagram
+\[
+\begin{CD}
+  Sc @>{\tau c}>> Tc \\
+  @V{Sf}VV @VV{Tf}V \\
+  Sc' @>>{\tau c'}> Tc'
+\end{CD}
+\]
+that commutes. That is, $Tf\circ\tau_c=\tau_{c'}\circ Sf$.
+\end{definition}
+
+When this condition holds, we say that $\tau_c\colon Sc\to Tc$ is
+\emph{natural} in $c$. The morphisms $\tau_a,\tau_b,\tau_c,\dots$ are the
+\emph{components} of $\tau$. Think of $S$ as a picture of $\mathcal{C}$ in
+$\mathcal{D}$. A natural transformation $\tau$ then moves the picture $S$
+to the picture $T$, so that all squares and parallelograms of the form
+above commute.
+
+A natural transformation is often called a \emph{morphism of functors}. A
+natural transformation $\tau$ whose every component $\tau c$ is invertible
+in $\mathcal{D}$ is a \emph{natural equivalence}, or more commonly a
+\emph{natural isomorphism}. We write $\tau\colon S\cong T$. In this case
+the inverses $(\tau c)^{-1}$ in $\mathcal{D}$ are the components of a
+natural isomorphism $\tau^{-1}\colon T\to S$. To see this, let
+$f\colon c\to c'$ be a morphism. Naturality gives
+$Tf\circ\tau_c=\tau_{c'}\circ Sf$. Composing on the left with
+$\tau_{c'}^{-1}$ and on the right with $\tau_c^{-1}$ gives
+\[
+  \tau_{c'}^{-1}\circ Tf=Sf\circ\tau_c^{-1}.
+\]
+This is naturality of $\tau^{-1}$.
+
+\begin{example}[Identity natural transformations]
+\label{ex:id-nat}
+For every functor $F\colon\mathcal{C}\to\mathcal{D}$, the identity
+morphisms $1_{Fc}$ form a natural transformation
+$\operatorname{id}_F\colon F\to F$. Its component at $c$ is $1_{Fc}$.
+Naturality is the unit law.
+\end{example}
+\lean{CategoriesBook.Ch1.idNatTrans}
+\begin{leancode}
+import Mathlib.CategoryTheory.NatTrans
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch1
+
+universe u v
+
+/-- Every functor has an identity natural transformation. -/
+def idNatTrans {C : Type u} [CategoryTheory.Category.{v} C] {D : Type u}
+    [CategoryTheory.Category.{v} D] (F : CategoryTheory.Functor C D) :
+    CategoryTheory.NatTrans F F :=
+  CategoryTheory.NatTrans.id F
+
+end CategoriesBook.Ch1
+\end{leancode}
+\lean{CategoriesBook.Ch1.idNatTrans_app}
+\begin{leancode}
+import Mathlib.CategoryTheory.NatTrans
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch1
+
+universe u v
+
+/-- Every functor has an identity natural transformation. -/
+def idNatTrans {C : Type u} [CategoryTheory.Category.{v} C] {D : Type u}
+    [CategoryTheory.Category.{v} D] (F : CategoryTheory.Functor C D) :
+    CategoryTheory.NatTrans F F :=
+  CategoryTheory.NatTrans.id F
+
+/-- The component of the identity natural transformation is an identity arrow. -/
+theorem idNatTrans_app {C : Type u} [CategoryTheory.Category.{v} C] {D : Type u}
+    [CategoryTheory.Category.{v} D] (F : CategoryTheory.Functor C D) (X : C) :
+    (idNatTrans F).app X = 𝟙 (F.obj X) :=
+  CategoryTheory.NatTrans.id_app' F X
+
+end CategoriesBook.Ch1
+\end{leancode}
+
+\begin{example}[The determinant]
+\label{ex:determinant}
+Let $K$ be a commutative ring. Let $\det_K M$ be the determinant of an
+$n\times n$ matrix $M$ with entries in $K$. Let $K^\times$ denote the group
+of units of $K$. A matrix $M$ is non-singular exactly when $\det_K M$ is a
+unit. Thus $\det_K$ is a morphism
+$\operatorname{GL}_n(K)\to K^\times$ of groups, hence a morphism in
+$\Grp$. The determinant has the same definition for every ring $K$. Hence
+each morphism $f\colon K\to K'$ of commutative rings gives a commutative
+diagram
+\[
+\begin{CD}
+  \operatorname{GL}_n(K) @>{\det_K}>> K^\times \\
+  @V{\operatorname{GL}_n f}VV @VV{f^\times}V \\
+  \operatorname{GL}_n(K') @>>{\det_{K'}}> K'^\times .
+\end{CD}
+\]
+Here $f^\times\colon K^\times\to K'^\times$ is the map induced by $f$.
+This says that the transformation
+$\det\colon\operatorname{GL}_n\to(-)^\times$ is natural between two
+functors $\mathbf{CRng}\to\Grp$. See Example~\ref{ex:gln}.
+\end{example}
+
+\begin{example}[The factor-commutator projection]
+For each group $G$, the projection $p_G\colon G\to G/[G,G]$ to the
+factor-commutator group defines a transformation $p$ from the identity
+functor on $\Grp$ to the factor-commutator functor
+$\Grp\to\Ab\to\Grp$. This transformation is natural. A group
+homomorphism $f\colon G\to H$ induces a homomorphism
+$f'\colon G/[G,G]\to H/[H,H]$ with $f'p_G=p_Hf$. Thus the diagram
+\[
+\begin{CD}
+  G @>{p_G}>> G/[G,G] \\
+  @V{f}VV @VV{f'}V \\
+  H @>>{p_H}> H/[H,H]
+\end{CD}
+\]
+commutes.
+\end{example}
+
+\begin{example}[The double character group]
+\label{ex:double-character}
+Let $\Ab$ be the category of all abelian groups. Let $\mathbf{R}/\mathbf{Z}$
+be the additive group of real numbers modulo $1$. For an abelian group $G$,
+let $D(G)=\operatorname{hom}(G,\mathbf{R}/\mathbf{Z})$ be its character
+group. It is the set of all homomorphisms $t\colon G\to\mathbf{R}/\mathbf{Z}$,
+with the usual group structure. Each morphism $f\colon G'\to G$ in $\Ab$
+determines a morphism $Df\colon D(G)\to D(G')$ in the opposite direction,
+with $(Df)t=t\circ f\colon G'\to\mathbf{R}/\mathbf{Z}$ for each $t$. For
+composable morphisms we have $D(g\circ f)=Df\circ Dg$. Because of this
+reversal, $D$ is a contravariant functor on $\Ab$ to $\Ab$; see
+Section~II.2. However, the twice iterated character group
+$G\mapsto D(DG)$ and the identity $I(G)=G$ are both functors
+$\Ab\to\Ab$. For each group $G$ there is a homomorphism
+\[
+  \tau_G\colon G\to D(DG).
+\]
+We define it as follows. To each $g\in G$ assign the function
+$\tau_Gg\colon DG\to\mathbf{R}/\mathbf{Z}$ given by
+$(\tau_Gg)t=t(g)$ for each character $t\in DG$. Thus $\tau_Gg$ is indeed a
+character of $DG$. We now check that $\tau$ is natural. Let
+$f\colon G\to G'$ be a morphism in $\Ab$ and let $g\in G$. Naturality
+requires $DDf\circ\tau_G=\tau_{G'}\circ f$. Take a character
+$\chi\in D(G')$. Then
+\[
+  (DDf(\tau_Gg))\chi=(\tau_Gg)(Df\chi)=(Df\chi)(g)=\chi(f(g))
+  =(\tau_{G'}f(g))\chi.
+\]
+Thus $\tau$ is a natural transformation $I\to DD$. This statement says
+that the definition of $\tau$ uses no arbitrary choices of bases,
+generators, or similar data. If $G$ is finite, then $\tau_G$ is an
+isomorphism. Thus, if we restrict all functors to the category $\Ab_f$ of
+finite abelian groups, then $\tau$ is a natural isomorphism.
+\end{example}
+
+For each finite abelian group $G$ there is an isomorphism
+$\sigma_G\colon G\cong DG$ of $G$ to its character group. This isomorphism
+depends on a representation of $G$ as a direct product of cyclic groups.
+Thus it cannot be natural. More explicitly, let $\Ab_{f,i}$ be the category
+with objects all finite abelian groups and morphisms all isomorphisms
+between them. Make $D$ into a covariant functor
+$D'\colon\Ab_{f,i}\to\Ab_{f,i}$ by setting $D'G=DG$ and $D'f=Df^{-1}$.
+Then $\sigma_G\colon G\to D'G$ gives a map
+$\sigma\colon I\to D'$ of functors $\Ab_{f,i}\to\Ab_{f,i}$. This map is
+not natural in the sense of our definition.
+
+\begin{example}[Double dual]
+\label{ex:double-dual}
+Let $F$ be a field. Let $\mathbf{Vect}_F$ be the category of
+finite-dimensional vector spaces over $F$. Let $D(V)=\operatorname{Hom}_F(V,F)$
+be the dual space. For a linear map $f\colon V\to W$, let
+$Df\colon D(W)\to D(V)$ be the transpose $\varphi\mapsto\varphi\circ f$.
+The map $V\mapsto D(D(V))$ is a functor. The map
+$v\mapsto(\varphi\mapsto\varphi(v))$ is a natural isomorphism
+$V\cong D(D(V))$ to the double dual.
+\end{example}
+
+\begin{example}[Finord and finite sets]
+\label{ex:finord}
+Let $\mathbf{Finord}$ be the category of all finite ordinal numbers $n$,
+and let $\Set_f$ be the category of all finite sets in a universe $U$.
+Every ordinal $n=\{0,1,\dots,n-1\}$ is a finite set, so the inclusion
+$S\colon\mathbf{Finord}\to\Set_f$ is a functor. Each finite set $X$
+determines an ordinal number $\#X$, the number of its elements. Choose a
+bijection $\theta_X\colon X\to\#X$ for each finite set $X$. For a function
+$f\colon X\to Y$ between finite sets, define a function
+$\#f\colon\#X\to\#Y$ between ordinals by
+$\#f=\theta_Y\circ f\circ\theta_X^{-1}$. Then the diagram
+\[
+\begin{CD}
+  X @>{\theta_X}>> \#X \\
+  @V{f}VV @VV{\#f}V \\
+  Y @>>{\theta_Y}> \#Y
+\end{CD}
+\]
+commutes. This makes $\#$ a functor $\Set_f\to\mathbf{Finord}$. If $X$ is
+itself an ordinal number, we may take $\theta_X$ to be the identity. Then
+the composite functor $\#\circ S$ is the identity functor $I'$ of
+$\mathbf{Finord}$. On the other hand, the composite $S\circ\#$ is different
+from the identity functor $I$ of $\Set_f$. It sends each finite set $X$ to
+a special finite set, the ordinal number $\#X$ with the same number of
+elements as $X$. However, the square above shows that
+$\theta\colon I\to S\circ\#$ is a natural isomorphism. In all, we have
+$I\cong S\circ\#$ and $I'=\#\circ S$.
+\end{example}
+
+\begin{definition}[Equivalence of categories]
+\label{def:equivalence}
+An \emph{equivalence} between categories $\mathcal{C}$ and $\mathcal{D}$ is
+a pair of functors $S\colon\mathcal{C}\to\mathcal{D}$ and
+$T\colon\mathcal{D}\to\mathcal{C}$ together with natural isomorphisms
+$I_{\mathcal{C}}\cong T\circ S$ and $I_{\mathcal{D}}\cong S\circ T$.
+\end{definition}
+
+The Finord example shows how this notion compares categories that are
+``alike'' but of very different ``sizes''. We examine equivalence in
+Section~IV.4. As Eilenberg and Mac Lane first observed, ``category'' was
+defined in order to define ``functor'', and ``functor'' was defined in
+order to define ``natural transformation''.
+
+\subsection*{Exercises}
+
+\begin{exercise}[Mac Lane, I.4, Exercise 1]
+\label{ex:1.17}
+Let $S$ be a fixed set, and let $X^S$ be the set of all functions
+$h\colon S\to X$. Show that $X\mapsto X^S$ is the object function of a
+functor $\Set\to\Set$. Show that evaluation $e_X\colon X^S\times S\to X$,
+defined by $e_X(h,s)=h(s)$, is a natural transformation.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.4, Exercise 2]
+\label{ex:1.18}
+Let $H$ be a fixed group. Show that $G\mapsto H\times G$ defines a functor
+$H\times-\colon\Grp\to\Grp$. Show that each morphism $f\colon H\to K$ of
+groups defines a natural transformation $H\times-\to K\times-$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.4, Exercise 3]
+\label{ex:1.6}
+Let $B$ and $C$ be groups, viewed as categories with one object each. Let
+$S,T\colon B\to C$ be functors, that is, homomorphisms of groups. Show
+that there is a natural transformation $S\to T$ if and only if $S$ and $T$
+are conjugate. That is, there is an element $h\in C$ with
+$Tg=h(Sg)h^{-1}$ for all $g\in B$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.4, Exercise 4]
+\label{ex:1.19}
+Let $S,T\colon\mathcal{C}\to P$ be functors, where $\mathcal{C}$ is a
+category and $P$ is a preorder. Show that there is a natural
+transformation $S\to T$ (which is then unique) if and only if
+$Sc\le Tc$ for every object $c\in\mathcal{C}$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.4, Exercise 5]
+\label{ex:1.20}
+Show that every natural transformation $\tau\colon S\to T$ defines a
+function, also called $\tau$, that sends each morphism $f\colon c\to c'$
+of $\mathcal{C}$ to a morphism $\tau f\colon Sc\to Tc'$ of $\mathcal{D}$.
+These morphisms satisfy $Tg\circ\tau f=\tau(gf)=\tau g\circ Sf$ for each
+composable pair $\langle g,f\rangle$. Conversely, show that every such
+function $\tau$ comes from a unique natural transformation with
+$\tau_c=\tau(1_c)$.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.4, Exercise 6]
+\label{ex:1.21}
+Let $F$ be a field. Show that the category of all finite-dimensional
+vector spaces over $F$, with morphisms all linear transformations, is
+equivalent to the category $\mathbf{Matr}_F$ described in
+Example~\ref{ex:matrices}.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:1.3}
+Let $P$ be a preorder. Show that a functor $P\to Q$ between preorders is a
+monotone function. Show that a natural transformation between two such
+functors exists exactly when the first function is pointwise less than or
+equal to the second.
+\end{exercise}

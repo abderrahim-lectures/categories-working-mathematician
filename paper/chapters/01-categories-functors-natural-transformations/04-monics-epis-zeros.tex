@@ -1,0 +1,403 @@
+\section{Monics, Epis, and Zeros}
+\label{sec:1.5}
+
+We follow Mac Lane \cite[I.5]{MacLane1998}. Many properties of sets are
+usually stated with elements. In a general category we state them with
+morphisms instead. For example, a set $X$ has just one element exactly
+when, for every set $Y$, there is exactly one function $Y\to X$. We now
+give more examples of this method, which avoids elements.
+
+\begin{definition}[Invertible arrow and isomorphism]
+\label{def:iso}
+A morphism $f\colon a\to b$ is \emph{invertible} when there is a morphism
+$g\colon b\to a$ with $g\circ f=1_a$ and $f\circ g=1_b$. If such a $g$
+exists, it is unique: if $g$ and $h$ both satisfy the two equations, then
+\[
+  g=g\circ1_b=g\circ(f\circ h)=(g\circ f)\circ h=1_a\circ h=h.
+\]
+We write $g=f^{-1}$. Two objects are \emph{isomorphic} when there is an
+invertible morphism between them; we write $a\cong b$.
+\end{definition}
+\lean{CategoriesBook.Ch1.inverse_unique}
+\begin{leancode}
+import Mathlib.CategoryTheory.Category.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch1
+
+universe u v
+
+variable {C : Type u} [CategoryTheory.Category.{v} C]
+variable {X Y Z : C}
+
+/-- Two inverses of the same arrow are equal. -/
+theorem inverse_unique {f : X ⟶ Y} {g h : Y ⟶ X}
+    (hg : f ≫ g = 𝟙 X) (hg' : g ≫ f = 𝟙 Y)
+    (hh : f ≫ h = 𝟙 X) (hh' : h ≫ f = 𝟙 Y) : g = h := by
+  calc g = g ≫ 𝟙 X := (Category.comp_id g).symm
+    _ = g ≫ (f ≫ h) := by rw [hh]
+    _ = (g ≫ f) ≫ h := (Category.assoc g f h).symm
+    _ = 𝟙 Y ≫ h := by rw [hg']
+    _ = h := Category.id_comp h
+
+end CategoriesBook.Ch1
+\end{leancode}
+
+Now let $e_1\colon b\to c$ and $e_2\colon a\to b$ be invertible, with
+composite $e_1\circ e_2$ defined. Then
+\[
+  (e_1\circ e_2)^{-1}=e_2^{-1}\circ e_1^{-1}.
+\]
+Indeed,
+$(e_2^{-1}\circ e_1^{-1})\circ(e_1\circ e_2)=1_a$ and
+$(e_1\circ e_2)\circ(e_2^{-1}\circ e_1^{-1})=1_c$, by associativity and
+the unit law. Reflexivity holds because $1_a$ is invertible. Symmetry
+holds because the inverse of an invertible morphism is invertible.
+Transitivity holds because the composite of two invertible morphisms is
+invertible. Thus the relation of isomorphism of objects is reflexive,
+symmetric and transitive.
+
+\begin{definition}[Monic and epi]
+\label{def:monic-epi}
+A morphism $m\colon a\to b$ is \emph{monic} in $\mathcal{C}$ when, for
+any two parallel morphisms $f_1,f_2\colon d\to a$, the equality
+$m\circ f_1=m\circ f_2$ implies $f_1=f_2$. In other words, $m$ is monic
+when it can always be canceled on the left; it is left cancellable. A
+morphism $h\colon a\to b$ is \emph{epi} in $\mathcal{C}$ when, for any two
+morphisms $g_1,g_2\colon b\to c$, the equality $g_1\circ h=g_2\circ h$
+implies $g_1=g_2$. In other words, $h$ is epi when it is right
+cancellable.
+\end{definition}
+
+In $\Set$ and in $\Grp$ the monic morphisms are exactly the injections
+(monomorphisms) in the usual sense. These are the functions that are
+one-to-one. In $\Set$ the epi morphisms are exactly the surjections
+(epimorphisms) in the usual sense. These are the functions that are onto.
+
+\begin{proposition}[Composites of monics and epis]
+\label{prop:mono-epi-composite}
+The composite of two monics is monic. The composite of two epis is epi. If
+a composite $g\circ f$ is monic, then $f$ is monic.
+\end{proposition}
+
+\begin{proof}
+Let $f\colon a\to b$ and $g\colon b\to c$ be monic. Let
+$u,v\colon d\to a$ satisfy $(g\circ f)\circ u=(g\circ f)\circ v$. By
+associativity, $g\circ(f\circ u)=g\circ(f\circ v)$. Since $g$ is monic,
+$f\circ u=f\circ v$. Since $f$ is monic, $u=v$. Thus $g\circ f$ is monic.
+
+Next let $f\colon a\to b$ and $g\colon b\to c$ be epi. Let
+$k,l\colon c\to d$ satisfy $k\circ(g\circ f)=l\circ(g\circ f)$. By
+associativity, $(k\circ g)\circ f=(l\circ g)\circ f$. Since $f$ is epi,
+$k\circ g=l\circ g$. Since $g$ is epi, $k=l$. Thus $g\circ f$ is epi.
+
+Finally, suppose that $g\circ f$ is monic. Let $u,v\colon d\to a$ satisfy
+$f\circ u=f\circ v$. Composing with $g$ gives
+$g\circ(f\circ u)=g\circ(f\circ v)$. By associativity,
+$(g\circ f)\circ u=(g\circ f)\circ v$. Since $g\circ f$ is monic, $u=v$.
+Thus $f$ is monic.
+\end{proof}
+\lean{CategoriesBook.Ch1.mono_comp}
+\begin{leancode}
+import Mathlib.CategoryTheory.Category.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch1
+
+universe u v
+
+variable {C : Type u} [CategoryTheory.Category.{v} C]
+variable {X Y Z : C}
+
+/-- The composite of two monics is monic (the Mac Lane Exercise 2, mono part). -/
+theorem mono_comp {f : X ⟶ Y} {g : Y ⟶ Z} [Mono f] [Mono g] : Mono (f ≫ g) where
+  right_cancellation {W} a b hab := by
+    have h1 : (a ≫ f) ≫ g = (b ≫ f) ≫ g := by
+      rw [Category.assoc, Category.assoc]
+      exact hab
+    have h2 : a ≫ f = b ≫ f := Mono.right_cancellation (a ≫ f) (b ≫ f) h1
+    exact Mono.right_cancellation a b h2
+
+end CategoriesBook.Ch1
+\end{leancode}
+\lean{CategoriesBook.Ch1.mono_of_comp_mono}
+\begin{leancode}
+import Mathlib.CategoryTheory.Category.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch1
+
+universe u v
+
+variable {C : Type u} [CategoryTheory.Category.{v} C]
+variable {X Y Z : C}
+
+/-- If a composite `f ≫ g` is monic, then `f` is monic (Exercise 3). -/
+theorem mono_of_comp_mono {f : X ⟶ Y} {g : Y ⟶ Z} [Mono (f ≫ g)] : Mono f where
+  right_cancellation {W} a b hab := by
+    apply Mono.right_cancellation (f := f ≫ g) a b
+    calc a ≫ (f ≫ g) = (a ≫ f) ≫ g := (Category.assoc a f g).symm
+      _ = (b ≫ f) ≫ g := by rw [hab]
+      _ = b ≫ (f ≫ g) := Category.assoc b f g
+
+end CategoriesBook.Ch1
+\end{leancode}
+
+For a morphism $h\colon a\to b$, a \emph{right inverse} is a morphism
+$r\colon b\to a$ with $h\circ r=1_b$. A right inverse is usually not
+unique, and it is also called a \emph{section} of $h$. A \emph{left
+inverse} for $h$ is a morphism $g\colon b\to a$ with $g\circ h=1_a$; it is
+also called a \emph{retraction} of $h$. If $g\circ h=1_a$, then $g$ is a
+\emph{split epi} and $h$ is a \emph{split monic}. The composite $f=h\circ g$
+is defined and is idempotent: indeed,
+$f^2=h\circ g\circ h\circ g=h\circ1_a\circ g=h\circ g=f$. In general, a
+morphism $f\colon b\to b$ is \emph{idempotent} when $f^2=f$. An
+idempotent $f$ is said to \emph{split} when there are an object $a$ and
+morphisms $g\colon b\to a$ and $h\colon a\to b$ with $f=h\circ g$ and
+$g\circ h=1_a$.
+
+\begin{definition}[Sections, retractions and idempotents]
+\label{def:section-retraction}
+For $h\colon a\to b$, a \emph{right inverse} is a morphism $r\colon b\to a$
+with $h\circ r=1_b$; it is also called a \emph{section} of $h$. A
+\emph{left inverse} is a morphism $g\colon b\to a$ with $g\circ h=1_a$; it
+is also called a \emph{retraction} of $h$. A morphism $f\colon b\to b$
+with $f^2=f$ is \emph{idempotent}. It \emph{splits} when there are an
+object $a$ and morphisms $g\colon b\to a$, $h\colon a\to b$ with
+$f=h\circ g$ and $g\circ h=1_a$.
+\end{definition}
+
+\begin{proposition}[Arrows with a one-sided inverse]
+\label{prop:section-retraction}
+A morphism with a left inverse is monic. A morphism with a right inverse is
+epi.
+\end{proposition}
+
+\begin{proof}
+First let $f\colon a\to b$ have a left inverse $g\colon b\to a$, so
+$g\circ f=1_a$. Let $u,v\colon d\to a$ satisfy $f\circ u=f\circ v$. Then
+\[
+  u=1_a\circ u=(g\circ f)\circ u=g\circ(f\circ u)
+   =g\circ(f\circ v)=(g\circ f)\circ v=1_a\circ v=v.
+\]
+The first and last equalities use the unit law. The middle equalities use
+associativity and $g\circ f=1_a$. Hence $f$ is monic.
+
+Next let $f\colon a\to b$ have a right inverse $s\colon b\to a$, so
+$f\circ s=1_b$. Let $u,v\colon b\to c$ satisfy $u\circ f=v\circ f$. Then
+\[
+  u=u\circ1_b=u\circ(f\circ s)=(u\circ f)\circ s
+   =(v\circ f)\circ s=v\circ(f\circ s)=v\circ1_b=v.
+\]
+Hence $f$ is epi.
+\end{proof}
+\lean{CategoriesBook.Ch1.mono_of_retraction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Category.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch1
+
+universe u v
+
+variable {C : Type u} [CategoryTheory.Category.{v} C]
+variable {X Y Z : C}
+
+/-- An arrow with a left inverse (a retraction) is monic. -/
+theorem mono_of_retraction {f : X ⟶ Y} {g : Y ⟶ X} (h : f ≫ g = 𝟙 X) : Mono f where
+  right_cancellation {W} u v huv := by
+    calc u = u ≫ 𝟙 X := (Category.comp_id u).symm
+      _ = u ≫ (f ≫ g) := by rw [h]
+      _ = (u ≫ f) ≫ g := (Category.assoc u f g).symm
+      _ = (v ≫ f) ≫ g := by rw [huv]
+      _ = v ≫ (f ≫ g) := Category.assoc v f g
+      _ = v ≫ 𝟙 X := by rw [h]
+      _ = v := Category.comp_id v
+
+end CategoriesBook.Ch1
+\end{leancode}
+\lean{CategoriesBook.Ch1.epi_of_section}
+\begin{leancode}
+import Mathlib.CategoryTheory.Category.Basic
+
+open CategoryTheory
+
+namespace CategoriesBook.Ch1
+
+universe u v
+
+variable {C : Type u} [CategoryTheory.Category.{v} C]
+variable {X Y Z : C}
+
+/-- An arrow with a right inverse (a section) is epi. -/
+theorem epi_of_section {f : X ⟶ Y} {s : Y ⟶ X} (h : s ≫ f = 𝟙 Y) : Epi f where
+  left_cancellation {Z} a b hab := by
+    calc a = 𝟙 Y ≫ a := (Category.id_comp a).symm
+      _ = (s ≫ f) ≫ a := by rw [h]
+      _ = s ≫ (f ≫ a) := Category.assoc s f a
+      _ = s ≫ (f ≫ b) := by rw [hab]
+      _ = (s ≫ f) ≫ b := (Category.assoc s f b).symm
+      _ = 𝟙 Y ≫ b := by rw [h]
+      _ = b := Category.id_comp b
+
+end CategoriesBook.Ch1
+\end{leancode}
+
+The converse fails in general. If a morphism $h$ has a right inverse, then
+$h$ is epi, as the proposition shows. In $\Set$ every epi has a right
+inverse. In $\Grp$ this fails. Similarly, a morphism with a left inverse
+is monic. The converse also fails in general.
+
+\begin{definition}[Initial, terminal and null objects]
+\label{def:initial-terminal}
+An object $t$ is \emph{terminal} in $\mathcal{C}$ when there is exactly
+one morphism $a\to t$ for each object $a$ in $\mathcal{C}$. An object $s$
+is \emph{initial} in $\mathcal{C}$ when there is exactly one morphism
+$s\to a$ for each object $a$. A \emph{null object} $z$ in $\mathcal{C}$ is
+both initial and terminal.
+\end{definition}
+
+If $t$ is terminal, the only morphism $t\to t$ is the identity. The
+identity exists, and uniqueness forces every morphism $t\to t$ to equal
+it. Any two terminal objects $t$ and $t'$ of $\mathcal{C}$ are isomorphic.
+Let $u\colon t\to t'$ and $u'\colon t'\to t$ be the unique morphisms. Then
+$u'\circ u\colon t\to t$ is the identity, and $u\circ u'\colon t'\to t'$
+is the identity. Thus $u$ is invertible. Similarly, any two initial objects
+are isomorphic.
+
+If a category has a null object $z$, then $z$ is unique up to
+isomorphism. For any two objects $a$ and $b$, there is a unique morphism
+$a\to z$ and a unique morphism $z\to b$. Their composite $a\to z\to b$ is
+called the \emph{zero morphism} (or zero arrow) from $a$ to $b$. Any
+composite with a zero morphism is itself a zero morphism. For example, let
+$h\colon b\to c$ be any morphism. Then $h\circ(a\to z\to b)$ equals the
+composite $a\to z\to c$. By uniqueness of $z\to c$, this is the zero
+morphism from $a$ to $c$.
+
+For example, in the category $\Set$ the empty set is an initial object,
+and any one-point set is a terminal object. In $\Grp$, the group with one
+element is both initial and terminal. The categories $\Ab$ and
+$R\text{-}\mathbf{Mod}$ have null objects, namely the zero group and the
+zero module. The category $\Set_*$ of pointed sets has a null object,
+namely the one-point set.
+
+\begin{definition}[Groupoid]
+\label{def:groupoid}
+A \emph{groupoid} is a category in which every morphism is invertible. A
+typical groupoid is the fundamental groupoid $\pi(X)$ of a topological
+space $X$. Its objects are the points $x$ of $X$. A morphism $x\to x'$ of
+$\pi(X)$ is a homotopy class of paths $f$ from $x$ to $x'$.
+\end{definition}
+
+Here a path $f$ is a continuous function $I\to X$, where $I=[0,1]$ is the
+closed interval, with $f(0)=x$ and $f(1)=x'$. Two paths $f,g$ with the same
+end points $x$ and $x'$ are homotopic when there is a continuous function
+$F\colon I\times I\to X$ with $F(t,0)=f(t)$, $F(t,1)=g(t)$, $F(0,s)=x$ and
+$F(1,s)=x'$ for all $s,t\in I$. The composite of paths
+$g\colon x'\to x''$ and $f\colon x\to x'$ is the path $h$ that follows $f$
+and then $g$. It is given explicitly by
+\[
+  h(t)=
+  \begin{cases}
+    f(2t), & 0\le t\le \tfrac12,\\
+    g(2t-1), & \tfrac12\le t\le 1.
+  \end{cases}
+  \tag{1}
+\]
+Composition is also defined on homotopy classes. It makes $\pi(X)$ a
+category and a groupoid. The inverse of any path is the same path traced in
+the opposite direction.
+
+Since each morphism in a groupoid $G$ is invertible, each object $x$ in $G$
+determines a group $\operatorname{hom}_G(x,x)$, consisting of all
+morphisms $g\colon x\to x$. If there is a morphism $f\colon x\to x'$,
+then the groups $\operatorname{hom}_G(x,x)$ and
+$\operatorname{hom}_G(x',x')$ are isomorphic under conjugation
+$g\mapsto f\circ g\circ f^{-1}$. The inverse map is
+$h\mapsto f^{-1}\circ h\circ f$. A groupoid is \emph{connected} when there
+is a morphism joining any two of its objects. One can show that a connected
+groupoid is determined up to isomorphism by a group, namely one of the
+groups $\operatorname{hom}_G(x,x)$, and by a set, the set of all objects.
+In this way, the fundamental groupoid $\pi(X)$ of a path-connected space
+$X$ is determined by the set of points of $X$ and the group
+$\operatorname{hom}_{\pi(X)}(x,x)$, the fundamental group of $X$.
+
+\subsection*{Exercises}
+
+\begin{exercise}[Mac Lane, I.5, Exercise 1]
+\label{ex:1.22}
+Find a category with a morphism that is both epi and monic, but not
+invertible. For example, consider a dense subset of a topological space.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.5, Exercise 2]
+\label{ex:1.7}
+Prove that the composite of two monics is monic, and that the composite of
+two epis is epi.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.5, Exercise 3]
+\label{ex:1.8}
+If a composite $g\circ f$ is monic, show that $f$ is monic. Is this true
+of $g$? Give a counterexample.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.5, Exercise 4]
+\label{ex:1.9}
+Show that the inclusion $\mathbf{Z}\to\mathbf{Q}$ is epi in the category
+$\Rng$ of rings.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.5, Exercise 5]
+\label{ex:1.23}
+In $\Grp$, prove that every epi is surjective. (\emph{Hint.} Suppose
+$\varphi\colon G\to H$ has image $M\ne H$. If $M$ has index $2$, use the
+quotient group $H/M$. Otherwise, let $\operatorname{Perm}H$ be the group of
+all permutations of the set $H$. Choose three different cosets $M$, $Mu$
+and $Mv$ of $M$. Define $\sigma\in\operatorname{Perm}H$ by
+$\sigma(xu)=xv$ and $\sigma(xv)=xu$ for $x\in M$, and $\sigma$ the
+identity otherwise. Let $\psi\colon H\to\operatorname{Perm}H$ send each
+$h$ to left multiplication $\psi_h$ by $h$. Let
+$\psi'_h=\sigma^{-1}\psi_h\sigma$. Then $\psi\varphi=\psi'\varphi$, but
+$\psi\ne\psi'$.)
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.5, Exercise 6]
+\label{ex:1.10}
+Show that in $\Set$ every idempotent splits.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.5, Exercise 7]
+\label{ex:1.24}
+A morphism $f\colon a\to b$ in a category $\mathcal{C}$ is
+\emph{regular} when there exists a morphism $g\colon b\to a$ such that
+$f\circ g\circ f=f$. Show that $f$ is regular if it has either a left or
+a right inverse. Prove that every morphism in $\Set$ with $a\ne\emptyset$
+is regular.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.5, Exercise 8]
+\label{ex:1.25}
+Consider the category with objects $\langle X,e,t\rangle$. Here $X$ is a
+set, $e\in X$, and $t\colon X\to X$. Its morphisms
+$f\colon\langle X,e,t\rangle\to\langle X',e',t'\rangle$ are the functions
+$f$ from $X$ to $X'$ with $fe=e'$ and $ft=t'f$. Prove that this category
+has an initial object in which $X$ is the set of natural numbers, $e=0$,
+and $t$ is the successor function.
+\end{exercise}
+
+\begin{exercise}[Mac Lane, I.5, Exercise 9]
+\label{ex:1.26}
+If the functor $T\colon\mathcal{C}\to\mathcal{B}$ is faithful and $Tf$ is
+monic, prove that $f$ is monic.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:1.11}
+Show that a morphism with a left inverse is monic, and that a morphism
+with a right inverse is epi. Use only the axioms of a category.
+\end{exercise}

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Categories for the Working Mathematician — An Undergraduate Rewrite</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 8.5in; height: 11in; overflow: hidden; }
+  body {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    font-family: 'Inter', 'DejaVu Sans', sans-serif;
+    color: #17243a;
+    background:
+      radial-gradient(70% 55% at 85% 8%, rgba(192,86,59,0.10) 0%, rgba(192,86,59,0) 60%),
+      radial-gradient(65% 55% at 8% 95%, rgba(23,36,58,0.10) 0%, rgba(23,36,58,0) 60%),
+      #f6f2e8;
+    position: relative;
+  }
+  .grain { position: absolute; inset: 0; background-image: radial-gradient(rgba(23,36,58,0.05) 1px, transparent 1px); background-size: 5px 5px; pointer-events: none; }
+  .frame { position: absolute; inset: 0.42in; border: 1.2px solid rgba(23,36,58,0.22); border-radius: 3px; }
+  .frame::before { content: ""; position: absolute; left: 0.26in; top: 0.26in; width: 0.62in; height: 4px; background: #c0563b; border-radius: 2px; }
+  .frame::after { content: ""; position: absolute; right: 0.26in; bottom: 0.26in; width: 0.30in; height: 4px; background: #17243a; border-radius: 2px; }
+  .content { position: absolute; inset: 0.72in 0.72in 0.62in 0.72in; display: flex; flex-direction: column; }
+  .kicker { font-size: 9.5pt; letter-spacing: 0.22em; text-transform: uppercase; color: #5a6577; font-weight: 600; margin-top: 0.08in; }
+  .kicker .dot { color: #c0563b; padding: 0 0.35em; }
+  h1 { margin: 0.30in 0 0 0; font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 800; font-size: 55pt; line-height: 1.0; letter-spacing: -0.022em; color: #17243a; max-width: 6.4in; }
+  h1 .accent { color: #c0563b; }
+  .subtitle { margin-top: 0.20in; font-family: 'EB Garamond', 'DejaVu Serif', serif; font-style: italic; font-size: 26pt; color: #3c4a5e; }
+  .rule { width: 1.15in; height: 3px; margin-top: 0.26in; border-radius: 2px; background: #17243a; }
+  .hero { position: relative; flex: 1; margin-top: 0.02in; display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; width: 5.95in; height: 4.55in; }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+  #shadow { position: absolute; left: 50%; bottom: 4%; width: 62%; height: 12%; transform: translateX(-50%); background: radial-gradient(ellipse at center, rgba(23,36,58,0.30) 0%, rgba(23,36,58,0.10) 55%, rgba(23,36,58,0) 75%); pointer-events: none; }
+  #overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  #overlay .lbl { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; color: #17243a; font-size: 17pt; }
+  #overlay .lbl.small { font-size: 15.5pt; }
+  #overlay .lbl.terra { color: #c0563b; }
+  #overlay .lbl.slate { color: #4b586d; }
+  .caption { position: absolute; left: 0; bottom: 0.0in; width: 100%; text-align: left; font-size: 10.5pt; color: #4b586d; }
+  .caption .katex { font-size: 11pt !important; }
+  .foot { display: flex; align-items: flex-end; justify-content: space-between; border-top: 1.2px solid rgba(23,36,58,0.22); padding-top: 0.16in; }
+  .author { font-size: 18pt; font-weight: 600; letter-spacing: -0.005em; color: #17243a; }
+  .affil { font-size: 10pt; color: #5a6577; margin-top: 4px; }
+  .meta { font-size: 8.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: #7b8595; margin-top: 6px; }
+  .support { display: flex; align-items: center; gap: 0.14in; text-align: right; }
+  .support img { width: 0.60in; height: 0.60in; border-radius: 50%; }
+  .support .txt { font-size: 9.4pt; line-height: 1.35; color: #3c4a5e; letter-spacing: 0.02em; }
+  .support .txt b { display: block; font-weight: 600; color: #17243a; }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="frame"></div>
+<div class="content">
+  <div class="kicker">Graduate Texts in Mathematics <span class="dot">•</span> Undergraduate Edition</div>
+  <h1>Categories for the <span class="accent">Working</span> Mathematician</h1>
+  <div class="subtitle">An Undergraduate Rewrite</div>
+  <div class="rule"></div>
+
+  <div class="hero">
+    <div id="stage">
+      <div id="shadow"></div>
+      <div id="overlay"></div>
+    </div>
+    <div class="caption" id="caption"></div>
+  </div>
+
+  <div class="foot">
+    <div>
+      <div class="author">Abderrahim Adrabi</div>
+      <div class="affil">Mohammed V University, Rabat</div>
+      <div class="meta">Chapters I–XII&ensp;·&ensp;Lean 4 companion</div>
+    </div>
+    <div class="support">
+      <div class="txt"><b>Supported by</b>Open Math OS</div>
+      <img src="openmathos-logo.png" alt="Open Math OS">
+    </div>
+  </div>
+</div>
+
+<script src="katex/katex.min.js"></script>
+<script type="module">
+import * as THREE from './three/three.module.min.js';
+
+const stage = document.getElementById('stage');
+const overlay = document.getElementById('overlay');
+const W = stage.clientWidth, H = stage.clientHeight;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(24, W / H, 0.1, 100);
+camera.position.set(-1.9, 3.0, 5.8);
+camera.lookAt(0.05, -0.02, 0.12);
+camera.updateMatrixWorld();
+camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(3);
+renderer.setSize(W, H, false);
+renderer.domElement.style.width = '100%';
+renderer.domElement.style.height = '100%';
+stage.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(4, 7, 6); scene.add(key);
+const fill = new THREE.DirectionalLight(0xbcd0ec, 0.9); fill.position.set(-5, 2.5, 4); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffd9c2, 0.7); rim.position.set(-3, 5, -6); scene.add(rim);
+
+const NAVY = 0x17243a, TERRA = 0xc0563b;
+
+// Naturality prism: bottom triangle = image under S, top triangle = image under T.
+// The vertical edges are the natural transformation components tau_A, tau_B, tau_C.
+const V = {
+  SA: new THREE.Vector3(-0.85, -0.78, -0.35),
+  SB: new THREE.Vector3( 1.00, -0.78, -0.35),
+  SC: new THREE.Vector3(-0.12, -0.78,  0.95),
+  TA: new THREE.Vector3(-0.85,  0.78, -0.35),
+  TB: new THREE.Vector3( 1.00,  0.78, -0.35),
+  TC: new THREE.Vector3(-0.12,  0.78,  0.95),
+};
+
+function tri(p1, p2, p3, color, opacity) {
+  const g = new THREE.BufferGeometry();
+  const a = p1.toArray(), b = p2.toArray(), c = p3.toArray();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...a, ...c, ...b, ...c], 3));
+  g.computeVertexNormals();
+  const m = new THREE.MeshStandardMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, roughness: 0.85, metalness: 0.0, depthWrite: false });
+  scene.add(new THREE.Mesh(g, m));
+}
+function quad(p1, p2, p3, p4, color, opacity) {
+  tri(p1, p2, p3, color, opacity); tri(p1, p3, p4, color, opacity);
+}
+
+// translucent faces
+tri(V.TA, V.TB, V.TC, 0xf3e7d4, 0.92);
+quad(V.SA, V.SB, V.TB, V.TA, 0xd8957f, 0.30);
+quad(V.SB, V.SC, V.TC, V.TB, 0x6f80a0, 0.26);
+
+function arrow(a, b, color, opts = {}) {
+  const hidden = !!opts.hidden;
+  const radius = opts.radius || 0.026;
+  const headR = opts.headR || 0.075;
+  const headL = opts.headL || 0.24;
+  const gap = 0.095;
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  dir.normalize();
+  const start = a.clone().addScaledVector(dir, gap);
+  const tip = b.clone().addScaledVector(dir, -gap);
+  const shaftEnd = tip.clone().addScaledVector(dir, -headL);
+  const shaftLen = start.distanceTo(shaftEnd);
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.25, transparent: hidden, opacity: hidden ? 0.34 : 1.0 });
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, shaftLen, 20), mat);
+  shaft.position.copy(start).addScaledVector(dir, shaftLen / 2);
+  shaft.quaternion.copy(q);
+  scene.add(shaft);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(headR, headL, 24), mat);
+  cone.position.copy(shaftEnd).addScaledVector(dir, headL / 2);
+  cone.quaternion.copy(q);
+  scene.add(cone);
+}
+
+// top triangle of arrows (image under T)
+arrow(V.TA, V.TB, NAVY);
+arrow(V.TB, V.TC, NAVY);
+arrow(V.TA, V.TC, NAVY);
+// bottom triangle of arrows (image under S)
+arrow(V.SA, V.SB, NAVY);
+arrow(V.SB, V.SC, NAVY);
+arrow(V.SA, V.SC, NAVY);
+// vertical components of tau
+arrow(V.SA, V.TA, TERRA, { radius: 0.030, headR: 0.085, headL: 0.25, hidden: true });
+arrow(V.SB, V.TB, TERRA, { radius: 0.030, headR: 0.085, headL: 0.25 });
+arrow(V.SC, V.TC, TERRA, { radius: 0.030, headR: 0.085, headL: 0.25 });
+
+// vertices as small spheres
+const sphereMat = new THREE.MeshStandardMaterial({ color: NAVY, roughness: 0.28, metalness: 0.55 });
+for (const k of Object.keys(V)) {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.095, 32, 24), sphereMat);
+  s.position.copy(V[k]);
+  scene.add(s);
+}
+
+// KaTeX labels over projected 3D positions
+const nodeLabels = [
+  ['S A', V.SA, -38,   4, 'slate'], ['S B', V.SB,  35,  10, 'slate'], ['S C', V.SC, -35,  17, 'slate'],
+  ['T A', V.TA, -35,  -7, ''],      ['T B', V.TB,  34,  -7, ''],      ['T C', V.TC, -40,  10, ''],
+];
+const edgeLabels = [
+  ['T f',       V.TA, V.TB,   0, -24, ''],      ['T g',       V.TB, V.TC,  10,  22, ''],
+  ['T(g \\circ f)', V.TA, V.TC,  -7,  19, ''],  ['S f',       V.SA, V.SB,  -3, -20, ''],
+  ['S g',       V.SB, V.SC,  18,  12, ''],      ['S(g \\circ f)', V.SA, V.SC, -10,  19, 'slate'],
+  ['\\tau_A',   V.SA, V.TA, -26,   0, 'terra'], ['\\tau_B',   V.SB, V.TB,  30,   0, 'terra'],
+  ['\\tau_C',   V.SC, V.TC,  26, -26, 'terra'],
+];
+
+function project(p) {
+  const q = p.clone().project(camera);
+  return [(q.x * 0.5 + 0.5) * W, (-q.y * 0.5 + 0.5) * H];
+}
+function addLabel(tex, p, dx, dy, cls, small) {
+  const el = document.createElement('span');
+  el.className = 'lbl ' + cls + (small ? ' small' : '');
+  katex.render(tex, el, { throwOnError: false });
+  overlay.appendChild(el);
+  const [x, y] = project(p);
+  el.style.left = (x + dx) + 'px';
+  el.style.top = (y + dy) + 'px';
+}
+for (const [tex, p, dx, dy, cls] of nodeLabels) addLabel(tex, p, dx, dy, cls, false);
+for (const [tex, a, b, dx, dy, cls] of edgeLabels) {
+  const mid = a.clone().add(b).multiplyScalar(0.5);
+  addLabel(tex, mid, dx, dy, cls, true);
+}
+
+// caption equations
+const cap = document.getElementById('caption');
+katex.render(
+  '\\tau_B \\circ S f = T f \\circ \\tau_A \\qquad\\cdot\\qquad ' +
+  '\\tau_C \\circ S g = T g \\circ \\tau_B \\qquad\\cdot\\qquad ' +
+  '\\tau_C \\circ S(g \\circ f) = T(g \\circ f) \\circ \\tau_A',
+  cap, { throwOnError: false });
+
+function draw() { renderer.render(scene, camera); }
+draw();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+setTimeout(draw, 300);
+setTimeout(draw, 800);
+window.__coverReady = true;
+</script>
+</body>
+</html>

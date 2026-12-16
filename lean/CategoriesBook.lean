@@ -1,0 +1,12 @@
+import CategoriesBook.Chapter1.Basic
+import CategoriesBook.Chapter2.Basic
+import CategoriesBook.Chapter3.Basic
+import CategoriesBook.Chapter4.Basic
+import CategoriesBook.Chapter5.Basic
+import CategoriesBook.Chapter6.Basic
+import CategoriesBook.Chapter7.Basic
+import CategoriesBook.Chapter8.Basic
+import CategoriesBook.Chapter9.Basic
+import CategoriesBook.Chapter10.Basic
+import CategoriesBook.Chapter11.Basic
+import CategoriesBook.Chapter12.Basic

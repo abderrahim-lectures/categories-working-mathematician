@@ -1,0 +1,2907 @@
+\chapter{Monoids}
+\label{chap:7}
+
+\providecommand{\tensor}{\mathbin{\square}}
+
+A category with a product can also carry a multiplication. The product may be
+a cartesian product, a direct sum, or a tensor product. This chapter defines
+monoidal categories and the monoids inside them. We follow Mac Lane
+\cite[VII]{MacLane1998}.
+
+\section{Monoidal Categories}
+\label{sec:7.1}
+
+A category is \emph{monoidal} when it has a product of this kind: a direct
+product, a direct sum, or a tensor product. We write this product as $\tensor$
+in all cases. We follow Mac Lane \cite[VII.1]{MacLane1998}.
+
+\begin{definition}[Strict monoidal category]
+\label{def:7.1-strict}
+A \emph{strict monoidal category} $\langle \mathbf{B}, \tensor, e\rangle$
+is a category $\mathbf{B}$, together with a bifunctor
+$\tensor \colon \mathbf{B} \times \mathbf{B} \to \mathbf{B}$ and an object
+$e \in \mathbf{B}$. The bifunctor is associative:
+\begin{equation}
+\tensor(\tensor \times 1) = \tensor(1 \times \tensor)
+  \colon \mathbf{B} \times \mathbf{B} \times \mathbf{B} \longrightarrow
+  \mathbf{B} .
+\label{eq:7.1-assoc}
+\end{equation}
+The object $e$ is a left unit and a right unit:
+\begin{equation}
+\tensor(e \times 1) = \operatorname{id}_{\mathbf{B}}
+  = \tensor(1 \times e).
+\label{eq:7.1-unit}
+\end{equation}
+\end{definition}
+\lean{CategoriesBook.Ch7.StrictMonoidalCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Category
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u v
+structure StrictMonoidalCategory (C : Type u) [Category.{v} C] where
+  tensor : C × C ⥤ C
+  unit : C
+  assoc_obj : ∀ (a b c : C),
+    tensor.obj (tensor.obj (a, b), c) = tensor.obj (a, tensor.obj (b, c))
+  unit_left : ∀ (c : C), tensor.obj (unit, c) = c
+  unit_right : ∀ (c : C), tensor.obj (c, unit) = c
+  assoc_hom : ∀ {a b c a' b' c' : C} (f : a ⟶ a') (g : b ⟶ b') (h : c ⟶ c'),
+    tensor.map (tensor.map (f, g), h) ≫ eqToHom (assoc_obj a' b' c') =
+      eqToHom (assoc_obj a b c) ≫ tensor.map (f, tensor.map (g, h))
+  unit_left_hom : ∀ {a a' : C} (f : a ⟶ a'),
+    tensor.map (𝟙 unit, f) ≫ eqToHom (unit_left a') =
+      eqToHom (unit_left a) ≫ f
+  unit_right_hom : ∀ {a a' : C} (f : a ⟶ a'),
+    tensor.map (f, 𝟙 unit) ≫ eqToHom (unit_right a') =
+      eqToHom (unit_right a) ≫ f
+end CategoriesBook.Ch7
+\end{leancode}
+
+In equation \eqref{eq:7.1-assoc}, we identify
+$(\mathbf{B}\times\mathbf{B})\times\mathbf{B}$ with
+$\mathbf{B}\times(\mathbf{B}\times\mathbf{B})$. In equation
+\eqref{eq:7.1-unit}, the functor $e \times 1$ sends $c$ to $\langle e,c\rangle$.
+The bifunctor $\tensor$ sends objects $a,b$ to $a\tensor b$. It sends morphisms
+$f \colon a \to a'$ and $g \colon b \to b'$ to
+$f\tensor g \colon a\tensor b \to
+a'\tensor b'$. Functoriality is the
+interchange law
+\begin{equation}
+1_a \tensor 1_b = 1_{a\tensor b}, \qquad
+(f' \tensor g')(f \tensor g) = (f'f)\tensor(g'g),
+\label{eq:7.1-interchange}
+\end{equation}
+when the composites $f'f$ and $g'g$ are defined. Equation
+\eqref{eq:7.1-assoc} says that $\tensor$ is strictly associative on objects
+and on morphisms. Equation \eqref{eq:7.1-unit} means that $e\tensor c=c=c\tensor e$
+on objects and that $1_e \tensor f=f=f\tensor 1_e$ on morphisms.
+
+\begin{example}[Strict monoidal structures]
+\label{ex:7.1-strict}
+Let $M$ be a monoid in $\Set$. View $M$ as a discrete category: its objects
+are the elements of $M$, and its only morphisms are identities. The
+multiplication of $M$ gives a bifunctor on this discrete category. The
+identity element $1\in M$ is a strict unit on both sides. So $M$ is a strict
+monoidal category.
+
+Let $X$ be a category. The category $\operatorname{End}(X)$ has the
+endofunctors $S \colon X \to X$ as objects and the natural transformations
+$\theta \colon
+S \to T$ as morphisms. Composition of functors is strictly
+associative, and the identity functor is a strict unit. So
+$\operatorname{End}(X)$ is a strict monoidal category.
+\end{example}
+
+A relaxed monoidal category requires associativity and the unit laws only up
+to natural isomorphism. Then all diagrams built from these isomorphisms must
+commute.
+
+\begin{definition}[Monoidal category]
+\label{def:7.1-monoidal}
+A \emph{monoidal category} $\mathbf{B} = \langle \mathbf{B}, \tensor, e,
+\alpha, \lambda, \varrho\rangle$ is a category $\mathbf{B}$, together with a
+bifunctor $\tensor \colon \mathbf{B}\times\mathbf{B}\to\mathbf{B}$, an object
+$e\in\mathbf{B}$, and three natural isomorphisms. The associativity
+isomorphism is
+\begin{equation}
+\alpha = \alpha_{a,b,c} \colon a\tensor(b\tensor c)
+  \xrightarrow{\ \sim\ } (a\tensor b)\tensor c,
+\label{eq:7.1-alpha}
+\end{equation}
+and it is natural in $a,b,c\in\mathbf{B}$. The pentagon
+\begin{equation}
+\begin{CD}
+a\tensor(b\tensor(c\tensor d)) @>{\alpha_{a,b,c\tensor d}}>>
+  (a\tensor b)\tensor(c\tensor d) @>{\alpha_{a\tensor b,c,d}}>>
+  ((a\tensor b)\tensor c)\tensor d\\
+@V{1_a\tensor\alpha_{b,c,d}}VV @. @| \\
+a\tensor((b\tensor c)\tensor d) @>{\alpha_{a,b\tensor c,d}}>>
+  (a\tensor(b\tensor c))\tensor d @>{\alpha_{a,b,c}\tensor 1_d}>>
+  ((a\tensor b)\tensor c)\tensor d
+\end{CD}
+\label{eq:7.1-pentagon}
+\end{equation}
+commutes for all $a,b,c,d\in\mathbf{B}$. The left and right unit
+isomorphisms are
+\begin{equation}
+\lambda_a \colon e\tensor a \xrightarrow{\ \sim\ } a, \qquad
+\varrho_a \colon a\tensor e \xrightarrow{\ \sim\ } a,
+\label{eq:7.1-unitors}
+\end{equation}
+and they are natural in $a\in\mathbf{B}$. The triangle
+\begin{equation}
+\begin{CD}
+a\tensor(e\tensor c) @>{\alpha_{a,e,c}}>> (a\tensor e)\tensor c\\
+@V{1_a\tensor\lambda_c}VV @VV{\varrho_a\tensor 1_c}V\\
+a\tensor c @= a\tensor c
+\end{CD}
+\label{eq:7.1-triangle}
+\end{equation}
+commutes for all $a,c\in\mathbf{B}$, and
+\begin{equation}
+\lambda_e = \varrho_e \colon e\tensor e \longrightarrow e.
+\label{eq:7.1-unitequal}
+\end{equation}
+\end{definition}
+\lean{CategoriesBook.Ch7.monoidalCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Category
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u v
+abbrev monoidalCategory (C : Type u) [Category.{v} C] := MonoidalCategory.{v} C
+end CategoriesBook.Ch7
+\end{leancode}
+
+The triangle \eqref{eq:7.1-triangle} and the pentagon
+\eqref{eq:7.1-pentagon} show how the isomorphisms fit together. The
+pentagon has five edges. We soon show that these three diagrams imply that
+every formal diagram built from $\alpha,\lambda,\varrho$ commutes.
+
+Equation \eqref{eq:7.1-unitequal} compares the two unit isomorphisms at the
+unit object. The Lean companion records it as a consequence of the monoidal
+axioms.
+\lean{CategoriesBook.Ch7.unitors_equal}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Mon
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u v
+theorem unitors_equal {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C] :
+    (λ_ (𝟙_ C)).hom = (ρ_ (𝟙_ C)).hom :=
+  MonoidalCategory.unitors_equal
+end CategoriesBook.Ch7
+\end{leancode}
+
+The pentagon and the triangle give two more commuting diagrams
+(Exercise~\ref{ex:7.1.1}):
+\begin{equation}
+\begin{CD}
+e\tensor(b\tensor c) @>{\alpha_{e,b,c}}>> (e\tensor b)\tensor c\\
+@V{\lambda_{b\tensor c}}VV @VV{\lambda_b\tensor 1_c}V\\
+b\tensor c @= b\tensor c
+\end{CD}
+\qquad
+\begin{CD}
+a\tensor(b\tensor e) @>{\alpha_{a,b,e}}>> (a\tensor b)\tensor e\\
+@V{1_a\tensor\varrho_b}VV @VV{\varrho_{a\tensor b}}V\\
+a\tensor b @= a\tensor b .
+\end{CD}
+\label{eq:7.1-extra}
+\end{equation}
+
+\begin{example}[Products and coproducts]
+\label{ex:7.1-products}
+Let $\mathcal{C}$ be a category with finite products. Choose a product
+$a\tensor b$ of $a,b$ and a terminal object $e$. The unique isomorphisms
+$a\tensor(b\tensor c)\cong (a\tensor b)\tensor c$ that commute with the
+projections give $\alpha$. The projections give $\lambda$ and $\varrho$.
+The pentagon \eqref{eq:7.1-pentagon} commutes because both paths commute with
+the projections of the four-fold product. The triangle
+\eqref{eq:7.1-triangle} commutes for the same reason. So $\mathcal{C}$ is
+monoidal. Dually, a category with finite coproducts is monoidal, with the
+coproduct and an initial object as unit.
+\end{example}
+
+\begin{example}[Tensor product of abelian groups]
+\label{ex:7.1-abelian}
+For abelian groups $A,B$, let $A\otimes B$ be the tensor product. The
+universal bilinear map $A\times B\to A\otimes B$ sends $\langle a,b\rangle$ to
+$a\otimes b$. Iterating it gives a universal trilinear map
+$A\times(B\times C)\to A\otimes(B\otimes C)$. By uniqueness of the universal
+object, there is a unique natural isomorphism
+\[
+\alpha \colon A\otimes(B\otimes C) \longrightarrow (A\otimes B)\otimes C .
+\]
+The pentagon \eqref{eq:7.1-pentagon} commutes because both paths are the
+unique comparison maps of universal quadrilinear maps. The isomorphisms
+$\lambda \colon \mathbf{Z}\otimes A\cong A$ and $\varrho \colon A\otimes
+\mathbf{Z}\cong A$ are the usual ones. So $\langle \mathbf{Ab}, \otimes,
+\mathbf{Z}, \alpha, \lambda, \varrho\rangle$ is a monoidal category.
+\end{example}
+
+We can also check the pentagon condition on elements. For tensor products
+one has $\alpha[a\otimes(b\otimes c)]=(a\otimes b)\otimes c$. If instead we
+define $\alpha'[a\otimes(b\otimes c)]=-(a\otimes b)\otimes c$, then
+\eqref{eq:7.1-pentagon} fails by a sign. The negative sign gives the wrong
+associativity.
+
+\begin{example}[Other monoidal categories]
+\label{ex:7.1-other}
+Let $K$ be a commutative ring. Then $\langle K\text{-}\mathbf{Mod},
+\otimes_K, K\rangle$ is monoidal. The same holds for graded $K$-modules and
+for differential graded $K$-modules, which are chain complexes of $K$-modules,
+with the usual tensor product. The category of all $K$-algebras is monoidal
+under the tensor product of algebras. The category of differential graded
+$K$-algebras is monoidal in the same way. For any ring $R$, the category of
+$R$-$R$ bimodules is monoidal under $\otimes_R$.
+\end{example}
+
+\begin{example}[The category of types]
+\label{ex:7.1-types}
+In the category $\Set$ of small types, the product is the cartesian product,
+and the unit is a one-point set. The tensor product is
+$X\tensor Y=X\times Y$, and the tensor unit is a one-point type. The
+associator and the unitors are the usual canonical isomorphisms of products.
+\end{example}
+\lean{CategoriesBook.Ch7.typesMonoidalCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Types.Basic
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u
+@[instance_reducible]
+def typesMonoidalCategory : MonoidalCategory (Type u) := inferInstance
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.types_tensor_prod}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Types.Basic
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u
+theorem types_tensor_prod (X Y : Type u) : (X ⊗ Y) = (X × Y) := rfl
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.types_tensor_unit}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Types.Basic
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u
+theorem types_tensor_unit : (𝟙_ (Type u)) = PUnit.{u + 1} := rfl
+end CategoriesBook.Ch7
+\end{leancode}
+
+\begin{example}[Endofunctors]
+\label{ex:7.1-endofunctors}
+For a category $X$, the category of endofunctors $S\colon X\to X$ and natural
+transformations is monoidal with composition as its product. This product is
+strict, and the identity functor is the unit. The Lean companion uses
+Mathlib's monoidal structure on endofunctors.
+\end{example}
+\lean{CategoriesBook.Ch7.endofunctorMonoidal}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.End
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u v
+@[instance_reducible]
+def endofunctorMonoidal (C : Type u) [Category.{v} C] :
+    MonoidalCategory (C ⥤ C) :=
+  endofunctorMonoidalCategory C
+end CategoriesBook.Ch7
+\end{leancode}
+
+\begin{definition}[Strict morphism of monoidal categories]
+\label{def:7.1-morphism}
+Let $\mathbf{B}=\langle\mathbf{B},\tensor,e,\alpha,\lambda,\varrho\rangle$
+and $\mathbf{B}'=\langle\mathbf{B}',\tensor',e',\alpha',\lambda',\varrho'\rangle$
+be monoidal categories. A \emph{strict morphism} $T \colon \mathbf{B}\to
+\mathbf{B}'$ is a functor $T$ such that, for all objects $a,b,c$ and all
+morphisms $f,g$,
+\begin{equation}
+T(a\tensor b)=Ta\tensor' Tb, \quad
+T(f\tensor g)=Tf\tensor' Tg, \quad
+Te=e',
+\label{eq:7.1-strictfunctor}
+\end{equation}
+and
+\begin{equation}
+T\alpha_{a,b,c}=\alpha'_{Ta,Tb,Tc},\quad
+T\lambda_a=\lambda'_{Ta},\quad
+T\varrho_a=\varrho'_{Ta}.
+\label{eq:7.1-strictfunctor2}
+\end{equation}
+\end{definition}
+
+With these morphisms we form the category $\mathbf{Moncat}$ of small monoidal
+categories. It has finite products. The category $\mathbf{1}$ with its evident
+strict monoidal structure is terminal in $\mathbf{Moncat}$. The strict
+monoidal categories form a full subcategory. For these, we may omit the
+conditions on $\alpha,\lambda,\varrho$ in \eqref{eq:7.1-strictfunctor2}.
+
+Many useful morphisms between monoidal categories are not strict. For example,
+let $U \colon \langle K\text{-}\mathbf{Mod}, \otimes_K, K\rangle \to
+\langle \mathbf{Ab}, \otimes, \mathbf{Z}\rangle$ be the forgetful functor.
+For two $K$-modules $A,B$, the equality $U(A\otimes_K B)=UA\otimes UB$ fails.
+Even an isomorphism need not exist. There is only a natural morphism
+$UA\otimes UB\to U(A\otimes_K B)$, because $A\otimes_K B$ is a quotient of
+$A\otimes_{\mathbf{Z}} B$. The same happens for the forgetful functor
+$\langle\mathbf{Ab},\otimes,\ldots\rangle\to
+\langle\mathbf{Set},\times,\ldots\rangle$. Mac Lane discusses relaxed
+morphisms in \S XII.5.
+
+One might try to remove $\alpha,\lambda,\varrho$ by identifying isomorphic
+objects. Isbell's argument shows that this fails. Let $\mathbf{Set}_0$ be the
+skeleton of the category of sets. It has products $X\times Y$ with projections
+$p_1,p_2$. Let $D$ be a countably infinite set. Then $D=D\times D$, and both
+projections $p_1,p_2 \colon D\to D$ are epi. Suppose the isomorphism
+$\alpha \colon X\times(Y\times Z)\to (X\times Y)\times Z$, defined to commute
+with the three projections, were always the identity. Then it is the identity when $X=Y=Z=D$. Naturality then gives
+$f\times(g\times h)=(f\times g)\times h$ for
+all $f,g,h \colon D\to D$. The product of functions is defined by the
+projections. Hence
+\[
+f p_1 = p_1(f\times(g\times h)) = p_1((f\times g)\times h)
+  = (f\times g)p_1 .
+\]
+Since $p_1$ is epi, we get $f=f\times g$. The same argument with $p_2$
+gives $g\times h=h$. Taking $h=\mathrm{id}_D$ gives
+$g\times\mathrm{id}_D=\mathrm{id}_D$, and applying $p_1$ gives
+$g=\mathrm{id}_D$. Since $g$ is arbitrary, this is absurd. A similar
+argument applies to the skeleton of $\langle\mathbf{Ab},\otimes,
+\ldots\rangle$.
+
+\begin{remark}[Correction to the original]
+The original text says that the argument with $p_2$ gives $f\times g=g$.
+Instead, applying $p_2$ to the equality $f\times(g\times h)=(f\times g)\times h$
+gives $g\times h=h$. Take $h=\mathrm{id}_D$ in these
+equalities and apply $p_1$. This gives $g=\mathrm{id}_D$ for every
+$g\colon D\to D$, which is absurd as before. The conclusion of the
+original argument stands.
+\end{remark}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:7.1.1}
+Use the pentagon \eqref{eq:7.1-pentagon} and the triangle
+\eqref{eq:7.1-triangle} to prove the two diagrams in \eqref{eq:7.1-extra}.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.1.2}
+Construct the product of two monoidal categories in $\mathbf{Moncat}$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.1.3}
+Let $\mathbf{B}$ be monoidal. Show that the opposite category
+$\mathbf{B}^{\mathrm{op}}$ carries an evident monoidal structure.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.1.4}
+Let $\mathbf{B}$ be monoidal and let $C$ be a category. Show that the functor
+category $\mathbf{B}^C$ is monoidal, with multiplication
+$(S\tensor T)c=Sc\tensor Tc$ and with the constant functor $e$ as unit. Show
+that the adjunction $\mathbf{B}^{C\times D}\cong (\mathbf{B}^C)^D$ is an
+isomorphism of monoidal categories.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.1.5}
+Prove that a strict monoidal category with one object is a set with two
+binary operations. These operations satisfy the interchange law, and they
+share a two-sided unit. Use Exercise 5 of \S II.5.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.1.6}
+Give examples that show axioms \eqref{eq:7.1-pentagon} and
+\eqref{eq:7.1-triangle} are independent.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:7.1.1}: we prove the first diagram in
+        \eqref{eq:7.1-extra}. The second is its opposite in
+        $\mathbf{B}^{\mathrm{op}}$. Set
+        $\tau=(\lambda_b\tensor1_c)\alpha_{e,b,c}\colon
+        e\tensor(b\tensor c)\to b\tensor c$. Take the pentagon
+        \eqref{eq:7.1-pentagon} with $(a,b,c,d)=(e,e,b,c)$.
+        Postcompose both sides with
+        $(\lambda_e\tensor1_b)\tensor1_c$. On the left, use the triangle
+        \eqref{eq:7.1-triangle} at $a=e$ and
+        $\varrho_e=\lambda_e$; then use naturality of $\alpha$. On the
+        right, use naturality of $\alpha$ directly. The two sides become
+        $\alpha_{e,b,c}(1_e\tensor\tau)$ and
+        $\alpha_{e,b,c}(\lambda_e\tensor1_{b\tensor c})
+        \alpha_{e,e,b\tensor c}$. Cancel the isomorphism
+        $\alpha_{e,b,c}$ to get
+        $1_e\tensor\tau=(\lambda_e\tensor1_{b\tensor c})
+        \alpha_{e,e,b\tensor c}$. The triangle at $a=e$, with $c$ replaced
+        by $b\tensor c$, gives
+        $(\lambda_e\tensor1_{b\tensor c})\alpha_{e,e,b\tensor c}
+        =1_e\tensor\lambda_{b\tensor c}$. Hence
+        $1_e\tensor\tau=1_e\tensor\lambda_{b\tensor c}$.
+        Compose both sides with $\lambda_{b\tensor c}$. Naturality of
+        $\lambda$ gives
+        $\tau\lambda_{e\tensor(b\tensor c)}
+        =\lambda_{b\tensor c}\lambda_{e\tensor(b\tensor c)}$.
+        Since $\lambda_{e\tensor(b\tensor c)}$ is invertible,
+        $\tau=\lambda_{b\tensor c}$. This proves the first diagram. The
+        second follows by the same argument in $\mathbf{B}^{\mathrm{op}}$.
+  \item \ref{ex:7.1.3}: keep the same objects and morphisms, and reverse
+        composition. Define the opposite tensor product by
+        $f^{\mathrm{op}}\tensor^{\mathrm{op}}g^{\mathrm{op}}
+        =(f\tensor g)^{\mathrm{op}}$. This is a bifunctor on
+        $\mathbf{B}^{\mathrm{op}}$. Use the opposite associator and unitors.
+        The pentagon, the triangle, and $\lambda_e=\varrho_e$ in
+        $\mathbf{B}^{\mathrm{op}}$ are the opposite diagrams to those in
+        $\mathbf{B}$. So they commute.
+\end{itemize}
+
+\section{Coherence}
+\label{sec:7.2}
+
+A coherence theorem states that every diagram of a certain class commutes.
+We follow Mac Lane \cite[VII.2]{MacLane1998} here. The class contains diagrams
+in a monoidal category built from instances of $\alpha,\lambda,\varrho$ by
+multiplication. Two vertices of such a diagram might become equal in a
+particular category and spoil commutativity. So we only prove that every
+\emph{formal} diagram commutes. The vertices are formal iterated products of
+variables. We call them binary words.
+
+\begin{definition}[Binary words]
+\label{def:7.2-words}
+For length $0$, a binary word is the symbol $e_0$, the empty word. For
+length $1$, it is the symbol $(-)$. For binary words $v$ and $w$
+of lengths $m$ and $n$, $v\tensor w$ is a binary word of length $m+n$.
+For example, $((- \tensor -)\tensor e_0)\tensor -$ is a binary word of length
+$3$.
+\end{definition}
+\lean{CategoriesBook.Ch7.binaryWordLength}
+\begin{leancode}
+namespace CategoriesBook.Ch7
+inductive BinaryWord : Type
+  | e0 : BinaryWord
+  | var : BinaryWord
+  | mul : BinaryWord → BinaryWord → BinaryWord
+
+/-- The length of a binary word, defined by recursion. -/
+def binaryWordLength : BinaryWord → Nat
+  | BinaryWord.e0 => 0
+  | BinaryWord.var => 1
+  | BinaryWord.mul x y => binaryWordLength x + binaryWordLength y
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.binaryWordLength_var}
+\begin{leancode}
+namespace CategoriesBook.Ch7
+inductive BinaryWord : Type
+  | e0 : BinaryWord
+  | var : BinaryWord
+  | mul : BinaryWord → BinaryWord → BinaryWord
+
+/-- The length of a binary word, defined by recursion. -/
+def binaryWordLength : BinaryWord → Nat
+  | BinaryWord.e0 => 0
+  | BinaryWord.var => 1
+  | BinaryWord.mul x y => binaryWordLength x + binaryWordLength y
+
+theorem binaryWordLength_var : binaryWordLength BinaryWord.var = 1 := rfl
+end CategoriesBook.Ch7
+\end{leancode}
+
+Let $W$ be the category whose objects are binary words. For any two words
+$v,w$ of the same length $n$, there is exactly one morphism $v\to w$. These
+words and morphisms form a preorder in which every morphism is invertible.
+It is a monoidal category under multiplication $v,w\mapsto v\tensor w$, with
+unit $e_0$. The isomorphisms $\alpha,\lambda,\varrho$ are the unique
+morphisms of the required lengths. Every diagram in $W$ commutes, since any
+two parallel morphisms are equal.
+
+\begin{theorem}[Free monoidal category on one generator]
+\label{thm:7.2-free}
+For every monoidal category $\mathbf{B}$ and every object $b\in\mathbf{B}$,
+there is a unique morphism $W\to\mathbf{B}$ of monoidal categories with
+$(-)\mapsto b$.
+\end{theorem}
+
+\begin{proof}
+Write the required morphism as $w\mapsto w_b$. On objects we set
+\begin{equation}
+(e_0)_b=e, \qquad (-)_b=b, \qquad (v\tensor w)_b=v_b\tensor w_b .
+\label{eq:7.2-subst}
+\end{equation}
+By induction, these formulas determine every $w_b$.
+
+For words of fixed length $n$, we construct a graph $G_n=G_{n,b}$ as follows.
+When $n=0$, the only word of length $0$ is $e_0$. Take $G_0$ to be the
+one-vertex graph of its identity morphism, so there is nothing to prove. Let
+$n\ge 1$. The vertices of $G_n$ are the words $w$ of length $n$ that do not
+involve $e_0$. Its edges $v\to w$ are
+certain morphisms $v_b\to w_b$ in $\mathbf{B}$, called basic morphisms. Each
+instance
+$\alpha \colon u_b\tensor(v_b\tensor w_b)\to (u_b\tensor v_b)\tensor w_b$
+and each instance of $\alpha^{-1}$ is basic. The morphisms
+$\beta\tensor 1$ and $1\tensor\beta$ are also basic, when $\beta$ is already
+basic and the other morphism is an identity morphism of some $w_b$. Each basic
+morphism is directed (it involves $\alpha$) or antidirected (it involves
+$\alpha^{-1}$). A path in $G_n$
+from $u$ to $w$ is a composable sequence of basic morphisms from $u_b$ to $w_b$.
+Composition sends each path to a morphism $u_b\to w_b$ in $\mathbf{B}$. We must
+show that any two paths from $u$ to $w$ give the same morphism in $\mathbf{B}$.
+
+Let $w^{(n)}$ be the word of length $n$ with all parentheses at the front.
+There is a directed path in $G_n$ from every word $w$ of length $n$ to
+$w^{(n)}$. Choose one canonical such path by moving outermost parentheses to
+the front with instances of $\alpha$. For words $v,w$ of length $n$, take the
+canonical path from $v$ to $w^{(n)}$. Follow it by the reverse of the
+canonical path from $w$ to $w^{(n)}$. This gives a path $v\to w^{(n)}\to w$
+in $G_n$. This is the usual proof of the general associative law from the
+associative law.
+
+We define the rank $\rho(w)$ by recursion:
+\begin{equation}
+\rho(e_0)=0, \qquad \rho(-)=0, \qquad
+\rho(v\tensor w)=\rho(v)+\rho(w)+\operatorname{length}(w)-1 .
+\label{eq:7.2-rank}
+\end{equation}
+For words $w$ that do not involve $e_0$, $\rho(w)=0$ exactly when all
+parentheses in $w$ start at the front.
+
+We prove that $G_n$ commutes by induction on the pair $(n,\rho(v))$ with
+lexicographic order. Along any path from $v$ to $w$, join each vertex
+to the bottom vertex $w^{(n)}$ by the canonical directed path. Each edge,
+together with the two canonical paths, gives a square. Reverse an
+antidirected edge if necessary. Then the two sides of the square are directed
+paths from one vertex to $w^{(n)}$. So it suffices to show that any two
+directed paths from $v$ to $w^{(n)}$ are equal. Let two directed paths start at $v$
+with basic morphisms $\beta$ and $\gamma$. Both $\beta$ and $\gamma$ decrease
+the rank. Each basic morphism keeps the word length unchanged. Inside a
+factor, the rank decreases by induction on the factor. For an instance
+$\alpha_{u,s,t}\colon
+u\tensor(s\tensor t)\to(u\tensor s)\tensor t$, equation
+\eqref{eq:7.2-rank} shows that the rank decreases by
+$\operatorname{length}(t)$. It suffices to rejoin the codomains $v'$ and
+$v''$ of $\beta$ and $\gamma$ by directed paths to a common vertex $z$. We
+need a commutative diamond from $v$ to $z$. We check the cases.
+
+If $\beta=\gamma$, take $z=v'=v''$. Suppose $\beta\ne\gamma$, and write
+$v=u\tensor w$. Then $\beta$ has one of three forms. It acts inside $u$, it
+acts inside $w$, or it is $\alpha_{u,s,t}$ for a decomposition
+$w=s\tensor t$. The same three cases occur for $\gamma$.
+
+If both morphisms act inside the same factor, that factor has length smaller
+than $n$. Apply the induction hypothesis for that smaller length. Tensor
+the resulting diamond with the identity morphism of the other factor. This
+gives a commutative diamond in $G_n$. Suppose
+$\beta=\beta'\tensor 1_w$ acts inside $u$ and
+$\gamma=1_u\tensor\gamma'$ acts inside $w$. Take
+$z=u'\tensor w'$. The two compositions
+$(\beta'\tensor 1_{w'})(1_u\tensor\gamma')$ and
+$(1_{u'}\tensor\gamma')(\beta'\tensor 1_w)$ are both equal to
+$\beta'\tensor\gamma'$ by the interchange law \eqref{eq:7.1-interchange}.
+Their common value gives the required diamond. Suppose now that
+$\beta=\alpha_{u,s,t}$. If $\gamma$ acts inside $u$, naturality of
+$\alpha$ gives a diamond with vertex $z=(u'\tensor s)\tensor t$. If
+$\gamma$ acts inside $s$ or inside $t$, naturality of $\alpha$ gives the
+same kind of diamond. In the last case, $\gamma$ acts inside
+$s\tensor t$ but not inside $s$ or $t$. Then $\gamma$ is an instance of
+$\alpha$, and $t$ has the form $t=p\tensor q$. The two paths from
+$u\tensor(s\tensor(p\tensor q))$ to $z=((u\tensor s)\tensor p)\tensor q$
+are equal by the pentagon \eqref{eq:7.1-pentagon}. Thus $G_n$ is
+commutative in $\mathbf{B}$.
+
+It remains to include $\lambda$ and $\varrho$. Consider the graph $G'_n$ with
+all words of length $n$ as vertices, including words that involve $e_0$. Its
+edges are the basic morphisms formed from instances of $\alpha,\lambda,\varrho$
+and their inverses, boxed with identities. The graph $G'_n$ is infinite, but it
+contains the finite graph $G_n$. For each word $w$, there is still a path
+$w\to w^{(n)}$. Every path gives the same composite as a path that first
+removes all copies of $e_0$ and then applies $\alpha$. If some $e_0$ is
+removed after an application of $\alpha$, it can be removed first. This
+follows from naturality of $\alpha$, from \eqref{eq:7.1-triangle}, or from
+\eqref{eq:7.1-extra}, depending on the position of the two steps. By
+\eqref{eq:7.1-unitequal}, it does not matter in $e\tensor e$ whether
+$\lambda$ or $\varrho$ removes $e_0$. Finally, this reduced path has the
+same composite as a canonical path. In that path, the copies of $e_0$ are
+removed in a fixed order. The remaining part of the path lies in $G_n$, and
+there the composite is unique by the first part. This reduces $G'_n$ to $G_n$, so
+$G'_n$ is commutative in $\mathbf{B}$.
+
+Now we define $W\to\mathbf{B}$. The category $W$ has one morphism $v\to w$ for
+words of the same length. Send this morphism to the composite of any path from
+$v_b$ to $w_b$ in $G'_n$. The composite does not depend on the path.
+Composition in $W$ corresponds to concatenation of paths, and identity
+morphisms correspond to empty paths. Hence this gives a functor
+$W\to\mathbf{B}$. It is a morphism of monoidal categories because, for any
+morphisms $f,g$,
+\[
+f\tensor g = (f\tensor 1)\circ(1\tensor g)
+\]
+by functoriality of $\tensor$.
+\end{proof}
+
+We now state coherence in terms of graphs whose edges are the natural
+isomorphisms $\alpha,\lambda,\varrho$. Each word $w$ of length $n$ in one
+variable determines a functor $w_B \colon B^n \to B$ for every monoidal
+category $B$. The definition is recursive. The functor $(e_0)_B \colon
+\mathbf{1}\to B$ is constant at $e$, and the functor $(-)_B \colon B\to B$
+is the identity. If $w_B$ and $w'_B$ are already determined for words $w$
+and $w'$, then $(w\tensor w')_B$ is the composite
+\begin{equation}
+(w\tensor w')_B \colon B^{n+n'} = B^n\times B^{n'}
+  \xrightarrow{w_B\times w'_B} B\times B
+  \xrightarrow{\ \tensor\ } B .
+\label{eq:7.2-functor}
+\end{equation}
+
+\begin{corollary}[Canonical maps]
+\label{cor:7.2-can}
+Let $B$ be a monoidal category. There is a function that assigns a unique
+natural isomorphism
+\begin{equation}
+\operatorname{can}_B(v,w) \colon v_B \xrightarrow{\ \sim\ } w_B
+  \colon B^n \longrightarrow B .
+\label{eq:7.2-can}
+\end{equation}
+to each pair of words $v,w$ of the same length $n$.
+The identity morphism $e\to e$ is canonical between functors of $0$ variables.
+The identity transformation $\operatorname{id}_B \colon I_B\to I_B$ is
+canonical. The maps $\alpha,\alpha^{-1},\lambda,\lambda^{-1},\varrho,
+\varrho^{-1}$ are canonical. The composite and the $\tensor$-product of two
+canonical maps are canonical.
+\end{corollary}
+
+\begin{proof}
+From $B$ we form a category $\operatorname{It}(B)$. Its objects are pairs
+$\langle n,T\rangle$, where $T\colon B^n\to B$ is a functor. Its morphisms
+$f\colon \langle n,T\rangle\to\langle n,T'\rangle$ are natural
+transformations $f\colon T\to T'$. Define a multiplication
+\[
+\langle m,S\rangle \tensor \langle n,T\rangle
+  = \langle m+n, S\tensor T\rangle ,
+\]
+where $S\tensor T$ is the composite
+\[
+S\tensor T \colon B^{m+n}\cong B^m\times B^n
+  \xrightarrow{S\times T} B\times B \xrightarrow{\ \tensor\ } B .
+\]
+Take the unit to be the constant functor $\mathbf{1}\to B$ at $e$. Define
+$\lambda \colon e\tensor T\to T$ pointwise by the morphism
+$\lambda_{Ta} \colon e\tensor Ta\to Ta$ of $B$. Define $\varrho$ and
+$\alpha$ pointwise in the same way. Naturality of these morphisms follows
+from naturality in $B$. The pentagon and triangle hold pointwise because they
+hold in $B$. Hence $\operatorname{It}(B)$ is a monoidal category.
+
+The identity functor $I\colon B\to B$ is an object of
+$\operatorname{It}(B)$. By Theorem~\ref{thm:7.2-free} with $b=I$, there is a
+unique morphism $W\to\operatorname{It}(B)$ with $(-)\mapsto I$. It sends each
+word $w$ to the functor $w_B$ of \eqref{eq:7.2-functor}. It sends the unique
+morphism $v\to w$ to a natural transformation
+$v_B\to w_B$, which we call $\operatorname{can}_B(v,w)$. Since the functor is
+a morphism of monoidal categories, it preserves $\alpha,\lambda,\varrho$.
+Thus
+\[
+\begin{aligned}
+\operatorname{can}_B(e_0,e_0)&=1_e, &
+\operatorname{can}_B((-),(-))&=\operatorname{id}_B,\\
+\operatorname{can}_B(-\tensor(-\tensor-),(-\tensor-)\tensor-)
+  &=\alpha, &
+\operatorname{can}_B(e_0\tensor-,(-))&=\lambda,\\
+\operatorname{can}_B(-\tensor e_0,(-))&=\varrho, &
+\operatorname{can}_B(v\tensor v',w\tensor w')
+  &=\operatorname{can}_B(v,w)\tensor\operatorname{can}_B(v',w').
+\end{aligned}
+\]
+This proves the corollary.
+\end{proof}
+
+The corollary shows that every diagram of natural transformations between
+functors $w_B$ commutes. The edges are $1_e$, $\operatorname{id}_B$,
+$\alpha,\lambda,\varrho$, and their products. The functors are $e$, $I$,
+$-\tensor-$ and their composites. For each $b\in B$ there is also a canonical
+morphism $\operatorname{can}_b(v,w)\colon v_b\to w_b$ with the same properties.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:7.2.1}
+Draw a diagram with all canonical maps between binary words of length $5$.
+One can view it as a subdivision of the surface of the sphere into 19 regions.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.2.2}
+Show that the diagram with all canonical maps between words of length
+$n+3$ is a polyhedral subdivision of the surface of the
+$n$-sphere. (This is Stasheff's result.)
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.2.3}
+Construct the free monoidal category on a set $X$, and prove its universal
+property. Its objects are words, and each $x\in X$ is a word of length $1$.
+There is a surjection $W_X\to M_X$ from the set of words to the free monoid on
+$X$. There is a unique morphism $v\to w$ exactly when $v$ and $w$ have the same
+image in $M_X$.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:7.2.1}: the diagram has 19 regions. The 16 pentagons are
+        instances of \eqref{eq:7.1-pentagon}. The 3 squares commute by
+        naturality of $\alpha$. Every region commutes, so every diagram
+        of canonical maps between words of length $5$ commutes.
+  \item \ref{ex:7.2.3}: let $W_X$ be the set of binary words whose blanks
+        are labeled by letters of $X$. Let $M_X$ be the free monoid on
+        $X$. Deleting parentheses gives a surjection $W_X\to M_X$. Define a
+        category with objects $W_X$ and a unique morphism $v\to w$ exactly
+        when $v$ and $w$ have the same image in $M_X$. Composition is
+        forced, and the tensor product is concatenation. This gives a
+        monoidal category. A monoidal functor out of it is determined by
+        the images of the letters $x\in X$. Conversely, every function from
+        $X$ to the objects of a monoidal category extends uniquely to such
+        a functor.
+\end{itemize}
+
+\section{Monoids}
+\label{sec:7.3}
+
+A monoid in a monoidal category is an object with a multiplication and a unit.
+The multiplication is associative and the unit works on both sides, up to the
+associator and unitors of the ambient monoidal category. Mac Lane
+\cite[VII.3]{MacLane1998} calls these objects simply monoids in $B$.
+
+\begin{definition}[Monoid in a monoidal category]
+\label{def:7.3-monoid}
+Let $\langle \mathbf{B},\tensor,e,\alpha,\lambda,\varrho\rangle$ be a
+monoidal category. A \emph{monoid} $c$ in $\mathbf{B}$ is an object
+$c\in\mathbf{B}$ together with morphisms
+\[
+\mu \colon c\tensor c \longrightarrow c, \qquad
+\eta \colon e \longrightarrow c,
+\]
+such that the following diagrams commute:
+\begin{equation}
+\begin{CD}
+c\tensor(c\tensor c) @>{\alpha_{c,c,c}}>> (c\tensor c)\tensor c
+  @>{\mu\tensor 1_c}>> c\tensor c\\
+@V{1_c\tensor\mu}VV @. @VV{\mu}V\\
+c\tensor c @>{\mu}>> c @= c
+\end{CD}
+\label{eq:7.3-assoc}
+\end{equation}
+and
+\begin{equation}
+\begin{CD}
+e\tensor c @>{\eta\tensor 1_c}>> c\tensor c
+  @<{1_c\tensor\eta}<< c\tensor e\\
+@V{\lambda_c}VV @V{\mu}VV @VV{\varrho_c}V\\
+c @= c @= c .
+\end{CD}
+\label{eq:7.3-unit}
+\end{equation}
+\end{definition}
+\lean{CategoriesBook.Ch7.MonoidIn}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Category
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u v
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+  η : 𝟙_ C ⟶ c
+  μ : c ⊗ c ⟶ c
+  assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
+end CategoriesBook.Ch7
+\end{leancode}
+
+In symbols, the two diagrams say
+\[
+\mu(\mu\tensor 1_c)\alpha_{c,c,c}=\mu(1_c\tensor\mu),\qquad
+\mu(\eta\tensor 1_c)=\lambda_c,\qquad
+\mu(1_c\tensor\eta)=\varrho_c .
+\]
+A \emph{morphism} $f\colon \langle c,\mu,\eta\rangle\to\langle c',\mu',
+\eta'\rangle$ of monoids is a morphism $f\colon c\to c'$ in $\mathbf{B}$ such
+that
+\[
+f\mu=\mu'(f\tensor f)\colon c\tensor c\to c', \qquad
+f\eta=\eta'\colon e\to c' .
+\]
+With these morphisms the monoids in $\mathbf{B}$ form a category
+$\mathbf{Mon}_{\mathbf{B}}$. The map
+$\langle c,\mu,\eta\rangle\mapsto c$ defines a forgetful functor
+$U \colon \mathbf{Mon}_{\mathbf{B}}\to\mathbf{B}$.
+
+\begin{definition}[Morphism of monoids]
+\label{def:7.3-morphism}
+A morphism $f\colon \langle c,\mu,\eta\rangle\to\langle c',\mu',\eta'\rangle$
+of monoids in $\mathbf{B}$ is a morphism $f\colon c\to c'$ with
+$f\mu=\mu'(f\tensor f)$ and $f\eta=\eta'$.
+\end{definition}
+\lean{CategoriesBook.Ch7.MonoidInHom}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Category
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u v
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+  η : 𝟙_ C ⟶ c
+  μ : c ⊗ c ⟶ c
+  assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
+
+structure MonoidInHom {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c c' : C} (M : MonoidIn C c) (M' : MonoidIn C c') where
+  hom : c ⟶ c'
+  comm_mul : M.μ ≫ hom = (hom ⊗ₘ hom) ≫ M'.μ
+  comm_one : M.η ≫ hom = M'.η
+end CategoriesBook.Ch7
+\end{leancode}
+
+\begin{proposition}[Monoids as Mathlib monoid objects]
+\label{prop:7.3-monobj}
+A monoid in $\mathbf{B}$ in the sense of Definition~\ref{def:7.3-monoid}
+gives a Mathlib monoid object, and every Mathlib monoid object gives such a
+monoid. The two constructions are inverse on the data.
+\end{proposition}
+\lean{CategoriesBook.Ch7.monoidInToMonObj}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Mon
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u v
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+  η : 𝟙_ C ⟶ c
+  μ : c ⊗ c ⟶ c
+  assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
+
+@[instance_reducible]
+def monoidInToMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonoidIn C c) : MonObj c where
+  one := M.η
+  mul := M.μ
+  one_mul := M.unit_left
+  mul_one := M.unit_right
+  mul_assoc := by
+    have h := M.assoc
+    show (M.μ ▷ c) ≫ M.μ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ
+    calc (M.μ ▷ c) ≫ M.μ
+        = (α_ c c c).hom ≫ ((α_ c c c).inv ≫ (M.μ ▷ c) ≫ M.μ) := by
+            rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+        _ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ := by rw [h]
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.monoidInOfMonObj}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Mon
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u v
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+  η : 𝟙_ C ⟶ c
+  μ : c ⊗ c ⟶ c
+  assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
+
+def monoidInOfMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonObj c) : MonoidIn C c where
+  η := M.one
+  μ := M.mul
+  assoc := by
+    have h := M.mul_assoc
+    show (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul = (c ◁ M.mul) ≫ M.mul
+    calc (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul
+        = (α_ c c c).inv ≫ ((α_ c c c).hom ≫ (c ◁ M.mul) ≫ M.mul) := by rw [h]
+        _ = ((α_ c c c).inv ≫ (α_ c c c).hom) ≫ (c ◁ M.mul) ≫ M.mul := by
+            rw [← Category.assoc]
+        _ = (c ◁ M.mul) ≫ M.mul := by rw [Iso.inv_hom_id, Category.id_comp]
+  unit_left := by
+    show (M.one ▷ c) ≫ M.mul = (λ_ c).hom
+    exact M.one_mul
+  unit_right := by
+    show (c ◁ M.one) ≫ M.mul = (ρ_ c).hom
+    exact M.mul_one
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.monoidInOfMonObj_toMonObj}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Mon
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u v
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+  η : 𝟙_ C ⟶ c
+  μ : c ⊗ c ⟶ c
+  assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
+
+@[instance_reducible]
+def monoidInToMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonoidIn C c) : MonObj c where
+  one := M.η
+  mul := M.μ
+  one_mul := M.unit_left
+  mul_one := M.unit_right
+  mul_assoc := by
+    have h := M.assoc
+    show (M.μ ▷ c) ≫ M.μ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ
+    calc (M.μ ▷ c) ≫ M.μ
+        = (α_ c c c).hom ≫ ((α_ c c c).inv ≫ (M.μ ▷ c) ≫ M.μ) := by
+            rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+        _ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ := by rw [h]
+
+def monoidInOfMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonObj c) : MonoidIn C c where
+  η := M.one
+  μ := M.mul
+  assoc := by
+    have h := M.mul_assoc
+    show (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul = (c ◁ M.mul) ≫ M.mul
+    calc (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul
+        = (α_ c c c).inv ≫ ((α_ c c c).hom ≫ (c ◁ M.mul) ≫ M.mul) := by rw [h]
+        _ = ((α_ c c c).inv ≫ (α_ c c c).hom) ≫ (c ◁ M.mul) ≫ M.mul := by
+            rw [← Category.assoc]
+        _ = (c ◁ M.mul) ≫ M.mul := by rw [Iso.inv_hom_id, Category.id_comp]
+  unit_left := by
+    show (M.one ▷ c) ≫ M.mul = (λ_ c).hom
+    exact M.one_mul
+  unit_right := by
+    show (c ◁ M.one) ≫ M.mul = (ρ_ c).hom
+    exact M.mul_one
+
+theorem monoidInOfMonObj_toMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonoidIn C c) :
+    monoidInOfMonObj (monoidInToMonObj M) = M := by
+  cases M
+  rfl
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.monoidInToMonObj_ofMonObj}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Mon
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u v
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+  η : 𝟙_ C ⟶ c
+  μ : c ⊗ c ⟶ c
+  assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
+
+@[instance_reducible]
+def monoidInToMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonoidIn C c) : MonObj c where
+  one := M.η
+  mul := M.μ
+  one_mul := M.unit_left
+  mul_one := M.unit_right
+  mul_assoc := by
+    have h := M.assoc
+    show (M.μ ▷ c) ≫ M.μ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ
+    calc (M.μ ▷ c) ≫ M.μ
+        = (α_ c c c).hom ≫ ((α_ c c c).inv ≫ (M.μ ▷ c) ≫ M.μ) := by
+            rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+        _ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ := by rw [h]
+
+def monoidInOfMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonObj c) : MonoidIn C c where
+  η := M.one
+  μ := M.mul
+  assoc := by
+    have h := M.mul_assoc
+    show (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul = (c ◁ M.mul) ≫ M.mul
+    calc (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul
+        = (α_ c c c).inv ≫ ((α_ c c c).hom ≫ (c ◁ M.mul) ≫ M.mul) := by rw [h]
+        _ = ((α_ c c c).inv ≫ (α_ c c c).hom) ≫ (c ◁ M.mul) ≫ M.mul := by
+            rw [← Category.assoc]
+        _ = (c ◁ M.mul) ≫ M.mul := by rw [Iso.inv_hom_id, Category.id_comp]
+  unit_left := by
+    show (M.one ▷ c) ≫ M.mul = (λ_ c).hom
+    exact M.one_mul
+  unit_right := by
+    show (c ◁ M.one) ≫ M.mul = (ρ_ c).hom
+    exact M.mul_one
+
+theorem monoidInToMonObj_ofMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonObj c) :
+    monoidInToMonObj (monoidInOfMonObj M) = M := by
+  cases M
+  rfl
+end CategoriesBook.Ch7
+\end{leancode}
+
+\begin{proof}
+The two associativity equations differ only in the direction of the
+associator. The Mathlib associator is the inverse of Mac Lane's associator.
+The unit laws agree directly. Composing the two constructions returns the
+same multiplication, unit, and axioms.
+\end{proof}
+
+This definition covers many cases:
+\begin{quote}
+\begin{center}
+\begin{tabular}{ll}
+  Monoidal category & Monoids \\ \hline
+  $\langle\Set,\times,1\rangle$ & ordinary monoids \\
+  $\langle\Top,\times,*\rangle$ & topological monoids \\
+  $\langle\mathcal{C}^{\mathcal{C}},\circ,\operatorname{Id}\rangle$ & monads \\
+  $\langle\Ab,\otimes,\mathbf{Z}\rangle$ & rings \\
+  $\langle K\text{-}\mathbf{Mod},\otimes_K,K\rangle$ & $K$-algebras \\
+  graded modules & graded algebras \\
+  differential graded $K$-modules & differential graded $K$-algebras \\
+  $\langle\mathbf{B}^{\mathrm{op}},\tensor^{\mathrm{op}},e\rangle$ & comonoids in $\mathbf{B}$ \\
+  $\langle K\text{-}\mathbf{Mod}^{\mathrm{op}},\otimes_K^{\mathrm{op}},K\rangle$ & $K$-coalgebras \\
+  $\langle\Cat,\times,1\rangle$ & strict monoidal categories \\
+  $\langle O\text{-}\mathbf{Grph},\times_O,O\to O\rangle$ & categories
+\end{tabular}
+\end{center}
+\end{quote}
+
+\begin{example}[Ordinary monoids as monoids in types]
+\label{ex:7.3-ordinary}
+Let $M$ be an ordinary monoid. Its multiplication
+$M\times M\to M$ sends $\langle x,y\rangle$ to $xy$. Its unit sends the
+unique point to $1\in M$. The monoidal category $(\Set,\times,1)$ has a strict
+unit and associator, so the axioms of Definition~\ref{def:7.3-monoid} become
+the usual laws of a monoid. Conversely, every monoid in
+$(\Set,\times,1)$ is an ordinary monoid.
+\end{example}
+\lean{CategoriesBook.Ch7.monoidInTypesOfMonoid}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Types.Basic
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+  η : 𝟙_ C ⟶ c
+  μ : c ⊗ c ⟶ c
+  assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
+
+def monoidInTypesOfMonoid (M : Type u) [Monoid M] : MonoidIn (Type u) M where
+  η := TypeCat.ofHom (fun _ : PUnit.{u + 1} => (1 : M))
+  μ := TypeCat.ofHom (fun p : M × M => p.1 * p.2)
+  assoc := by
+    ext p
+    change (p.1 * p.2.1) * p.2.2 = p.1 * (p.2.1 * p.2.2)
+    exact mul_assoc p.1 p.2.1 p.2.2
+  unit_left := by
+    ext p
+    change (1 : M) * p.2 = p.2
+    exact one_mul p.2
+  unit_right := by
+    ext p
+    change p.1 * (1 : M) = p.1
+    exact mul_one p.1
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.monoidOfMonoidInTypes}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Types.Basic
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+  η : 𝟙_ C ⟶ c
+  μ : c ⊗ c ⟶ c
+  assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
+
+@[instance_reducible]
+def monoidOfMonoidInTypes (M : Type u) (M' : MonoidIn (Type u) M) : Monoid M where
+  mul x y := M'.μ (x, y)
+  one := M'.η PUnit.unit
+  mul_assoc x y z := by
+    have h := congrArg (fun f : M ⊗ (M ⊗ M) ⟶ M => f (x, (y, z))) M'.assoc
+    simp only [types_comp_apply, types_tensorObj_def, whiskerRight_apply, whiskerLeft_apply,
+      associator_inv_apply] at h
+    exact h
+  one_mul x := by
+    have h := congrArg (fun f : 𝟙_ (Type u) ⊗ M ⟶ M => f (PUnit.unit, x)) M'.unit_left
+    simp only [types_comp_apply, types_tensorObj_def, types_tensorUnit_def,
+      whiskerRight_apply, leftUnitor_hom_apply] at h
+    exact h
+  mul_one x := by
+    have h := congrArg (fun f : M ⊗ 𝟙_ (Type u) ⟶ M => f (x, PUnit.unit)) M'.unit_right
+    simp only [types_comp_apply, types_tensorObj_def, types_tensorUnit_def,
+      whiskerLeft_apply, rightUnitor_hom_apply] at h
+    exact h
+end CategoriesBook.Ch7
+\end{leancode}
+
+A general associative law holds. Let $w$ be a binary word, and let
+$w_c \in \mathbf{B}$ be the object obtained from $w$ by Theorem~\ref{thm:7.2-free}
+with $b=c$. Define the $w$-fold product
+$\mu_w \colon w_c\to c$ by recursion. If $w=e_0$, then $\mu_{e_0}$ is
+$\eta \colon e\to c$. If $w=(-)$, then $\mu_{(-)}$ is $1_c$. If
+$w=u\tensor v$, then $\mu_{u\tensor v}$ is the composite
+\begin{equation}
+(u\tensor v)_c = u_c\tensor v_c
+  \xrightarrow{\mu_u\tensor\mu_v} c\tensor c
+  \xrightarrow{\mu} c .
+\label{eq:7.3-muw}
+\end{equation}
+When $w=(-)\tensor(-)$, the formula gives $\mu$ because
+$1_c\tensor 1_c=1_{c\tensor c}$.
+
+\begin{proposition}[General associative law]
+\label{prop:7.3-assoc-law}
+For a monoid $\langle c,\mu,\eta\rangle$ in $\mathbf{B}$, and for binary
+words $v,w$ of the same length $n$, the iterated products satisfy
+\begin{equation}
+\mu_w \circ \operatorname{can}_c(v,w) = \mu_v \colon v_c \longrightarrow c,
+\label{eq:7.3-general}
+\end{equation}
+where $\operatorname{can}_c(v,w)\colon v_c\to w_c$ is the canonical morphism of
+Theorem~\ref{thm:7.2-free}.
+\end{proposition}
+
+\begin{proof}
+By the proof of Theorem~\ref{thm:7.2-free}, we obtain the morphism
+$\operatorname{can}_c(v,w)$ by composing the basic morphisms along
+a path from $v$ to $w$ in $G'_n$, with $b$ replaced by $c$. It is enough to
+prove
+\[
+\mu_w\circ\beta=\mu_u
+\]
+for every basic morphism $\beta\colon u_c\to w_c$. Suppose first that $\beta$
+is one of the three generating morphisms.
+
+For $\beta=\alpha_{a_c,b_c,d_c}$ with
+$u=a\tensor(b\tensor d)$ and $w=(a\tensor b)\tensor d$, the associativity
+axiom \eqref{eq:7.3-assoc} and naturality of $\alpha$ give
+\[
+\begin{aligned}
+\mu_w\circ\alpha_{a_c,b_c,d_c}
+&=\mu(\mu\tensor 1_c)\alpha_{c,c,c}
+    (\mu_a\tensor(\mu_b\tensor\mu_d))\\
+&=\mu(1_c\tensor\mu)(\mu_a\tensor(\mu_b\tensor\mu_d))
+=\mu_u .
+\end{aligned}
+\]
+For $\beta=\lambda_{r_c}$ with $u=e_0\tensor r$, the left unit axiom
+\eqref{eq:7.3-unit} and naturality of $\lambda$ give
+\[
+\mu_{e_0\tensor r}
+=\mu(\eta\tensor\mu_r)
+=\mu(\eta\tensor 1_c)(1_e\tensor\mu_r)
+=\lambda_c(1_e\tensor\mu_r)
+=\mu_r\circ\lambda_{r_c}.
+\]
+The same argument with the right unit axiom and naturality of $\varrho$
+gives $\mu_{r\otimes e_0}\circ\varrho_{r_c}=\mu_r$. For an inverse
+morphism, the identity follows by composing with the inverse, since all these
+morphisms are isomorphisms.
+
+Suppose now that $\beta'$ is a basic morphism satisfying
+$\mu_{u'}\circ\beta'=\mu_u$, and let $v$ be any word. Functoriality of
+$\tensor$ gives
+\[
+\mu_{u'\tensor v}\circ(\beta'\tensor 1_{v_c})
+=\mu(\mu_{u'}\tensor\mu_v)(\beta'\tensor 1_{v_c})
+=\mu(\mu_u\tensor\mu_v)
+=\mu_{u\tensor v}.
+\]
+The same computation with $1_{v_c}\tensor\beta'$ gives
+$\mu_{v\tensor u'}\circ(1_{v_c}\tensor\beta')=\mu_{v\tensor u}$.
+Thus every basic morphism satisfies the identity. Composing the identities
+along a path from $v$ to $w$ proves \eqref{eq:7.3-general}.
+\end{proof}
+
+We define the $n$-th power of every $b\in\mathbf{B}$ with all
+parentheses at the front:
+\begin{equation}
+b^0=e,\qquad b^1=b,\qquad b^{n+1}=b^n\tensor b,
+\label{eq:7.3-power}
+\end{equation}
+so that $b^n=(b\tensor b)\tensor\cdots\tensor b$. For a monoid
+$\langle c,\mu,\eta\rangle$, define $\mu^{(n)}\colon c^n\to c$ by
+\begin{equation}
+\mu^{(0)}=\eta,\qquad \mu^{(1)}=1_c,\qquad \mu^{(2)}=\mu,\qquad
+\mu^{(n+1)}=\mu(\mu^{(n)}\tensor 1_c).
+\label{eq:7.3-mun}
+\end{equation}
+Then \eqref{eq:7.3-general} includes the familiar identity
+\begin{equation}
+\mu^{(n)}(\mu^{(k_1)}\tensor\cdots\tensor\mu^{(k_n)})
+  = \mu^{(k_1+\cdots+k_n)}
+\label{eq:7.3-generalmun}
+\end{equation}
+for all natural numbers $n$ and $k_1,\ldots,k_n$.
+
+\begin{theorem}[Construction of free monoids]
+\label{thm:7.3-free}
+Let $\mathbf{B}$ be a monoidal category with countable coproducts. Suppose
+that for each $a\in\mathbf{B}$ the functors $a\tensor-$ and $-\tensor a
+\colon \mathbf{B}\to\mathbf{B}$ preserve these coproducts. Then the forgetful
+functor $U \colon \mathbf{Mon}_{\mathbf{B}}\to\mathbf{B}$ has a left adjoint.
+\end{theorem}
+
+In many cases, such as $\mathbf{B}=\Set$ or $\mathbf{B}=\mathbf{Ab}$, the
+functors $a\tensor-$ and $-\tensor a$ have right adjoints, so they preserve
+coproducts automatically.
+
+\begin{proof}
+Because $a\tensor-$ preserves coproducts, the canonical morphism
+\[
+\theta \colon \coprod_n (a\tensor b_n)
+  \xrightarrow{\ \sim\ } a\tensor \coprod_n b_n
+\]
+is an isomorphism for every family $b_n\in\mathbf{B}$. Let
+$i_n\colon b_n\to\coprod_n b_n$ be the coproduct injections. Let
+$j_n\colon a\tensor b_n\to\coprod_n(a\tensor b_n)$ be the injections of the
+source. The morphisms $a\tensor i_n$ and the universal property of the
+coproduct give a unique morphism $\theta$ with
+$\theta j_n=a\tensor i_n$ for all $n$. Preservation of coproducts says
+exactly that $\theta$ is an isomorphism. Its inverse is built in the same
+way from the injections $i_n$. The functor $-\tensor a$ preserves
+coproducts by hypothesis. So the composite of the two corresponding
+distributive isomorphisms is an isomorphism
+\[
+\psi \colon (\coprod_m a^m)\tensor(\coprod_n a^n)
+  \xrightarrow{\ \sim\ } \coprod_m\bigl(a^m\tensor\coprod_n a^n\bigr)
+  \xrightarrow{\ \sim\ } \coprod_{m,n}(a^m\tensor a^n).
+\]
+
+Given $a\in\mathbf{B}$, take $b_n=a^n$ with $a^n$ as in
+\eqref{eq:7.3-power}. Define a multiplication $\mu$ on $M=\coprod_n a^n$ by
+placing factors side by side, using the canonical isomorphism
+$a^m\tensor a^n\cong a^{m+n}$ of Corollary~\ref{cor:7.2-can}. Write this
+isomorphism as $\kappa_{m,n}$. Formally, $\mu$ is the unique morphism in the
+commutative diagram
+\[
+\begin{CD}
+(\coprod_m a^m)\tensor(\coprod_n a^n)
+  @>{\psi}>> \coprod_{m,n} (a^m\tensor a^n)
+  @<{j_{m,n}}<< a^m\tensor a^n\\
+@. @V{\varphi}VV @VV{\kappa_{m,n}}V\\
+@. \coprod_k a^k @<{i_{n+m}}<< a^{m+n}
+\end{CD}
+\]
+Here $j_{m,n}$ is the coproduct injection of the summand
+$a^m\tensor a^n$. The map $\varphi$ is the unique morphism on
+$\coprod_{m,n} a^m\tensor a^n$ compatible with the injections $j_{m,n}$
+and $i_{n+m}$: it satisfies
+$\varphi j_{m,n}=i_{n+m}\circ\kappa_{m,n}$ for all $m,n$.
+We set $\mu=\varphi\psi$.
+
+To check that $\mu$ is associative, recall that the associativity law is
+\[
+\mu(\mu\tensor 1_M)\alpha_{M,M,M}=\mu(1_M\tensor\mu)
+  \colon M\tensor(M\tensor M)\longrightarrow M .
+\]
+By the universal property of coproducts, and because tensor products
+preserve coproducts, it suffices to compare these two morphisms on each summand
+$a^m\tensor(a^n\tensor a^k)$ of $M\tensor(M\tensor M)$. On this summand,
+the left side is the composite
+\[
+a^m\tensor(a^n\tensor a^k)
+  \xrightarrow{\alpha} (a^m\tensor a^n)\tensor a^k
+  \xrightarrow{\kappa_{m,n}\tensor 1} a^{m+n}\tensor a^k
+  \xrightarrow{\kappa_{m+n,k}} a^{m+n+k}
+\]
+followed by $i_{m+n+k}$. The right side is the composite
+\[
+a^m\tensor(a^n\tensor a^k)
+  \xrightarrow{1\tensor\kappa_{n,k}} a^m\tensor a^{n+k}
+  \xrightarrow{\kappa_{m,n+k}} a^{m+n+k}
+\]
+followed by $i_{m+n+k}$. Both composites are canonical maps between the
+same two binary words of length $m+n+k$. By
+Corollary~\ref{cor:7.2-can} all canonical maps between fixed words are
+unique, so the two composites are equal. Hence $\mu$ is associative.
+
+The unit $\eta_a \colon e\to M$ is the injection
+$i_0 \colon e=a^0\to M$. On each summand $a^n$ the composite
+$\mu(\eta_a\tensor 1_M)$ is the canonical map
+$e\tensor a^n\to a^n$, which is $\lambda_{a^n}$. By naturality of
+$\lambda$, the restriction of $\lambda_M$ to the same summand is also
+$\lambda_{a^n}$. Thus $\mu(\eta_a\tensor 1_M)=\lambda_M$. The same
+argument with $\varrho$ gives $\mu(1_M\tensor\eta_a)=\varrho_M$. So
+$\langle M,\mu,\eta_a\rangle$ is a monoid in $\mathbf{B}$.
+
+Now consider its universal property. Write $\iota_a=i_1$. The injection
+$\iota_a\colon a=a^1\to M$ is a morphism
+\[
+\iota_a \colon a \longrightarrow U\langle M,\mu,\eta_a\rangle .
+\]
+Let $\langle c,\mu_c,\eta_c\rangle$ be a monoid in $\mathbf{B}$ and let
+$f\colon a\to c=U(c,\mu_c,\eta_c)$ be a morphism in $\mathbf{B}$. For each
+$n\ge 0$ let $f^{(n)}\colon a^n\to c^n$ be the $n$-fold tensor product of
+$f$, with $f^{(0)}=1_e$. Put $g_n=\mu_c^{(n)}\circ f^{(n)}\colon a^n\to c$
+with $\mu_c^{(n)}$ as in \eqref{eq:7.3-mun}. The universal property of the
+coproduct gives a unique morphism $f'\colon M\to c$ with
+$f'\circ i_n=g_n$ for all $n$. In particular,
+$f'\circ\iota_a=g_1=f$.
+
+We show that $f'$ is a morphism of monoids. The unit law holds because
+$f'\circ\eta_a=f'\circ i_0=g_0=\eta_c$. For the multiplication law, note
+that tensor products preserve coproducts. Hence it suffices to check
+$f'\mu=\mu_c(f'\tensor f')$ on each summand $a^m\tensor a^n$ of
+$M\tensor M$. On this summand,
+\[
+f'\mu(i_m\tensor i_n)
+  =f'i_{m+n}\kappa_{m,n}
+  =\mu_c^{(m+n)}f^{(m+n)}\kappa_{m,n}.
+\]
+On the other side,
+\[
+\mu_c(f'\tensor f')(i_m\tensor i_n)
+  =\mu_c(g_m\tensor g_n)
+  =\mu_c(\mu_c^{(m)}\tensor\mu_c^{(n)})
+      (f^{(m)}\tensor f^{(n)}).
+\]
+By the general associative law \eqref{eq:7.3-generalmun}, the composite
+$\mu_c(\mu_c^{(m)}\tensor\mu_c^{(n)})$ equals the composite of the
+canonical isomorphism $c^m\tensor c^n\to c^{m+n}$ with
+$\mu_c^{(m+n)}$. Naturality of the canonical maps gives
+\[
+f^{(m+n)}\kappa_{m,n}
+  =\kappa^c_{m,n}(f^{(m)}\tensor f^{(n)}),
+\]
+where $\kappa^c_{m,n}$ is the canonical isomorphism in $\mathbf{B}$ for
+$c$. Therefore both sides equal
+$\mu_c^{(m+n)}f^{(m+n)}\kappa_{m,n}$. This proves that $f'$ is a morphism
+of monoids. Since $f'\circ\iota_a=f$, the morphism $\iota_a$ is
+universal, and $M=\coprod_n a^n$ is the free monoid on $a$.
+\end{proof}
+
+If $\mathbf{B}=\langle\Set,\times,1\rangle$, then $a^n$ is the set of words
+of length $n$ in the letters of $a$. The disjoint union
+$\coprod_n a^n$ is the free monoid on $a$. If
+$\mathbf{B}=\langle K\text{-}\mathbf{Mod},\otimes_K,K\rangle$, it is the
+tensor algebra $\bigoplus_n A^n$ on the $K$-module $A$. The same construction
+gives differential graded tensor algebras and free topological monoids.
+
+\lean{CategoriesBook.Ch7.freeMonoidAdjunction}
+\begin{leancode}
+import Mathlib.Algebra.Category.MonCat.Adjunctions
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u
+def freeMonoidAdjunction : MonCat.free ⊣ forget MonCat.{u} := MonCat.adj
+end CategoriesBook.Ch7
+\end{leancode}
+
+The Lean companion records the case $\mathbf{B}=\Set$: the free monoid functor
+on types is left adjoint to the forgetful functor to monoids.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:7.3.1}
+Assume that $\mathbf{B}$ has finite products, and prove that
+$\mathbf{Mon}_{\mathbf{B}}$ has finite products.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.3.2}
+If we read this as a coherence theorem for monoids, we get a graph. Its
+vertices are the binary words $w$. Its morphisms $v\to w$ are the morphisms
+$v_c\to w_c$ that are identities, $\mu$, $\eta$, instances of
+$\alpha,\lambda,\varrho$, and all $\tensor$-products of such morphisms. Prove
+that any two paths from $w$ to $(-)$ have equal composites. Show that this
+fails when the end is the word $(-)\tensor(-)$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.3.3}
+(a) Every word $u$ of length $n$ determines a functor
+$u_W \colon W^n\to W$. If $v_1,\ldots,v_n$ are words, show that
+$u_W(v_1,\ldots,v_n)$ has length equal to the sum of the lengths of the
+$v_i$. It corresponds to substituting $v_1,\ldots,v_n$ for the blanks of $u$.
+(b) If $w=u_W(v_1,\ldots,v_n)$, show that the composite
+\[
+w_c = u_W(v_{1c},\ldots,v_{nc})
+  \xrightarrow{\mu_W(\mu_{v_1},\ldots,\mu_{v_n})}
+  u_c \xrightarrow{\mu_u} c
+\]
+is $\mu_w$. Deduce Proposition~\ref{prop:7.3-assoc-law}.
+\end{exercise}
+
+\section{Actions}
+\label{sec:7.4}
+
+We fix a monoidal category $\mathbf{B}$ and a monoid
+$\langle c,\mu,\eta\rangle$ in $\mathbf{B}$. An action of $c$ on an object
+$a\in\mathbf{B}$ is a multiplication $c\tensor a\to a$ that is compatible
+with $\mu$ and $\eta$. Mac Lane \cite[VII.4]{MacLane1998} defines left
+actions as follows.
+
+\begin{definition}[Left action]
+\label{def:7.4-action}
+A \emph{left action} of a monoid $\langle c,\mu,\eta\rangle$ on an object
+$a\in\mathbf{B}$ is a morphism $\nu \colon c\tensor a\to a$ such that
+\begin{equation}
+\begin{CD}
+c\tensor(c\tensor a) @>{\alpha_{c,c,a}}>> (c\tensor c)\tensor a
+  @>{\mu\tensor 1_a}>> c\tensor a @>{\nu}>> a\\
+@V{1_c\tensor\nu}VV @. @. @VV{=}V\\
+c\tensor a @>{\nu}>> a @= a @= a
+\end{CD}
+\label{eq:7.4-assoc}
+\end{equation}
+and
+\begin{equation}
+\begin{CD}
+e\tensor a @>{\eta\tensor 1_a}>> c\tensor a\\
+@V{\lambda_a}VV @VV{\nu}V\\
+a @= a
+\end{CD}
+\label{eq:7.4-unit}
+\end{equation}
+commute.
+\end{definition}
+\lean{CategoriesBook.Ch7.LeftAction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Mon
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u v
+structure LeftAction {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) [MonObj c] (a : C) where
+  act : c ⊗ a ⟶ a
+  unit : (MonObj.one (X := c) ▷ a) ≫ act = (λ_ a).hom
+  assoc : (α_ c c a).inv ≫ (MonObj.mul (X := c) ▷ a) ≫ act = (c ◁ act) ≫ act
+end CategoriesBook.Ch7
+\end{leancode}
+
+In symbols, the two diagrams state
+\[
+\nu(\mu\tensor 1_a)\alpha_{c,c,a}=\nu(1_c\tensor\nu), \qquad
+\nu(\eta\tensor 1_a)=\lambda_a .
+\]
+A monoid $c$ acts on itself by its multiplication $\mu\colon c\tensor c\to c$.
+This is the \emph{left regular representation} of $c$.
+
+\begin{example}[The left regular representation]
+\label{ex:7.4-regular}
+Let $c$ be a monoid in $\mathbf{B}$. The morphism
+$\mu \colon c\tensor c\to c$ is a left action of $c$ on $c$. The unit law is
+$\mu(\eta\tensor 1_c)=\lambda_c$. The associativity law is
+$\mu(\mu\tensor 1_c)\alpha_{c,c,c}=\mu(1_c\tensor\mu)$. Both are the
+monoid axioms.
+\end{example}
+\lean{CategoriesBook.Ch7.regularAction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Mon
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u v
+structure LeftAction {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) [MonObj c] (a : C) where
+  act : c ⊗ a ⟶ a
+  unit : (MonObj.one (X := c) ▷ a) ≫ act = (λ_ a).hom
+  assoc : (α_ c c a).inv ≫ (MonObj.mul (X := c) ▷ a) ≫ act = (c ◁ act) ≫ act
+
+def regularAction {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) [MonObj c] : LeftAction c c where
+  act := MonObj.mul (X := c)
+  unit := MonObj.one_mul c
+  assoc := (MonObj.mul_assoc_flip c).symm
+end CategoriesBook.Ch7
+\end{leancode}
+
+\begin{definition}[Morphism of left actions]
+\label{def:7.4-morphism}
+A \emph{morphism} $f\colon \nu\to\nu'$ of left actions of $c$ on $a$ and
+$a'$ is a morphism $f\colon a\to a'$ in $\mathbf{B}$ such that
+\[
+\nu'(1_c\tensor f)=f\nu \colon c\tensor a\to a' .
+\]
+\end{definition}
+\lean{CategoriesBook.Ch7.LeftActionHom}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Mon
+open CategoryTheory
+open scoped CategoryTheory.MonoidalCategory
+namespace CategoriesBook.Ch7
+universe u v
+structure LeftAction {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) [MonObj c] (a : C) where
+  act : c ⊗ a ⟶ a
+  unit : (MonObj.one (X := c) ▷ a) ≫ act = (λ_ a).hom
+  assoc : (α_ c c a).inv ≫ (MonObj.mul (X := c) ▷ a) ≫ act = (c ◁ act) ≫ act
+
+structure LeftActionHom {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) [MonObj c] {a a' : C} (A : LeftAction c a) (A' : LeftAction c a') where
+  hom : a ⟶ a'
+  comm : (c ◁ hom) ≫ A'.act = A.act ≫ hom
+end CategoriesBook.Ch7
+\end{leancode}
+
+With these morphisms the left actions of a fixed monoid $c$ form a category
+$\mathbf{Lact}$. These definitions cover the familiar cases. An action of
+an ordinary monoid on a set is a left action in $(\Set,\times,1)$. A left
+$R$-module is an action of the ring $R$ on an abelian group. The same holds
+for $K$-algebras and differential graded algebras in place of rings.
+
+There is a forgetful functor $O_c \colon \mathbf{Lact}\to\mathbf{B}$, given
+by $\langle\nu\colon c\tensor a\to a\rangle\mapsto a$. It has a left adjoint.
+The adjoint sends $b\in\mathbf{B}$ to $c\tensor b$. The action of $c$ on
+$c\tensor b$ is the composite
+\[
+c\tensor(c\tensor b) \xrightarrow{\alpha_{c,c,b}}
+  (c\tensor c)\tensor b \xrightarrow{\mu\tensor 1_b} c\tensor b .
+\]
+We define right actions $\sigma\colon b\tensor c\to b$ of $c$ in the same
+way. A pair of a left action and a right action on the same object, which
+commute with each other, is the analog of a bimodule.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:7.4.1}
+Let $\langle T,\eta,\mu\rangle$ be a monad in a category $X$. Show that $T$
+has an action on an endofunctor $S\colon X\to X$ if and only if $S$ lifts to
+the category $X^T$ of $T$-algebras as $S=G^T S'$. Show that these actions
+correspond one-to-one with the liftings $S'\colon X\to X^T$. (Dubuc.)
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.4.2}
+Let a small strict monoidal category $\mathbf{B}$ act on a category $C$.
+Define the action of a monoid in $\mathbf{B}$ on an object of $C$. Extend
+Exercise~\ref{ex:7.4.1} to functors $S\colon A\to X$ from any category $A$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.4.3}
+Describe the actions of a $K$-coalgebra.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.4.4}
+If $\mathbf{B}$ has coproducts that every functor $a\tensor-$ preserves,
+show that $\mathbf{Lact}$ has coproducts, and that the forgetful functor to
+$\mathbf{B}$ preserves them.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.4.5}
+Assume that $\mathbf{B}$ has finite products. Show that $\mathbf{Lact}$ has
+finite products, and that the projections $a\times a'\to a,a'$ of the product in
+$\mathbf{B}$ are morphisms of actions.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.4.6}
+Suppose $\mathbf{B}$ has coequalizers. Let $c$ be a monoid, let
+$\sigma\colon b\tensor c\to b$ be a right action, and let
+$\nu\colon c\tensor a\to a$ be a left action. Construct a tensor product
+$b\tensor_c a\in\mathbf{B}$ as the coequalizer of the two morphisms
+$b\tensor(c\tensor a)\to b\tensor a$ given by the actions. Prove that this
+gives a functor
+$\mathbf{Ract}_c\times\mathbf{Lact}_c\to\mathbf{B}$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.4.7}
+Let $\nu\colon c\tensor a\to a$ be a left action of a monoid $c$. Describe
+the properties of canonical maps $\nu_w\colon w_{c,a}\to a$, where $w$ is a
+word of length at least one whose last argument is $(-)$. The object
+$w_{c,a}$ comes from substituting $a$ for the last argument and $c$ for all
+other arguments in $w$. First define the meaning of the last argument.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:7.4.3}: a $K$-coalgebra is a comonoid in
+        $\langle K\text{-}\mathbf{Mod}^{\mathrm{op}},\otimes_K^{\mathrm{op}},
+        K\rangle$. Its actions are left actions in this opposite category.
+        They correspond to coactions of the coalgebra on a $K$-module. They
+        are the duals of the actions of a $K$-algebra.
+  \item \ref{ex:7.4.6}: the first morphism is
+        $b\tensor(c\tensor a)\xrightarrow{\alpha_{b,c,a}}(b\tensor c)
+        \tensor a\xrightarrow{\sigma\tensor1_a}b\tensor a$. The second is
+        $b\tensor(c\tensor a)\xrightarrow{1_b\tensor\nu}b\tensor a$.
+        Their coequalizer is $b\tensor_c a$. The universal property of
+        coequalizers gives the functor
+        $\mathbf{Ract}_c\times\mathbf{Lact}_c\to\mathbf{B}$:
+        a pair of action morphisms induces a morphism between the coequalizers.
+\end{itemize}
+
+\section{The Simplicial Category}
+\label{sec:7.5}
+
+The category $\Delta$ is a strict monoidal category with a universal monoid.
+It also gives simplicial objects and chain complexes. Mac Lane
+\cite[VII.5]{MacLane1998} defines it as follows.
+
+\begin{definition}[The simplicial category]
+\label{def:7.5-delta}
+The category $\Delta$ has as objects all finite ordinal numbers
+$n=\{0,1,\ldots,n-1\}$. A morphism $f\colon n\to n'$ is a weakly monotone
+function. That is, $0\le i\le j<n$ implies $f(i)\le f(j)$. The ordinal $0$
+is initial and the ordinal $1$ is terminal in $\Delta$.
+\end{definition}
+
+Ordinal addition is a bifunctor $+\colon \Delta\times\Delta\to\Delta$. On
+objects it is the usual ordered sum $n+m$. On morphisms $f\colon n\to n'$ and
+$g\colon m\to m'$ it is
+\[
+(f+g)(i)=
+\begin{cases}
+f(i), & i=0,\ldots,n-1,\\
+n'+g(i-n), & i=n,\ldots,n+m-1.
+\end{cases}
+\]
+Thus $f+g$ is $f$ and $g$ placed side by side. The triple
+$\langle\Delta,+,0\rangle$ is a strict monoidal category. Since $1$ is
+terminal in $\Delta$, there are unique morphisms $\mu\colon 2\to 1$ and
+$\eta\colon 0\to 1$. They form a monoid $\langle 1,\mu,\eta\rangle$ in
+$\Delta$.
+
+The Lean companion uses Mathlib's model of the simplex category. In that
+model, the object written $\langle n\rangle$ has $n+1$ points, one more than
+Mac Lane's ordinal $n$. So Mathlib's category corresponds to $\Delta^+$, the
+full subcategory of positive ordinals, and omits the empty ordinal $0$.
+\lean{CategoriesBook.Ch7.DeltaCategory}
+\begin{leancode}
+import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+namespace CategoriesBook.Ch7
+abbrev DeltaCategory := SimplexCategory
+end CategoriesBook.Ch7
+\end{leancode}
+
+\begin{proposition}[The universal monoid in $\Delta$]
+\label{prop:7.5-universal}
+Take a monoid $\langle c,\mu',\eta'\rangle$ in a strict monoidal category
+$\langle\mathbf{B},\tensor,e\rangle$. Then there is exactly one morphism
+$F\colon\langle\Delta,+,0\rangle\to\langle\mathbf{B},\tensor,e\rangle$ such
+that $F(1)=c$, $F\mu=\mu'$, and $F\eta=\eta'$.
+\end{proposition}
+
+\begin{proof}
+Write $\mu^{(k)}\colon k\to 1$ for the unique morphism obtained by iterating
+$\mu$. Thus $\mu^{(0)}=\eta$, $\mu^{(1)}$ is the identity, and
+$\mu^{(2)}=\mu$. For example,
+\[
+\mu^{(3)}=\mu(\mu+1)=\mu(1+\mu)\colon 3\longrightarrow 1 .
+\]
+Since $1$ is terminal in $\Delta$, the general associative law holds:
+\begin{equation}
+\mu^{(n)}(\mu^{(k_1)}+\cdots+\mu^{(k_n)})
+  =\mu^{(k_1+\cdots+k_n)} .
+\label{eq:7.5-generalmul}
+\end{equation}
+For every morphism $f\colon m\to n$ of $\Delta$, let $m_i$ be the number of
+elements of $f^{-1}(i)$. Then
+\begin{equation}
+f=\mu^{(m_0)}+\mu^{(m_1)}+\cdots+\mu^{(m_{n-1})},
+  \qquad \sum_{i=0}^{n-1}m_i=m .
+\label{eq:7.5-factor}
+\end{equation}
+Some $m_i$ may be zero. This shows that every morphism is a sum of iterated
+products built from $\mu$ and $\eta$.
+
+Now let $F$ be a functor satisfying the conditions. Since $F(1)=c$ and $F$
+is a morphism of monoidal categories, $F(n)=c^{(n)}$ on objects. This fixes
+the map on objects. The conditions on $\mu$ and $\eta$ give
+$F\mu^{(n)}=\mu'^{(n)}$. The representation \eqref{eq:7.5-factor} then fixes
+$F(f)$ for every morphism $f$. Hence $F$ is unique. The maps on objects and
+morphisms defined above give a functor because composites in $\Delta$ are
+given by \eqref{eq:7.5-generalmul}, which matches the general associative law
+in $\mathbf{B}$.
+\end{proof}
+
+This universal property determines $\Delta$ completely. Its objects form the free
+monoid on $1$ under $+$. Its morphisms are generated by additions and
+compositions from $\mu\colon 2\to 1$ and $\eta\colon 0\to 1$, subject to the
+associative law and the unit laws.
+
+There is another description of the morphisms of $\Delta$. A monotone function
+$f\colon n\to n'$ factors as $f=g\circ h$, where $h\colon n\to n''$ is
+surjective and monotone, and $g\colon n''\to n'$ is injective and monotone.
+The injective function $g$ is determined by its image, a subset of $n'$.
+There are exactly $n+1$ injective monotone functions $n\to n+1$. For
+$i=0,\ldots,n$, let $\delta_i^n\colon n\to n+1$ be the one whose image
+omits $i$:
+\begin{equation}
+\delta_i^n \colon n\longrightarrow n+1, \qquad
+\delta_i^n\{0,\ldots,n-1\}=\{0,\ldots,\widehat{i},\ldots,n\},
+\label{eq:7.5-delta}
+\end{equation}
+where $\widehat{i}$ means that $i$ is omitted. We display them as
+\[
+0 \xrightarrow{\delta_0^0} 1
+  \overset{\delta_0^1}{\underset{\delta_1^1}{\longrightarrow}} 2
+  \overset{\delta_0^2}{\underset{\delta_1^2,\delta_2^2}{\longrightarrow}} 3,
+\quad \ldots,\quad
+\delta_0^n,\ldots,\delta_n^n \colon n\longrightarrow n+1 .
+\]
+A surjective monotone $h\colon n\to n''$ is determined by the set of
+arguments $j$ with $h(j)=h(j+1)$. There are $n$ morphisms
+$\sigma_i^n\colon n+1\to n$ for $i=0,\ldots,n-1$, defined by
+\begin{equation}
+\sigma_i^n \colon n+1\longrightarrow n, \qquad
+\sigma_i^n(i)=\sigma_i^n(i+1).
+\label{eq:7.5-sigma}
+\end{equation}
+We display them without superscripts:
+\[
+1 \xleftarrow{\sigma_0^1} 2
+\xleftarrow{\sigma_0^2,\sigma_1^2} 3
+\xleftarrow{\sigma_0^3,\sigma_1^3,\sigma_2^3} 4
+\xleftarrow{\ }\cdots,
+\qquad \sigma_0^n,\ldots,\sigma_{n-1}^n \colon n+1\longrightarrow n .
+\]
+These morphisms are expressed through
+$\mu$ and $\eta$ as
+\begin{equation}
+\delta_0^0=\eta,\qquad \sigma_0^1=\mu,
+\label{eq:7.5-base}
+\end{equation}
+and, in general,
+\begin{equation}
+\delta_i^n=1_i+\eta+1_{n-i}\colon n\to n+1, \qquad
+\sigma_i^n=1_i+\mu+1_{n-i-1}\colon n+1\to n .
+\label{eq:7.5-deltasigma}
+\end{equation}
+
+\begin{lemma}[Canonical form of arrows in $\Delta$]
+\label{lem:7.5-canonical}
+Every morphism $f\colon n\to n'$ of $\Delta$ has a unique representation
+\begin{equation}
+f = \delta_{i_1}\circ\cdots\circ\delta_{i_k}\circ
+  \sigma_{j_1}\circ\cdots\circ\sigma_{j_h},
+\label{eq:7.5-normal}
+\end{equation}
+where $n-h+k=n'$, and the subscripts satisfy
+\[
+n' > i_1 > \cdots > i_k \ge 0, \qquad
+0 \le j_1 < \cdots < j_h < n-1 .
+\]
+\end{lemma}
+
+\begin{proof}
+A monotone function $f\colon n\to n'$ is determined by two things.
+The first is its image $S=f(n)\subset n'$. The second is the set
+\[
+J=\{\,j\in\{0,\ldots,n-2\}\mid f(j)=f(j+1)\,\}
+\]
+of arguments where $f$ does not strictly increase. The elements of
+$J$ split $n$ into $n-|J|$ consecutive blocks on which $f$ is constant.
+The values of $f$ on these blocks are the elements of $S$ in increasing
+order. Thus $S$ and $J$ determine $f$.
+
+Let $i_1>\cdots>i_k$ be the elements of the complement $n'\setminus S$ in
+decreasing order. Let $j_1<\cdots<j_h$ be the elements of $J$ in increasing
+order. Then $|S|=n-h$ and $|S|=n'-k$, so $n-h+k=n'$. We compare the
+two sides of \eqref{eq:7.5-normal}. Apply the $\sigma$'s from right to
+left. They collapse the adjacent pairs marked by $J$, and they give a
+surjection $n\to n-h$. Then apply the $\delta$'s from right to left. They
+insert the missing values into the image. A direct
+induction on $h$ and $k$ shows that the composite map is monotone, has
+image $S$, and satisfies $f(j)=f(j+1)$ exactly for $j\in J$. So the composite
+equals $f$.
+
+Lastly, suppose a representation \eqref{eq:7.5-normal} satisfies the stated
+bounds. Its image omits exactly $i_1,\ldots,i_k$, and its equalities on
+adjacent arguments occur exactly at $j_1,\ldots,j_h$. Since $f$ determines
+its image and this set of equalities, the indices $i$ and $j$ are uniquely
+determined. The relation $n-h+k=n'$ then fixes $h$ and $k$. So the
+representation is unique.
+\end{proof}
+
+The lemma puts the composite of any two face maps or degeneracy maps into
+canonical form. It yields three families of identities:
+\begin{equation}
+\delta_i \delta_j = \delta_{j+1}\delta_i \qquad (i\le j),
+\label{eq:7.5-id11}
+\end{equation}
+\begin{equation}
+\sigma_j\sigma_i = \sigma_i\sigma_{j+1} \qquad (i\le j),
+\label{eq:7.5-id12}
+\end{equation}
+and
+\begin{equation}
+\sigma_j\delta_i =
+\begin{cases}
+\delta_i\sigma_{j-1}, & i<j,\\
+1, & i=j \text{ or } i=j+1,\\
+\delta_{i-1}\sigma_j, & i>j+1.
+\end{cases}
+\label{eq:7.5-id13}
+\end{equation}
+We check these identities directly. For example,
+\eqref{eq:7.5-id11} says
+$\delta_i^{n+1}\delta_j^n=\delta_{j+1}^{n+1}\delta_i^n
+\colon n\to n+2$ for $j\le n$. Both sides are monotone injections with the
+same image.
+
+\begin{proposition}[Presentation of $\Delta$]
+\label{prop:7.5-presentation}
+The category $\Delta$, with objects all finite ordinals, is generated by the
+morphisms $\delta_i^n\colon n\to n+1$ and $\sigma_j^n\colon n+1\to n$,
+subject to the relations \eqref{eq:7.5-id11}, \eqref{eq:7.5-id12}, and
+\eqref{eq:7.5-id13}.
+\end{proposition}
+
+\begin{proof}
+The relations \eqref{eq:7.5-id11}, \eqref{eq:7.5-id12}, and
+\eqref{eq:7.5-id13} give a reduction procedure for any composite of
+$\delta$'s and $\sigma$'s. We first use \eqref{eq:7.5-id13} to move each
+$\sigma$ to the right of each $\delta$. If $i<j$, the relation replaces
+$\sigma_j\delta_i$ by $\delta_i\sigma_{j-1}$. If $i=j$ or $i=j+1$, it
+replaces the pair by an identity and shortens the composite. If
+$i>j+1$, it replaces $\sigma_j\delta_i$ by
+$\delta_{i-1}\sigma_j$. Every step decreases the number of pairs in which
+a $\sigma$ stands to the left of a $\delta$. So the process stops with
+a composite of the form
+$\delta_{i_1}\circ\cdots\circ\delta_{i_k}\circ
+\sigma_{j_1}\circ\cdots\circ\sigma_{j_h}$.
+
+Next we sort the two blocks of subscripts. Relation \eqref{eq:7.5-id11}
+exchanges an adjacent pair of $\delta$'s that is not in decreasing order.
+Relation \eqref{eq:7.5-id12} exchanges an adjacent pair of $\sigma$'s that
+is not in increasing order. Every exchange increases the sum of the
+subscripts by $1$: for $\delta_a\delta_b$ with $a\le b$ it replaces
+$a+b$ by $a+b+1$, and for $\sigma_b\sigma_a$ with $a\le b$ the same holds. In the $\delta$-block every subscript is less than $n'$, and in
+the $\sigma$-block every subscript is less than $n$, so the sum is
+bounded and the sorting stops. The
+resulting composite has the bounds required in
+Lemma~\ref{lem:7.5-canonical}. By that lemma it is the unique canonical
+form of the given morphism. Therefore the relations present $\Delta$.
+\end{proof}
+
+The Lean companion records two of these simplicial identities.
+\lean{CategoriesBook.Ch7.delta_comp_delta}
+\begin{leancode}
+import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+open CategoryTheory
+namespace CategoriesBook.Ch7
+theorem delta_comp_delta {n : Nat} {i j : Fin (n + 2)} (h : i ≤ j) :
+    SimplexCategory.δ i ≫ SimplexCategory.δ j.succ =
+      SimplexCategory.δ j ≫ SimplexCategory.δ i.castSucc :=
+  SimplexCategory.δ_comp_δ h
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.delta_comp_sigma_self}
+\begin{leancode}
+import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+open CategoryTheory
+namespace CategoriesBook.Ch7
+theorem delta_comp_sigma_self {n : Nat} {i : Fin (n + 1)} :
+    SimplexCategory.δ i.castSucc ≫ SimplexCategory.σ i =
+      𝟙 (SimplexCategory.mk n) :=
+  SimplexCategory.δ_comp_σ_self
+end CategoriesBook.Ch7
+\end{leancode}
+
+The category $\Delta$ has a geometric interpretation by affine simplices.
+This gives a functor
+\begin{equation}
+\Delta \colon \Delta \longrightarrow \Top .
+\label{eq:7.5-geometric}
+\end{equation}
+On objects, let $\Delta_0$ be the empty topological space. Let
+$\Delta_{n+1}$ be the standard $n$-dimensional affine simplex in
+$\mathbf{R}^{n+1}$:
+\[
+\{p=(t_0,\ldots,t_n) \mid t_0\ge 0,\ldots,t_n\ge 0,\ \textstyle\sum t_i=1\}.
+\]
+The numbers $t_i$ are the barycentric coordinates of $p$. On morphisms
+$f\colon n+1\to m+1$, the map $\Delta_f\colon\Delta_{n+1}\to\Delta_{m+1}$
+is the affine map
+\[
+\Delta_f(t_0,\ldots,t_n)=(s_0,\ldots,s_m), \qquad
+s_j=\sum_{fi=j} t_i .
+\]
+Thus $\Delta_{n+1}$ has dimension $n$ and $n+1$ vertices. The map
+$\Delta_f$ sends vertex $i$ to vertex $f(i)$. For example,
+$\Delta_{\delta_i}$ sends $\Delta_{n+1}$ to the face of $\Delta_{n+2}$
+opposite vertex $i$. The boundary of a tetrahedron $\Delta_4$ consists of
+four triangles, the images of $\Delta_3$ under $\delta_0,\delta_1,\delta_2,
+\delta_3$. Standard facts of affine geometry show that $\Delta$ is a functor.
+
+Let $\Delta^+$ be the full subcategory of $\Delta$ with positive ordinals
+$1,2,3,\ldots$. Topologists call this category $\Delta$ and write its
+objects as $0,1,2,\ldots$ by geometric dimension. Here we keep the ordinal
+$0$. We need it to express all face and degeneracy operations in terms of
+the binary product $\mu$ and the unit $\eta$.
+
+A simplicial object $S$ in a category $X$ is a functor
+$S \colon (\Delta^+)^{\mathrm{op}}\to X$. A morphism of simplicial objects is
+a natural transformation. When $X=\Set$, we call such a functor a simplicial
+set. Write $n+1\mapsto S_n$,
+$\delta_i\mapsto d_i$, and $\sigma_j\mapsto s_j$. Then $S_n$ is the object
+of $n$-simplices in geometric dimension $n$. A simplicial object in $X$
+consists of objects $S_0,S_1,S_2,\ldots$. It comes with face operators
+$d_i\colon S_n\to S_{n-1}$ for $i=0,\ldots,n$ and $n>0$, and with
+degeneracies $s_i\colon S_n\to S_{n+1}$ for $i=0,\ldots,n$ and $n\ge 0$.
+These satisfy the dual identities
+\begin{equation}
+d_i d_{j+1}=d_j d_i \quad (i\le j),
+\label{eq:7.5-faceids}
+\end{equation}
+\begin{equation}
+s_{j+1}s_i=s_i s_j \quad (i\le j),
+\label{eq:7.5-degenids}
+\end{equation}
+and
+\begin{equation}
+d_i s_j =
+\begin{cases}
+s_{j-1}d_i, & i<j,\\
+1, & i=j \text{ or } i=j+1,\\
+s_j d_{i-1}, & i>j+1.
+\end{cases}
+\label{eq:7.5-mixedids}
+\end{equation}
+For example, if $Y$ is an affine simplex with ordered vertices, then $d_iY$
+is its $i$-th face, obtained by omitting vertex $i$. The simplex $s_iY$
+doubles vertex $i$. These interpretations show the identities.
+
+An augmented simplicial object in $X$ is a functor
+$S'\colon\Delta^{\mathrm{op}}\to X$. A simplicial object $S$ is augmented
+when we choose an object $S_{-1}\in X$ and a morphism
+$\varepsilon\colon S_0\to S_{-1}$ with
+$\varepsilon d_0=\varepsilon d_1\colon S_1\to S_{-1}$. Then
+$S'(\delta_0^0)=\varepsilon$. The morphism $\varepsilon$ is an augmentation.
+
+The Lean companion defines simplicial objects through Mathlib's functor
+category and records the face-face identity.
+\lean{CategoriesBook.Ch7.simplicialObjectIn}
+\begin{leancode}
+import Mathlib.AlgebraicTopology.SimplicialObject.Basic
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u v
+abbrev simplicialObjectIn (X : Type u) [Category.{v} X] := SimplicialObject X
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.simplicialObject_delta_comp_delta}
+\begin{leancode}
+import Mathlib.AlgebraicTopology.SimplicialObject.Basic
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u v
+theorem simplicialObject_delta_comp_delta {X : Type u} [Category.{v} X]
+    (S : SimplicialObject X) {n : Nat} {i j : Fin (n + 2)} (h : i ≤ j) :
+    S.δ j.succ ≫ S.δ i = S.δ i.castSucc ≫ S.δ j :=
+  SimplicialObject.δ_comp_δ S h
+end CategoriesBook.Ch7
+\end{leancode}
+
+A simplicial object $S$ in an abelian category $\mathcal{A}$ gives homology.
+Construct the boundary homomorphism
+$\partial \colon S_{n+1}\to S_n$ by
+\[
+\partial = d_0 - d_1 + \cdots + (-1)^{n+1}d_{n+1}.
+\]
+The face identities \eqref{eq:7.5-faceids} imply that $\partial\partial=0$.
+So we have a chain complex
+\[
+\cdots \xleftarrow{\partial} S_1 \xleftarrow{\partial} S_0 .
+\]
+Its $n$-th homology is the quotient
+\[
+H_n(S)=\frac{\ker\{\partial\colon S_n\to S_{n-1}\}}
+  {\operatorname{im}\{\partial\colon S_{n+1}\to S_n\}}
+  \quad (n>0),
+\]
+and
+\[
+H_0(S)=S_0/\operatorname{im}\{\partial\colon S_1\to S_0\}.
+\]
+An augmentation $\varepsilon\colon S_0\to S_{-1}$ with
+$\varepsilon\partial=0$ gives a morphism $H_0(S)\to S_{-1}$.
+
+The singular homology of a topological space is an example. Consider the
+composite functor
+\[
+\Delta^{\mathrm{op}}\times\Top
+  \xrightarrow{\operatorname{hom}(\Delta_-,-)} \Set
+  \xrightarrow{\ \mathbf{Z}\ } \Ab ,
+\]
+where $\Delta$ is the functor \eqref{eq:7.5-geometric}. The functor
+$\mathbf{Z}$ sends each set to the free abelian group on it. This composite
+determines for each space $X$ an augmented simplicial object $S=S(X)$ in
+$\Ab$. An element $h\in\operatorname{hom}(\Delta_{n+1},X)$ is a singular
+$n$-simplex of $X$. Thus $S_n$ is the free abelian group on all singular
+$n$-simplices. Its associated chain complex is the singular chain complex of
+$X$, and its homology is the singular homology.
+
+\begin{remark}[Correction to the original]
+The original text writes $S_{n+1}$ instead of $S_n$ here. Since the
+functor is written $n+1\mapsto S_n$ above, its value at the object
+$n+1$ is $S_n$, and $\operatorname{hom}(\Delta_{n+1},X)$ is the set of
+singular $n$-simplices. With $S_{n+1}$ the degree would be shifted by
+one.
+\end{remark}
+
+We can summarize the roles of $\Delta$ as follows:
+\begin{enumerate}[label=(\alph*)]
+  \item $\Delta$ is the category of finite ordinal numbers, a full
+        subcategory of the category of all ordered sets.
+  \item $\Delta$ is a full subcategory of $\Cat$, when each ordinal $n$ is a
+        finite preorder.
+  \item $\Delta$ is the strict monoidal category containing the universal
+        monoid. Its morphisms are the iterated multiplications
+        $\mu^{(m_0)}+\cdots+\mu^{(m_{n-1})}$.
+  \item $\Delta$ is a subcategory of $\Top$ consisting of the standard
+        ordered simplices and order-preserving affine maps.
+\end{enumerate}
+Simplicial objects give a language for homology, CW-complexes,
+Eilenberg--Mac Lane spaces, and cohomology operations.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:7.5.1}
+In $\Delta$, show that a morphism $f\colon n\to n'$ is monic if and only if
+the function $f$ is injective. Show that it is epi if and only if $f$ is
+surjective.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.5.2}
+(a) Show that the subcategory $\Delta_{\mathrm{mon}}$ of all monics in
+$\Delta$ is generated by the morphisms $\delta_i$, subject to
+\eqref{eq:7.5-id11}. (b) Show that every morphism in $\Delta_{\mathrm{mon}}$
+is uniquely an iterated sum of $\eta\colon 0\to 1$ and
+$\operatorname{id}\colon 1\to 1$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.5.3}
+(a) Show that the subcategory $\Delta_{\mathrm{epi}}$ of all epis in
+$\Delta$ is generated by the morphisms $\sigma_i$, subject to
+\eqref{eq:7.5-id12}. Show that $\Delta_{\mathrm{epi}}$ is a strict monoidal
+category. (b) A semigroup $\langle c,\mu\rangle$ in a strict monoidal
+category $\langle C,\tensor,e\rangle$ is an object $c$ with an associative
+morphism $\mu\colon c\tensor c\to c$. Show that $2\to 1$ is a universal
+semigroup in $\Delta_{\mathrm{epi}}$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.5.4}
+Show that the category of simplicial objects in $\Set$ is small-complete.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:7.5.1}: suppose $f\colon n\to n'$ is injective. Then
+        $f\circ g=f\circ h$ gives $f(g(i))=f(h(i))$ for every $i$, so
+        $g(i)=h(i)$. So $f$ is monic. Conversely, if $f(i)=f(j)$ with
+        $i<j$, the constant maps $1\to n$ with values $i$ and $j$ are
+        distinct and have the same composite with $f$. So $f$ is not
+        monic. Thus $f$ is monic exactly when it is injective.
+
+        Suppose $f$ is surjective. Then $f\circ g=f\circ h$ implies
+        $g=h$ on the image of $f$, which is all of $n'$. So $f$ is epi.
+        Conversely, suppose $f$ misses $i\in n'$. Define two monotone maps
+        $u,v\colon n'\to2$ by $u(j)=v(j)=0$ for $j<i$ and
+        $u(j)=v(j)=1$ for $j>i$. Set $u(i)=0$ and $v(i)=1$. Both maps are
+        monotone, and they agree on the image of $f$. Since $u\ne v$, $f$
+        is not epi. Thus $f$ is epi exactly when it is surjective.
+  \item \ref{ex:7.5.3}(b): the unique morphism $\mu\colon2\to1$ sends $0$ and
+        $1$ to $0$, the only element of $1$. By part (a), the morphisms
+        $\sigma_i$ generate $\Delta_{\mathrm{epi}}$. Let
+        $\langle c,\mu_c\rangle$ be a semigroup in a strict monoidal
+        category $\langle C,\tensor,e\rangle$. Define $F(n)=c^n$ on
+        objects, with $c^0=e$, $c^1=c$, and $c^{n+1}=c^n\tensor c$. Put
+        $F(\sigma_i^n)=1_{c^i}\tensor\mu_c\tensor
+        1_{c^{n-i-1}}$. Relation \eqref{eq:7.5-id12} holds
+        because it is the associativity of $\mu_c$. Thus $F$ is a strict
+        monoidal functor with $F(2\to1)=\mu_c$. It is unique because the
+        $\sigma_i$ generate $\Delta_{\mathrm{epi}}$. Hence $2\to1$ is
+        universal.
+\end{itemize}
+
+\section{Monads and Homology}
+\label{sec:7.6}
+
+Monads and comonads are monoids and comonoids in categories of endofunctors.
+The simplicial category then yields resolutions in homological algebra. We
+follow Mac Lane \cite[VII.6]{MacLane1998}.
+
+\begin{definition}[Comonad]
+\label{def:7.6-comonad}
+A \emph{comonad} $L=\langle L,\varepsilon,\delta\rangle$ in a category
+$\mathcal{A}$ is an endofunctor $L\colon\mathcal{A}\to\mathcal{A}$, together
+with natural transformations $\varepsilon\colon L\to\operatorname{Id}$ and
+$\delta\colon L\to L^2$, such that
+\begin{equation}
+\delta L\cdot\delta = L\delta\cdot\delta \colon L\to L^3, \qquad
+\varepsilon L\cdot\delta = 1_L = L\varepsilon\cdot\delta \colon L\to L .
+\label{eq:7.6-comonad}
+\end{equation}
+\end{definition}
+\lean{CategoriesBook.Ch7.comonadOn}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Basic
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u v
+abbrev comonadOn (A : Type u) [Category.{v} A] := Comonad A
+end CategoriesBook.Ch7
+\end{leancode}
+
+These definitions are dual to the definition of a monad in \S VI.1.
+Equivalently, $\langle L,\varepsilon,\delta\rangle$ is a comonoid in the
+strict monoidal category $\mathcal{A}^{\mathcal{A}}$ of endofunctors of
+$\mathcal{A}$. The monoidal product there is composition. The Lean companion
+records the three comonad laws.
+\lean{CategoriesBook.Ch7.comonad_coassoc}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Basic
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u v
+theorem comonad_coassoc {A : Type u} [Category.{v} A] (L : Comonad A) (X : A) :
+    L.δ.app X ≫ L.map (L.δ.app X) = L.δ.app X ≫ L.δ.app (L.obj X) :=
+  L.coassoc X
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.comonad_left_counit}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Basic
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u v
+theorem comonad_left_counit {A : Type u} [Category.{v} A] (L : Comonad A) (X : A) :
+    L.δ.app X ≫ L.ε.app (L.obj X) = 𝟙 (L.obj X) :=
+  L.left_counit X
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.comonad_right_counit}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monad.Basic
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u v
+theorem comonad_right_counit {A : Type u} [Category.{v} A] (L : Comonad A) (X : A) :
+    L.δ.app X ≫ L.map (L.ε.app X) = 𝟙 (L.obj X) :=
+  L.right_counit X
+end CategoriesBook.Ch7
+\end{leancode}
+
+The category $\Delta$ contains the universal monoid
+$\langle 1,0\to 1,1+1\to 1\rangle$. Hence $\Delta^{\mathrm{op}}$ contains the
+universal comonoid $\langle 1,1\to 0,1\to 1+1\rangle$. By the dual of Proposition~\ref{prop:7.5-universal}, every comonoid in a
+strict monoidal category $\langle\mathbf{B},\tensor,e\rangle$ determines a
+unique morphism $\Delta^{\mathrm{op}}\to\mathbf{B}$ of monoidal categories.
+This morphism sends the universal comonoid to the given one. It is an
+augmented simplicial object in $\mathbf{B}$, and its restriction to
+$(\Delta^+)^{\mathrm{op}}$ is a simplicial object.
+
+\begin{remark}[Correction to the original]
+The original cites Theorem 5.1 here. The universal monoid result in
+\S5 is Proposition 1, which is Proposition~\ref{prop:7.5-universal} above.
+\end{remark}
+
+Each comonad $\langle L,\varepsilon,\delta\rangle$ in $\mathcal{A}$ is a
+comonoid in the functor category $\mathcal{A}^{\mathcal{A}}$. So it
+determines an augmented simplicial object $\Delta^{\mathrm{op}}\to
+\mathcal{A}^{\mathcal{A}}$. Here $n\mapsto L^n=L\circ\cdots\circ L$. The
+map $\varepsilon$ is the augmentation, and $\delta=s_0\colon L\to L^2$ is
+the first degeneracy. The higher faces and degeneracies are the duals of
+equations \eqref{eq:7.5-deltasigma}:
+\begin{equation}
+d_i^n = L^i\varepsilon L^{n-i}\colon L^{n+1}\to L^n,
+  \qquad i=0,\ldots,n,
+\label{eq:7.6-face}
+\end{equation}
+\begin{equation}
+s_i^n = L^i\delta L^{n-i-1}\colon L^n\to L^{n+1},
+  \qquad i=0,\ldots,n-1 .
+\label{eq:7.6-degen}
+\end{equation}
+The whole simplicial object has the form
+\[
+\operatorname{Smp}L
+ = \bigl\{\, L \xleftarrow{d_0,d_1} L^2
+   \xleftarrow{d_0,d_1,d_2} L^3 \xleftarrow{\ }\cdots;\quad
+   L \xrightarrow{s_0} L^2
+   \xrightarrow{s_0,s_1} L^3 \xrightarrow{\ }\cdots \,\bigr\}.
+\]
+
+Suppose now that $\mathcal{A}$ is an $\Ab$-category. For example,
+$\mathcal{A}$ may be an abelian category. It may also come from applying a
+functor to $\operatorname{Smp}L$ that takes values in an $\Ab$-category.
+The alternating sums
+\[
+\partial = d_0-d_1+d_2-\cdots+(-1)^n d_n
+  \colon L^{n+1}a\to L^n a
+\]
+satisfy $\partial\partial=0$ by the simplicial identities. So they are the
+boundary maps of a chain complex
+\[
+L^*a \colon La \xleftarrow{\partial} L^2a
+  \xleftarrow{\partial} L^3a \xleftarrow{\partial} \cdots
+\]
+with augmentation $\varepsilon_a\colon La\to a$. This complex is a
+resolution of $a\in\mathcal{A}$ in the sense of homological algebra. It can
+be used to construct derived functors and cohomology functors.
+
+Group cohomology is an example. The forgetful functor
+$U\colon\Rng\to\mathbf{Mon}$ has a left adjoint $\mathbf{Z}$ that sends a
+monoid $M$ to the monoid ring $\mathbf{Z}M$. For a multiplicative group $\Pi$,
+$\mathbf{Z}\Pi$ is the group ring. Its additive group is the free abelian
+group on the elements $x\in\Pi$. Its multiplication is the unique bilinear
+map with $\langle x,y\rangle\mapsto xy$ for all $x,y\in\Pi$. Let
+$\Pi\text{-}\mathbf{Mod}$ be the category of left $\Pi$-modules $A$.
+
+The forgetful functor $U\colon \Pi\text{-}\mathbf{Mod}\to\Ab$ has a left
+adjoint $\mathbf{Z}(\Pi)\otimes-$. This adjoint sends an additive abelian
+group $B$ to the left $\mathbf{Z}(\Pi)$-module $\mathbf{Z}(\Pi)\otimes B$. The unit and
+counit of this adjunction are
+\[
+\eta \colon B\to\mathbf{Z}(\Pi)\otimes B,\quad b\mapsto 1\otimes b,
+\]
+and
+\[
+\varepsilon \colon \mathbf{Z}(\Pi)\otimes UA\to A,\quad
+x\otimes a\mapsto xa .
+\]
+The composite $\Pi\text{-}\mathbf{Mod}\to\Ab\to
+\Pi\text{-}\mathbf{Mod}$ gives a comonad
+$\langle L,\varepsilon,\delta\rangle$ in $\Pi\text{-}\mathbf{Mod}$. Here
+$L=\mathbf{Z}(\Pi)\otimes-$ on $\Pi$-modules. The transformation $\varepsilon\colon L\to\operatorname{Id}$ is the one
+above. The transformation $\delta\colon L\to L^2$ is
+$\mathbf{Z}(\Pi)\otimes\eta U$. On each $\Pi$-module $A$ it sends
+$x\otimes a$ to $x\otimes 1\otimes a$, where $1$ is the identity of $\Pi$.
+
+Take the $\Pi$-module $A=\mathbf{Z}$ with trivial action $x\cdot m=m$. Then
+$\mathbf{Z}(\Pi)\otimes\mathbf{Z}\cong\mathbf{Z}(\Pi)$. Write
+\[
+A_n=\mathbf{Z}(\Pi)^{(n)}
+  =\mathbf{Z}(\Pi)\otimes\cdots\otimes\mathbf{Z}(\Pi)
+\]
+for the $n$-fold tensor product, with $A_0=\mathbf{Z}$. The degree $n$
+object of $(\operatorname{Smp}L)\mathbf{Z}$ is $A_{n+1}$. It is the free
+abelian group on all elements
+\[
+x\otimes x_1\otimes\cdots\otimes x_n
+  = x[x_1|\cdots|x_n]
+\]
+with $x,x_i\in\Pi$, using the traditional bar notation. The module structure
+is given by $y\cdot x[x_1|\cdots|x_n]=yx[x_1|\cdots|x_n]$. For $n\ge 1$,
+the face operators $d_i\colon \mathbf{Z}(\Pi)^{(n+1)}\to\mathbf{Z}(\Pi)^{(n)}$ are
+\[
+d_i(x[x_1|\cdots|x_n]) =
+\begin{cases}
+xx_1[x_2|\cdots|x_n], & i=0,\\
+x[x_1|\cdots|x_ix_{i+1}|\cdots|x_n], & 0<i<n,\\
+x[x_1|\cdots|x_{n-1}], & i=n.
+\end{cases}
+\]
+The degeneracy operators
+$s_i\colon\mathbf{Z}(\Pi)^{(n)}\to\mathbf{Z}(\Pi)^{(n+1)}$ insert $1$:
+\[
+s_i(x[x_1|\cdots|x_{n-1}])
+  = x[x_1|\cdots|x_i|1|x_{i+1}|\cdots|x_{n-1}],
+  \qquad 0\le i\le n-1 ,
+\]
+where the prefix is empty for $i=0$ and the suffix is empty for
+$i=n-1$.
+
+\begin{remark}[Correction to the original]
+The original prints
+$x[x_1|\cdots|x_{i-1}|1|x_i|\cdots|x_{n-1}]$ with $0\le i\le n-1$.
+For $i=0$ the suffix starts with an undefined $x_0$, and the position
+after $x_{n-1}$ never occurs. The expression above gives all $n$
+degeneracies determined by \eqref{eq:7.6-degen}: for $n=2$, these are
+$s_0(x[x_1])=x[1|x_1]$ and $s_1(x[x_1])=x[x_1|1]$.
+\end{remark}
+Since $\Pi\text{-}\mathbf{Mod}$ is abelian, this augmented simplicial object
+gives an augmented chain complex
+\[
+\mathbf{Z} \leftarrow \mathbf{Z}(\Pi)
+  \leftarrow \mathbf{Z}(\Pi)^{(2)}
+  \leftarrow \cdots \leftarrow \mathbf{Z}(\Pi)^{(n)}
+  \leftarrow \cdots .
+\]
+It is a free resolution of the trivial $\Pi$-module $\mathbf{Z}$. In fact
+this is the standard resolution used to define the homology and cohomology
+of the group $\Pi$.
+
+The cohomology of $\Pi$ comes from this resolution. Take a $\Pi$-module $A$
+and apply the functor
+$\operatorname{hom}_\Pi(-,A)\colon(\Pi\text{-}\mathbf{Mod})^{\mathrm{op}}
+\to\Ab$. Here $\operatorname{hom}_\Pi(-,-)$ is the abelian group of
+$\Pi$-module morphisms. Applying it to the chain complex without the augmentation
+gives a cochain complex
+\[
+\operatorname{hom}_\Pi(\mathbf{Z}(\Pi),A)
+  \xrightarrow{\delta}
+  \operatorname{hom}_\Pi(\mathbf{Z}(\Pi)^{(2)},A)
+  \xrightarrow{\delta} \cdots
+\]
+with coboundary $\delta=\operatorname{hom}_\Pi(\partial,A)$. Its cohomology
+groups are the groups $H^n(\Pi,A)$. The formulas for $d_i$ determine $\delta$ explicitly. For example, $H^0(\Pi,A)$ is the set of $a\in A$ with $xa=a$ for
+all $x\in\Pi$. The group $H^1(\Pi,A)$ is the group of crossed homomorphisms
+$\Pi\to A$ modulo the principal crossed homomorphisms. The group
+$H^2(\Pi,A)$ describes the group extensions of the additive group $A$ by the
+multiplicative group $\Pi$, with conjugation given by the $\Pi$-module
+structure of $A$. The higher cohomology groups appear in obstruction
+problems, in the theory of $K(\Pi,1)$ spaces, and in class field theory.
+
+We find the homology of $\Pi$ with coefficients in a right $\Pi$-module $C$
+in a similar way. Apply the covariant additive functor
+$C\otimes_\Pi-\colon \Pi\text{-}\mathbf{Mod}\to\Ab$ instead of
+$\operatorname{hom}_\Pi(-,A)$. The homology of the resulting chain complex
+in $\Ab$ is the homology $H_n(\Pi,C)$. For example,
+\[
+H_0(\Pi,\mathbf{Z})=\mathbf{Z}, \qquad
+H_1(\Pi,\mathbf{Z})=\Pi/[\Pi,\Pi],
+\]
+where the second group is the factor commutator group of $\Pi$. These
+constructions link monads and comonads with obstruction problems and
+algebraic topology.
+
+\section{Closed Categories}
+\label{sec:7.7}
+
+This section gives a short account of symmetric monoidal categories, closed
+categories, and enriched categories. We follow Mac Lane
+\cite[VII.7]{MacLane1998}.
+
+\begin{definition}[Symmetric monoidal category]
+\label{def:7.7-symmetric}
+A monoidal category $\mathbf{B}$ is \emph{symmetric} when it is equipped
+with isomorphisms
+\begin{equation}
+\gamma_{a,b}\colon a\tensor b \xrightarrow{\ \sim\ } b\tensor a,
+\label{eq:7.7-braiding}
+\end{equation}
+natural in $a,b\in\mathbf{B}$, such that
+\begin{equation}
+\gamma_{a,b}\circ\gamma_{b,a}=1, \qquad
+\varrho_b=\lambda_b\circ\gamma_{b,e}\colon b\tensor e\to b,
+\label{eq:7.7-symm}
+\end{equation}
+and the diagram
+\begin{equation}
+\begin{CD}
+a\tensor(b\tensor c) @>{\alpha}>> (a\tensor b)\tensor c
+  @>{\gamma}>> c\tensor(a\tensor b)\\
+@V{1\tensor\gamma}VV @. @VV{\alpha}V\\
+a\tensor(c\tensor b) @>{\alpha}>> (a\tensor c)\tensor b
+  @>{\gamma\tensor 1}>> (c\tensor a)\tensor b
+\end{CD}
+\label{eq:7.7-hexagon}
+\end{equation}
+commutes.
+\end{definition}
+
+These conditions suffice to prove that every formal diagram commutes, as in
+the coherence theorem of \S\ref{sec:7.2}. A monoidal category in which
+$\tensor$ is the categorical product or coproduct is automatically
+symmetric. The symmetry isomorphism $\gamma\colon a\times b\cong b\times a$
+is the canonical isomorphism that commutes with the projections. Chapter XI
+develops symmetric monoidal categories.
+
+\begin{definition}[Closed category]
+\label{def:7.7-closed}
+A \emph{closed category} $\mathbf{V}$ is a symmetric monoidal category in
+which each functor $-\tensor b\colon\mathbf{V}\to\mathbf{V}$ has a specified
+right adjoint $(-)^b\colon\mathbf{V}\to\mathbf{V}$.
+\end{definition}
+
+For example, $\langle\Ab,\otimes,\mathbf{Z}\rangle$ is closed. Its right
+adjoint is $A^B=\operatorname{hom}(B,A)$, the abelian group of all morphisms
+$B\to A$. Likewise, $\langle K\text{-}\mathbf{Mod},\otimes_K,K\rangle$ is
+closed for every commutative ring $K$. The cartesian closed categories
+$\Set$ and $\Cat$ are closed in this sense. The functor $(-)^b$ is an
+internal hom functor. The Lean companion records that the category of types
+is symmetric and closed.
+\lean{CategoriesBook.Ch7.typesSymmetric}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Types.Basic
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u
+@[instance_reducible]
+def typesSymmetric : SymmetricCategory (Type u) := inferInstance
+end CategoriesBook.Ch7
+\end{leancode}
+\lean{CategoriesBook.Ch7.typesMonoidalClosed}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Closed.Types
+open CategoryTheory
+namespace CategoriesBook.Ch7
+universe u
+@[instance_reducible]
+def typesMonoidalClosed : MonoidalClosed (Type u) := inferInstance
+end CategoriesBook.Ch7
+\end{leancode}
+
+An $\Ab$-category is a category whose hom-sets lie in $\Ab$ (see \S I.8).
+In particular, an abelian category is an $\Ab$-category. More generally,
+let $\mathbf{B}$ be a monoidal category. A \emph{$\mathbf{B}$-category}, also
+called a category relative to $\mathbf{B}$ or a $\mathbf{V}$-category when
+we replace the letter $\mathbf{B}$ by $\mathbf{V}$, consists of the
+following data. There is a set of objects $r,s,t$. For each pair of objects
+$r,s$, there is an object $R(r,s)\in\mathbf{B}$. For each ordered triple
+$r,s,t$, there is a composition morphism
+\[
+R(s,t)\tensor R(r,s) \longrightarrow R(r,t)
+\]
+in $\mathbf{B}$. For each object $r$, there is a unit morphism
+$e\to R(r,r)$ in $\mathbf{B}$. These data satisfy the usual associativity
+and unit axioms for composition.
+
+The structure $R$ is not yet a category in the ordinary sense. It has
+hom-objects $R(r,s)$ and no hom-sets. To get hom-sets, apply a suitable
+functor $U\colon\mathbf{B}\to\Set$ to the hom-objects. For example, take
+$U=\mathbf{B}(e,-)$. This gives hom-sets $UR(r,s)$. When these hom-sets
+exist, we say that the ordinary category $UR$ is \emph{enriched} by the
+objects $R(r,s)\in\mathbf{B}$.
+
+Most of the basic theory of categories applies to enriched categories
+when the base category $\mathbf{B}$ is closed as well as monoidal. Examples
+include ordinary categories, additive categories based on chain complexes, and
+categories based on a suitable cartesian closed variant of $\Top$. The Lean
+companion does not formalize enriched categories; the declarations above
+record only the symmetric and closed cases.
+
+\section{Compactly Generated Spaces}
+\label{sec:7.8}
+
+A convenient category of topological spaces should be cartesian closed. Mac
+Lane \cite[VII.8]{MacLane1998} constructs such a category from compactly
+generated Hausdorff spaces.
+
+For sets there is an adjunction
+\begin{equation}
+\Set(X\times Y,Z)\cong\Set(X,Z^Y), \qquad Z^Y=\Set(Y,Z),
+\label{eq:7.8-setadj}
+\end{equation}
+which sends $f\colon X\times Y\to Z$ to $f^\sharp\colon X\to Z^Y$ with
+$(f^\sharp x)(y)=f(x,y)$. We can also try this construction for spaces.
+Give the set $\Top(Y,Z)$ of all continuous maps $Y\to Z$ the compact-open
+topology. A subbase for the open sets consists of the sets $N(C,U)$. Here $C$
+is a compact subset of $Y$, $U$ is an open subset of $Z$, and $N(C,U)$
+consists of all continuous maps $h\colon Y\to Z$ with $h(C)\subset U$. A
+standard argument shows that $f\mapsto f^\sharp$ restricts to an adjunction
+\begin{equation}
+\Top(X\times Y,Z)\cong\Top(X,\operatorname{Cop}(Y,Z)),
+\label{eq:7.8-topadj}
+\end{equation}
+when $Y$ is locally compact Hausdorff.
+
+For more general spaces $Y$, we can change the topology on the function
+space or on the product. The best approach restricts the category of spaces
+so that the functor $X\mapsto X\times Y$ always has a right adjoint.
+
+\begin{definition}[Compactly generated space]
+\label{def:7.8-cg}
+A topological space $X$ is \emph{compactly generated} when every subset
+$A\subset X$ that meets every compact subset $C\subset X$ in a closed set is
+itself closed. Let $\mathbf{CGHaus}$ be the category whose objects are all
+compactly generated Hausdorff spaces, also called Kelley spaces. Its morphisms
+are all continuous maps between them.
+\end{definition}
+
+The Lean companion records this condition using Mathlib's compact-generation
+predicate together with the Hausdorff condition.
+\lean{CategoriesBook.Ch7.IsCompactlyGeneratedHausdorff}
+\begin{leancode}
+import Mathlib.Topology.Category.CompactlyGenerated
+namespace CategoriesBook.Ch7
+universe u
+def IsCompactlyGeneratedHausdorff (X : Type u) [TopologicalSpace X] : Prop :=
+  UCompactlyGeneratedSpace.{u} X ∧ T2Space X
+end CategoriesBook.Ch7
+\end{leancode}
+
+Mathlib also has a category of compactly generated spaces without the
+Hausdorff condition. The Lean companion uses it as a weaker substitute for
+$\mathbf{CGHaus}$.
+\lean{CategoriesBook.Ch7.compactlyGeneratedSpaces}
+\begin{leancode}
+import Mathlib.Topology.Category.CompactlyGenerated
+namespace CategoriesBook.Ch7
+universe u
+abbrev compactlyGeneratedSpaces : Type (u + 1) := CompactlyGenerated.{u, u}
+end CategoriesBook.Ch7
+\end{leancode}
+
+\begin{proposition}[Coreflection]
+\label{prop:7.8-coreflection}
+$\mathbf{CGHaus}$ is a full coreflective subcategory of the category
+$\mathbf{Haus}$ of Hausdorff spaces.
+\end{proposition}
+
+\begin{proof}
+It is a full subcategory by definition, since its morphisms are all
+continuous maps between its objects. Let $Y$ be a Hausdorff space. Define a
+space $K Y$ with the same points as $Y$ as follows. A subset $A\subset Y$
+is closed in $K Y$ if and only if $A\cap C$ is closed in $Y$ for every
+compact set $C\subset Y$. This is the Kelleyfication of $Y$.
+
+Every closed set of $Y$ is closed in $K Y$, because a compact subset $C$ of
+the Hausdorff space $Y$ is closed in $Y$. By taking complements, every open
+set of $Y$ is open in $K Y$. So the identity function
+$\varepsilon_Y\colon K Y\to Y$ is continuous. If $x\ne y$ in $K Y$, then
+disjoint open neighborhoods of $x$ and $y$ in $Y$ are also open in $K Y$.
+So $K Y$ is Hausdorff. Every compact subset of $K Y$ is compact in $Y$.
+A compact subset $C$ of $Y$ is closed in $Y$ and has the same subspace
+topology in $K Y$. So a set that meets every compact subset of $K Y$ in a
+$K Y$-closed set is closed in $K Y$. Thus $K Y$ is compactly generated and
+is an object of $\mathbf{CGHaus}$.
+
+Let $X$ be a compactly generated Hausdorff space and let
+$f\colon X\to Y$ be continuous. Define $f'\colon X\to K Y$ to be the same
+function as $f$. To prove that $f'$ is continuous, let $A\subset Y$ be closed in $K Y$. For
+each compact set $C\subset X$, the image $f(C)$ is compact in $Y$. So
+$A\cap f(C)$ is closed in $Y$, and
+$(f')^{-1}(A)\cap C=f^{-1}(A\cap f(C))\cap C$ is closed in $C$. Since $X$ is
+Hausdorff, $C$ is closed in $X$. Thus $(f')^{-1}(A)\cap C$ is closed in
+$X$. Since $X$ is compactly generated, $(f')^{-1}(A)$ is closed in $X$.
+So $f'$ is continuous. We have $f=\varepsilon_Y f'$. Since $\varepsilon_Y$ is the
+identity on points, this factorization is unique. So $\varepsilon_Y$
+is universal from $K$ to $Y$, and $\mathbf{CGHaus}$ is coreflective in
+$\mathbf{Haus}$.
+\end{proof}
+
+The construction of $K Y$ yields the following test. Let
+$g\colon Y\to Z$ be a function to a topological space $Z$. It is continuous
+as $g\varepsilon_Y\colon K Y\to Z$ if and only if $g$ is continuous on all
+compact subsets of $Y$. Metrizable spaces and locally compact Hausdorff
+spaces are compactly generated.
+
+\begin{proposition}[Completeness and cocompleteness]
+\label{prop:7.8-complete}
+$\mathbf{CGHaus}$ is small complete and small cocomplete.
+\end{proposition}
+
+\begin{proof}
+The category $\mathbf{Haus}$ is complete by Proposition V.9.2. The right
+adjoint $K$ preserves limits, and $K i=\mathrm{id}$ for the inclusion
+$i\colon\mathbf{CGHaus}\to\mathbf{Haus}$, so we obtain limits in $\mathbf{CGHaus}$
+by applying $K$ to limits in $\mathbf{Haus}$. Hence
+$\mathbf{CGHaus}$ is complete. The product
+$\tensor$ of two spaces $X,Y$ in $\mathbf{CGHaus}$ is
+\begin{equation}
+X\tensor Y=K(X\times Y),
+\label{eq:7.8-product}
+\end{equation}
+where $X\times Y$ is the ordinary product in $\mathbf{Haus}$. So the product
+of Kelley spaces is the product of the underlying sets, with the
+Kelleyfication of the usual product topology.
+
+Cocompleteness follows readily. A coproduct in $\mathbf{Haus}$ is a disjoint
+union. A disjoint union of compactly generated spaces is compactly
+generated, so it lies in $\mathbf{CGHaus}$. So it remains to construct
+the coequalizer of a parallel pair $f,g\colon Y\to X$ in
+$\mathbf{CGHaus}$. Take the coequalizer $p\colon X\to Q$ in
+$\mathbf{Haus}$ and form $K Q$. By universality of $\varepsilon\colon
+K Q\to Q$, there is a unique continuous map $p'\colon X\to K Q$ with
+$\varepsilon p'=p$. Then $\varepsilon p'f=pf=pg=\varepsilon p'g$. Since
+$\varepsilon$ is the identity on points, it is monic, so $p'f=p'g$. The map $p'$ is also a morphism in
+$\mathbf{Haus}$. Since $p$ is the coequalizer of $f,g$ there, there is a
+continuous $t\colon Q\to K Q$ with $p'=tp$. Then
+$p=\varepsilon p'=\varepsilon tp$, so $\varepsilon t=1$. Also
+$\varepsilon t\varepsilon=\varepsilon$. Since $\varepsilon$ is monic in
+$\mathbf{Haus}$, we get $t\varepsilon=1$. Thus $\varepsilon$ is an
+isomorphism, and the coequalizer in $\mathbf{Haus}$ is an object of
+$\mathbf{CGHaus}$ with coequalizer map $p$. So the coequalizer in
+$\mathbf{Haus}$ is also the coequalizer in $\mathbf{CGHaus}$.
+\end{proof}
+
+For example, let $A$ be a subset of a space $X\in\mathbf{CGHaus}$. Then we
+may form an identification space $X//A$ as a coequalizer in
+$\mathbf{CGHaus}$. It collapses all of $A$ to one point. It is the largest
+Hausdorff quotient of the space $X/A$ collapsed in $\Top$. Its topology is
+automatically compactly generated.
+
+\begin{theorem}[Cartesian closedness]
+\label{thm:7.8-cartesian-closed}
+$\mathbf{CGHaus}$ is a cartesian closed category.
+\end{theorem}
+
+\begin{proof}
+For $X,Y\in\mathbf{CGHaus}$ define
+\begin{equation}
+X^Y=K(\operatorname{Cop}(Y,X)),
+\label{eq:7.8-funspace}
+\end{equation}
+the function space with the Kelleyfication of the compact-open topology.
+Define the evaluation map $e\colon X^Y\tensor Y\to X$ by
+$\langle f,y\rangle\mapsto f(y)$. We show that $e$ is continuous. Since
+$X^Y\tensor Y=K(X^Y\times Y)$ and the Kelley topology is defined by
+compact sets, it is enough to show that $e$ is continuous on compact subsets
+of $X^Y\times Y$. Every compact subset of the product lies in the
+product of its projections. So it is enough to show that $e$ is continuous
+on $D\times C$, where $D$ is compact in $\operatorname{Cop}(Y,X)$ and $C$
+is compact in $Y$. Let $\langle f,y\rangle\in D\times C$ and let $U$ be an
+open set of $X$ containing $f(y)$. The set $C$ is compact Hausdorff, and
+$f\colon Y\to X$ is continuous. So there is a neighborhood $M$ of $y$ in
+$C$ whose closure $\overline{M}$ in $C$ is compact and satisfies
+$f(\overline{M})\subset U$. Then $N(\overline{M},U)$ is a subbasic open set
+of $\operatorname{Cop}(Y,X)$. The set
+$[N(\overline{M},U)\cap D]\times M$ is open in $D\times C$. It contains
+$\langle f,y\rangle$ and maps under $e$ into $U$. This proves that $e$ is
+continuous.
+
+It remains to show that $e$ is universal from $-\tensor Y$ to $X$. Let
+$h\colon Z\tensor Y\to X$ be a morphism in $\mathbf{CGHaus}$. Define
+$k\colon Z\to\Set(Y,X)$ by $k=h^\sharp$, so $(kz)(y)=h(z,y)$ for all $z\in Z$
+and $y\in Y$. For a fixed $z\in Z$, the map $y\mapsto(z,y)$ from $Y$ to
+$Z\times Y$ is continuous. By the coreflection adjunction of
+Proposition~\ref{prop:7.8-coreflection}, it lifts to a continuous map
+$j_z\colon Y\to Z\tensor Y=K(Z\times Y)$. Then $kz=h\circ j_z$ is
+continuous, so $kz\in X^Y$.
+
+Next we show that $z\mapsto kz$ is a continuous map $Z\to X^Y$. By the
+coreflection adjunction of Proposition~\ref{prop:7.8-coreflection}, the map
+$k\colon Z\to K(\operatorname{Cop}(Y,X))$ is continuous if and only if the
+composite $Z\to\operatorname{Cop}(Y,X)$ is continuous. So let $N(C,U)$ be
+a subbasic open set of the compact-open topology, and suppose that $z$
+lies in its preimage, that is, $kz\in N(C,U)$. Then
+$h(\{z\}\times C)\subset U$. Let $K\subset Z$ be compact with $z\in K$.
+The set $K\times C$ is compact Hausdorff, so its subspace topology in
+$K(Z\times Y)$ is the product topology, and $h$ is continuous on it. Since
+$C$ is compact and $U$ is open, the tube lemma gives an open neighborhood
+$M$ of $z$ in $K$ with $h(M\times C)\subset U$. This implies
+$k(M)\subset N(C,U)$. So the preimage of $N(C,U)$ meets every compact
+subset of $Z$ in a relatively open set. Since $Z$ is compactly generated
+and Hausdorff, this preimage is open in $Z$. Therefore $k$ is
+continuous.
+
+The adjunction \eqref{eq:7.8-setadj} gives at most one morphism $k$ with
+$e(k\tensor 1_Y)=h$. We have shown that this $k$ is continuous. Therefore
+$e$ is universal and gives an adjunction
+\begin{equation}
+\mathbf{CGHaus}(Z\tensor Y,X)\cong\mathbf{CGHaus}(Z,X^Y).
+\label{eq:7.8-adjunction}
+\end{equation}
+Since $\tensor$ is the product in $\mathbf{CGHaus}$, this category is
+cartesian closed.
+\end{proof}
+
+The adjunction \eqref{eq:7.8-adjunction} is a bijection of sets. We also
+want the corresponding homeomorphism
+\[
+X^{Z\tensor Y}\cong (X^Y)^Z
+\]
+of function spaces. It follows from the adjunction by a categorical argument (Exercise IV.6.3). These properties show that $\mathbf{CGHaus}$ is
+a convenient category for topological studies.
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:7.8.1}
+If $Y$ is Hausdorff, show that $K Y$ is the colimit in $\mathbf{Haus}$ of
+the compact subspaces of $Y$, ordered by inclusion.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.8.2}
+Prove that a closed or open subset of a space $X\in\mathbf{CGHaus}$ with the
+usual subspace topology is itself in $\mathbf{CGHaus}$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.8.3}
+Prove that the inclusion $\mathbf{CGHaus}\to\mathbf{Haus}$ creates
+colimits.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.8.4}
+If $Z$ is locally compact Hausdorff and $X\in\mathbf{CGHaus}$, prove that
+$Z\tensor X=Z\times X$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.8.5}
+Prove that $\mathbf{CGHaus}$ is equivalent to the category with all
+Hausdorff spaces as objects and all functions continuous on compact sets as
+morphisms.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:7.8.3}: the inclusion
+        $i\colon\mathbf{CGHaus}\to\mathbf{Haus}$ has the right adjoint $K$
+        by Proposition~\ref{prop:7.8-coreflection}. Hence $i$ is a left
+        adjoint, and it preserves all small colimits. Let $D$ be a small
+        diagram in $\mathbf{CGHaus}$. Then
+        $i(\operatorname{colim}_{\mathbf{CGHaus}}D)$ is isomorphic to
+        $\operatorname{colim}_{\mathbf{Haus}}(iD)$. Since $i$ is a left
+        adjoint, it preserves colimits, so the Hausdorff colimit is
+        isomorphic to $i(\operatorname{colim}_{\mathbf{CGHaus}}D)$ and
+        lies in $\mathbf{CGHaus}$; it is the colimit there. Concretely,
+        we form a colimit in $\mathbf{Haus}$ as in $\Top$ and then take
+        the Hausdorff quotient, and this space is compactly generated when
+        the diagram lies in $\mathbf{CGHaus}$.
+  \item \ref{ex:7.8.4}: by definition, $Z\tensor X=K(Z\times X)$. The
+        identity map $K(Z\times X)\to Z\times X$ is continuous. Its inverse
+        is continuous because $Z$ is locally compact Hausdorff. In that
+        case $Z$ has a base of relatively compact open sets, and the
+        product topology on $Z\times X$ is compactly generated. Hence
+        $Z\tensor X=Z\times X$.
+\end{itemize}
+
+\section{Loops and Suspensions}
+\label{sec:7.9}
+
+In homotopy theory we use pointed compactly generated Hausdorff spaces.
+Mac Lane \cite[VII.9]{MacLane1998} introduces the smash product, the reduced
+suspension, and the loop space.
+
+Let $\mathbf{CGHaus}_*$ be the category of pointed compactly generated
+Hausdorff spaces. Its objects are spaces $X\in\mathbf{CGHaus}$ with a chosen
+base point $*_X$. Its morphisms are continuous maps that preserve the base
+point. Let $X^{(*)Y}$ be the subspace of $X^Y$ consisting of all base-point
+preserving maps. It is a closed subspace, so it is compactly generated. It
+has a natural base point: the constant map sending all of $Y$ to $*_X$.
+
+In the adjunction \eqref{eq:7.8-adjunction}, look on the right at the maps
+$f^\sharp\colon Z\to X^{(*)Y}$ that preserve the base point. Thus
+$(f^\sharp z)(*_Y)=*_X$ and $(f^\sharp *_Z)(y)=*_X$ for all $z\in Z$ and
+$y\in Y$. Equivalently,
+\[
+f(z,*_Y)=*_X=f(*_Z,y)
+\]
+for all $z\in Z$ and $y\in Y$. These are exactly the continuous maps $f$ that
+collapse the wedge
+\[
+Z\vee Y=(Z\tensor *_Y)\cup(*_Z\tensor Y)
+\]
+to a point. The corresponding identification space is the \emph{smash
+product}
+\[
+Z\wedge Y=(Z\tensor Y)//[(Z\tensor *_Y)\cup(*_Z\tensor Y)] .
+\]
+We also write it as $Z\#Y$. This gives an adjunction
+\begin{equation}
+\mathbf{CGHaus}_*(Z\wedge Y,X)
+  \cong \mathbf{CGHaus}_*(Z,X^{(*)Y}).
+\label{eq:7.9-smashadj}
+\end{equation}
+
+The circle $S^1$ is the identification space $I//\{0,1\}$ of the closed unit
+interval $I=\{t\mid 0\le t\le 1\}$. We choose $0=+1$ as its base point. The
+functors $\Sigma$ (reduced suspension) and $\Omega$ (loop space) on
+$\mathbf{CGHaus}_*$ are defined by
+\[
+\Sigma X=X\wedge S^1, \qquad \Omega X=X^{(*)S^1} .
+\]
+By the adjunction \eqref{eq:7.9-smashadj}, $\Omega$ is right adjoint to
+$\Sigma$. The points of $\Omega X$ are the loops in $X$ at the base point, that is,
+the continuous maps $f\colon I\to X$ with $f(0)=f(1)=*_X$.
+
+On the other hand, $\Sigma X$ is the cylinder $X\times I$ with the top
+$X\times\{+1\}$, the bottom $X\times\{0\}$, and the generator $*\times I$
+all collapsed to a single point. This is the new base point. Equivalently, $\Sigma X$ is the double cone over $X$ with the generator over
+$*$ collapsed. For example, $\Sigma S^1=S^1\wedge S^1$ is the two-sphere $S^2$,
+and $\Sigma^n S^1$ is the $(n+1)$-sphere. The unit
+$X\to\Omega\Sigma X$ of the adjunction sends $x\in X$ to the loop
+$\langle x,-\rangle\colon I\to\Sigma X$. Geometrically, this sends $x$ to the generator of the cone through $x$. That generator is a loop from the north
+pole to the south pole, and the two poles are identified.
+
+By iteration, $\Sigma^n$ is left adjoint to
+$\Omega^n\colon\mathbf{CGHaus}_*\to\mathbf{CGHaus}_*$. We can write the unit
+$X\to\Omega^n\Sigma^n X$ as the composite
+\[
+X \longrightarrow \Omega\Sigma X
+  \xrightarrow{\Omega\eta\Sigma X}
+  \Omega\Omega\Sigma\Sigma X \longrightarrow \cdots .
+\]
+As a right adjoint, $\Omega^n$ preserves products:
+$\Omega^n(X\tensor Y)\cong \Omega^n X\tensor\Omega^n Y$.
+
+The Lean companion records the loop space as the space of paths from the
+base point to itself. This is a weaker form: it does not record the
+compactly generated function-space topology.
+\lean{CategoriesBook.Ch7.loopSpace}
+\begin{leancode}
+import Mathlib.Topology.Homotopy.HomotopyGroup
+namespace CategoriesBook.Ch7
+universe u
+abbrev loopSpace (X : Type u) [TopologicalSpace X] (x : X) := LoopSpace X x
+end CategoriesBook.Ch7
+\end{leancode}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:7.9.1}
+Construct a left adjoint for $\Set_*(S,-)\colon\Set_*\to\Set_*$.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.9.2}
+Show that the smash product in $\mathbf{CGHaus}$ is commutative and
+associative up to natural isomorphisms that make $\mathbf{CGHaus}$ a
+symmetric monoidal category with the two-point space as unit.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.9.3}
+In $\Top_*$, show that $-\times Y$ does not have a right adjoint, because it
+fails to preserve coproducts.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:7.9.4}
+The path space functor $P\colon\mathbf{CGHaus}_*\to\mathbf{CGHaus}_*$ has
+$PX=X^{(*)I}$, where $0$ is the base point of the interval $I$. For each
+path $f\in PX$, the map $f\mapsto f(1)$ defines a natural transformation
+$\pi\colon P\to\operatorname{Id}$. Show that $\Omega$ is the
+pullback of the diagram $P\xrightarrow{\pi}\operatorname{Id}\xleftarrow{*}*$,
+where $*$ denotes the functor constant at the one-point space.
+Classically, $\Omega X$ is the fiber of $\pi_X\colon PX\to X$.
+\end{exercise}
+
+\begin{remark}[Correction to the original]
+The original writes $P\colon\mathbf{CGHaus}\to\mathbf{CGHaus}$. The
+notation $X^{(*)I}$ is defined only for pointed spaces $X$ and $I$, and
+the description of the pullback uses the base point $*_X$, so the
+functor is $P\colon\mathbf{CGHaus}_*\to\mathbf{CGHaus}_*$.
+\end{remark}
+
+\begin{exercise}
+\label{ex:7.9.5}
+Describe the counit of the $\Sigma$-$\Omega$ adjunction.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:7.9.1}: the left adjoint is the smash product $-\wedge S$
+        for the pointed set $S$. The adjunction is
+        $\Set_*(Z\wedge S,X)\cong\Set_*(Z,X^S_*)$, the version of
+        \eqref{eq:7.9-smashadj} for sets.
+  \item \ref{ex:7.9.4}: the pullback of the diagram
+        $P\xrightarrow{\pi}\operatorname{Id}\xleftarrow{*}$, with $*$ the
+        functor constant at the one-point space, consists
+        of pairs $\langle f,*\rangle$ with $f\in PX$ and
+        $\pi(f)=f(1)=*_X$. Such $f$ is a path with $f(0)=*_X$ and
+        $f(1)=*_X$, hence a loop. Conversely, every loop lies in this
+        fiber. So the pullback is $\Omega X$.
+\end{itemize}
+
+\subsection*{Notes}
+
+Monoidal categories and coherence were developed by Mac Lane and others in
+the 1960s. The simplicial category grew out of the boundary formulas of
+algebraic topology and the study of Eilenberg--Mac Lane spaces. Compactly
+generated spaces appeared in Kelley's book on general topology. The
+suspension and loop space construction comes from homotopy theory. These
+topics are developed further in the later chapters of the book,
+especially Chapters XI and XII.
+
+

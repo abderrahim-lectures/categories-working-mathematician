@@ -1,0 +1,11 @@
+name = "CategoriesBook"
+defaultTargets = ["CategoriesBook"]
+
+# Lean 4 companion of the book: statements for every chapter, importing Mathlib.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "CategoriesBook"

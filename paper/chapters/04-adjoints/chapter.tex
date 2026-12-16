@@ -1,0 +1,2684 @@
+\chapter{Adjoints}
+\label{chap:4}
+
+This chapter introduces adjoint functors, following Mac Lane in \cite[IV]{MacLane1998}.
+An adjunction is a natural bijection between two hom-sets. Free constructions,
+limits, products and quantifiers all arise as adjunctions. We keep Mac Lane's
+definitions, examples and exercises. Each main definition and theorem has a Lean
+companion in \texttt{CategoriesBook/Chapter4/Basic.lean}.
+
+\section{Adjunctions}
+\label{sec:4.1}
+
+Let $K$ be a field. For a set $X$, let $V(X)$ be the vector space with basis $X$.
+For a vector space $W$, let $U(W)$ be its underlying set. Each function
+$g \colon X \to U(W)$ extends to a unique linear map $f \colon V(X) \to W$ with
+\[
+  f\Big(\sum_i r_i x_i\Big) = \sum_i r_i\, g(x_i).
+\]
+Restriction to the basis $X$ gives the inverse map. Hence there is a bijection
+\[
+  \varphi \colon \mathbf{Vct}_K(V(X), W) \cong \mathbf{Set}(X, U(W)).
+\]
+The bijection is natural in $X$ and in $W$. Take $h \colon X' \to X$, and let
+$V(h) \colon V(X') \to V(X)$ be the linear map that sends each basis element
+$x'$ to $h(x')$. Naturality in $X$ says
+\[
+  \varphi(f \circ V(h)) = \varphi(f) \circ h
+\]
+for every linear map $f \colon V(X) \to W$. Naturality in $W$ is similar.
+
+\begin{example}[Free category on a graph]
+\label{ex:4.1.1}
+Let $G$ be a small graph, and let $FG$ be the free category on $G$. Let
+$U \colon \Cat \to \mathbf{Grph}$ be the forgetful functor. By
+\cite[II.7]{MacLane1998}, each graph map $D \colon G \to UB$ extends to a unique
+functor $D' \colon FG \to B$. This extension gives a natural bijection
+\[
+  \Cat(FG, B) \cong \mathbf{Grph}(G, UB).
+\]
+\end{example}
+
+\begin{example}[Currying in sets]
+\label{ex:4.1.2}
+Let $S, T, R$ be sets. A function $g \colon S \times T \to R$ of two variables
+defines a function $\varphi g \colon S \to \hom(T,R)$ by
+$[(\varphi g)s]t = g(s,t)$. This gives a bijection
+\[
+  \hom(S \times T, R) \cong \hom(S, \hom(T,R)).
+\]
+It is natural in $S$, $T$ and $R$. When we hold $T$ fixed, we get functors
+$F(S) = S \times T$ and $G(R) = \hom(T,R)$. So the bijection takes the form
+$\hom(F(S),R) \cong \hom(S,G(R))$.
+\end{example}
+\lean{CategoriesBook.Ch4.setCurryEquiv}
+\begin{leancode}
+import Mathlib.Data.Set.Image
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- The currying bijection `hom(S × T, R) ≅ hom(S, hom(T, R))` in `Set`. -/
+def setCurryEquiv (S T R : Type u) : (S × T → R) ≃ (S → T → R) where
+  toFun f s t := f (s, t)
+  invFun g p := g p.1 p.2
+  left_inv f := by
+    funext p
+    cases p with
+    | mk s t => rfl
+  right_inv g := rfl
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+For modules $A$, $B$, $C$ over a commutative ring $K$, a similar natural
+isomorphism $\hom(A \otimes_K B, C) \cong \hom(A, \hom_K(B,C))$ holds in all three
+arguments.
+
+\begin{definition}[Adjunction]
+\label{def:4.1.3}
+Let $\mathcal{X}$ and $\mathcal{A}$ be categories. An \emph{adjunction} from
+$\mathcal{X}$ to $\mathcal{A}$ is a triple $\langle F, G, \varphi \rangle$. Here
+$F \colon \mathcal{X} \to \mathcal{A}$ and $G \colon \mathcal{A} \to \mathcal{X}$
+are functors. For each pair of objects $x \in \mathcal{X}$ and $a \in \mathcal{A}$,
+the map $\varphi$ gives a bijection of sets
+\[
+  \varphi = \varphi_{x,a} \colon \mathcal{A}(Fx,a) \cong \mathcal{X}(x,Ga). \tag{1}
+\]
+This bijection is natural in $x$ and in $a$.
+\end{definition}
+\lean{CategoriesBook.Ch4.adjunctionDef}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Basic
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition (adjunction). An adjunction from `X` to `A` is a pair of
+functors `F : X ⥤ A`, `G : A ⥤ X` with a natural bijection of hom-sets.
+Mathlib's `Adjunction` structure records the unit, the counit and the
+triangular identities. -/
+abbrev adjunctionDef {X A : Type u} [Category.{v} X] [Category.{v} A]
+    (F : X ⥤ A) (G : A ⥤ X) := F ⊣ G
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+Naturality of $\varphi$ means that for all morphisms $k \colon a \to a'$ and
+$h \colon x' \to x$ the two diagrams
+\[
+\begin{array}{ccc}
+  \mathcal{A}(Fx,a) & \xrightarrow{\varphi} & \mathcal{X}(x,Ga) \\
+  \downarrow{\scriptstyle k_*} && \downarrow{\scriptstyle (Gk)_*} \\
+  \mathcal{A}(Fx,a') & \xrightarrow{\varphi} & \mathcal{X}(x,Ga')
+\end{array}
+\qquad
+\begin{array}{ccc}
+  \mathcal{A}(Fx,a) & \xrightarrow{\varphi} & \mathcal{X}(x,Ga) \\
+  \downarrow{\scriptstyle (Fh)^*} && \downarrow{\scriptstyle h^*} \\
+  \mathcal{A}(Fx',a) & \xrightarrow{\varphi} & \mathcal{X}(x',Ga)
+\end{array}
+\]
+commute. Here $k_*$ denotes postcomposition with $k$, and $h^*$ denotes
+precomposition with $h$. Equivalently, for $f \colon Fx \to a$,
+\[
+  \varphi(k \circ f) = Gk \circ \varphi f, \qquad
+  \varphi(f \circ Fh) = \varphi f \circ h. \tag{2}
+\]
+Equivalently, $\varphi^{-1}$ is natural:
+\[
+  \varphi^{-1}(g \circ h) = \varphi^{-1}g \circ Fh, \qquad
+  \varphi^{-1}(Gk \circ g) = k \circ \varphi^{-1}g. \tag{3}
+\]
+If the hom-sets are not small, we replace $\mathbf{Set}$ by a suitable larger
+category of sets. We call $\varphi f$ the \emph{right adjunct} of $f$, and
+$\varphi^{-1}g$ the \emph{left adjunct} of $g$. We say that $F$ is a
+\emph{left adjoint} to $G$, and $G$ is a \emph{right adjoint} to $F$.
+
+Set $a = Fx$ in (1). The identity morphism $1_{Fx}$ has image
+$\eta_x = \varphi(1_{Fx}) \colon x \to GFx$. This is a universal arrow from $x$
+to $G$. The morphisms $\eta_x$ form a natural transformation
+$\eta \colon I_{\mathcal{X}} \to GF$. Indeed,
+\[
+  GFh \circ \varphi(1_{Fx'}) = \varphi(Fh \circ 1_{Fx'})
+  = \varphi(1_{Fx} \circ Fh) = \varphi(1_{Fx}) \circ h.
+\]
+Also, for $f \colon Fx \to a$,
+\[
+  \varphi(f) = \varphi(f \circ 1_{Fx}) = Gf \circ \varphi(1_{Fx})
+  = Gf \circ \eta_x. \tag{4}
+\]
+Dually, set $x = Ga$ and define
+$\varepsilon_a = \varphi^{-1}(1_{Ga}) \colon FGa \to a$. Then
+$\varepsilon \colon FG \to I_{\mathcal{A}}$ is natural. For
+$g \colon x \to Ga$,
+\[
+  \varphi^{-1}(g) = \varepsilon_a \circ Fg. \tag{5}
+\]
+Finally, $1_{Ga} = \varphi(\varepsilon_a) = G\varepsilon_a \circ \eta_{Ga}$.
+Dually, $\varphi^{-1}(\eta_x) = 1_{Fx}$ and formula (5) give
+$1_{Fx} = \varepsilon_{Fx} \circ F\eta_x$. These equations are the two triangle
+identities.
+
+\begin{theorem}
+\label{thm:4.1.4}
+An adjunction $\langle F,G,\varphi \rangle \colon \mathcal{X} \to \mathcal{A}$
+determines two natural transformations:
+\begin{enumerate}[label=(\roman*)]
+  \item a natural transformation $\eta \colon I_{\mathcal{X}} \to GF$ such that
+        each $\eta_x$ is universal to $G$ from $x$. For every
+        $f \colon Fx \to a$, $\varphi f = Gf \circ \eta_x$;
+  \item a natural transformation $\varepsilon \colon FG \to I_{\mathcal{A}}$
+        such that each $\varepsilon_a$ is universal from $F$ to $a$. For every
+        $g \colon x \to Ga$, $\varphi^{-1}g = \varepsilon_a \circ Fg$.
+\end{enumerate}
+Moreover, the composites
+\[
+  G \xrightarrow{\eta G} GFG \xrightarrow{G\varepsilon} G,
+  \qquad
+  F \xrightarrow{F\eta} FGF \xrightarrow{\varepsilon F} F \tag{6}
+\]
+are identity transformations. We call $\eta$ the \emph{unit} and
+$\varepsilon$ the \emph{counit} of the adjunction.
+\end{theorem}
+\lean{CategoriesBook.Ch4.adjunction_unit_counit_identities}
+\lean{CategoriesBook.Ch4.adjunction_rightAdjunct_eq_unit_comp}
+\lean{CategoriesBook.Ch4.adjunction_leftAdjunct_eq_counit_comp}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Basic
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Theorem 1: the triangular identities for the unit and the counit. -/
+theorem adjunction_unit_counit_identities {X A : Type u} [Category.{v} X]
+    [Category.{v} A] {F : X ⥤ A} {G : A ⥤ X} (adj : F ⊣ G) (x : X) (a : A) :
+    F.map (adj.unit.app x) ≫ adj.counit.app (F.obj x) = 𝟙 (F.obj x) ∧
+      adj.unit.app (G.obj a) ≫ G.map (adj.counit.app a) = 𝟙 (G.obj a) :=
+  ⟨adj.left_triangle_components x, adj.right_triangle_components a⟩
+
+/-- Theorem 1, formula (4): the right adjunct of `f : F x ⟶ a` is
+`G f ∘ η_x`. -/
+theorem adjunction_rightAdjunct_eq_unit_comp {X A : Type u} [Category.{v} X]
+    [Category.{v} A] {F : X ⥤ A} {G : A ⥤ X} (adj : F ⊣ G) {x : X} {a : A}
+    (f : F.obj x ⟶ a) :
+    adj.homEquiv x a f = adj.unit.app x ≫ G.map f :=
+  Adjunction.homEquiv_unit adj x a f
+
+/-- Theorem 1, formula (5): the left adjunct of `g : x ⟶ G a` is
+`ε_a ∘ F g`. -/
+theorem adjunction_leftAdjunct_eq_counit_comp {X A : Type u} [Category.{v} X]
+    [Category.{v} A] {F : X ⥤ A} {G : A ⥤ X} (adj : F ⊣ G) {x : X} {a : A}
+    (g : x ⟶ G.obj a) :
+    (adj.homEquiv x a).symm g = F.map g ≫ adj.counit.app a :=
+  Adjunction.homEquiv_counit adj x a g
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\begin{theorem}
+\label{thm:4.1.5}
+Each adjunction $\langle F,G,\varphi \rangle \colon \mathcal{X} \to \mathcal{A}$
+is determined by the data in any one of the following lists.
+\begin{enumerate}[label=(\roman*)]
+  \item Functors $F$, $G$ and a natural transformation
+        $\eta \colon I_{\mathcal{X}} \to GF$ such that each $\eta_x$ is universal
+        to $G$ from $x$. Then (4) defines $\varphi$.
+  \item A functor $G$, and for each $x \in \mathcal{X}$ an object $F_0x$ and a
+        universal arrow $\eta_x \colon x \to GF_0x$ from $x$ to $G$. Then the
+        functor $F$ has object function $F_0$. For $h \colon x \to x'$, the
+        morphism $Fh$ is the unique morphism with
+        $GFh \circ \eta_x = \eta_{x'} \circ h$.
+  \item Functors $F$, $G$ and a natural transformation
+        $\varepsilon \colon FG \to I_{\mathcal{A}}$ such that each
+        $\varepsilon_a$ is universal from $F$ to $a$. Then (5) defines
+        $\varphi^{-1}$.
+  \item A functor $F$, and for each $a \in \mathcal{A}$ an object $G_0a$ and a
+        universal arrow $\varepsilon_a \colon FG_0a \to a$ from $F$ to $a$.
+  \item Functors $F$, $G$ and natural transformations
+        $\eta \colon I_{\mathcal{X}} \to GF$ and
+        $\varepsilon \colon FG \to I_{\mathcal{A}}$ such that both composites
+        (6) are identity transformations. Then (4) and (5) define $\varphi$ and
+        $\varphi^{-1}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), let $\eta \colon I_{\mathcal{X}} \to GF$ be natural, and suppose each
+$\eta_x$ is universal to $G$ from $x$. Define
+$\theta \colon \mathcal{A}(Fx,a) \to \mathcal{X}(x,Ga)$ by
+$\theta(g) = Gg \circ \eta_x$. Universality of $\eta_x$ says that every morphism
+$f \colon x \to Ga$ has the form $Gg \circ \eta_x = \theta(g)$ for exactly one
+$g \colon Fx \to a$. Hence $\theta$ is a bijection. For $k \colon a \to a'$,
+\[
+  \theta(k \circ g) = G(k \circ g) \circ \eta_x
+  = Gk \circ (Gg \circ \eta_x) = Gk \circ \theta(g),
+\]
+so $\theta$ is natural in $a$ because $G$ is a functor. For $h \colon x' \to x$,
+naturality of $\eta$ gives
+\[
+  \theta(g \circ Fh) = G(g \circ Fh) \circ \eta_{x'}
+  = Gg \circ GFh \circ \eta_{x'}
+  = Gg \circ \eta_x \circ h = \theta(g) \circ h.
+\]
+Thus $\theta$ is natural in $x$ as well, and $\langle F,G,\theta \rangle$ is an
+adjunction. This proves (i).
+
+For (ii), let $h \colon x \to x'$ be a morphism. Universality of $\eta_x$ gives
+a unique morphism $Fh \colon F_0x \to F_0x'$ with
+$GFh \circ \eta_x = \eta_{x'} \circ h$. This equation states that $\eta$ is
+natural. The equality $F(1_x) = 1_{F_0x}$ follows from uniqueness, since
+$G(1_{F_0x}) \circ \eta_x = \eta_x$. For $h \colon x \to x'$ and
+$k \colon x' \to x''$, the composite $Fk \circ Fh$ satisfies
+\[
+  G(Fk \circ Fh) \circ \eta_x
+  = GFk \circ GFh \circ \eta_x
+  = GFk \circ \eta_{x'} \circ h
+  = \eta_{x''} \circ k \circ h,
+\]
+so uniqueness gives $F(k \circ h) = Fk \circ Fh$. Thus $F$ is a functor, and
+part (i) applies. The dual argument proves parts (iii) and (iv).
+
+For (v), put $\varphi(f) = Gf \circ \eta_x$ for $f \colon Fx \to a$, and put
+$\theta(g) = \varepsilon_a \circ Fg$ for $g \colon x \to Ga$. Then
+\[
+  \varphi(\theta(g))
+  = G(\varepsilon_a \circ Fg) \circ \eta_x
+  = G\varepsilon_a \circ GFg \circ \eta_x
+  = G\varepsilon_a \circ \eta_{Ga} \circ g
+  = g.
+\]
+The third equality uses naturality of $\eta$ at $g$, and the last equality uses
+the first triangle identity $G\varepsilon \circ \eta G = 1_G$. The dual
+computation with the second triangle identity gives $\theta(\varphi(f)) = f$.
+Hence $\theta = \varphi^{-1}$, so $\varphi$ is a bijection. The formula
+$\varphi(f) = Gf \circ \eta_x$ is natural in $x$ and $a$ because $G$ is a
+functor and $\eta$ is natural. Thus $\varphi$ is an adjunction.
+\end{proof}
+\lean{CategoriesBook.Ch4.adjunction_ext_unit}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Basic
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Theorem 2 (i): an adjunction is determined by its unit. -/
+theorem adjunction_ext_unit {X A : Type u} [Category.{v} X] [Category.{v} A]
+    {F : X ⥤ A} {G : A ⥤ X} {adj adj' : F ⊣ G}
+    (h : adj.unit = adj'.unit) : adj = adj' :=
+  Adjunction.ext h
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\begin{corollary}
+\label{cor:4.1.6}
+Any two left adjoints $F$ and $F'$ of a functor $G \colon \mathcal{A} \to
+\mathcal{X}$ are naturally isomorphic.
+\end{corollary}
+
+\begin{proof}
+Let $\langle F,G,\varphi\rangle$ and $\langle F',G,\varphi'\rangle$ be two
+adjunctions with the same right adjoint $G$. For each $x \in \mathcal{X}$,
+Theorem~\ref{thm:4.1.4} gives universal arrows
+$\eta_x \colon x \to GFx$ and $\eta'_x \colon x \to GF'x$ from $x$ to $G$.
+By universality of $\eta_x$, the morphism $\eta'_x$ has the form
+$G\theta_x \circ \eta_x$ for a unique morphism $\theta_x \colon Fx \to F'x$.
+The same argument with $\eta_x$ and $\eta'_x$ switched gives a unique morphism
+$\theta'_x \colon F'x \to Fx$ with $G\theta'_x \circ \eta'_x = \eta_x$.
+The composites $\theta'_x \circ \theta_x$ and $\theta_x \circ \theta'_x$
+satisfy $G(\theta'_x \circ \theta_x) \circ \eta_x = \eta_x$ and
+$G(\theta_x \circ \theta'_x) \circ \eta'_x = \eta'_x$. Uniqueness gives
+$\theta'_x \circ \theta_x = 1_{Fx}$ and $\theta_x \circ \theta'_x = 1_{F'x}$,
+so each $\theta_x$ is an isomorphism.
+
+To check naturality, let $h \colon x \to x'$ be a morphism of $\mathcal{X}$.
+Naturality of $\eta$ and $\eta'$ and the defining equations give
+\[
+  G(\theta_{x'} \circ Fh) \circ \eta_x
+  = G\theta_{x'} \circ GFh \circ \eta_x
+  = G\theta_{x'} \circ \eta_{x'} \circ h
+  = \eta'_{x'} \circ h
+\]
+and
+\[
+  G(F'h \circ \theta_x) \circ \eta_x
+  = GF'h \circ G\theta_x \circ \eta_x
+  = GF'h \circ \eta'_x
+  = \eta'_{x'} \circ h.
+\]
+By universality of $\eta_x$, the two morphisms $\theta_{x'} \circ Fh$ and
+$F'h \circ \theta_x$ are equal. Hence $\theta \colon F \to F'$ is natural.
+\end{proof}
+\lean{CategoriesBook.Ch4.leftAdjoint_unique}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Unique
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Corollary 1: any two left adjoints of the same functor are naturally
+isomorphic. -/
+def leftAdjoint_unique {X A : Type u} [Category.{v} X]
+    [Category.{v} A] {F F' : X ⥤ A} {G : A ⥤ X}
+    (adj₁ : F ⊣ G) (adj₂ : F' ⊣ G) : F ≅ F' :=
+  Adjunction.leftAdjointUniq adj₁ adj₂
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\begin{corollary}
+\label{cor:4.1.7}
+A functor $G \colon \mathcal{A} \to \mathcal{X}$ has a left adjoint if and only
+if, for each $x \in \mathcal{X}$, the functor $\mathcal{X}(x,G-)$ is
+representable as a functor of $a \in \mathcal{A}$.
+\end{corollary}
+
+Suppose $\varphi \colon \mathcal{A}(F_0 x,a) \cong \mathcal{X}(x,Ga)$ is a
+representation of this functor. Then $F_0$ is the object function of a left
+adjoint of $G$. The map $\varphi$ is natural in $a$ and gives the adjunction.
+This is Theorem~\ref{thm:4.1.5} (ii). Equivalently, $G$ has a left adjoint if
+and only if there is a universal arrow to $G$ from every $x \in \mathcal{X}$.
+For example, a category $\mathcal{C}$ has finite products when each
+$\langle a,b \rangle \in \mathcal{C} \times \mathcal{C}$ admits a universal
+arrow from the diagonal $\Delta \colon \mathcal{C} \to \mathcal{C} \times
+\mathcal{C}$ to $\langle a,b \rangle$. Then Theorem~\ref{thm:4.1.5} makes
+$\langle a,b \rangle \mapsto a \times b$ a functor right adjoint to $\Delta$:
+\[
+  \varphi \colon \mathcal{C}(c,a) \times \mathcal{C}(c,b)
+  \cong \mathcal{C}(c,a \times b).
+\]
+The counit is the pair of projections $a \times b \to a$ and $a \times b \to b$.
+Dually, coproducts give a left adjoint to the diagonal.
+
+\begin{theorem}
+\label{thm:4.1.8}
+Let $G \colon \mathcal{A} \to \mathcal{M}$ be an additive functor between
+Ab-categories. If $G$ has a left adjoint $F \colon \mathcal{M} \to \mathcal{A}$,
+then $F$ is additive, and the bijections
+$\varphi \colon \mathcal{A}(Fm,a) \cong \mathcal{M}(m,Ga)$ are isomorphisms of
+abelian groups.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:4.1.4}, the unit is
+$\eta \colon I_{\mathcal{M}} \to GF$, and the bijection is
+$\varphi f = Gf \circ \eta_m$ for $f \colon Fm \to a$. Let
+$f,f' \colon Fm \to a$ be parallel morphisms. Since $G$ is additive,
+\[
+  \varphi(f+f') = G(f+f')\circ\eta_m
+  = (Gf+Gf')\circ\eta_m
+  = Gf\circ\eta_m + Gf'\circ\eta_m
+  = \varphi(f)+\varphi(f').
+\]
+Thus the bijection $\varphi$ is a homomorphism of abelian groups. Since it is
+a bijection, it is an isomorphism of abelian groups.
+
+It remains to prove that $F$ is additive. Let $g,g' \colon m \to n$ be parallel
+morphisms of $\mathcal{M}$. Naturality of $\eta$ gives
+\[
+  GF(g+g')\circ\eta_m = \eta_n\circ(g+g')
+  = \eta_n\circ g + \eta_n\circ g'.
+\]
+Additivity of $G$ and naturality of $\eta$ also give
+\[
+  G(Fg+Fg')\circ\eta_m
+  = (GFg+GFg')\circ\eta_m
+  = GFg\circ\eta_m + GFg'\circ\eta_m
+  = \eta_n\circ g + \eta_n\circ g'.
+\]
+The two left hand sides are equal, so
+$G(F(g+g'))\circ\eta_m = G(Fg+Fg')\circ\eta_m$. Universality of $\eta_m$ gives
+$F(g+g') = Fg+Fg'$. Hence $F$ is additive. The dual argument shows that every
+right adjoint of an additive functor is additive.
+\end{proof}
+\lean{CategoriesBook.Ch4.additive_left_adjoint}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Additive
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Theorem 3: the left adjoint of an additive functor is additive, and
+the adjunction bijections are isomorphisms of abelian groups. -/
+theorem additive_left_adjoint {A M : Type u} [Category.{v} A] [Category.{v} M]
+    [Preadditive A] [Preadditive M] {F : M ⥤ A} {G : A ⥤ M}
+    (adj : F ⊣ G) [G.Additive] :
+    F.Additive ∧ ∀ (m : M) (a : A) (f f' : F.obj m ⟶ a),
+      adj.homEquiv m a (f + f') = adj.homEquiv m a f + adj.homEquiv m a f' := by
+  haveI : F.Additive := Adjunction.left_adjoint_additive adj
+  exact ⟨inferInstance, fun m a f f' => adj.homAddEquiv_add m a f f'⟩
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\subsection*{Exercises}
+\begin{exercise}
+\label{ex:4.1.9}
+Add a clause (vi) to Theorem~\ref{thm:4.1.5}: a functor $G$ together with a
+representation $\varphi_x$ of $\mathcal{X}(x,G-)$ for each $x$. State the dual
+clause as well.
+\end{exercise}
+\begin{exercise}[Lawvere]
+\label{ex:4.1.10}
+Given $G \colon \mathcal{A} \to \mathcal{X}$ and $F \colon \mathcal{X} \to
+\mathcal{A}$, show that an adjunction $\langle F,G,\varphi \rangle$ gives an
+isomorphism of comma categories
+$\theta \colon (F \downarrow I_{\mathcal{A}}) \cong
+(I_{\mathcal{X}} \downarrow G)$ over $\mathcal{X} \times \mathcal{A}$. Here
+the projections are $P$ and $Q$ as in II.6(5).
+\end{exercise}
+\begin{exercise}
+\label{ex:4.1.11}
+Consider the adjunction with product right adjoint to diagonal. Show that the
+unit $\delta_c \colon c \to c \times c$ is the unique morphism whose composites
+with the two projections are equal. For $\mathcal{C} = \mathbf{Set}$, show
+$\delta_c x = \langle x,x \rangle$.
+\end{exercise}
+\begin{exercise}[Par\'e]
+\label{ex:4.1.12}
+Given $G \colon \mathcal{A} \to \mathcal{X}$, $K \colon \mathcal{X} \to
+\mathcal{A}$, and $\varepsilon \colon KG \to I_{\mathcal{A}}$,
+$\varrho \colon I_{\mathcal{X}} \to GK$ with
+$G\varepsilon \cdot \varrho G = 1_G$, show that $\varepsilon K \cdot K\varrho$
+is idempotent in $\mathcal{A}^{\mathcal{X}}$. Show also that $G$ has a left
+adjoint if and only if this idempotent splits.
+\end{exercise}
+
+\subsection*{Selected answers}
+\begin{itemize}
+  \item Exercise~\ref{ex:4.1.10}: An object of $(F \downarrow I_{\mathcal{A}})$
+        is a triple $(x,a,f \colon Fx \to a)$, and an object of
+        $(I_{\mathcal{X}} \downarrow G)$ is a triple $(x,a,g \colon x \to Ga)$.
+        Define $\theta(x,a,f) = (x,a,\varphi f)$. A morphism $(h,k)$ in
+        $(F \downarrow I_{\mathcal{A}})$ satisfies $k \circ f = f' \circ Fh$.
+        Naturality of $\varphi$ gives
+        $Gk \circ \varphi f = \varphi(k \circ f) = \varphi f' \circ h$.
+        Hence $\theta$ sends morphisms to morphisms in
+        $(I_{\mathcal{X}} \downarrow G)$. The inverse is given by
+        $\varphi^{-1}$.
+  \item Exercise~\ref{ex:4.1.12}: if $\varepsilon K \cdot K\varrho = \alpha\beta$
+        with $\beta\alpha = 1$ and $\beta \colon K \to F$, then
+        $\alpha \colon F \to K$ and the composite $\alpha\beta \colon K \to K$
+        is the idempotent. Take unit $G\beta \cdot \varrho$ and counit
+        $\varepsilon \cdot \alpha G$.
+\end{itemize}
+
+\section{Examples of Adjoints}
+\label{sec:4.2}
+
+This table lists left adjoints of common forgetful functors, as Mac Lane gives
+them in \cite[IV.2]{MacLane1998}. Here $\mathbf{Compmet}$ is the category of
+complete metric spaces.
+\begin{center}
+\begin{tabular}{lll}
+Forgetful functor & Left adjoint & Unit or map \\ \hline
+$U \colon R\text{-}\mathbf{Mod} \to \Set$ & free module $X \mapsto FX$ & $j \colon X \to UFX$ \\
+$U \colon \Cat \to \mathbf{Grph}$ & free category $G \mapsto CG$ & insertion of generators \\
+$U \colon \Grp \to \Set$ & free group on $X$ & insertion of generators \\
+$U \colon \Ab \to \Set$ & free abelian group on $X$ & insertion of generators \\
+$U \colon \Ab \to \Grp$ & $G \mapsto G/[G,G]$ & projection on the quotient \\
+$U \colon R\text{-}\mathbf{Mod} \to \Ab$ & $A \mapsto R \otimes A$ & $a \mapsto 1 \otimes a$ \\
+$U \colon R\text{-}\mathbf{Mod}\text{-}S \to R\text{-}\mathbf{Mod}$ &
+  $A \mapsto A \otimes S$ & $a \mapsto a \otimes 1$ \\
+$U \colon \Rng \to \mathbf{Mon}$ & monoid ring $M \mapsto \mathbb{Z}(M)$ & $m \mapsto m$ \\
+$U \colon K\text{-}\mathbf{Alg} \to K\text{-}\mathbf{Mod}$ &
+  tensor algebra $TV$ & $V \subset TV$ \\
+$U \colon \mathbf{Fld} \to \mathbf{Dom}_m$ & field of quotients $QD$ & $a \mapsto a/1$ \\
+$U \colon \mathbf{Compmet} \to \mathbf{Met}$ & completion & canonical embedding \\
+\end{tabular}
+\end{center}
+
+In the free $R$-module $FX$, each element has the form $\sum_i r_i \langle x_i
+\rangle$. For an $R$-module $A$, the counit $\varepsilon_A \colon FUA \to A$
+sends $\sum_i r_i \langle a_i \rangle$ to $\sum_i r_i a_i$. This map is the
+standard epimorphism from the free module onto $A$.
+\lean{CategoriesBook.Ch4.freeModuleAdjunction}
+\begin{leancode}
+import Mathlib.Algebra.Category.ModuleCat.Adjunctions
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+noncomputable section
+
+/-- The free-forgetful adjunction for `R`-modules. -/
+def freeModuleAdjunction (R : Type u) [Ring R] :
+    ModuleCat.free R ⊣ forget (ModuleCat.{u} R) :=
+  ModuleCat.adj R
+
+end
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\begin{center}
+\begin{tabular}{lll}
+Diagonal functor & Adjoint & Unit or counit \\ \hline
+$\Delta \colon \mathcal{C} \to \mathcal{C} \times \mathcal{C}$ &
+  left: coproduct $\amalg$ & injections $i$, $j$; folding map \\
+& right: product $\times$ & diagonal $\delta_c$; projections $p$, $q$ \\
+$\mathcal{C} \to \mathbf{1}$ & left: initial object; right: terminal object &
+  unique morphisms \\
+$\Delta \colon \mathcal{C} \to \mathcal{C}^{\downarrow\downarrow}$ &
+  left: coequalizer; right: equalizer & coequalizing, equalizing morphisms \\
+$\Delta \colon \mathcal{C} \to
+  \mathcal{C}^{\bullet\leftarrow\bullet\rightarrow\bullet}$ &
+  left: pushout (III.3.7) & universal cocone \\
+$\Delta \colon \mathcal{C} \to
+  \mathcal{C}^{\bullet\rightarrow\bullet\leftarrow\bullet}$ &
+  right: pullback (III.4.8) & universal cone \\
+$\Delta \colon \mathcal{C} \to \mathcal{C}^J$ &
+  left: colimit; right: limit & universal cones \\
+\end{tabular}
+\end{center}
+
+In the first row, the counit of the coproduct adjunction is the folding map
+$c \amalg c \to c$ that sends $ix$ and $jx$ to $x$. In the pushout row, a
+functor from the span category selects a pair of morphisms with a common domain.
+In the pullback row, a functor from the cospan category selects a pair of
+morphisms with a common codomain.
+
+For limits, the unit depends on the connected components of $J$. A category $J$
+is \emph{connected} when any two objects $j,k$ are linked by a finite sequence
+$j=j_0,j_1,\ldots,j_n=k$. For each $i$, there is a morphism
+$j_i \to j_{i+1}$ or a morphism $j_{i+1} \to j_i$.
+
+\begin{example}[Vector space duality]
+\label{ex:4.2.1}
+Let $K$ be a field. The dual $\bar D(V) = \mathbf{Vct}_K(V,K)$ is a
+contravariant functor on $\mathbf{Vct}_K$. For $h \colon V \to W$, the map
+$\bar D h$ sends $f \colon W \to K$ to $f \circ h$. For
+$h \colon V \to \bar D W$ define $[(\varphi h)w]v = (hv)w$ for $v \in V$
+and $w \in W$. The same construction with $V$ and $W$ interchanged is the
+inverse. Hence each $\varphi$ is a bijection, and we get a bijection
+\[
+  \varphi \colon \mathbf{Vct}_K(V, \mathbf{Vct}_K(W,K))
+  \cong \mathbf{Vct}_K(W, \mathbf{Vct}_K(V,K)).
+\]
+Write $D \colon \mathbf{Vct}_K^{\mathrm{op}} \to \mathbf{Vct}_K$ and
+$D^{\mathrm{op}} \colon \mathbf{Vct}_K \to \mathbf{Vct}_K^{\mathrm{op}}$
+for the two covariant functors with the same object function. They are defined by
+$D h^{\mathrm{op}} = \bar D h$ and
+$D^{\mathrm{op}} h = (\bar D h)^{\mathrm{op}}$. Then
+\[
+  \mathbf{Vct}_K^{\mathrm{op}}(D^{\mathrm{op}}W, V)
+  \cong \mathbf{Vct}_K(W, DV). \tag{1}
+\]
+Thus $D^{\mathrm{op}}$ is left adjoint to $D$. The unit is the canonical map
+$\kappa_W \colon W \to D D^{\mathrm{op}} W$ to the double dual. The counit is
+$(\kappa_V)^{\mathrm{op}}$. For finite-dimensional spaces, $D$ and
+$D^{\mathrm{op}}$ are isomorphisms. In general, $D$ is a right adjoint of
+$D^{\mathrm{op}}$, and $D^{\mathrm{op}}$ need not be a right adjoint of $D$.
+\end{example}
+
+Two contravariant functors $\bar S \colon \mathcal{A} \to \mathcal{X}$ and
+$\bar T \colon \mathcal{X} \to \mathcal{A}$ are \emph{adjoint on the right}
+(Freyd) when a natural bijection
+$\mathcal{A}(a,\bar Tx) \cong \mathcal{X}(x,\bar Sa)$ exists. Replacing them by
+covariant functors gives an ordinary adjunction, as above. Being adjoint on the
+left is a different condition.
+
+Goguen showed that for finite state machines the functor ``minimal
+realization'' is left adjoint to ``behavior''. A left adjoint to a full
+subcategory inclusion is a reflection. Equivalences of categories form another
+special class of adjoints.
+
+\subsection*{Exercises}
+\begin{exercise}
+\label{ex:4.2.2}
+Let $K$ be a field and $V$ a $K$-vector space. The exterior algebra $E(V)$ is
+a graded anticommutative algebra. Show that $E$ is the left adjoint of a
+suitable forgetful functor, one that is not faithful.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.2.3}
+Show that $U \colon R\text{-}\mathbf{Mod} \to \Ab$ has left adjoint
+$A \mapsto R \otimes A$ and right adjoint $A \mapsto \hom_{\mathbb{Z}}(R,A)$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.2.4}
+Let $\mathbf{Lie}_K$ be the category of small Lie algebras over $K$, with
+$K$-linear maps that preserve the Lie bracket. Let $\mathbf{Alg}_K$ be the
+category of small associative $K$-algebras, and let
+$V \colon \mathbf{Alg}_K \to \mathbf{Lie}_K$ send an algebra $A$ to
+the Lie algebra with bracket $[a,b] = ab-ba$. Using the
+Poincar\'e--Birkhoff--Witt theorem, show that the enveloping algebra functor
+$L \mapsto EL$ is left adjoint to $V$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.2.5}
+Let $\Rng'$ be the category of rings without a required identity. Show that
+adjoining an identity is left adjoint to the forgetful functor
+$\Rng \to \Rng'$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.2.6}
+Regard a monoid $M$ as a discrete category. Multiplication is a bifunctor
+$\mu \colon M \times M \to M$. If $M$ is a group, show that inverse gives
+right adjoints for $\mu(x,-)$ and $\mu(-,y)$. Does this property force a monoid
+to be a group?
+\end{exercise}
+\begin{exercise}
+\label{ex:4.2.7}
+Describe the units and counits for pushout and pullback.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.2.8}
+Let $J = \coprod_k J_k$ and $F \colon J \to \mathcal{C}$. Prove
+$\mathrm{Lim}\,F \cong \prod_k \mathrm{Lim}\,F_k$ when the limits exist. Show
+that every category is a disjoint union of connected components. Conclude that
+all limits come from products and limits over connected categories.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.2.9}
+If $J$ is connected, prove $\mathrm{Lim}\,\Delta c = c$ and
+$\mathrm{Colim}\,\Delta c = c$ for every $c \in \mathcal{C}$. Describe the unit
+for the right adjoint to $\Delta \colon \mathcal{C} \to \mathcal{C}^J$.
+\end{exercise}
+\begin{exercise}[Smythe]
+\label{ex:4.2.10}
+Let $O \colon \Cat \to \Set$ be the functor that sends a category to its
+set of objects. Show that it has a left adjoint $D$ sending a set to the
+discrete category.
+Show that $D$ has a left adjoint sending a category to its set of connected
+components. Show that $O$ has a right adjoint sending a set $X$ to the category
+with one morphism in every hom-set.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.2.11}
+If $\mathcal{C}$ has cokernel pairs and equalizers, show that the functor
+$K \colon \mathcal{C}^2 \to \mathcal{C}^{\downarrow\downarrow}$ assigning the
+cokernel pair has right adjoint assigning the equalizing morphism.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.2.12}
+If $\mathcal{C}$ has finite coproducts and $a \in \mathcal{C}$, prove that the
+projection $Q \colon (a \downarrow \mathcal{C}) \to \mathcal{C}$ has a left
+adjoint $c \mapsto (a \to a \amalg c)$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.2.13}
+Let $X$ be a set and let $\mathcal{C}$ have powers and copowers. Prove that
+$c \mapsto X \cdot c$ is left adjoint to $c \mapsto c^X$.
+\end{exercise}
+
+\subsection*{Selected answers}
+\begin{itemize}
+  \item Exercise~\ref{ex:4.2.3}: For the left adjoint, the tensor-hom
+        adjunction gives
+        $\hom_R(R \otimes_{\mathbb{Z}} A, M) \cong \hom_{\mathbb{Z}}(A, UM)$.
+        For the right adjoint, the same adjunction with the
+        $(R,\mathbb{Z})$-bimodule $R$ gives
+        $\hom_{\mathbb{Z}}(UM, A) \cong \hom_R(M, \hom_{\mathbb{Z}}(R,A))$.
+  \item Exercise~\ref{ex:4.2.8}: A cone from $c$ to $F$ is a family of cones
+        from $c$ to the functors $F_k = F I_k$. By the universal property of
+        each limit, such a family corresponds to a family of morphisms
+        $c \to \mathrm{Lim}\,F_k$. By the universal property of the product,
+        this corresponds to one morphism $c \to \prod_k \mathrm{Lim}\,F_k$.
+        Thus the product is the limit. Connectivity is an equivalence relation
+        on objects of $J$, and its classes are the connected components.
+  \item Exercise~\ref{ex:4.2.10}: For the left adjoint $D$ of $O$, a functor
+        from the discrete category on $X$ to $\mathcal{C}$ is exactly a
+        function $X \to O\mathcal{C}$. The left adjoint of $D$ sends
+        $\mathcal{C}$ to its set $\pi_0(\mathcal{C})$ of connected
+        components, since a functor $\mathcal{C} \to D(X)$ is exactly a
+        function $\pi_0(\mathcal{C}) \to X$. For the right adjoint of $O$,
+        let $\mathrm{Cod}(X)$ be the category with objects $X$ and exactly one
+        morphism $x \to y$ for every pair $x,y$. A functor
+        $\mathcal{C} \to \mathrm{Cod}(X)$ is exactly a function
+        $O\mathcal{C} \to X$.
+\end{itemize}
+
+\section{Reflective Subcategories}
+\label{sec:4.3}
+
+For many forgetful functors in Section~\ref{sec:4.2}, the counit
+$\varepsilon \colon FU \to I_{\mathcal{A}}$ maps $a$ to the epimorphism
+$\varepsilon_a \colon F(Ua) \to a$. This map presents $a$ as a quotient of a
+free object. More generally, if a right adjoint $G$ is faithful, then every
+counit $\varepsilon_a$ is epi.
+
+\begin{theorem}
+\label{thm:4.3.1}
+Let $\langle F,G,\eta,\varepsilon \rangle \colon \mathcal{X} \to \mathcal{A}$
+be an adjunction.
+\begin{enumerate}[label=(\roman*)]
+  \item $G$ is faithful if and only if every component $\varepsilon_a$ of the
+        counit is epi.
+  \item $G$ is full if and only if every $\varepsilon_a$ is a split monic.
+\end{enumerate}
+Hence $G$ is full and faithful if and only if each
+$\varepsilon_a \colon FGa \to a$ is an isomorphism.
+\end{theorem}
+
+The proof depends on a lemma.
+
+\begin{lemma}
+\label{lem:4.3.2}
+Let $f \colon b \to a$ be a morphism of $\mathcal{A}$, and let
+$f^* \colon \mathcal{A}(a,-) \to \mathcal{A}(b,-)$ be the induced natural
+transformation. Then $f^*$ is monic if and only if $f$ is epi. Also $f^*$ is
+epi if and only if $f$ has a left inverse.
+\end{lemma}
+
+The map $f^* \mapsto f$ is the Yoneda bijection
+$\mathrm{Nat}(\mathcal{A}(a,-),\mathcal{A}(b,-)) \cong \mathcal{A}(b,a)$.
+Let $S,T \colon \mathcal{C} \to \mathbf{Set}$ be functors. A natural
+transformation $\tau \colon S \to T$ is epi or monic in
+$\mathbf{Set}^{\mathcal{C}}$ exactly when every component is epi or monic.
+This follows from computing pushouts pointwise (Exercises III.4.4 and III.5.5).
+
+\begin{proof}[Proof of the lemma]
+For a morphism $h \colon a \to c$ we have $f^*h = h \circ f$. The map $f^*$ is
+monic exactly when $f^*h = f^*h'$ implies $h = h'$ for all
+$h,h' \colon a \to c$. This is the definition of $f$ being epi, so $f^*$ is
+monic if and only if $f$ is epi.
+
+First suppose that $f$ has a left inverse $h_0 \colon a \to b$, so
+$h_0 \circ f = 1_b$. For any $g \colon b \to c$ we have
+$f^*(g \circ h_0) = g \circ h_0 \circ f = g$. Hence $f^*$ is surjective on
+every hom-set, and so $f^*$ is epi. Conversely, suppose $f^*$ is epi. Its
+component at $b$ is surjective, because epimorphisms in a functor category
+into $\mathbf{Set}$ are computed pointwise. The identity $1_b$ lies in
+$\mathcal{A}(b,b)$, so there is $h_0 \in \mathcal{A}(a,b)$ with
+$f^*h_0 = 1_b$. Thus $h_0 \circ f = 1_b$, and $h_0$ is a left inverse of $f$.
+\end{proof}
+
+\begin{proof}[Proof of the theorem]
+Fix an object $a \in \mathcal{A}$. Consider the natural transformation
+\[
+  \mathcal{A}(a,c) \xrightarrow{G_{a,c}} \mathcal{X}(Ga,Gc)
+  \xrightarrow{\varphi^{-1}} \mathcal{A}(FGa,c).
+\]
+The Yoneda lemma says that this natural transformation is determined by its
+value on the identity morphism $1_a$. By definition of the counit, the value
+on $1_a$ is
+$\varphi^{-1}(G(1_a)) = \varphi^{-1}(1_{Ga}) = \varepsilon_a$. Hence the
+composite is the transformation $(\varepsilon_a)^*$ induced by
+$\varepsilon_a \colon FGa \to a$.
+
+The map $\varphi^{-1}$ is an isomorphism of hom-sets. Hence the composite is
+monic if and only if every map
+$G_{a,c} \colon \mathcal{A}(a,c) \to \mathcal{X}(Ga,Gc)$ is injective. It is
+epi if and only if every such map is surjective. These conditions say that $G$
+is faithful or full, respectively. By the lemma, the composite is monic
+exactly when $\varepsilon_a$ is epi. It is epi exactly when $\varepsilon_a$
+is a split monic. As $a$ varies, this proves (i) and (ii). The last statement
+follows because a morphism is an isomorphism exactly when it is both epi and
+split monic. If $g$ is a left inverse and $f$ is epi, then $fg=1$ after
+canceling $f$ from $(fg)f=f$.
+\end{proof}
+\lean{CategoriesBook.Ch4.faithful_iff_counit_epi}
+\lean{CategoriesBook.Ch4.full_iff_counit_splitMono}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Theorem 1 (i): the right adjoint `G` is faithful exactly when every
+component of the counit is an epimorphism. -/
+theorem faithful_iff_counit_epi {X A : Type u} [Category.{v} X]
+    [Category.{v} A] {F : X ⥤ A} {G : A ⥤ X} (adj : F ⊣ G) :
+    G.Faithful ↔ ∀ a : A, Epi (adj.counit.app a) :=
+  ⟨fun h => by
+      have hG : G.Faithful := h
+      intro a
+      exact @Adjunction.counit_epi_of_R_faithful _ _ _ _ _ _ adj hG a,
+   fun h => Adjunction.faithful_R_of_epi_counit_app adj⟩
+
+/-- Theorem 1 (ii): the right adjoint `G` is full exactly when every
+component of the counit is a split monomorphism. -/
+theorem full_iff_counit_splitMono {X A : Type u} [Category.{v} X]
+    [Category.{v} A] {F : X ⥤ A} {G : A ⥤ X} (adj : F ⊣ G) :
+    G.Full ↔ ∀ a : A, IsSplitMono (adj.counit.app a) :=
+  ⟨fun h => by
+      have hG : G.Full := h
+      intro a
+      exact @Adjunction.counit_isSplitMono_of_R_full _ _ _ _ _ _ adj hG a,
+   fun h => Adjunction.full_R_of_isSplitMono_counit_app adj⟩
+
+end CategoriesBook.Ch4
+\end{leancode}
+\lean{CategoriesBook.Ch4.fullyFaithful_iff_counit_isIso}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Theorem 1 (consequence): `G` is full and faithful exactly when every
+component of the counit is an isomorphism. -/
+theorem fullyFaithful_iff_counit_isIso {X A : Type u} [Category.{v} X]
+    [Category.{v} A] {F : X ⥤ A} {G : A ⥤ X} (adj : F ⊣ G) :
+    (G.Full ∧ G.Faithful) ↔ ∀ a : A, IsIso (adj.counit.app a) := by
+  constructor
+  · rintro ⟨hFull, hFaith⟩
+    haveI : G.Full := hFull
+    haveI : G.Faithful := hFaith
+    intro a
+    exact inferInstance
+  · intro h
+    constructor
+    · exact Adjunction.full_R_of_isSplitMono_counit_app adj
+    · exact Adjunction.faithful_R_of_epi_counit_app adj
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\begin{definition}[Reflective subcategory]
+\label{def:4.3.3}
+A subcategory $\mathcal{A}$ of $\mathcal{B}$ is \emph{reflective} in
+$\mathcal{B}$ when the inclusion functor
+$K \colon \mathcal{A} \to \mathcal{B}$ has a left adjoint
+$F \colon \mathcal{B} \to \mathcal{A}$. We call $F$ a \emph{reflector}, and
+$\langle F,K,\varphi \rangle$ a \emph{reflection} of $\mathcal{B}$ in
+$\mathcal{A}$.
+\end{definition}
+\lean{CategoriesBook.Ch4.IsReflection}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Basic
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: a functor `K : A ⥤ B` is a reflection when it has a left
+adjoint. For a full subcategory inclusion `K`, this is a reflective
+subcategory. -/
+def IsReflection {A B : Type u} [Category.{v} A] [Category.{v} B]
+    (K : A ⥤ B) : Prop :=
+  ∃ F : B ⥤ A, Nonempty (F ⊣ K)
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+Since the inclusion $K$ is always faithful, the counit of a reflection is
+always epi. A reflection can also be described by
+$R = KF \colon \mathcal{B}
+\to \mathcal{B}$. The subcategory $\mathcal{A}$ is reflective in
+$\mathcal{B}$ if and only if there is a functor $R \colon \mathcal{B} \to
+\mathcal{B}$ with values in $\mathcal{A}$. This functor comes with a
+bijection
+\[
+  \mathcal{A}(Rb,a) \cong \mathcal{B}(b,a),
+\]
+natural in $b \in \mathcal{B}$ and $a \in \mathcal{A}$. Equivalently, for each
+$b \in \mathcal{B}$ there is an object $Rb \in \mathcal{A}$ and a morphism
+$\eta_b \colon b \to Rb$. Every $g \colon b \to a \in \mathcal{A}$
+then has the form $g = f \circ \eta_b$ for a unique morphism
+$f \colon Rb \to a$ of $\mathcal{A}$. Suppose $\mathcal{A} \subset \mathcal{B}$
+is a full reflective subcategory. Then Theorem~\ref{thm:4.3.1}
+gives $a \cong FKa$ and $Ra \cong a$ for all $a$.
+
+Dually, $\mathcal{A} \subset \mathcal{B}$ is \emph{coreflective} in
+$\mathcal{B}$ when the inclusion has a right adjoint. Mitchell interchanged the
+words ``reflection'' and ``coreflection''; we follow Mac Lane's convention.
+
+\begin{example}
+\label{ex:4.3.4}
+$\Ab$ is reflective in $\Grp$. For an abelian group $A$,
+$\hom(G/[G,G], A) \cong \hom(G,A)$, and $\Ab$ is full in $\Grp$. The reflector
+sends $G$ to $G/[G,G]$.
+\end{example}
+\begin{example}
+\label{ex:4.3.5}
+The full subcategory of complete metric spaces is reflective in the category of
+metric spaces with uniformly continuous maps. The reflector sends a metric space
+to its completion.
+\end{example}
+\begin{example}
+\label{ex:4.3.6}
+The full subcategory of compact Hausdorff spaces is reflective in the category
+of completely regular Hausdorff spaces with continuous maps. The reflector
+sends a space to its Stone--\v{C}ech compactification.
+\end{example}
+\begin{example}
+\label{ex:4.3.7}
+The full subcategory of torsion abelian groups is coreflective in $\Ab$. The
+coreflector sends an abelian group $A$ to the subgroup $TA$ of elements of
+finite order.
+\end{example}
+
+\subsection*{Exercises}
+\begin{exercise}
+\label{ex:4.3.8}
+Extend the table of dual statements in \cite[II.1]{MacLane1998} to
+adjunctions: swap $F$ and $G$, replace $\varphi$ by $\varphi^{-1}$, and swap
+unit and counit. The statements about functors and about fullness and
+faithfulness are unchanged.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.3.9}
+Show that the torsion-free abelian groups form a full reflective subcategory of
+$\Ab$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.3.10}
+Let $\langle G,F,\varphi \rangle \colon \mathcal{X} \to \mathcal{A}$ be an
+adjunction with $G$ full and every unit $\eta_x$ monic. Show that every
+$\eta_x$ is also epi.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.3.11}
+Show that the following subcategories are reflective: (a) partial orders in
+preorders with monotone maps; (b) $T_0$-spaces in $\Top$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.3.12}
+Given an adjunction $\langle F,G,\varphi \rangle$, prove that $G$ is faithful
+if and only if $\varphi^{-1}$ carries epis to epis.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.3.13}
+Given an adjunction $\langle F,G,\eta,\varepsilon \rangle$ with $F$ or $G$
+full, prove that $G\varepsilon \colon GFG \to G$ is invertible with inverse
+$\eta G \colon G \to GFG$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.3.14}
+If $\mathcal{A}$ is a full reflective subcategory of $\mathcal{B}$, prove that
+every functor $S \colon J \to \mathcal{A}$ with a limit in $\mathcal{B}$ has a
+limit in $\mathcal{A}$.
+\end{exercise}
+
+\subsection*{Selected answers}
+\begin{itemize}
+  \item Exercise~\ref{ex:4.3.9}: Let $TA$ be the torsion subgroup of an
+        abelian group $A$. The quotient $A/TA$ is torsion-free: if $n(a+TA)=0$
+        then $na \in TA$, so $mna=0$ for some $m>0$, and hence $a \in TA$.
+        If $f \colon A \to B$ is a homomorphism to a torsion-free group $B$,
+        then $f(TA)=0$, because each $f(a)$ is torsion. Hence $f$ factors
+        uniquely through the quotient map $q \colon A \to A/TA$. Thus
+        $\hom(A/TA,B) \cong \hom(A,B)$ for torsion-free $B$, and $A/TA$ is the
+        reflection.
+  \item Exercise~\ref{ex:4.3.13}: use the triangular identity and fullness to
+        find a preimage of $\varepsilon$.
+\end{itemize}
+
+\section{Equivalence of Categories}
+\label{sec:4.4}
+
+A functor $S \colon \mathcal{A} \to \mathcal{C}$ is an isomorphism of
+categories when some functor $T \colon \mathcal{C} \to \mathcal{A}$ satisfies
+$ST = I_{\mathcal{C}}$ and $TS = I_{\mathcal{A}}$. The identity natural
+transformations make $\langle T,S \rangle$ an adjunction. Hence a two-sided
+inverse $T$ of $S$ is both a left adjoint and a right adjoint of $S$.
+
+\begin{definition}[Equivalence of categories]
+\label{def:4.4.1}
+A functor $S \colon \mathcal{A} \to \mathcal{C}$ is an \emph{equivalence of
+categories} when there is a functor $T \colon \mathcal{C} \to \mathcal{A}$ and
+natural isomorphisms $ST \cong I_{\mathcal{C}}$ and $TS \cong I_{\mathcal{A}}$.
+In this case we say that $\mathcal{A}$ and $\mathcal{C}$ are equivalent. Then
+$T$ is also an equivalence.
+\end{definition}
+\lean{CategoriesBook.Ch4.IsEquivalenceOfCategories}
+\begin{leancode}
+import Mathlib.CategoryTheory.Functor.Category
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: `S : A ⥤ C` is an equivalence of categories when there is a
+functor `T : C ⥤ A` with natural isomorphisms `S ⋙ T ≅ 𝟭 A` and
+`T ⋙ S ≅ 𝟭 C`. -/
+def IsEquivalenceOfCategories {A C : Type u} [Category.{v} A]
+    [Category.{v} C] (S : A ⥤ C) : Prop :=
+  ∃ T : C ⥤ A, Nonempty (S ⋙ T ≅ 𝟭 A) ∧ Nonempty (T ⋙ S ≅ 𝟭 C)
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+A \emph{skeleton} of a category $\mathcal{C}$ is a full subcategory
+$\mathcal{A}$ such that every object of $\mathcal{C}$ is isomorphic to exactly
+one object of $\mathcal{A}$. For each $c \in \mathcal{C}$, choose an
+isomorphism $\theta_c \colon c \cong Tc$ with $Tc \in \mathcal{A}$. There is
+exactly one way to make $T \colon \mathcal{C} \to \mathcal{A}$ a functor such
+that $\theta$ is a natural isomorphism. Then $TK \cong I$, so the inclusion
+$K \colon \mathcal{A}
+\to \mathcal{C}$ is an equivalence. For example, the
+category of finite sets has as a skeleton the full subcategory of finite
+ordinals $0,1,2,\ldots$, where $0=\emptyset$ and
+$n=\{0,1,\ldots,n-1\}$. A category is \emph{skeletal} when isomorphic objects
+are equal.
+
+\begin{definition}[Adjoint equivalence]
+\label{def:4.4.2}
+An \emph{adjoint equivalence} is an adjunction
+$\langle T,S;\eta,\varepsilon \rangle \colon \mathcal{C} \to \mathcal{A}$ in
+which both $\eta \colon I \to ST$ and $\varepsilon \colon TS \to I$ are natural
+isomorphisms.
+\end{definition}
+\lean{CategoriesBook.Ch4.IsAdjointEquivalence}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Basic
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: `F` and `G` form an adjoint equivalence when they are
+adjoint and the unit and counit are isomorphisms. -/
+def IsAdjointEquivalence {C D : Type u} [Category.{v} C] [Category.{v} D]
+    (F : C ⥤ D) (G : D ⥤ C) : Prop :=
+  ∃ adj : F ⊣ G, (∀ X : C, IsIso (adj.unit.app X)) ∧
+    (∀ Y : D, IsIso (adj.counit.app Y))
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+In an adjoint equivalence, $T$ is left adjoint to $S$ with unit $\eta$, and $T$
+is also right adjoint to $S$ with unit $\varepsilon^{-1}$. The triangular
+identities give the dual adjunction
+$\langle S,T,\varepsilon^{-1},\eta^{-1} \rangle$.
+
+\begin{theorem}
+\label{thm:4.4.3}
+For a functor $S \colon \mathcal{A} \to \mathcal{C}$ the following properties
+are equivalent:
+\begin{enumerate}[label=(\roman*)]
+  \item $S$ is an equivalence of categories;
+  \item $S$ is part of an adjoint equivalence;
+  \item $S$ is full and faithful, and each $c \in \mathcal{C}$ is isomorphic
+        to $Sa$ for some $a \in \mathcal{A}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The implication (ii) $\Rightarrow$ (i) is immediate. In an adjoint equivalence,
+both $\eta$ and $\varepsilon$ are natural isomorphisms, so $S$ is an
+equivalence in the sense of Definition~\ref{def:4.4.1}.
+
+Assume (i). Choose $T \colon \mathcal{C} \to \mathcal{A}$ and natural
+isomorphisms $ST \cong I_{\mathcal{C}}$ and $\theta \colon TS \cong
+I_{\mathcal{A}}$. For each $c \in \mathcal{C}$, the first isomorphism gives
+$c \cong STc$. Hence each $c$ is isomorphic to $Sa$ with $a=Tc$. This proves
+the second part of (iii).
+
+We show that $S$ is faithful. Let $f,f' \colon a \to a'$ be morphisms with
+$Sf = Sf'$. Naturality of $\theta$ gives
+$\theta_{a'} \circ TSf = f \circ \theta_a$ and
+$\theta_{a'} \circ TSf' = f' \circ \theta_a$. Since $TSf = TSf'$, we get
+$f \circ \theta_a = f' \circ \theta_a$. The morphism $\theta_a$ is an
+isomorphism, so $f = f'$. Hence $S$ is faithful. The same argument with
+$ST \cong I_{\mathcal{C}}$ shows that $T$ is faithful.
+
+We show that $S$ is full. Let $h \colon Sa \to Sa'$ be a morphism of
+$\mathcal{C}$, and set $f = \theta_{a'} \circ Th \circ \theta_a^{-1}$, a
+morphism $a \to a'$ in $\mathcal{A}$. Naturality of $\theta$ at $f$ gives
+$\theta_{a'} \circ TSf = f \circ \theta_a$. The definition of $f$ gives
+$\theta_{a'} \circ Th = f \circ \theta_a$. Hence
+$\theta_{a'} \circ TSf = \theta_{a'} \circ Th$. Since $\theta_{a'}$ is an
+isomorphism, $TSf = Th$. Faithfulness of $T$ gives $Sf = h$. Thus $S$ is
+full, and (i) implies (iii).
+
+Assume (iii). For each $c \in \mathcal{C}$, choose an object $T_0c \in
+\mathcal{A}$ and an isomorphism $\eta_c \colon c \cong S(T_0c)$. Let
+$f \colon c \to Sa$ be a morphism. Then $f \circ \eta_c^{-1} \colon S(T_0c) \to
+Sa$. Since $S$ is full, there is $g \colon T_0c \to a$ with
+$Sg = f \circ \eta_c^{-1}$. Faithfulness of $S$ makes $g$ unique. Thus
+$f = Sg \circ \eta_c$ for a unique $g$, so $\eta_c$ is universal from $c$ to
+$S$.
+
+By Theorem~\ref{thm:4.1.5} (ii), the object function $T_0$ extends to a functor
+$T \colon \mathcal{C} \to \mathcal{A}$ in exactly one way, and
+$\eta \colon I_{\mathcal{C}} \to ST$ is natural. Hence $T$ is a left adjoint
+of $S$, with unit the isomorphism $\eta$ and some counit $\varepsilon$. The
+triangle identity $S\varepsilon_a \circ \eta_{Sa} = 1_{Sa}$ holds. Since
+$\eta_{Sa}$ is an isomorphism, $S\varepsilon_a = \eta_{Sa}^{-1}$ is an
+isomorphism.
+
+It remains to prove that $\varepsilon_a$ is an isomorphism. Write
+$h = S\varepsilon_a \colon S(TSa) \to Sa$. Since $h$ is an isomorphism and
+$S$ is full, choose $k \colon a \to TSa$ with $Sk = h^{-1}$. Then
+$S(\varepsilon_a \circ k) = 1_{Sa} = S(1_a)$ and
+$S(k \circ \varepsilon_a) = 1_{S(TSa)} = S(1_{TSa})$. Faithfulness of $S$
+gives $\varepsilon_a \circ k = 1_a$ and
+$k \circ \varepsilon_a = 1_{TSa}$. Thus $\varepsilon_a$ is an isomorphism,
+and $\langle T,S;\eta,\varepsilon \rangle$ is an adjoint equivalence.
+\end{proof}
+\lean{CategoriesBook.Ch4.equivalence_iff_adjointEquivalence}
+\lean{CategoriesBook.Ch4.equivalence_iff_full_faithful_essSurj}
+\begin{leancode}
+import Mathlib.CategoryTheory.Equivalence
+import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: `S : A ⥤ C` is an equivalence of categories when there is a
+functor `T : C ⥤ A` with natural isomorphisms `S ⋙ T ≅ 𝟭 A` and
+`T ⋙ S ≅ 𝟭 C`. -/
+def IsEquivalenceOfCategories {A C : Type u} [Category.{v} A]
+    [Category.{v} C] (S : A ⥤ C) : Prop :=
+  ∃ T : C ⥤ A, Nonempty (S ⋙ T ≅ 𝟭 A) ∧ Nonempty (T ⋙ S ≅ 𝟭 C)
+
+/-- Definition: `F` and `G` form an adjoint equivalence when they are
+adjoint and the unit and counit are isomorphisms. -/
+def IsAdjointEquivalence {C D : Type u} [Category.{v} C] [Category.{v} D]
+    (F : C ⥤ D) (G : D ⥤ C) : Prop :=
+  ∃ adj : F ⊣ G, (∀ X : C, IsIso (adj.unit.app X)) ∧
+    (∀ Y : D, IsIso (adj.counit.app Y))
+
+/-- Theorem 1, (i) ⇔ (ii): `S` is an equivalence exactly when it is part of
+an adjoint equivalence. -/
+theorem equivalence_iff_adjointEquivalence {A C : Type u} [Category.{v} A]
+    [Category.{v} C] (S : A ⥤ C) :
+    IsEquivalenceOfCategories S ↔
+      ∃ T : C ⥤ A, IsAdjointEquivalence T S := by
+  constructor
+  · rintro ⟨T, ⟨η⟩, ⟨ε⟩⟩
+    let e : A ≌ C := CategoryTheory.Equivalence.mk S T η.symm ε
+    refine ⟨e.inverse, e.symm.toAdjunction, ?_, ?_⟩
+    · intro X
+      exact inferInstance
+    · intro Y
+      exact inferInstance
+  · rintro ⟨T, adj, hu, hc⟩
+    refine ⟨T, ⟨?_, ?_⟩⟩
+    · exact ⟨NatIso.ofComponents (fun Y => asIso (adj.counit.app Y))⟩
+    · exact ⟨(NatIso.ofComponents (fun X => asIso (adj.unit.app X))).symm⟩
+
+/-- Theorem 1, (i) ⇔ (iii): `S` is an equivalence exactly when it is full,
+faithful and essentially surjective. -/
+theorem equivalence_iff_full_faithful_essSurj {A C : Type u}
+    [Category.{v} A] [Category.{v} C] (S : A ⥤ C) :
+    IsEquivalenceOfCategories S ↔ S.Full ∧ S.Faithful ∧ S.EssSurj := by
+  constructor
+  · rintro ⟨T, ⟨η⟩, ⟨ε⟩⟩
+    let e : A ≌ C := CategoryTheory.Equivalence.mk S T η.symm ε
+    exact ⟨e.full_functor, e.faithful_functor, e.essSurj_functor⟩
+  · rintro ⟨hFull, hFaithful, hEss⟩
+    have hF : S.Full := hFull
+    have hT : S.Faithful := hFaithful
+    have hE : S.EssSurj := hEss
+    have hEq : S.IsEquivalence := ⟨hT, hF, hE⟩
+    let e : A ≌ C := S.asEquivalence
+    exact ⟨e.inverse, ⟨e.unitIso.symm⟩, ⟨e.counitIso⟩⟩
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\begin{proposition}
+\label{prop:4.4.4}
+Let $\mathcal{A}$ be a full subcategory of $\mathcal{C}$. Suppose every
+$c \in \mathcal{C}$ is isomorphic to some object of $\mathcal{A}$. Then the
+insertion $K \colon \mathcal{A} \to \mathcal{C}$ is an equivalence and is part
+of an adjoint equivalence $\langle T,K;\eta,1 \rangle$ with counit the
+identity. Hence $\mathcal{A}$ is reflective in $\mathcal{C}$.
+\end{proposition}
+
+\begin{proof}
+Use the construction in the proof of Theorem~\ref{thm:4.4.3} from (iii) to
+(ii), with $S = K \colon \mathcal{A} \to \mathcal{C}$. For $a \in
+\mathcal{A}$ choose $T_0(Ka) = a$ and $\eta_{Ka} = 1_{Ka}$. The resulting
+adjunction $\langle T,K;\eta,\varepsilon \rangle$ satisfies the triangle
+identity $K\varepsilon_a \circ \eta_{Ka} = 1_{Ka}$. Since
+$\eta_{Ka} = 1_{Ka}$, this gives $K\varepsilon_a = 1_{Ka} = K(1_a)$. The
+inclusion $K$ is faithful, so $\varepsilon_a = 1_a$ for every
+$a \in \mathcal{A}$. Thus the counit is the identity, and $K$ has a left
+adjoint. Hence $\mathcal{A}$ is reflective in $\mathcal{C}$.
+\end{proof}
+
+This includes the case where $\mathcal{A}$ is a skeleton of $\mathcal{C}$.
+A functor $F \colon \mathcal{X} \to \mathcal{A}$ is a
+\emph{left-adjoint-left-inverse} of $G \colon \mathcal{A} \to \mathcal{X}$ when
+there is an adjunction $\langle F,G;\eta,1 \rangle$ with counit the identity.
+By Exercise~\ref{ex:4.4.9}, this means that $G$ is an isomorphism of
+$\mathcal{A}$ onto a reflective subcategory of $\mathcal{X}$.
+Proposition~\ref{prop:4.4.4} shows that the insertion
+$\mathcal{A} \to \mathcal{C}$ has a left-adjoint-left-inverse.
+
+\begin{example}[Duality in functional analysis]
+\label{ex:4.4.5}
+Let $\mathbf{CAb}$ be the category of compact topological abelian groups. The
+character group $PG$ consists of continuous homomorphisms
+$G \to \mathbb{R}/\mathbb{Z}$. Pontrjagin duality says that
+$P \colon \mathbf{CAb} \to \Ab^{\mathrm{op}}$ is an equivalence of categories.
+Similarly, the Gelfand--Naimark theorem says that the following functor is an
+equivalence of categories. It sends a compact Hausdorff space $X$ to its
+abelian $C^*$-algebra of continuous complex-valued functions.
+\end{example}
+
+\subsection*{Exercises}
+\begin{exercise}
+\label{ex:4.4.6}
+Prove that any two skeletons of a category $\mathcal{C}$ are isomorphic.
+Let $\mathcal{A}_0$ be a skeleton of $\mathcal{A}$ and let $\mathcal{C}_0$ be
+a skeleton of $\mathcal{C}$. Show that $\mathcal{A}$ and $\mathcal{C}$ are
+equivalent if and only if $\mathcal{A}_0$ and $\mathcal{C}_0$ are isomorphic.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.4.7}
+Prove that the composite of two equivalences is an equivalence. State and prove
+the corresponding fact for adjoint equivalences.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.4.8}
+Let $S \colon \mathcal{A} \to \mathcal{C}$ be full, faithful and surjective on
+objects. Prove that there is an adjoint equivalence
+$\langle T,S;1,\varepsilon \rangle$ with unit the identity. Deduce that
+$T$ is a left-adjoint-right-inverse of $S$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.4.9}
+Given $G \colon \mathcal{A} \to \mathcal{X}$, prove that the following
+conditions are equivalent: (a) $G$ has a left-adjoint-left-inverse; (b) $G$
+has a left adjoint and is full, faithful and injective on objects; (c) there is
+a full reflective subcategory $\mathcal{Y}$ of $\mathcal{X}$ and an
+isomorphism $H \colon \mathcal{A} \cong \mathcal{Y}$ such that $G = KH$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.4.10}
+If $J$ is a connected category and $\Delta \colon \mathcal{C} \to
+\mathcal{C}^J$ has a left adjoint, show that this left adjoint can be chosen as
+a left-adjoint-left-inverse.
+\end{exercise}
+
+\subsection*{Selected answers}
+\begin{itemize}
+  \item Exercise~\ref{ex:4.4.6}: For each object $a$ of a skeleton
+        $\mathcal{A}_0$ of $\mathcal{C}$, there is a unique object of another
+        skeleton $\mathcal{C}_0$ isomorphic to $a$. This defines the object
+        function of a functor between the skeletons. Fullness and faithfulness
+        of the skeleton inclusions define it on morphisms and show that it is an
+        isomorphism of categories. Hence all skeletons are isomorphic.
+  \item Exercise~\ref{ex:4.4.8}: Choose $Tc \in \mathcal{A}$ with
+        $S(Tc)=c$ for each $c \in \mathcal{C}$. Fullness gives a morphism
+        $Th \colon Tc \to Tc'$ with $S(Th)=h$ for each $h \colon c \to c'$,
+        and faithfulness makes $Th$ unique. Uniqueness gives the functor laws.
+        Then $ST=1$, so the unit is the identity. Faithfulness and fullness
+        also give a unique morphism $\varepsilon_a \colon TSa \to a$ with
+        $S\varepsilon_a = 1_{Sa}$, and the triangle identities hold.
+  \item Exercise~\ref{ex:4.4.10}: for connected $J$, the colimit of the
+        constant diagram $\Delta c$ is $c$, so the colimit functor $L$
+        satisfies $L\Delta = I_{\mathcal{C}}$. Choose the counit
+        $L\Delta c \to c$ to be the identity; then $L$ is a
+        left-adjoint-left-inverse of $\Delta$.
+\end{itemize}
+
+\section{Adjoints for Preorders}
+\label{sec:4.5}
+
+A preorder $P$ is a set with a reflexive and transitive relation $\le$. We
+regard $P$ as a category with one morphism $p \to p'$ when $p \le p'$. An
+order-reversing function $L \colon P \to Q$ is a functor
+$L \colon P \to Q^{\mathrm{op}}$.
+
+\begin{theorem}
+\label{thm:4.5.1}
+Let $P$ and $Q$ be preorders, and let $L \colon P \to Q^{\mathrm{op}}$ and
+$R \colon Q^{\mathrm{op}} \to P$ be order-preserving functions. Then $L$ is a
+left adjoint to $R$ if and only if, for all $p \in P$ and $q \in Q$,
+\[
+  q \le Lp \quad\text{in } Q
+  \qquad\text{if and only if}\qquad
+  p \le Rq \quad\text{in } P. \tag{1}
+\]
+In this case exactly one adjunction $\varphi$ makes $L$ left adjoint
+to $R$. For all $p$ and $q$, we have $p \le RLp$ and $LRq \ge q$. Hence
+\[
+  Lp \ge LRLp \ge Lp, \qquad Rq \le RLRq \le Rq. \tag{2}
+\]
+\end{theorem}
+
+\begin{proof}
+A preorder $P$ is a category in which every hom-set has at most one element.
+The same holds for $Q^{\mathrm{op}}$. For $p \in P$ and $q \in Q$, the set
+$\hom_{Q^{\mathrm{op}}}(Lp,q)$ has one element exactly when $q \le Lp$ in $Q$.
+The set $\hom_P(p,Rq)$ has one element exactly when $p \le Rq$ in $P$.
+Therefore (1) states that a bijection
+\[
+  \hom_{Q^{\mathrm{op}}}(Lp,q) \cong \hom_P(p,Rq)
+\]
+exists for all $p$ and $q$. Each of these sets has at most one element, so
+naturality in $p$ and $q$ holds automatically. Thus (1) holds if and only if
+$L$ is left adjoint to $R$, and the adjunction bijection is unique.
+
+Under this bijection, the unit at $p$ is the unique inequality $p \le RLp$.
+The counit at $q$ is the unique inequality $LRq \ge q$. These inequalities
+exist by (1) applied to $q = Lp$ and $p = Rq$. The inequalities in (2) follow
+by applying order-reversing maps. From $p \le RLp$ we get $Lp \ge LRLp$. Also
+$LRq \ge q$ with $q = Lp$ gives $LRLp \ge Lp$. Dually, $LRq \ge q$ gives
+$Rq \le RLRq$, while $p \le RLp$ with $p = Rq$ gives $RLRq \ge Rq$. Equations
+(2) are the triangular identities. When $P$ and $Q$ are posets, these
+identities become $L = LRL$ and $R = RLR$.
+\end{proof}
+\lean{CategoriesBook.Ch4.galoisConnection_iff_adjunction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Category.Preorder
+import Mathlib.CategoryTheory.Adjunction.Basic
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: a Galois connection from `P` to `Q` is a pair of
+order-reversing maps `L : P → Q` and `R : Q → P` with `q ≤ L p ↔ p ≤ R q`. -/
+def GaloisConnectionDef {P Q : Type u} [Preorder P] [Preorder Q]
+    (L : P → Q) (R : Q → P) : Prop :=
+  ∀ p q, q ≤ L p ↔ p ≤ R q
+
+/-- Theorem 1: `L : P ⥤ Qᵒᵖ` is left adjoint to `R : Qᵒᵖ ⥤ P` exactly when
+the underlying maps form a Galois connection. -/
+theorem galoisConnection_iff_adjunction {P Q : Type u} [Preorder P] [Preorder Q]
+    (L : P ⥤ Qᵒᵖ) (R : Qᵒᵖ ⥤ P) :
+    Nonempty (L ⊣ R) ↔
+      GaloisConnectionDef (fun p => (L.obj p).unop)
+        (fun q => R.obj (Opposite.op q)) := by
+  constructor
+  · rintro ⟨adj⟩ p q
+    constructor
+    · intro h
+      have h' : L.obj p ⟶ Opposite.op q := (CategoryTheory.homOfLE h).op
+      have h2 : p ⟶ R.obj (Opposite.op q) := (adj.homEquiv p (Opposite.op q)) h'
+      exact CategoryTheory.leOfHom h2
+    · intro h
+      have h' : p ⟶ R.obj (Opposite.op q) := CategoryTheory.homOfLE h
+      have h2 : L.obj p ⟶ Opposite.op q :=
+        (adj.homEquiv p (Opposite.op q)).symm h'
+      exact CategoryTheory.leOfHom h2.unop
+  · intro h
+    refine ⟨Adjunction.mkOfHomEquiv
+      { homEquiv := fun p q =>
+          { toFun := fun f =>
+              CategoryTheory.homOfLE ((h p q.unop).mp (CategoryTheory.leOfHom f.unop))
+            invFun := fun g =>
+              (CategoryTheory.homOfLE ((h p q.unop).mpr
+                (CategoryTheory.leOfHom g))).op
+            left_inv := fun f => Subsingleton.elim _ _
+            right_inv := fun g => Subsingleton.elim _ _ }
+        homEquiv_naturality_left_symm := fun f g => Subsingleton.elim _ _
+        homEquiv_naturality_right := fun f g => Subsingleton.elim _ _ }⟩
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\begin{definition}[Galois connection]
+\label{def:4.5.2}
+Let $P$ and $Q$ be preorders. A pair of order-preserving functions
+$L \colon P \to Q^{\mathrm{op}}$ and $R \colon Q^{\mathrm{op}} \to P$ is
+called a \emph{Galois connection} from $P$ to $Q$ when it satisfies (1).
+Equivalently, the underlying order-reversing maps $L \colon P \to Q$ and
+$R \colon Q \to P$ satisfy $q \le Lp$ in $Q$ if and only if $p \le Rq$ in $P$.
+\end{definition}
+\lean{CategoriesBook.Ch4.GaloisConnectionDef}
+\begin{leancode}
+import Mathlib.CategoryTheory.Category.Preorder
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: a Galois connection from `P` to `Q` is a pair of
+order-reversing maps `L : P → Q` and `R : Q → P` with `q ≤ L p ↔ p ≤ R q`. -/
+def GaloisConnectionDef {P Q : Type u} [Preorder P] [Preorder Q]
+    (L : P → Q) (R : Q → P) : Prop :=
+  ∀ p q, q ≤ L p ↔ p ≤ R q
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\begin{example}[Classical Galois theory]
+\label{ex:4.5.3}
+Let a group $G$ act on a set $U$. Put $P = \mathcal{P}(U)$ and
+$Q = \mathcal{P}(G)$, both ordered by inclusion. Define
+\[
+  LX = \{\sigma \in G \mid x \in X \implies \sigma \cdot x = x\},
+  \qquad
+  RS = \{x \in U \mid \sigma \in S \implies \sigma \cdot x = x\}.
+\]
+Thus $LX$ is the subgroup of $G$ that fixes every point of $X$. Also, $RS$ is
+the set of points fixed by every element of $S$. Then $LX \ge S$ if and only if
+$\sigma \cdot x = x$ for all $\sigma \in S$ and all $x \in X$. This holds if
+and only if $X \le RS$. Thus $L$ and $R$ form a Galois connection. When $G$ is
+a group of automorphisms of a field $U$, this is the Galois connection of
+classical Galois theory.
+\end{example}
+
+For sets $U$ and $V$, let $f \colon U \to V$ be a function. The direct image
+$f_*(X) = \{f(x) \mid x \in X\}$ is a functor $\mathcal{P}(U) \to
+\mathcal{P}(V)$. The inverse image $f^*(Y) = \{x \mid f(x) \in Y\}$ is a
+functor $\mathcal{P}(V) \to \mathcal{P}(U)$. Since
+$f_*(X) \subseteq Y$ if and only if $X \subseteq f^*(Y)$, the direct image is
+left adjoint to the inverse image.
+\lean{CategoriesBook.Ch4.directImage_adjunction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Category.Preorder
+import Mathlib.CategoryTheory.Adjunction.Basic
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- The direct image functor `f_* : P(U) → P(V)` and the inverse image
+functor `f^* : P(V) → P(U)` on the power-set preorders. -/
+def directImageFunctor {U V : Type u} (f : U → V) : Set U ⥤ Set V :=
+  Monotone.functor (f := fun X : Set U => f '' X)
+    (fun _ _ h => Set.image_mono (f := f) h)
+
+def inverseImageFunctor {U V : Type u} (f : U → V) : Set V ⥤ Set U :=
+  Monotone.functor (f := fun Y : Set V => f ⁻¹' Y)
+    (fun _ _ h => Set.preimage_mono (f := f) h)
+
+/-- The direct image functor `f_* : P(U) → P(V)` is left adjoint to the
+inverse image functor `f^* : P(V) → P(U)`. -/
+theorem directImage_adjunction {U V : Type u} (f : U → V) :
+    Nonempty (directImageFunctor f ⊣ inverseImageFunctor f) := by
+  refine ⟨Adjunction.mkOfHomEquiv
+    { homEquiv := fun X Y =>
+        { toFun := fun h => CategoryTheory.homOfLE
+            (Set.image_subset_iff.mp (CategoryTheory.leOfHom h))
+          invFun := fun h => CategoryTheory.homOfLE
+            (Set.image_subset_iff.mpr (CategoryTheory.leOfHom h))
+          left_inv := fun _ => Subsingleton.elim _ _
+          right_inv := fun _ => Subsingleton.elim _ _ }
+      homEquiv_naturality_left_symm := fun _ _ => Subsingleton.elim _ _
+      homEquiv_naturality_right := fun _ _ => Subsingleton.elim _ _ }⟩
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+When $\mathcal{P}(U)$ is a preorder, the diagonal functor has right adjoint
+$\cap$ and left adjoint $\cup$. For a subset $X \subseteq U$, the functor
+$X \cap -$ has right adjoint $X' \cup -$, where $X'$ is the complement of $X$.
+Indeed, $X \cap Y \le Z$ if and only if $Y \le X' \cup Z$. Thus the Boolean
+operations $\cap$, $\cup$ and complement come from adjoints. They correspond
+to ``and'', ``or'' and ``not''.
+
+Let $P \colon U \times V \to U$ be the first projection. For
+$S \subseteq U \times V$ define
+\[
+  P_*S = \{x \in U \mid \exists y \in V,\ \langle x,y \rangle \in S\},
+  \qquad
+  P_{\#}S = \{x \in U \mid \forall y \in V,\ \langle x,y \rangle \in S\}.
+\]
+For every $X \subseteq U$,
+\[
+  S \le P^*X \iff P_*S \le X,
+  \qquad
+  P^*X \le S \iff X \le P_{\#}S.
+\]
+Thus $P^*$ has left adjoint $P_*$ and right adjoint $P_{\#}$. Geometrically,
+$P^*X$ is the cylinder over $X$. The set $P_*S$ is the projection of $S$, and
+$P_{\#}S$ is the largest $X$ whose cylinder lies in $S$. Existential and
+universal quantifiers are adjoints.
+
+\subsection*{Exercises}
+\begin{exercise}
+\label{ex:4.5.4}
+Let $H$ be a space with an inner product. On the set of subsets $S \subseteq H$
+ordered by inclusion, show that $LS = RS = S^{\perp}$ gives a Galois
+connection.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.5.5}
+In a Galois connection between posets, show that
+$\{p \mid p = RLp\} = \{p \mid p = Rq \text{ for some } q\}$. Give a bijection
+between this set and $\{q \mid q = LRq\}$. What are these sets in the field
+automorphism example? Does this generalize to an arbitrary adjunction?
+\end{exercise}
+\begin{exercise}
+\label{ex:4.5.6}
+Let $\mathcal{C}$ have pullbacks. Each $f \colon a \to a'$ gives a functor
+$f_* \colon (\mathcal{C} \downarrow a) \to (\mathcal{C} \downarrow a')$ sending
+$x \to a$ to $x \to a \to a'$. Show that $f_*$ has a right adjoint $f^*$. It
+sends $x' \to a'$ to the morphism $y \to a$, where $y$ is the vertex of the
+pullback of $a \to a'$ and $x' \to a'$.
+\end{exercise}
+
+\subsection*{Selected answers}
+\begin{itemize}
+  \item Exercise~\ref{ex:4.5.4}: $X \subseteq S^{\perp}$ if and only if
+        $S \subseteq X^{\perp}$, since both mean that every inner product
+        $\langle x,s \rangle$ vanishes.
+  \item Exercise~\ref{ex:4.5.5}: If $p=RLp$, then $p=R(Lp)$ lies in the image
+        of $R$. Conversely, if $p=Rq$, then $RLp=RLRq=Rq=p$ by (2). Hence
+        $\{p \mid p=RLp\}=\{Rq \mid q \in Q\}$. The map $p \mapsto Lp$ has
+        inverse $q \mapsto Rq$ on the two closed sets, because $R(Lp)=p$ and
+        $L(Rq)=q$ for closed $p$ and $q$. Thus it is a bijection onto
+        $\{q \mid q=LRq\}$. In the field example, the closed elements of $P$
+        are the intermediate fields. The closed elements of $Q$ are the
+        Galois closed subgroups of $G$.
+\end{itemize}
+
+\section{Cartesian Closed Categories}
+\label{sec:4.6}
+
+A category $\mathcal{C}$ has all finite products and coproducts when it has
+products, terminal objects, initial objects and coproducts. Then the functors
+$c \mapsto 1$ and $\Delta \colon \mathcal{C} \to \mathcal{C} \times
+\mathcal{C}$ have left and right adjoints. The left adjoints give initial
+objects and coproducts. The right adjoints give terminal objects and products.
+
+\begin{definition}[Cartesian closed category]
+\label{def:4.6.1}
+A category $\mathcal{C}$ with specified finite products is \emph{cartesian
+closed} when each of the following functors has a specified right adjoint and a
+specified adjunction:
+\[
+  \mathcal{C} \to \mathbf{1}, \quad
+  \Delta \colon \mathcal{C} \to \mathcal{C} \times \mathcal{C}, \quad
+  - \times b \colon \mathcal{C} \to \mathcal{C}.
+\]
+The right adjoints are the terminal object $t$ of $\mathcal{C} \to \mathbf{1}$,
+the product functor $\langle a,b \rangle \mapsto a \times b$ of $\Delta$, and
+the exponential functor $c \mapsto c^b$ of $- \times b$.
+\end{definition}
+\lean{CategoriesBook.Ch4.IsCartesianClosed}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: a cartesian closed category is a category with chosen finite
+products in which every functor `- × b` has a right adjoint. Mathlib records
+this as `CartesianMonoidalCategory` together with `MonoidalClosed`. -/
+class IsCartesianClosed (C : Type u) [Category.{v} C]
+    extends CartesianMonoidalCategory C, MonoidalClosed C
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+The third adjoint gives a bijection
+\[
+  \hom(a \times b, c) \cong \hom(a, c^b),
+\]
+natural in $a$ and $c$. By the parameter theorem of
+Section~\ref{sec:4.7}, $\langle b,c \rangle \mapsto c^b$ is a bifunctor
+$\mathcal{C}^{\mathrm{op}} \times \mathcal{C} \to \mathcal{C}$. Specifying
+the adjunction amounts to specifying, for each $b$ and $c$, a morphism
+\[
+  e = e_{b,c} \colon c^b \times b \to c
+\]
+natural in $c$ and universal from $- \times b$ to $c$. We call $e$ the
+\emph{evaluation map}. In $\Set$ this is ordinary evaluation
+$\langle f,x \rangle \mapsto fx$ with $c^b = \hom(b,c)$.
+
+\begin{example}
+\label{ex:4.6.2}
+The category $\Set$ is cartesian closed with $c^b = \hom(b,c)$. The category
+$\Cat$ is cartesian closed with exponent $\mathcal{C}^{\mathcal{B}}$, the
+functor category.
+\end{example}
+\lean{CategoriesBook.Ch4.typesCartesianClosed}
+\lean{CategoriesBook.Ch4.typesCurryAdjunction}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Closed.Types
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: a cartesian closed category is a category with chosen finite
+products in which every functor `- × b` has a right adjoint. Mathlib records
+this as `CartesianMonoidalCategory` together with `MonoidalClosed`. -/
+class IsCartesianClosed (C : Type u) [Category.{v} C]
+    extends CartesianMonoidalCategory C, MonoidalClosed C
+
+/-- Example: the category of sets is cartesian closed. -/
+instance typesCartesianClosed : IsCartesianClosed (Type u) where
+
+/-- Example: for a set `B`, the functor `B × -` is left adjoint to
+`c ↦ hom(B, c)`; this is the exponential `c^B` in `Set`. -/
+def typesCurryAdjunction (B : Type u) :
+    MonoidalCategory.tensorLeft B ⊣ coyoneda.obj (Opposite.op B) :=
+  Types.tensorProductAdjunction B
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+For modules over a commutative ring $K$, the functor
+$- \otimes_K B \colon K\text{-}\mathbf{Mod} \to K\text{-}\mathbf{Mod}$ has a
+right adjoint $\hom_K(B,-)$. The counit is the evaluation map
+$\hom_K(B,A) \otimes_K B \to A$.
+
+\subsection*{Exercises}
+\begin{exercise}
+\label{ex:4.6.3}
+Show that (a) for any set $U$, the preorder $\mathcal{P}(U)$ is cartesian
+closed; (b) any Boolean algebra, regarded as a preorder, is cartesian closed.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.6.4}
+In an elementary theory $T$, let $S$ be the set of sentences of $T$ ordered by
+entailment. Prove that $S$ is cartesian closed, with product conjunction and
+exponential $q^p$ given by ``$p$ implies $q$''.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.6.5}
+In any cartesian closed category, prove $c^t \cong c$ and
+$c^{b \times b'} \cong (c^b)^{b'}$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.6.6}
+In any cartesian closed category obtain a natural transformation
+$c^b \times b^a \to c^a$ which agrees in $\Set$ with composition of functions.
+Prove that it is associative.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.6.7}
+Show that a cartesian closed category $A$ need not have $A^J$ cartesian closed.
+\end{exercise}
+
+\subsection*{Selected answers}
+\begin{itemize}
+  \item Exercise~\ref{ex:4.6.3}: in $\mathcal{P}(U)$ the product is
+        intersection and the exponential is $Y^X = X' \cup Y$, where $X'$ is
+        the complement of $X$.
+  \item Exercise~\ref{ex:4.6.5}: First,
+        $\hom(a,c^t)\cong\hom(a\times t,c)\cong\hom(a,c)$ because
+        $a\times t\cong a$. By the Yoneda lemma, $c^t\cong c$. Second,
+        \[
+          \hom(a,c^{b\times b'})\cong\hom(a\times(b\times b'),c)
+          \cong\hom(a\times b'\times b,c)
+          \cong\hom(a\times b',c^b)
+          \cong\hom(a,(c^b)^{b'}).
+        \]
+        By the Yoneda lemma, $c^{b\times b'}\cong(c^b)^{b'}$.
+\end{itemize}
+
+\section{Transformations of Adjoints}
+\label{sec:4.7}
+
+We now compare different adjunctions. Take two adjunctions
+\[
+  \langle F,G,\varphi,\eta,\varepsilon \rangle \colon \mathcal{X} \to
+  \mathcal{A},
+  \qquad
+  \langle F',G',\varphi',\eta',\varepsilon' \rangle \colon
+  \mathcal{X}' \to \mathcal{A}', \tag{1}
+\]
+a \emph{map of adjunctions} from the first to the second is a pair of functors
+$K \colon \mathcal{A} \to \mathcal{A}'$ and
+$L \colon \mathcal{X} \to \mathcal{X}'$. The two squares of functors
+\[
+\begin{array}{ccc}
+  \mathcal{A} & \xrightarrow{G} & \mathcal{X} \\
+  \downarrow{\scriptstyle K} && \downarrow{\scriptstyle L} \\
+  \mathcal{A}' & \xrightarrow{G'} & \mathcal{X}'
+\end{array}
+\qquad
+\begin{array}{ccc}
+  \mathcal{X} & \xrightarrow{F} & \mathcal{A} \\
+  \downarrow{\scriptstyle L} && \downarrow{\scriptstyle K} \\
+  \mathcal{X}' & \xrightarrow{F'} & \mathcal{A}'
+\end{array} \tag{2}
+\]
+commute. We also require the diagram of hom-sets
+\[
+\begin{array}{ccc}
+  \mathcal{A}(Fx,a) & \xrightarrow{\varphi} & \mathcal{X}(x,Ga) \\
+  \downarrow{\scriptstyle K} && \downarrow{\scriptstyle L} \\
+  \mathcal{A}'(KFx,Ka) & & \mathcal{X}'(Lx,LGa) \\
+  \parallel && \parallel \\
+  \mathcal{A}'(F'Lx,Ka) & \xrightarrow{\varphi'} & \mathcal{X}'(Lx,G'Ka)
+\end{array} \tag{3}
+\]
+to commute for all $x \in \mathcal{X}$ and $a \in \mathcal{A}$. In (3), the
+left vertical map sends $f$ to $Kf$. The right vertical map sends $g$ to $Lg$.
+
+\begin{proposition}
+\label{prop:4.7.1}
+Given adjunctions (1) and functors $K$, $L$ satisfying (2), the condition (3)
+on hom-sets is equivalent to $L\eta = \eta'L$, and also to
+$\varepsilon'K = K\varepsilon$.
+\end{proposition}
+
+\begin{proof}
+Assume (3). For a morphism $f \colon Fx \to a$, the commutativity of (3)
+states that $\varphi'(Kf) = L(\varphi f)$. Take $a = Fx$ and
+$f = 1_{Fx}$. Then $\varphi(1_{Fx}) = \eta_x$, so
+\[
+  L\eta_x = L(\varphi(1_{Fx})) = \varphi'(K(1_{Fx}))
+  = \varphi'(1_{KFx}) = \eta'_{Lx}.
+\]
+Thus $L\eta = \eta'L$.
+
+Conversely, suppose $L\eta = \eta'L$. For $f \colon Fx \to a$, the unit
+formula gives
+\[
+  \varphi'(Kf) = G'Kf \circ \eta'_{Lx}
+  = G'Kf \circ L\eta_x
+  = L(Gf) \circ L\eta_x
+  = L(Gf \circ \eta_x)
+  = L(\varphi f).
+\]
+Here $G'K = LG$ follows from (2). Thus (3) holds.
+
+The condition on counits is dual. Explicitly, (3) is equivalent to
+$K\varphi^{-1}(g) = \varphi'^{-1}(Lg)$ for every $g \colon x \to Ga$. Taking
+$g = 1_{Ga}$ gives $K\varepsilon_a = \varepsilon'_{Ka}$. Conversely, this
+equation for arbitrary $g$, together with
+$\varphi^{-1}(g) = \varepsilon_a \circ Fg$ and the naturality of
+$\varphi'^{-1}$, recovers (3). Hence (3) is equivalent to
+$\varepsilon'K = K\varepsilon$.
+\end{proof}
+
+Take two adjunctions
+$\langle F,G,\varphi,\eta,\varepsilon \rangle$ and
+$\langle F',G',\varphi',\eta',\varepsilon' \rangle$ between the same
+categories. Natural transformations $\sigma \colon F \to F'$ and
+$\tau \colon G' \to G$ are \emph{conjugate} when the square
+\[
+\begin{array}{ccc}
+  \mathcal{A}(F'x,a) & \cong & \mathcal{X}(x,G'a) \\
+  \downarrow{\scriptstyle (\sigma_x)^*} && \downarrow{\scriptstyle (\tau_a)_*} \\
+  \mathcal{A}(Fx,a) & \cong & \mathcal{X}(x,Ga)
+\end{array} \tag{4}
+\]
+commutes for every $x$ and $a$. Explicitly, for
+$f \colon F'x \to a$,
+\[
+  \varphi(f \circ \sigma_x) = \tau_a \circ \varphi' f. \tag{5}
+\]
+\begin{theorem}
+\label{thm:4.7.2}
+Given the two adjunctions, the natural transformations $\sigma$ and $\tau$ are
+conjugate if and only if any one of the four following conditions holds:
+\[
+\begin{array}{rcl}
+  \tau_a & = & G\varepsilon'_a \circ G\sigma_{G'a}\circ \eta_{G'a}
+    \qquad (a \in \mathcal{A}), \\
+  \sigma_x & = & \varepsilon_{F'x}\circ F\tau_{F'x}\circ F\eta'_x
+    \qquad (x \in \mathcal{X}),
+\end{array} \tag{6}
+\]
+\[
+\begin{array}{rcl}
+  \varepsilon'_a\circ \sigma_{G'a} & = & \varepsilon_a\circ F\tau_a
+    \qquad (a \in \mathcal{A}), \\
+  G\sigma_x\circ \eta_x & = & \tau_{F'x}\circ \eta'_x
+    \qquad (x \in \mathcal{X}).
+\end{array} \tag{7}
+\]
+Given the adjunctions and $\sigma \colon F \to F'$, there is a unique
+$\tau \colon G' \to G$ such that $\langle \sigma,\tau \rangle$ is conjugate.
+Dually, given $\tau$, there is a unique $\sigma$.
+\end{theorem}
+
+\begin{proof}
+Write (5) as $\varphi(f\circ\sigma_x)=\tau_a\circ\varphi'(f)$ for all
+$f\colon F'x\to a$. Recall that $\varphi(g)=Gg\circ\eta_x$ and
+$\varphi'(f)=G'f\circ\eta'_x$. Dually,
+$\varphi^{-1}(h)=\varepsilon_a\circ Fh$ and
+$\varphi'^{-1}(k)=\varepsilon'_a\circ F'k$.
+
+First suppose that (5) holds. Let $a\in\mathcal{A}$ and put $x=G'a$ and
+$f=\varepsilon'_a\colon F'G'a\to a$. By definition of the counit,
+$\varphi'(\varepsilon'_a)=1_{G'a}$. Applying (5) gives
+\[
+  \tau_a = \tau_a\circ\varphi'(\varepsilon'_a)
+  = \varphi(\varepsilon'_a\circ\sigma_{G'a})
+  = G\varepsilon'_a\circ G\sigma_{G'a}\circ\eta_{G'a}.
+\]
+This is the first equation of (6). Next, let $x\in\mathcal{X}$, put
+$a=F'x$, and set $f=1_{F'x}$ in (5). Since
+$\varphi'(1_{F'x})=\eta'_x$, we get
+\[
+  G\sigma_x\circ\eta_x
+  = \varphi(\sigma_x)
+  = \tau_{F'x}\circ\eta'_x,
+\]
+which is the second equation of (7).
+
+The inverse form of (5) is equivalent to (5), because $\varphi$ and
+$\varphi'$ are bijections. It says that for every $h\colon x\to G'a$ one has
+\[
+  \varphi'^{-1}(h)\circ\sigma_x = \varphi^{-1}(\tau_a\circ h).
+\]
+Take $x$ arbitrary, $a=F'x$, and $h=\eta'_x$. Then
+$\varphi'^{-1}(\eta'_x)=1_{F'x}$, so
+\[
+  \sigma_x = \varphi^{-1}(\tau_{F'x}\circ\eta'_x)
+  = \varepsilon_{F'x}\circ F\tau_{F'x}\circ F\eta'_x.
+\]
+This is the second equation of (6). For the first equation of (7), apply $\varphi$ at $x=G'a$ to both sides.
+Since $\varphi$ is injective, it suffices to compare the two images. The
+left side gives
+\[
+  \varphi(\varepsilon'_a\circ\sigma_{G'a})
+  = G\varepsilon'_a\circ G\sigma_{G'a}\circ\eta_{G'a}=\tau_a.
+\]
+The right side gives
+\[
+  \varphi(\varepsilon_a\circ F\tau_a)
+  = G\varepsilon_a\circ GF\tau_a\circ\eta_{G'a}
+  = G\varepsilon_a\circ\eta_{Ga}\circ\tau_a
+  = \tau_a.
+\]
+Here we used naturality of $\eta$ at $\tau_a$ and the triangle identity
+$G\varepsilon_a\circ\eta_{Ga}=1_{Ga}$. Thus
+$\varepsilon'_a\circ\sigma_{G'a}=\varepsilon_a\circ F\tau_a$. This proves
+that (5) implies (6) and (7).
+
+Conversely, suppose the second equation of (7) holds. For $f\colon F'x\to a$,
+\[
+  \varphi(f\circ\sigma_x)
+  = Gf\circ G\sigma_x\circ\eta_x
+  = Gf\circ\tau_{F'x}\circ\eta'_x
+  = \tau_a\circ G'f\circ\eta'_x
+  = \tau_a\circ\varphi'(f).
+\]
+The third equality is naturality of $\tau$, and the last uses the unit formula.
+Hence (5) holds. Suppose the first equation of (7) holds. For
+$h\colon x\to G'a$,
+\[
+  \varphi'^{-1}(h)\circ\sigma_x
+  = \varepsilon'_a\circ F'h\circ\sigma_x
+  = \varepsilon'_a\circ\sigma_{G'a}\circ F h
+  = \varepsilon_a\circ F\tau_a\circ F h
+  = \varphi^{-1}(\tau_a\circ h).
+\]
+The second equality is naturality of $\sigma$, the third is the first
+equation of (7), and the last is the formula for $\varphi^{-1}$. Since
+$\varphi'$ is a bijection, this is the inverse form of (5), so (5) holds.
+
+Conversely, fix $\sigma$ and $a\in\mathcal{A}$. Consider the composite natural
+transformation of functors $\mathcal{X}^{\mathrm{op}}\to\Set$:
+\[
+  \mathcal{X}(-,G'a)\xrightarrow{\varphi'^{-1}}
+  \mathcal{A}(F'-,a)\xrightarrow{(\sigma_-)^*}
+  \mathcal{A}(F-,a)\xrightarrow{\varphi}
+  \mathcal{X}(-,Ga).
+\]
+By the Yoneda lemma, this transformation is postcomposition with a unique
+morphism $\tau'_a\colon G'a\to Ga$. For $f\colon F'x\to a$, take the element
+$h=\varphi'(f)\in\mathcal{X}(x,G'a)$. The composite sends $h$ to
+$\varphi(f\circ\sigma_x)$, and also to $\tau'_a\circ h=\tau'_a\circ
+\varphi'(f)$. Hence $\varphi(f\circ\sigma_x)=\tau'_a\circ\varphi'(f)$, so the
+family $\tau'$ satisfies (5). This family is natural in $a$, because the
+composite is natural in $a$. Thus every $\sigma$ has a conjugate $\tau'$.
+By the implication already proved, $\tau'$ satisfies the first equation of
+(6). The right hand side of that equation depends only on $\sigma$. Hence any
+$\tau$ satisfying it has $\tau_a=\tau'_a$ for every $a$. Thus the first
+equation of (6) determines $\tau$ uniquely and implies (5). The case of the
+second equation of (6) follows by passing to the opposite categories. The
+same argument with the roles of the two adjunctions exchanged gives existence
+and uniqueness of $\sigma$ for a given $\tau$.
+
+Finally, suppose $\tau$ and $\tau_1$ both satisfy (5) with the same $\sigma$.
+By the first equation of (6), $\tau_a=\tau_1{}_a$ for every $a$, so
+$\tau=\tau_1$. Dually, if $\sigma$ and $\sigma_1$ both satisfy (5) with the
+same $\tau$, the second equation of (6) gives $\sigma_x=\sigma_1{}_x$ for
+every $x$.
+\end{proof}
+\lean{CategoriesBook.Ch4.conjugatePair}
+\lean{CategoriesBook.Ch4.conjugatePair_homEquiv}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Mates
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: the conjugate of `σ : F ⟶ F'` for adjunctions `F ⊣ G` and
+`F' ⊣ G'` is a natural transformation `G' ⟶ G`. Mathlib's
+`conjugateEquiv` makes this a bijection. -/
+def conjugatePair {C D : Type u} [Category.{v} C] [Category.{v} D]
+    {F F' : C ⥤ D} {G G' : D ⥤ C} (adj : F ⊣ G) (adj' : F' ⊣ G') :
+    (F ⟶ F') ≃ (G' ⟶ G) :=
+  CategoryTheory.conjugateEquiv adj' adj
+
+/-- Theorem 2, diagram (5): a conjugate pair satisfies the commutativity of
+the hom-set square. -/
+theorem conjugatePair_homEquiv {C D : Type u} [Category.{v} C]
+    [Category.{v} D] {F F' : C ⥤ D} {G G' : D ⥤ C}
+    (adj : F ⊣ G) (adj' : F' ⊣ G') (σ : F ⟶ F') {x : C} {a : D}
+    (f : F'.obj x ⟶ a) :
+    adj'.homEquiv x a f ≫ (conjugatePair adj adj' σ).app a =
+      adj.homEquiv x a (σ.app x ≫ f) := by
+  calc
+    adj'.homEquiv x a f ≫ (conjugatePair adj adj' σ).app a
+        = (adj'.unit.app x ≫ G'.map f) ≫ (conjugatePair adj adj' σ).app a := by
+          rw [Adjunction.homEquiv_unit adj' x a f]
+    _ = adj'.unit.app x ≫ (G'.map f ≫ (conjugatePair adj adj' σ).app a) := by
+          rw [Category.assoc]
+    _ = adj'.unit.app x ≫ ((conjugatePair adj adj' σ).app (F'.obj x) ≫ G.map f) := by
+          rw [← NatTrans.naturality (conjugatePair adj adj' σ) f]
+    _ = (adj'.unit.app x ≫ (conjugatePair adj adj' σ).app (F'.obj x)) ≫ G.map f := by
+          rw [← Category.assoc]
+    _ = (adj.unit.app x ≫ G.map (σ.app x)) ≫ G.map f := by
+          exact congrArg (fun h => h ≫ G.map f)
+            (CategoryTheory.unit_conjugateEquiv adj' adj σ x)
+    _ = adj.unit.app x ≫ G.map (σ.app x) ≫ G.map f := by
+          rw [Category.assoc]
+    _ = adj.unit.app x ≫ G.map (σ.app x ≫ f) := by
+          rw [← G.map_comp]
+    _ = adj.homEquiv x a (σ.app x ≫ f) := by
+          rw [Adjunction.homEquiv_unit adj x a (σ.app x ≫ f)]
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+A conjugate pair $\langle \sigma,\tau \rangle$ is a morphism from the first
+adjunction to the second. Vertical composition of two conjugate pairs is
+$\langle \sigma',\tau' \rangle \circ \langle \sigma,\tau \rangle
+= \langle \sigma' \cdot \sigma, \tau \cdot \tau' \rangle$. Thus for fixed
+$\mathcal{X}$ and $\mathcal{A}$ there is a category
+$\mathcal{A}^{(\mathrm{adj})\mathcal{X}}$ of adjunctions from $\mathcal{X}$ to
+$\mathcal{A}$. Its objects are the adjunctions, and its morphisms are the
+conjugate pairs.
+
+\begin{example}[Parameter in $\Set$]
+\label{ex:4.7.3}
+For a fixed set $T$, the bijection
+$\hom(S \times T,R) \cong \hom(S,\hom(T,R))$ is an adjunction with a
+parameter $T$. A function $t \colon T \to T'$ gives a natural transformation
+$- \times t \colon - \times T \to - \times T'$. Its conjugate is
+$\hom(t,-) \colon \hom(T',-) \to \hom(T,-)$.
+\end{example}
+
+For a commutative ring $K$, the adjunction
+$K\text{-}\mathbf{Mod}(A\otimes_K B,C)\cong K\text{-}\mathbf{Mod}(A,\hom_K(B,C))$
+has a parameter $B\in K\text{-}\mathbf{Mod}$.
+
+\begin{theorem}[Adjunctions with a parameter]
+\label{thm:4.7.4}
+Let $F \colon \mathcal{X} \times \mathcal{P} \to \mathcal{A}$ be a bifunctor.
+Assume that for each $p \in \mathcal{P}$, the functor
+$F(-,p) \colon \mathcal{X} \to \mathcal{A}$ has a right adjoint
+$G(p,-) \colon \mathcal{A} \to \mathcal{X}$ with
+\[
+  \hom(F(x,p),a) \cong \hom(x,G(p,a)), \tag{8}
+\]
+natural in $x$ and $a$. Then there is a unique way to assign to each
+$h \colon p \to p'$ in $\mathcal{P}$ and each $a \in \mathcal{A}$ a morphism
+$G(h,a) \colon G(p',a) \to G(p,a)$. With these morphisms, $G$ becomes a
+bifunctor $\mathcal{P}^{\mathrm{op}} \times \mathcal{A} \to \mathcal{X}$ for
+which (8) is natural in $x$, $p$ and $a$. Equivalently, $G(h,-)$ is the unique natural
+transformation conjugate to $F(-,h)$.
+\end{theorem}
+
+\begin{proof}
+Let $h \colon p \to p'$ be a morphism of $\mathcal{P}$. Then
+$F(-,h) \colon F(-,p) \to F(-,p')$ is a natural transformation between
+functors $\mathcal{X} \to \mathcal{A}$. By Theorem~\ref{thm:4.7.2}, there is
+a unique natural transformation $G(h,-) \colon G(p',-) \to G(p,-)$ conjugate
+to $F(-,h)$. Conjugacy says that the square
+\[
+\begin{array}{ccc}
+  \hom(F(x,p'),a) & \cong & \hom(x,G(p',a)) \\
+  \downarrow{\scriptstyle F(x,h)^*} && \downarrow{\scriptstyle G(h,a)_*} \\
+  \hom(F(x,p),a) & \cong & \hom(x,G(p,a))
+\end{array}
+\]
+commutes for all $x$ and $a$. This is exactly naturality of (8) in $p$. For
+composable morphisms $h \colon p \to p'$ and $h' \colon p' \to p''$, the
+composite $G(h,-)\circ G(h',-)$ is conjugate to $F(-,h'h)$. Uniqueness of
+conjugates gives $G(h'h,-)=G(h,-)\circ G(h',-)$. Thus $G$ is a bifunctor.
+The dual statement holds for a bifunctor
+$G \colon \mathcal{P}^{\mathrm{op}} \times \mathcal{A} \to \mathcal{X}$.
+\end{proof}
+\lean{CategoriesBook.Ch4.parametrizedAdjunctionDef}
+\lean{CategoriesBook.Ch4.parametrized_homEquiv_naturality_one}
+\lean{CategoriesBook.Ch4.parametrized_homEquiv_naturality_two}
+\lean{CategoriesBook.Ch4.parametrized_homEquiv_naturality_three}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Parametrized
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: an adjunction with a parameter `F ⊣₂ G` consists of
+adjunctions `F.obj p ⊣ G.obj (op p)` natural in `p`. -/
+abbrev parametrizedAdjunctionDef {C₁ C₂ C₃ : Type u}
+    [Category.{v} C₁] [Category.{v} C₂] [Category.{v} C₃]
+    (F : C₁ ⥤ C₂ ⥤ C₃) (G : C₁ᵒᵖ ⥤ C₃ ⥤ C₂) := F ⊣₂ G
+
+/-- Theorem 3: naturality of the adjunction with a parameter in the
+parameter. -/
+theorem parametrized_homEquiv_naturality_one {C₁ C₂ C₃ : Type u}
+    [Category.{v} C₁] [Category.{v} C₂] [Category.{v} C₃]
+    {F : C₁ ⥤ C₂ ⥤ C₃} {G : C₁ᵒᵖ ⥤ C₃ ⥤ C₂} (adj : F ⊣₂ G)
+    {X₁ Y₁ : C₁} (f₁ : X₁ ⟶ Y₁) {X₂ : C₂} {X₃ : C₃}
+    (g : (F.obj Y₁).obj X₂ ⟶ X₃) :
+    adj.homEquiv ((F.map f₁).app X₂ ≫ g) =
+      adj.homEquiv g ≫ (G.map f₁.op).app X₃ :=
+  adj.homEquiv_naturality_one f₁ g
+
+/-- Theorem 3: naturality of the adjunction with a parameter in the source
+variable. -/
+theorem parametrized_homEquiv_naturality_two {C₁ C₂ C₃ : Type u}
+    [Category.{v} C₁] [Category.{v} C₂] [Category.{v} C₃]
+    {F : C₁ ⥤ C₂ ⥤ C₃} {G : C₁ᵒᵖ ⥤ C₃ ⥤ C₂} (adj : F ⊣₂ G)
+    {X₁ : C₁} {X₂ Y₂ : C₂} (f₂ : X₂ ⟶ Y₂) {X₃ : C₃}
+    (g : (F.obj X₁).obj Y₂ ⟶ X₃) :
+    adj.homEquiv ((F.obj X₁).map f₂ ≫ g) = f₂ ≫ adj.homEquiv g :=
+  adj.homEquiv_naturality_two f₂ g
+
+/-- Theorem 3: naturality of the adjunction with a parameter in the target
+variable. -/
+theorem parametrized_homEquiv_naturality_three {C₁ C₂ C₃ : Type u}
+    [Category.{v} C₁] [Category.{v} C₂] [Category.{v} C₃]
+    {F : C₁ ⥤ C₂ ⥤ C₃} {G : C₁ᵒᵖ ⥤ C₃ ⥤ C₂} (adj : F ⊣₂ G)
+    {X₁ : C₁} {X₂ : C₂} {X₃ Y₃ : C₃} (f₃ : X₃ ⟶ Y₃)
+    (g : (F.obj X₁).obj X₂ ⟶ X₃) :
+    adj.homEquiv (g ≫ f₃) = adj.homEquiv g ≫ (G.obj (Opposite.op X₁)).map f₃ :=
+  adj.homEquiv_naturality_three f₃ g
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\subsection*{Exercises}
+\begin{exercise}
+\label{ex:4.7.5}
+Interpret the definition $C(X \cdot a, c) \cong \Set(X, C(a,c))$ of copowers
+$X \cdot a$ in $\mathcal{C}$ as an adjunction with parameter $a$.
+\end{exercise}
+\begin{remark}[Correction to the original]
+The original text writes the copower bijection as
+$C(X \cdot a, c) \cong \Set(X, C(c,a))$. The right hand side should be
+$\Set(X, C(a,c))$. A map $X \cdot a \to c$ is a family of maps $a \to c$
+indexed by $X$. This is the universal property of copowers in
+Definition~\ref{def:3.3.3}.
+\end{remark}
+\begin{exercise}
+\label{ex:4.7.6}
+Let $\eta_x \colon x \to G(p,F(x,p))$ be the unit of an adjunction with
+parameter. It is natural in $x$. What property of $\eta$ corresponds to
+naturality (8) in $p$?
+\end{exercise}
+\begin{exercise}
+\label{ex:4.7.7}
+Let $\mathcal{S}$ be the full subcategory of $\mathcal{A}^{\mathcal{X}}$
+whose objects are functors with a right adjoint $RF$. Make $R$ a functor
+$\mathcal{S}^{\mathrm{op}} \to \mathcal{X}^{\mathcal{A}}$ by choosing one $RF$
+for each $F$, with $R\sigma$ the conjugate of $\sigma$.
+\end{exercise}
+\begin{exercise}[Kelly]
+\label{ex:4.7.8}
+An adjoint square is an array of categories, functors, adjunctions and natural
+transformations $\sigma \colon F'H \to KF$ and $\tau \colon HG \to G'K$.
+The diagram of hom-sets
+\[
+\begin{array}{ccccc}
+  \mathcal{A}(Fx,a) & \xrightarrow{K} & \mathcal{A}'(KFx,Ka) &
+  \xrightarrow{(\sigma_x)^*} & \mathcal{A}'(F'Hx,Ka) \\
+  \downarrow{\scriptstyle\varphi} & & & &
+  \downarrow{\scriptstyle\varphi'} \\
+  \mathcal{X}(x,Ga) & \xrightarrow{H} & \mathcal{X}'(Hx,HGa) &
+  \xrightarrow{(\tau_a)_*} & \mathcal{X}'(Hx,G'Ka)
+\end{array}
+\]
+commutes for all $x$ and $a$. Express this condition in terms of the units and
+counits, and prove that each of $\sigma$, $\tau$ determines the other.
+\end{exercise}
+\begin{exercise}[Palmquist]
+\label{ex:4.7.9}
+Given the adjunctions of Exercise~\ref{ex:4.7.8}, establish a bijection
+between natural transformations $\alpha \colon F'HG \to K$ and natural
+transformations $\beta \colon H \to G'KF$.
+\end{exercise}
+
+\subsection*{Selected answers}
+\begin{itemize}
+  \item Exercise~\ref{ex:4.7.6}: naturality in $p$ says that for every
+        $h \colon p \to p'$ and every $x \in \mathcal{X}$,
+        \[
+          G(p,F(x,h)) \circ \eta_{x,p}
+          = G(h,F(x,p')) \circ \eta_{x,p'}.
+        \]
+        Both sides are morphisms $x \to G(p,F(x,p'))$. Together with naturality
+        in $x$, this says that $\eta$ is natural in the pair $(x,p)$.
+  \item Exercise~\ref{ex:4.7.9}: compose $\alpha$ with the adjunction
+        bijections and use the mate correspondence of
+        Theorem~\ref{thm:4.7.2}.
+\end{itemize}
+
+\section{Composition of Adjoints}
+\label{sec:4.8}
+
+\begin{theorem}
+\label{thm:4.8.1}
+Given two adjunctions
+\[
+  \langle F,G,\eta,\varepsilon \rangle \colon \mathcal{X} \to \mathcal{A},
+  \qquad
+  \langle \bar F,\bar G,\bar\eta,\bar\varepsilon \rangle \colon
+  \mathcal{A} \to \mathcal{D},
+\]
+the composite functors give an adjunction
+\[
+  \langle \bar F F, G \bar G,\,
+  G \bar\eta F \cdot \eta,\,
+  \bar\varepsilon \cdot \bar F \varepsilon \bar G \rangle
+  \colon \mathcal{X} \to \mathcal{D}.
+\]
+\end{theorem}
+
+\begin{proof}
+The two adjunctions give a composite bijection
+\[
+  \mathcal{D}(\bar F Fx, d) \cong \mathcal{A}(Fx,\bar G d)
+  \cong \mathcal{X}(x, G\bar G d),
+\]
+natural in $x \in \mathcal{X}$ and $d \in \mathcal{D}$. Thus $\bar F F$ is
+left adjoint to $G\bar G$. To find the unit, set $d = \bar F Fx$ and apply
+both bijections to $1_{\bar F Fx}$. The first bijection sends
+$1_{\bar F Fx}$ to the unit $\bar\eta_{Fx}$ of the second adjunction. The
+second sends $\bar\eta_{Fx}$ to $G\bar\eta_{Fx} \circ \eta_x$. Hence the unit
+is
+\[
+  x \xrightarrow{\eta_x} GFx \xrightarrow{G\bar\eta_{Fx}} G\bar G\bar F Fx,
+\]
+which is $G\bar\eta F \cdot \eta$. The dual argument gives the counit
+$\bar\varepsilon \cdot \bar F\varepsilon \bar G$. One can also check the
+triangular identities directly.
+\end{proof}
+\lean{CategoriesBook.Ch4.compAdjunction}
+\lean{CategoriesBook.Ch4.compAdjunction_unit}
+\lean{CategoriesBook.Ch4.compAdjunction_counit}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Basic
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Theorem 1: composition of two adjunctions. -/
+def compAdjunction {C D E : Type u} [Category.{v} C] [Category.{v} D]
+    [Category.{v} E] {F : C ⥤ D} {G : D ⥤ C} {H : D ⥤ E} {I : E ⥤ D}
+    (adj₁ : F ⊣ G) (adj₂ : H ⊣ I) : F ⋙ H ⊣ I ⋙ G :=
+  adj₁.comp adj₂
+
+/-- Theorem 1: the unit of the composite adjunction is `G η̄ F · η`. -/
+theorem compAdjunction_unit {C D E : Type u} [Category.{v} C]
+    [Category.{v} D] [Category.{v} E] {F : C ⥤ D} {G : D ⥤ C}
+    {H : D ⥤ E} {I : E ⥤ D} (adj₁ : F ⊣ G) (adj₂ : H ⊣ I) (X : C) :
+    (compAdjunction adj₁ adj₂).unit.app X =
+      adj₁.unit.app X ≫ G.map (adj₂.unit.app (F.obj X)) :=
+  Adjunction.comp_unit_app adj₁ adj₂ X
+
+/-- Theorem 1: the counit of the composite adjunction is `ε̄ · F̄ ε Ḡ`. -/
+theorem compAdjunction_counit {C D E : Type u} [Category.{v} C]
+    [Category.{v} D] [Category.{v} E] {F : C ⥤ D} {G : D ⥤ C}
+    {H : D ⥤ E} {I : E ⥤ D} (adj₁ : F ⊣ G) (adj₂ : H ⊣ I) (Y : E) :
+    (compAdjunction adj₁ adj₂).counit.app Y =
+      H.map (adj₁.counit.app (I.obj Y)) ≫ adj₂.counit.app Y :=
+  Adjunction.comp_counit_app adj₁ adj₂ Y
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+Using this composition, we form a category $\mathbf{Adj}$. Its objects are all
+small categories. Its morphisms are adjunctions
+$\langle F,G,\eta,\varepsilon \rangle \colon \mathcal{X} \to \mathcal{A}$,
+composed as above. The identity morphism of $\mathcal{A}$ is the identity
+adjunction.
+
+Each hom-set $\mathbf{Adj}(\mathcal{X},\mathcal{A})$ is itself a category.
+It is the category $\mathcal{A}^{(\mathrm{adj})\mathcal{X}}$ of adjunctions
+from $\mathcal{X}$ to $\mathcal{A}$ described in
+Section~\ref{sec:4.7}. Its morphisms are conjugate pairs, with vertical
+composition.
+
+\begin{theorem}
+\label{thm:4.8.2}
+Given two conjugate pairs
+\[
+\begin{aligned}
+  \langle \sigma,\tau \rangle &\colon
+    \langle F,G,\eta,\varepsilon \rangle \to
+    \langle F',G',\eta',\varepsilon' \rangle \colon \mathcal{X} \to
+    \mathcal{A}, \\
+  \langle \bar\sigma,\bar\tau \rangle &\colon
+    \langle \bar F,\bar G,\bar\eta,\bar\varepsilon \rangle \to
+    \langle \bar F',\bar G',\bar\eta',\bar\varepsilon' \rangle \colon
+    \mathcal{A} \to \mathcal{D},
+\end{aligned}
+\]
+the horizontal composites $\bar\sigma\sigma$ and $\tau\bar\tau$ form a
+conjugate pair for the composite adjunctions.
+\end{theorem}
+
+\begin{proof}
+Consider the diagram of hom-sets
+\[
+\begin{array}{ccccc}
+  \mathcal{D}(\bar F'F'x,d) & \cong & \mathcal{A}(F'x,\bar G'd)
+  & \cong & \mathcal{X}(x,G'\bar G'd) \\
+  \downarrow && \downarrow && \downarrow \\
+  \mathcal{D}(\bar F Fx,d) & \cong & \mathcal{A}(Fx,\bar G d)
+  & \cong & \mathcal{X}(x,G\bar G d).
+\end{array}
+\]
+The left vertical map is precomposition with $(\bar\sigma\sigma)_x$. The
+middle vertical map sends $f$ to $\bar\tau_d\circ f\circ\sigma_x$. The right
+vertical map is postcomposition with $(\tau\bar\tau)_d$. Using naturality of
+the adjunction bijections, this rectangle is the pasting of the conjugacy
+square (4) for $\langle\bar\sigma,\bar\tau\rangle$ and the conjugacy square
+(4) for $\langle\sigma,\tau\rangle$. Both squares commute, so the rectangle
+commutes. Thus $\langle\bar\sigma\sigma,\tau\bar\tau\rangle$ is a conjugate
+pair.
+
+Horizontal composition respects identities and composition because it is
+given by composition of natural transformations. Hence it is a bifunctor
+\[
+  \mathbf{Adj}(\mathcal{A},\mathcal{D}) \times
+  \mathbf{Adj}(\mathcal{X},\mathcal{A}) \to
+  \mathbf{Adj}(\mathcal{X},\mathcal{D}). \tag{1}
+\]
+Thus $\mathbf{Adj}$ is a two-dimensional category, as is $\Cat$.
+\end{proof}
+\lean{CategoriesBook.Ch4.conjugate_hcomp}
+\begin{leancode}
+import Mathlib.CategoryTheory.Adjunction.Mates
+
+open CategoryTheory
+open CategoryTheory.Functor
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: the conjugate of `σ : F ⟶ F'` for adjunctions `F ⊣ G` and
+`F' ⊣ G'` is a natural transformation `G' ⟶ G`. Mathlib's
+`conjugateEquiv` makes this a bijection. -/
+def conjugatePair {C D : Type u} [Category.{v} C] [Category.{v} D]
+    {F F' : C ⥤ D} {G G' : D ⥤ C} (adj : F ⊣ G) (adj' : F' ⊣ G') :
+    (F ⟶ F') ≃ (G' ⟶ G) :=
+  CategoryTheory.conjugateEquiv adj' adj
+
+/-- Theorem 2: horizontal composition of conjugate pairs. -/
+theorem conjugate_hcomp {X A D : Type u} [Category.{v} X] [Category.{v} A]
+    [Category.{v} D] {F F' : X ⥤ A} {G G' : A ⥤ X}
+    {Fb Fb' : A ⥤ D} {Gb Gb' : D ⥤ A}
+    (adj₁ : F ⊣ G) (adj₁' : F' ⊣ G')
+    (adj₂ : Fb ⊣ Gb) (adj₂' : Fb' ⊣ Gb')
+    (σ : F ⟶ F') (σb : Fb ⟶ Fb') :
+    conjugatePair (adj₁.comp adj₂) (adj₁'.comp adj₂') (σ ◫ σb) =
+      conjugatePair adj₂ adj₂' σb ◫ conjugatePair adj₁ adj₁' σ := by
+  dsimp [conjugatePair]
+  rw [NatTrans.hcomp_eq_whiskerLeft_comp_whiskerRight σ σb]
+  rw [← CategoryTheory.conjugateEquiv_comp (adj₁'.comp adj₂') (adj₁.comp adj₂')
+        (adj₁.comp adj₂) (whiskerRight σ Fb') (whiskerLeft F σb)]
+  rw [CategoryTheory.conjugateEquiv_whiskerRight adj₁' adj₁ adj₂' σ]
+  rw [CategoryTheory.conjugateEquiv_whiskerLeft adj₂' adj₂ adj₁ σb]
+  rw [NatTrans.hcomp_eq_whiskerLeft_comp_whiskerRight]
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\subsection*{Exercises}
+\begin{exercise}
+\label{ex:4.8.3}
+Prove that horizontal composition is a bifunctor, as in (1). Deduce an
+interchange law between horizontal and vertical composition of conjugate
+pairs.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.8.4}
+Show that the adjunction with right adjoint the forgetful functor
+$\Rng \to \Set$ can be obtained as a composite adjunction in two ways:
+$\Rng \to \Ab \to \Set$ and $\Rng \to \mathbf{Mon} \to \Set$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.8.5}
+Let $R$, $S$ and $T$ be rings. (a) For a bimodule ${}_R E_S$, show that
+$- \otimes_R E \colon R\text{-}\mathbf{Mod} \to S\text{-}\mathbf{Mod}$ has a right adjoint
+$\hom_S(E,-)$. (b) Show that this is an adjunction with parameter
+$E \in R\text{-}\mathbf{Mod}\text{-}S$. (c) Describe the composite of this
+adjunction with a similar adjunction
+$S\text{-}\mathbf{Mod} \to T\text{-}\mathbf{Mod}$.
+\end{exercise}
+
+\subsection*{Selected answers}
+\begin{itemize}
+  \item Exercise~\ref{ex:4.8.3}: naturality of the interchange law follows
+        from the functoriality of the conjugate bijection in its two
+        arguments.
+  \item Exercise~\ref{ex:4.8.5}: use the tensor-hom adjunction and the
+        parameter theorem, then compose the two adjunctions.
+\end{itemize}
+
+\section{Subsets and Characteristic Functions}
+\label{sec:4.9}
+
+Let $S \subseteq X$ be a subset. Its \emph{characteristic function} is the
+two-valued function $\psi_S \colon X \to \{0,1\}$ with
+\[
+  \psi_S x = 0 \quad\text{if } x \in S, \qquad
+  \psi_S x = 1 \quad\text{if } x \notin S. \tag{1}
+\]
+The inclusion $\{0\} \subset \{0,1\}$ represents the simplest nontrivial
+subset. Every subset $S \subseteq X$ arises as the pullback of
+$\{0\} \to \{0,1\}$ along $\psi_S$:
+\[
+\begin{array}{ccc}
+  S & \longrightarrow & \{0\} \\
+  \downarrow && \downarrow \\
+  X & \xrightarrow{\psi_S} & \{0,1\}.
+\end{array} \tag{2}
+\]
+Thus the monomorphism $t \colon \{0\} \to \{0,1\}$ is a subobject classifier
+for the category of sets. Characteristic functions of this kind are common in
+probability theory. In logic, $\{0,1\}$ is the set of two truth values, and
+$0$ is the value ``truth''.
+\lean{CategoriesBook.Ch4.characteristicFunction}
+\lean{CategoriesBook.Ch4.characteristicFunction_eq_true_iff}
+\begin{leancode}
+import Mathlib.Data.Set.Image
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+noncomputable section
+
+/-- Definition: the characteristic function of a subset `S ⊆ X`, valued in
+`Bool`. It takes `true` on `S` and `false` outside `S`. -/
+def characteristicFunction {X : Type u} (S : Set X) (x : X) : Bool := by
+  classical
+  exact if x ∈ S then true else false
+
+/-- The characteristic function takes the value `true` exactly on `S`. -/
+theorem characteristicFunction_eq_true_iff {X : Type u} (S : Set X) (x : X) :
+    characteristicFunction S x = true ↔ x ∈ S := by
+  classical
+  unfold characteristicFunction
+  by_cases h : x ∈ S
+  · rw [ite_eq_left h]
+    constructor
+    · intro _
+      exact h
+    · intro _
+      rfl
+  · rw [ite_eq_right h]
+    constructor
+    · intro htrue
+      cases htrue
+    · intro hmem
+      exact absurd hmem h
+
+end
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\begin{definition}[Subobject classifier]
+\label{def:4.9.1}
+A \emph{subobject classifier} for a category $\mathcal{C}$ with terminal
+object $1$ is a monomorphism $t \colon 1 \to \Omega$. Every monomorphism
+$m \colon S \to X$ in $\mathcal{C}$ is a pullback of $t$ in a unique way.
+Thus each monomorphism $m$ gives a unique pullback square
+\[
+\begin{array}{ccc}
+  S & \longrightarrow & 1 \\
+  \downarrow && \downarrow{t} \\
+  X & \xrightarrow{\psi} & \Omega.
+\end{array} \tag{3}
+\]
+The top morphism is the unique map to $1$. The lower morphism $\psi$ is the
+characteristic function of the subobject $S$. We call
+$t \colon 1 \to \Omega$ the ``truth'' monomorphism.
+\end{definition}
+\lean{CategoriesBook.Ch4.subobjectClassifierDef}
+\begin{leancode}
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+
+open CategoryTheory
+open CategoryTheory.Limits
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: a monomorphism `t : T ⟶ Ω` is a subobject classifier when
+every monomorphism `m : U ⟶ X` is a pullback of `t` in a unique way. -/
+def subobjectClassifierDef {C : Type u} [Category.{v} C]
+    (T Ω : C) (ht : IsTerminal T) (t : T ⟶ Ω) : Prop :=
+  Mono t ∧ ∀ {U X : C} (m : U ⟶ X) [Mono m],
+    ∃! (χ : X ⟶ Ω), IsPullback m (ht.from U) χ t
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+\begin{example}[The category of functions]
+\label{ex:4.9.2}
+Let $\mathcal{C}$ be the category whose objects are functions $f \colon X \to
+Y$ and whose morphisms are commutative squares. A monomorphism
+$g \colon S \to T$ over $f$ is a function $g \colon S \to T$ between subsets
+$S \subseteq X$ and $T \subseteq Y$ with $g(s) = f(s)$ for all $s \in S$.
+There are three types of elements of $X$: those in $S$, those outside $S$ with
+$fx \in T$, and those outside $S$ with $fx \notin T$. Define
+\[
+  \psi_S x = 0 \text{ if } x \in S, \quad
+  \psi_S x = 1 \text{ if } x \notin S \text{ and } fx \in T, \quad
+  \psi_S x = 2 \text{ if } fx \notin T.
+\]
+Let $j \colon \{0,1,2\} \to \{0,1\}$ be given by $j0=j1=0$ and $j2=1$.
+Define $\psi_T \colon Y \to \{0,1\}$ by $\psi_T(y)=0$ when $y\in T$ and
+$\psi_T(y)=1$ otherwise. The definitions give
+$j\circ\psi_S = \psi_T\circ f$. Thus the pair $(\psi_S,\psi_T)$ is a morphism
+from $f$ to $j$ in the category of functions. The pullback of the truth
+monomorphism $t \colon 1 \to j$, which picks the value $0$, along this morphism
+is the monomorphism $g \colon S \to T$. Thus $j$ is a subobject classifier for
+the category of functions.
+\end{example}
+
+\begin{remark}[Correction to the original]
+In the original text, the description of the three types of elements of $X$
+writes $g x \in T$ and $g x \notin T$ for $x \notin S$. The morphism
+$g \colon S \to T$ is defined only on $S$, so these conditions should read
+$fx \in T$ and $fx \notin T$. The same passage writes
+$j \colon \{0,1,2\} \to \{0,1\}$ with $j2=2$, which is impossible. The
+diagram in the original has codomain $\{0,2\}$ and $j2=2$. Here we use the
+codomain $\{0,1\}$ and set $j2=1$.
+\end{remark}
+
+The arrow category $\mathbf{2}$ has two objects $0,1$ and one morphism
+$a \colon 0 \to 1$ that is not an identity. A function $f$ is the same thing
+as a functor $\mathbf{2} \to \Set$. Hence Example~\ref{ex:4.9.2} gives a
+subobject classifier for $\Set^{\mathbf{2}}$. For any category $\mathcal{C}$,
+the functor category $\Set^{\mathcal{C}^{\mathrm{op}}}$ has a subobject
+classifier. This is the presheaf topos used in Section~\ref{sec:4.10}.
+
+\subsection*{Exercises}
+\begin{exercise}
+\label{ex:4.9.3}
+Find a subobject classifier for the functor category
+$\Set^{\mathcal{C}^{\mathrm{op}}}$. (Hint: use sieves on objects of
+$\mathcal{C}$.)
+\end{exercise}
+\begin{exercise}
+\label{ex:4.9.4}
+Show that in $\Set$ the square (2) is a pullback, and that $\psi_S$ is the
+unique map making (2) a pullback.
+\end{exercise}
+
+\subsection*{Selected answers}
+\begin{itemize}
+  \item Exercise~\ref{ex:4.9.3}: for each object $C$ let $\Omega(C)$ be the
+        set of sieves on $C$; restriction of sieves makes it a presheaf.
+        The truth presheaf selects the maximal sieve.
+  \item Exercise~\ref{ex:4.9.4}: A pair of maps $u \colon Z \to X$ and
+        $v \colon Z \to \{0\}$ satisfies $\psi_S\circ u = t\circ v$ exactly
+        when $\psi_S(u(z))=0$ for every $z \in Z$. This means $u(z)\in S$ for
+        every $z$. Thus $u$ factors uniquely through the inclusion
+        $S \to X$. This is the universal property of the pullback. If
+        $\psi' \colon X \to \{0,1\}$ also makes (2) a pullback, then both
+        $\psi_S$ and $\psi'$ have preimage of $0$ equal to $S$, so
+        $\psi'=\psi_S$.
+\end{itemize}
+
+\section{Categories Like Sets}
+\label{sec:4.10}
+
+\begin{definition}[Elementary topos]
+\label{def:4.10.1}
+An \emph{elementary topos} is a category $\mathcal{E}$ with three properties:
+\begin{enumerate}[label=(\roman*)]
+  \item $\mathcal{E}$ has all finite limits;
+  \item $\mathcal{E}$ has a subobject classifier;
+  \item $\mathcal{E}$ is cartesian closed.
+\end{enumerate}
+\end{definition}
+\lean{CategoriesBook.Ch4.elementaryToposDef}
+\begin{leancode}
+import Mathlib.CategoryTheory.Subobject.Classifier.Defs
+import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+
+open CategoryTheory
+
+universe u v
+
+namespace CategoriesBook.Ch4
+
+/-- Definition: an elementary topos is a category with finite limits and a
+subobject classifier, and which is cartesian closed. The cartesian closed
+structure is recorded by the two typeclass assumptions. -/
+def elementaryToposDef (C : Type u) [Category.{v} C]
+    [CartesianMonoidalCategory C] [MonoidalClosed C] : Prop :=
+  CategoryTheory.Limits.HasFiniteLimits C ∧ HasSubobjectClassifier C
+
+end CategoriesBook.Ch4
+\end{leancode}
+
+Cartesian closedness means that for each $b \in \mathcal{E}$ the functor
+$- \times b \colon \mathcal{E} \to \mathcal{E}$ has a right adjoint
+$c \mapsto c^b$, with
+\[
+  \hom(a \times b, c) \cong \hom(a, c^b).
+\]
+Thus $\mathcal{E}$ has exponentials.
+
+The category $\Set$ of small sets is a topos. Let $\mathcal{C}$ be a small
+category. The functor category $\Set^{\mathcal{C}^{\mathrm{op}}}$ is also a
+topos. Its objects are contravariant set-valued functors on $\mathcal{C}$,
+called \emph{presheaves}. Let $\mathcal{C}$ be the category of open sets of a
+topological space. A presheaf assigns to each open set $U$ a set $F(U)$ and
+restriction maps for inclusions. For example, $F(U)$ can be the set of
+continuous real-valued functions on $U$. In the sheaf case, matching local
+sections glue to global sections.
+
+\begin{remark}[Correction to the original]
+The original text says that a presheaf on a topological space has
+``functorial properties for continuous maps $U \to V$''. Here the category
+of open sets has inclusions as morphisms, so the functoriality is given by
+restriction maps for inclusions of open sets.
+\end{remark}
+
+Categories of sheaves play a central role in algebraic geometry and algebraic
+topology. The word ``topos'' derives from ``topology''. Mac Lane and Moerdijk
+develop the theory of toposes, as recorded in \cite[IV.Notes]{MacLane1998}.
+Subobject classifiers $\Omega$ reflect logical properties. Researchers can
+organize forcing arguments for the independence of the continuum hypothesis
+with toposes. Suitable toposes can also replace the category of sets as a
+foundation of mathematics.
+
+The axioms for a topos have many consequences. For example, every topos has
+all finite colimits.
+
+\subsection*{Exercises}
+\begin{exercise}
+\label{ex:4.10.2}
+Show that $\Set$ has all finite limits and finite colimits, and that $c \mapsto
+\hom(b,c)$ is the exponential right adjoint to $- \times b$.
+\end{exercise}
+\begin{exercise}
+\label{ex:4.10.3}
+Show that every topos has all finite colimits.
+\end{exercise}
+
+\subsection*{Selected answers}
+\begin{itemize}
+  \item Exercise~\ref{ex:4.10.2}: Limits of finite diagrams of sets are
+        computed pointwise. They use a product over the finite set of objects
+        and an equalizer over the finite set of morphisms. Finite colimits are computed
+        dually, using finite coproducts and coequalizers. The exponential is
+        $c^b=\hom(b,c)$, and the currying bijection
+        $\hom(a\times b,c)\cong\hom(a,\hom(b,c))$ gives the adjunction.
+  \item Exercise~\ref{ex:4.10.3}: Mac Lane states this consequence in
+        \cite[IV.10]{MacLane1998}.
+\end{itemize}
+
+\subsection*{Notes}
+The examples of adjoint functors in this chapter show that adjoints occur
+throughout mathematics. The systematic use of adjunctions clarifies many
+constructions. Daniel Kan first recognized and studied adjoint functors in
+1958 \cite[IV.Notes]{MacLane1998}. He needed them for simplicial objects. He
+developed units and counits, limits as adjoints, adjunctions with parameters,
+conjugate transformations, and an existence theorem via Kan extensions.
+
+Freyd's 1960 Princeton thesis, his 1964 book, and Lawvere's work of 1963 and
+1964 stressed the central role of adjunctions. The word ``adjoint'' first
+described linear differential operators. Around 1930 the concept moved to
+Hilbert spaces. There the adjoint $T^*$ of a linear transformation $T$ is
+defined by $(T^*x,y) = (x,Ty)$. The formal analogy with adjoint functors is
+clear.
+
+Bourbaki's 1948 appendix on universal constructions came close to adjoints.
+Its definition studied a bifunctor $W \colon \mathcal{X}^{\mathrm{op}} \times
+\mathcal{A} \to \Set$ and asked for a universal element of $W(x,-)$ for each
+$x$. This amounts to choosing $Fx \in \mathcal{A}$ with
+$W(x,a) \cong \mathcal{A}(Fx,a)$. The tensor product $A \otimes B$ does not
+arise in this way as a left adjoint, although it is an example of a
+universal arrow. The symmetric formulation of adjunction,
+$X(x,Ga) \cong A(Fx,a)$, came later. Mac Lane remarks that a good general
+theory seeks the right generality.
+
+\section*{Selected answers to chapter exercises}
+\label{sec:4.answers}
+The selected answers are given after each section. The main answers use:
+Theorem~\ref{thm:4.1.5} for the construction of adjoints from universal arrows;
+Theorem~\ref{thm:4.3.1} for the faithfulness and fullness criteria;
+Theorem~\ref{thm:4.4.3} for equivalences; and
+Theorem~\ref{thm:4.7.2} for conjugate transformations.
+
+% END-OF-CHAPTER-4
+

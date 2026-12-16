@@ -1,0 +1,1321 @@
+\chapter{Symmetry and Braiding in Monoidal Categories}
+\label{chap:11}
+
+A monoidal category has a product that is associative up to a natural
+isomorphism. The coherence theorem says that one pentagon identity makes every
+diagram of associativity maps commute. This chapter extends that result in two
+ways. First, we add a symmetry that swaps the two factors of the product.
+Second, we allow a braiding. A braiding is a twist that need not equal its
+inverse. The main examples are the braid groups and the braid category. The
+chapter follows Mac Lane \cite[XI]{MacLane1998}.
+
+\section{Symmetric Monoidal Categories}
+\label{sec:11.1}
+
+Let $M$ be a monoidal category. We write $\otimes$ for its product, $e$ for
+its unit object, and
+\[
+  \alpha_{a,b,c} \colon a\otimes(b\otimes c) \xrightarrow{\sim}
+  (a\otimes b)\otimes c
+\]
+for the associativity isomorphism. The unit isomorphisms are
+\[
+  \lambda_a \colon e\otimes a \xrightarrow{\sim} a,
+  \qquad
+  \rho_a \colon a\otimes e \xrightarrow{\sim} a.
+\]
+The axioms are as follows. The pentagon identity is
+\[
+  (\alpha_{a,b,c}\otimes 1_d)\circ\alpha_{a,b\otimes c,d}\circ
+  (1_a\otimes\alpha_{b,c,d})
+  = \alpha_{a\otimes b,c,d}\circ\alpha_{a,b,c\otimes d}.
+\]
+The unit conditions are
+\[
+  (\rho_a\otimes 1_c)\circ\alpha_{a,e,c} = 1_a\otimes\lambda_c,
+  \qquad
+  \lambda_e = \rho_e \colon e\otimes e \longrightarrow e.
+\]
+
+\begin{remark}[Correction to the original]
+The original text (2) prints $\rho \colon ae \cong e$ for the right unit
+isomorphism. The target of this map is $a$. The triangle above and the
+definition require $\rho_a \colon a\otimes e\to a$.
+\end{remark}
+
+\begin{definition}[Monoidal category]
+\label{def:11-monoidal}
+A \emph{monoidal category} is a category $M$ with a bifunctor
+$\otimes \colon M\times M\to M$, an object $e$, and natural isomorphisms
+$\alpha_{a,b,c}$, $\lambda_a$, and $\rho_a$ as above. These morphisms satisfy
+the pentagon identity and the two unit conditions.
+\end{definition}
+\lean{CategoriesBook.Ch11.MonoidalCategoryData}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+
+abbrev MonoidalCategoryData (C : Type u) [Category.{v} C] :=
+  CategoryTheory.MonoidalCategory.{v} C
+\end{leancode}
+
+We use the following coherence theorem throughout the chapter. Mac Lane proved
+it in Chapter VII of his book.
+
+\begin{proposition}[Coherence for monoidal categories]
+\label{prop:11-monoidal-coherence}
+Let $M$ be a monoidal category, and let $w$ be a word in letters
+$a,b,\dots$ and $e$. There is a unique composite of the maps $\alpha$,
+$\lambda$, and $\rho$ from $w$ to the word with all parentheses at the front
+and all $e$'s removed.
+\end{proposition}
+
+\begin{proof}
+We prove the claim by induction on the number of letters and units in $w$.
+If $w$ is a single letter, the only composite is the identity. If $w=e$,
+the only composite is the identity of $e$.
+
+For the induction step, write $w$ as a product $w_1\otimes w_2$ of shorter
+words, or as $e\otimes w_2$ or $w_1\otimes e$. The associativity map
+$\alpha$ moves one pair of parentheses to the front. The unit isomorphisms
+$\lambda$ and $\rho$ delete one unit. The pentagon identity compares the two
+ways of moving two adjacent pairs of parentheses. The two unit conditions
+compare the two ways of deleting a unit beside an associativity map. By
+induction, every choice of these moves gives the same composite. It goes
+from $w$ to the word with all parentheses at the front and all $e$'s
+removed. This is the Corollary of Theorem VII.2.1 in
+\cite[XI.1]{MacLane1998}.
+\end{proof}
+
+\begin{example}[Vector spaces]
+\label{ex:11-vector-spaces}
+Let $F$ be a field and let $M$ be the category of vector spaces over $F$ with
+linear maps. The usual tensor product $\otimes_F$ makes $M$ a monoidal
+category. The unit object is the one-dimensional space $F$. The canonical
+isomorphisms between tensor products give $\alpha$, $\lambda$, and $\rho$.
+The pentagon and unit conditions follow from the universal property of the
+tensor product and from the rules of scalar multiplication. For this reason,
+people often call monoidal categories tensor categories.
+\end{example}
+
+Next, we add a swap of the two factors. This swap is natural in both
+variables. It is compatible with the unit and with associativity.
+
+\begin{definition}[Braided monoidal category]
+\label{def:11-braided}
+A \emph{braided monoidal category} is a monoidal category $M$ together with a
+family of isomorphisms
+\[
+  \gamma_{a,b} \colon a\otimes b \xrightarrow{\sim} b\otimes a
+\]
+for objects $a,b$ of $M$. This family is natural in $a$ and $b$. It satisfies
+the unit condition
+\[
+  \lambda_a \circ \gamma_{a,e} = \rho_a
+\]
+and the two hexagonal identities
+\begin{align}
+  \gamma_{a\otimes b,c}
+  &= \alpha_{c,a,b}^{-1}\circ(\gamma_{a,c}\otimes 1_b)
+     \circ\alpha_{a,c,b}\circ(1_a\otimes\gamma_{b,c})
+     \circ\alpha_{a,b,c}^{-1},
+  \label{eq:11-hexagon-1} \\
+  \gamma_{a,b\otimes c}
+  &= \alpha_{b,c,a}\circ(1_b\otimes\gamma_{a,c})
+     \circ\alpha_{b,a,c}^{-1}\circ(\gamma_{a,b}\otimes 1_c)
+     \circ\alpha_{a,b,c}.
+  \label{eq:11-hexagon-2}
+\end{align}
+We call $\gamma$ a \emph{braiding}.
+\end{definition}
+\lean{CategoriesBook.Ch11.BraidedMonoidalCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+
+abbrev BraidedMonoidalCategory (C : Type u) [Category.{v} C]
+    [MonoidalCategory.{v} C] :=
+  BraidedCategory C
+\end{leancode}
+
+The next definition states the braiding again as a family of isomorphisms with
+its two axioms. The two hexagons of Definition~\ref{def:11-braided} are
+equations \eqref{eq:11-hexagon-1} and \eqref{eq:11-hexagon-2}. The first
+hexagon puts the product $a\otimes b$ in the first index. The second hexagon
+puts $b\otimes c$ in the second index.
+
+\begin{definition}[Braiding]
+\label{def:11-braiding}
+A \emph{braiding} on a monoidal category $M$ is a family
+$\gamma_{a,b}\colon a\otimes b\cong b\otimes a$, natural in both variables,
+that satisfies the unit condition and both hexagons above.
+\end{definition}
+\lean{CategoriesBook.Ch11.braiding}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+
+def braiding [BraidedCategory C] (a b : C) : a ⊗ b ≅ b ⊗ a :=
+  BraidedCategory.braiding a b
+\end{leancode}
+
+The first hexagon for $\gamma$ is the second hexagon for $\gamma^{-1}$. The
+second hexagon for $\gamma$ is the first hexagon for $\gamma^{-1}$. It
+follows that the inverse of a braiding is again a braiding.
+
+\begin{proposition}
+\label{prop:11-inverse-braiding}
+If $\gamma$ is a braiding for $M$, then $\gamma^{-1}$ is also a braiding
+for $M$.
+\end{proposition}
+
+\begin{proof}
+Write $\delta_{a,b}=\gamma_{b,a}^{-1}\colon a\otimes b\to b\otimes a$. Let
+$f\colon a\to a'$ and $g\colon b\to b'$ be morphisms. Naturality of $\gamma$
+gives $\gamma_{b',a'}\circ(g\otimes f)=(f\otimes g)\circ\gamma_{b,a}$.
+Compose on the left with $\gamma_{b',a'}^{-1}$ and on the right with
+$\gamma_{b,a}^{-1}$. This gives
+$(g\otimes f)\circ\delta_{a,b}=\delta_{a',b'}\circ(f\otimes g)$.
+Thus $\delta$ is natural in both variables.
+
+Next, take the inverse of each hexagon equation for $\gamma$ and swap the
+two arguments. The associativity maps become their inverses. The result says
+that $\delta$ satisfies the two hexagon equations. The unit condition for
+$\gamma$ and the hexagon identities also give the unit condition for
+$\delta$. In the strict case, those identities force $\gamma_{e,a}=1$.
+Coherence for monoidal categories reduces the general case to the strict
+case. Hence $\delta=\gamma^{-1}$ is a braiding for $M$.
+\end{proof}
+\lean{CategoriesBook.Ch11.inverseBraiding}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+
+def inverseBraiding [BraidedCategory C] : BraidedCategory C :=
+  CategoryTheory.reverseBraiding C
+\end{leancode}
+
+\begin{definition}[Symmetric monoidal category]
+\label{def:11-symmetric}
+A braided monoidal category $M$ is \emph{symmetric} when
+\[
+  \gamma_{b,a}\circ\gamma_{a,b} = 1_{a\otimes b}
+\]
+for all objects $a,b$ of $M$. This is the notion already defined in
+\S VII.7. In this case, either hexagon implies the other.
+\end{definition}
+\lean{CategoriesBook.Ch11.SymmetricMonoidalCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+
+abbrev SymmetricMonoidalCategory (C : Type u) [Category.{v} C]
+    [MonoidalCategory.{v} C] :=
+  SymmetricCategory C
+\end{leancode}
+
+\begin{proposition}
+\label{prop:11-symmetric-identities}
+Let $M$ be a symmetric monoidal category. For all objects $a,b$ of $M$ we have
+\[
+  \gamma_{b,a}\circ\gamma_{a,b} = 1_{a\otimes b},
+  \qquad
+  \gamma_{b,a} = \gamma_{a,b}^{-1}.
+\]
+\end{proposition}
+
+\begin{proof}
+The first equation is the definition of symmetry. Since $\gamma_{a,b}$ is an
+isomorphism, composing the first equation on the right with
+$\gamma_{a,b}^{-1}$ gives the second.
+\end{proof}
+\lean{CategoriesBook.Ch11.symmetric_braiding_comp}
+\lean{CategoriesBook.Ch11.symmetric_braiding_swap_eq_inv}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+
+def braiding [BraidedCategory C] (a b : C) : a ⊗ b ≅ b ⊗ a :=
+  BraidedCategory.braiding a b
+
+theorem symmetric_braiding_comp [SymmetricCategory C] (a b : C) :
+    (braiding a b).hom ≫ (braiding b a).hom = 𝟙 (a ⊗ b) :=
+  SymmetricCategory.symmetry a b
+
+theorem symmetric_braiding_swap_eq_inv [SymmetricCategory C] (a b : C) :
+    (braiding b a).hom = (braiding a b).inv :=
+  SymmetricCategory.braiding_swap_eq_inv_braiding a b
+\end{leancode}
+
+Let $w$ be a word in $n$ letters and let $\tau\in S_n$ be a permutation.
+The permuted word $w\tau$ defines a functor
+\[
+  (w\tau)_M \colon M^n \longrightarrow M,
+  \qquad
+  (w\tau)_M(a_1,\dots,a_n)=w(a_{\tau 1},\dots,a_{\tau n}).
+\]
+The next theorem is the coherence theorem for symmetric monoidal categories.
+
+\begin{theorem}[Coherence for symmetric monoidal categories]
+\label{thm:11-symmetric-coherence}
+Let $M$ be a symmetric monoidal category. For each pair $(v\sigma,w\tau)$ of
+permuted words of the same length $n$, there is a unique natural isomorphism
+\[
+  \mathrm{can}_M(v\sigma,w\tau)\colon
+  (v\sigma)_M \longrightarrow (w\tau)_M \colon M^n\to M,
+\]
+called the \emph{canonical map} from $v\sigma$ to $w\tau$. The identity of $M$
+and all instances of $\alpha$ and $\gamma$ are canonical. The composite and
+the tensor product of two canonical maps are canonical.
+\end{theorem}
+
+\begin{proof}
+At least one such map exists. Use $\alpha$ to move parentheses and $\gamma$
+to swap adjacent arguments. Adjacent swaps generate $S_n$, so this
+gives every permutation of the arguments. The hexagonal identities show that
+swapping one argument with a product can be done by successive swaps of
+single arguments.
+
+It remains to show that any two composites from $(v\sigma)_M$ to
+$(w\tau)_M$ are equal. By the monoidal coherence theorem, we may assume that
+the product is strictly associative and that $\alpha$ is the identity. Then
+the hexagons become two triangles. Now each step only swaps two adjacent
+letters.
+
+The symmetric group $S_n$ is generated by the adjacent swaps
+$\tau_i=(i,i+1)$ for $1\le i\le n-1$. Its defining relations are
+\[
+  \tau_i^2=1 \quad (1\le i\le n-1),
+  \qquad
+  (\tau_i\tau_{i+1})^3=1 \quad (1\le i\le n-2),
+  \qquad
+  \tau_i\tau_j=\tau_j\tau_i \quad (1\le i<j-1\le n-2).
+\]
+Every relation between the generators is a product of conjugates of these
+relations. A conjugate $u r u^{-1}$ is the identity when $r$ is the
+identity, because the canonical maps are invertible. A product of relations
+is a chain of closed paths. It is therefore enough to check the
+three displayed relations.
+
+For the first relation, $\tau_i^2=1$ is the composite of two adjacent swaps.
+This composite is the identity by
+$\gamma_{b,a}\circ\gamma_{a,b}=1_{a\otimes b}$. For the third relation, the
+swaps act on separate pairs of letters. Naturality of $\gamma$ then shows
+that they commute. For the second relation, naturality of $\gamma$ and the
+two triangles give a hexagonal diagram. Its boundary reads
+$\tau_1\tau_2\tau_1=\tau_2\tau_1\tau_2$. Hence each closed path is the
+identity, and the canonical map is unique.
+\end{proof}
+
+The Lean companion records the involution of the braiding and its unit
+condition as \texttt{symmetric\_coherence\_basic}. It does not cover the
+full statement of Theorem~\ref{thm:11-symmetric-coherence} for all permuted
+words.
+\lean{CategoriesBook.Ch11.symmetric_coherence_basic}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+
+def braiding [BraidedCategory C] (a b : C) : a ⊗ b ≅ b ⊗ a :=
+  BraidedCategory.braiding a b
+
+theorem symmetric_coherence_basic [SymmetricCategory C] (a b : C) :
+    (braiding a b).hom ≫ (braiding b a).hom = 𝟙 (a ⊗ b) ∧
+      (braiding a (𝟙_ C)).hom ≫ (λ_ a).hom = (ρ_ a).hom :=
+  ⟨SymmetricCategory.symmetry a b, braiding_leftUnitor a⟩
+\end{leancode}
+
+\begin{remark}[Coherence with units]
+Theorem~\ref{thm:11-symmetric-coherence} also covers the maps $\lambda$ and
+$\rho$ that remove units. The unit condition for $\gamma$ lets us remove a
+unit before or after we apply $\gamma$. The corresponding statement for
+$\alpha$ follows from the monoidal coherence theorem. The precise statement
+uses words in more than $n$ arguments, and some of these arguments equal the
+unit $e$. Thus every formal diagram built from $\alpha$, $\gamma$, $\lambda$,
+and $\rho$ commutes.
+\end{remark}
+
+\section{Monoidal Functors}
+\label{sec:11.2}
+
+For a category with extra structure, we also define the matching structure on
+functors and natural transformations. This section does this for monoidal
+categories.
+
+\begin{definition}[Monoidal functor]
+\label{def:11-monoidal-functor}
+Let $M$ and $M'$ be monoidal categories. Write $\otimes$ and $\otimes'$ for
+their tensor products, $e$ and $e'$ for their units, and
+$\alpha,\lambda,\rho$ and $\alpha',\lambda',\rho'$ for their structure maps. A
+\emph{monoidal functor}
+$(F,F_2,F_0)\colon M\to M'$ consists of:
+\begin{enumerate}[label=(\roman*)]
+  \item an ordinary functor $F\colon M\to M'$;
+  \item for objects $a,b$ of $M$, morphisms
+        \[
+          F_2(a,b)\colon F(a)\otimes' F(b) \longrightarrow F(a\otimes b)
+        \]
+        in $M'$, natural in $a$ and $b$;
+  \item a morphism $F_0\colon e'\to F(e)$ in $M'$.
+\end{enumerate}
+These data satisfy the associativity condition
+\[
+  F_2(a\otimes b,c)\circ(F_2(a,b)\otimes'1_{Fc})\circ
+  \alpha'_{Fa,Fb,Fc}
+  = F(\alpha_{a,b,c})\circ F_2(a,b\otimes c)\circ
+    (1_{Fa}\otimes'F_2(b,c))
+\]
+and the two unit conditions
+\[
+  F(\rho_b)\circ F_2(b,e)\circ(1_{Fb}\otimes'F_0)=\rho'_{Fb},
+  \qquad
+  F(\lambda_b)\circ F_2(e,b)\circ(F_0\otimes'1_{Fb})=\lambda'_{Fb}.
+\]
+\end{definition}
+\lean{CategoriesBook.Ch11.MonoidalFunctorData}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Functor
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+variable {D : Type u} [Category.{v} D] [MonoidalCategory.{v} D]
+
+abbrev MonoidalFunctorData {F : C ⥤ D} := F.LaxMonoidal
+\end{leancode}
+
+The three conditions are diagrams (3) and (4) of
+\cite[XI.2]{MacLane1998}. They say that $F$ takes the associativity and unit
+maps of $M$ to those of $M'$, up to the comparison maps $F_2$ and $F_0$.
+
+\begin{proposition}
+\label{prop:11-monoidal-composite}
+The composite of two monoidal functors is a monoidal functor.
+\end{proposition}
+
+\begin{proof}
+Let $(F,F_2,F_0)\colon M\to M'$ and $(G,G_2,G_0)\colon M'\to M''$ be
+monoidal functors. Define $(G\circ F)_2(a,b)$ as the composite
+\[
+  G(Fa)\otimes'' G(Fb)
+  \xrightarrow{\ G_2(Fa,Fb)\ }
+  G(Fa\otimes' Fb)
+  \xrightarrow{\ G(F_2(a,b))\ }
+  G(F(a\otimes b)).
+\]
+Define $(G\circ F)_0$ as the composite $G(F_0)\circ G_0$. The associativity
+condition for $G\circ F$ comes from combining the associativity diagram for
+$G$ with the image under $G$ of the associativity diagram for $F$. The unit
+conditions follow in the same way. The calculation uses the naturality of
+$G_2$. Thus $G\circ F$ is monoidal.
+\end{proof}
+\lean{CategoriesBook.Ch11.monoidalFunctorComp}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Functor
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+variable {D : Type u} [Category.{v} D] [MonoidalCategory.{v} D]
+
+def monoidalFunctorComp {E : Type u} [Category.{v} E]
+    [MonoidalCategory.{v} E]
+    (F : C ⥤ D) (G : D ⥤ E) [F.LaxMonoidal] [G.LaxMonoidal] :
+    (F ⋙ G).LaxMonoidal :=
+  inferInstance
+\end{leancode}
+
+\begin{definition}[Strong and strict monoidal functors]
+\label{def:11-strong}
+A monoidal functor $(F,F_2,F_0)$ is \emph{strong} when $F_0$ and every
+$F_2(a,b)$ are isomorphisms. It is \emph{strict} when $F_0$ and every
+$F_2(a,b)$ are identity morphisms. A monoidal category is \emph{strict} when
+$\alpha$, $\lambda$, and $\rho$ are identity morphisms.
+\end{definition}
+\lean{CategoriesBook.Ch11.StrongMonoidalFunctor}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Functor
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+variable {D : Type u} [Category.{v} D] [MonoidalCategory.{v} D]
+
+abbrev StrongMonoidalFunctor {F : C ⥤ D} := F.Monoidal
+\end{leancode}
+
+\begin{definition}[Monoidal natural transformation]
+\label{def:11-monoidal-nat}
+Let $(F,F_2,F_0)$ and $(G,G_2,G_0)$ be monoidal functors from $M$ to $M'$.
+A \emph{monoidal natural transformation}
+$\theta\colon(F,F_2,F_0)\to(G,G_2,G_0)$ is a natural transformation
+$\theta\colon F\to G$ such that
+\[
+  G_2(a,b)\circ(\theta_a\otimes'\theta_b)
+  = \theta_{a\otimes b}\circ F_2(a,b)
+\]
+for all objects $a,b$ of $M$, and
+\[
+  \theta_e\circ F_0 = G_0.
+\]
+\end{definition}
+\lean{CategoriesBook.Ch11.MonoidalNaturalTransformation}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+variable {D : Type u} [Category.{v} D] [MonoidalCategory.{v} D]
+
+abbrev MonoidalNaturalTransformation {F G : C ⥤ D} [F.LaxMonoidal] [G.LaxMonoidal]
+    (θ : F ⟶ G) := NatTrans.IsMonoidal θ
+\end{leancode}
+
+The composite of two monoidal natural transformations is again monoidal.
+
+The maps $F_2$ and $F_0$ extend to arbitrary tensor words. For a word $v$ in
+$n$ letters, define a natural transformation
+\[
+  F_v \colon v(Fa_1,\dots,Fa_n)\longrightarrow Fv(a_1,\dots,a_n).
+\]
+We build words step by step as tensor products $v\otimes v'$ of shorter words.
+At a list $a=(a_1,\dots,a_n)$, set
+\[
+  F_{v\otimes v'}(a)=F_2(v(a),v'(a))\circ
+  \bigl(F_v(a)\otimes'F_{v'}(a)\bigr).
+\]
+By induction, $F_v$ is natural in $a_1,\dots,a_n$. For the product word
+$a\otimes b$, the map $F_{a\otimes b}$ is $F_2(a,b)$. For the unit word $e$,
+the map $F_e$ is $F_0$.
+
+Let $v$ and $w$ be two words in $n$ letters. The monoidal coherence theorem
+gives a unique natural transformation $\eta\colon v\to w$ built from
+$\alpha$, $\lambda$, and $\rho$. Induction on the words shows that the
+diagram
+\[
+  \begin{array}{ccc}
+    v(Fa_1,\dots,Fa_n) & \xrightarrow{F_v} & Fv(a_1,\dots,a_n)\\
+    \downarrow{\scriptstyle \eta(Fa_1,\dots,Fa_n)}
+      && \downarrow{\scriptstyle F\eta}\\
+    w(Fa_1,\dots,Fa_n) & \xrightarrow{F_w} & Fw(a_1,\dots,a_n)
+  \end{array}
+\]
+commutes. This extends the defining conditions to arbitrary words. Let
+$\theta\colon F\to G$ be a monoidal natural transformation and let $v$ be a
+word. Then the square also commutes. Its top is $F_v$, its bottom is $G_v$,
+its left side is $v(\theta_{a_1},\dots,\theta_{a_n})$, and its right side is
+$\theta_{v(a)}$.
+
+\begin{definition}[Braided monoidal functor]
+\label{def:11-braided-functor}
+Let $B$ and $B'$ be braided (or even symmetric) monoidal categories with
+braidings $\gamma$ and $\gamma'$. A \emph{braided monoidal functor} is a
+monoidal functor $(F,F_2,F_0)\colon B\to B'$ such that
+\[
+  F_2(b,a)\circ\gamma'_{Fa,Fb}
+  = F(\gamma_{a,b})\circ F_2(a,b)
+\]
+for all objects $a,b$ of $B$. These functors are the morphisms of the
+category of braided monoidal categories.
+\end{definition}
+\lean{CategoriesBook.Ch11.BraidedMonoidalFunctor}
+\lean{CategoriesBook.Ch11.braidedFunctor_commutes_braiding}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Functor
+import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+variable {D : Type u} [Category.{v} D] [MonoidalCategory.{v} D]
+
+def braiding [BraidedCategory C] (a b : C) : a ⊗ b ≅ b ⊗ a :=
+  BraidedCategory.braiding a b
+
+abbrev BraidedMonoidalFunctor {C D : Type u} [Category.{v} C] [Category.{v} D]
+    [MonoidalCategory.{v} C] [MonoidalCategory.{v} D]
+    [BraidedCategory C] [BraidedCategory D] (F : C ⥤ D) := F.LaxBraided
+
+theorem braidedFunctor_commutes_braiding {E : Type u} [Category.{v} E]
+    [MonoidalCategory.{v} E] [BraidedCategory C] [BraidedCategory E]
+    (F : C ⥤ E) [F.LaxBraided] (a b : C) :
+    Functor.LaxMonoidal.μ F a b ≫ F.map (braiding a b).hom =
+      (braiding (F.obj a) (F.obj b)).hom ≫ Functor.LaxMonoidal.μ F b a :=
+  Functor.LaxBraided.braided (F := F) a b
+\end{leancode}
+
+\section{Strict Monoidal Categories}
+\label{sec:11.3}
+
+A monoidal category is strict when its associativity and unit maps are
+identity morphisms. The next theorem shows that every monoidal category is
+equivalent to a strict one. The results and exercises of this section come
+from \cite[XI.3]{MacLane1998}.
+
+\begin{definition}[Strict monoidal category]
+\label{def:11-strict}
+A monoidal category $M$ is \emph{strict} when
+$\alpha_{a,b,c}=1_{a\otimes(b\otimes c)}$,
+$\lambda_a=1_{e\otimes a}$, and
+$\rho_a=1_{a\otimes e}$ for all objects $a,b,c$ of $M$.
+\end{definition}
+
+\begin{remark}[Correction to the original]
+The original text says that a monoidal category is strict when the structure
+maps $\alpha$, $\gamma$, and $\rho$ are identities. The middle map is the
+left unit isomorphism $\lambda$. A braiding $\gamma$ belongs to a braided
+monoidal category.
+\end{remark}
+\lean{CategoriesBook.Ch11.StrictMonoidalCategory}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+
+class StrictMonoidalCategory (C : Type u) [Category.{v} C]
+    [MonoidalCategory.{v} C] : Prop where
+  assoc_obj : ∀ X Y Z : C, (X ⊗ Y) ⊗ Z = X ⊗ (Y ⊗ Z)
+  associator_eq : ∀ X Y Z : C, (α_ X Y Z).hom = eqToHom (assoc_obj X Y Z)
+  left_unit_obj : ∀ X : C, 𝟙_ C ⊗ X = X
+  leftUnitor_eq : ∀ X : C, (λ_ X).hom = eqToHom (left_unit_obj X)
+  right_unit_obj : ∀ X : C, X ⊗ 𝟙_ C = X
+  rightUnitor_eq : ∀ X : C, (ρ_ X).hom = eqToHom (right_unit_obj X)
+\end{leancode}
+
+\begin{theorem}[Strictification]
+\label{thm:11-strictification}
+Every monoidal category $M$ is equivalent, by a strong monoidal functor
+$G\colon M\to S$ and a strong monoidal functor $F\colon S\to M$, to a strict
+monoidal category $S$.
+\end{theorem}
+
+\begin{proof}
+Let $S$ have as objects all finite strings $s=[b_1,\dots,b_k]$ of objects of
+$M$, including the empty string $\varnothing$. Define the product of two strings by
+joining them end to end. This operation is strictly associative, and the empty
+string is a strict unit. Thus the associativity and unit maps of $S$
+are identities.
+
+Define $F\colon S\to M$ on objects by
+\[
+  F(\varnothing)=e,
+  \qquad
+  F([b_1,\dots,b_k])=(\dots((b_1\otimes b_2)\otimes b_3)\dots)\otimes b_k.
+\]
+Here all parentheses are at the front. For strings $s,t$, define the
+morphisms $s\to t$ in $S$ to be the morphisms $F(s)\to F(t)$ in $M$.
+Composition is composition in $M$, and the identity morphism of $s$ is the
+identity morphism of $F(s)$. Thus $S$ is a category.
+
+This product extends to morphisms. Take morphisms
+$f\colon s\to t$, $g\colon u\to v$, and $h\colon w\to y$. Define $f\cdot g$
+as the composite in $M$
+\[
+  F(s\cdot u)\longrightarrow F(s)\otimes F(u)
+  \xrightarrow{f\otimes g} F(t)\otimes F(v)\longrightarrow F(t\cdot v),
+\]
+Here the two outer morphisms are the canonical maps of the monoidal
+coherence theorem. Expanding the definition shows that both
+$(f\cdot g)\cdot h$ and $f\cdot(g\cdot h)$ come from $f\otimes g\otimes h$
+by composition with canonical maps. Naturality of the canonical maps and
+coherence show that the two composites are equal. Therefore the product of
+morphisms is strictly associative, so $S$ is a strict monoidal category.
+
+The functor $F$ is strong. Take $F_0$ to be the identity $e\to e$. Take
+$F_2(s,t)$ to be the unique canonical map
+\[
+  F(s)\otimes F(t)\longrightarrow F(s\cdot t).
+\]
+Each canonical map is an isomorphism. Naturality of $F_2$ follows from the
+definition of $f\cdot g$ and coherence. The associativity and unit
+conditions for the monoidal functor $F$ are diagrams between the same two
+words. Their two sides are composites of canonical maps, so they commute by
+coherence for $M$.
+
+Define $G\colon M\to S$ in the opposite direction. On objects set
+$G(b)=[b]$, and on morphisms set $G(f)=f$. Set
+$G_0=1\colon\varnothing\to[e]$ and
+$G_2(b,c)=1\colon[b,c]\to[b\otimes c]$. The morphism $G_0$ is the identity
+morphism of $e$ in $M$, viewed as a morphism $\varnothing\to[e]$ in $S$.
+The morphism $G_2(b,c)$ is valid because the identity morphism of $b\otimes c$
+in $M$ is a morphism $[b,c]\to[b\otimes c]$ in $S$. In the associativity and
+unit conditions for $G$, both sides reduce to the identity morphism of the
+corresponding object of $M$. Thus $G$ is a monoidal functor.
+
+The composite $F\circ G$ is the identity functor on $M$. For the other
+composite, let $\eta_s\colon[F(s)]\to s$ be the morphism in $S$ given by
+the identity morphism of $F(s)$ in $M$. Since composition in $S$ is
+composition in $M$, the morphisms $\eta_s$ form a natural isomorphism
+$G\circ F\cong 1_S$. Hence $M$ is equivalent to the strict monoidal category
+$S$ by monoidal functors.
+\end{proof}
+
+Conversely, the previous theorem gives the coherence theorem as a consequence.
+
+\begin{theorem}[Coherence from strictification]
+\label{thm:11-coherence-strict}
+Let $M$ be a monoidal category. Suppose a strong monoidal functor
+$G\colon M\to S$ to a strict monoidal category $S$ is part of an equivalence
+of categories. Then coherence holds for the associativity of the tensor
+product in $M$.
+\end{theorem}
+
+\begin{proof}
+Let $v$ and $w$ be tensor words in $n$ letters. Let $\theta,\theta'\colon
+v\to w$ be natural transformations built from the associativity map
+$\alpha$. The functor $G$ is strong, so $G_2$ and $G_0$ are isomorphisms.
+By induction on words, the natural transformations $G_v$ and $G_w$ of
+\S 11.2 are therefore isomorphisms. The word coherence of \S 11.2 for $G$
+says that the diagram
+\[
+  \begin{array}{ccc}
+    v(Ga_1,\dots,Ga_n) & \xrightarrow{\theta_S} & w(Ga_1,\dots,Ga_n)\\
+    \downarrow G_v && \downarrow G_w\\
+    Gv(a_1,\dots,a_n) & \xrightarrow{G\theta_M} & Gw(a_1,\dots,a_n)
+  \end{array}
+\]
+commutes. The same diagram with $\theta'$ in place of $\theta$ also
+commutes. Here $\theta_S$ is short for $\theta(Ga_1,\dots,Ga_n)$, and
+$\theta_M$ is short for $\theta(a_1,\dots,a_n)$.
+
+Since $S$ is strict, its associativity map is an identity. Both
+$\theta_S$ and $\theta'_S$ are built from the associativity map of $S$.
+Therefore both are identities, and $\theta_S=\theta'_S$. The two
+commutative diagrams now give
+$G\theta_M\circ G_v=G\theta'_M\circ G_v$. Since $G_v$ is an isomorphism, we
+obtain $G\theta_M=G\theta'_M$.
+
+Because $G$ is part of an equivalence of categories, there is a functor
+$F\colon S\to M$ and a natural isomorphism $\varphi\colon F\circ G\to 1_M$.
+Applying $F$ to $G\theta_M=G\theta'_M$ gives
+$FG\theta_M=FG\theta'_M$. Naturality of $\varphi$ for the morphisms
+$\theta_M(a)$ and $\theta'_M(a)$ gives
+\[
+  \theta_M(a)=\varphi_{w(a)}\circ FG\theta_M(a)\circ\varphi_{v(a)}^{-1}
+\]
+and the matching formula for $\theta'_M(a)$. Hence $\theta_M=\theta'_M$.
+The same argument applies to $\lambda$ and $\rho$. Thus coherence holds in
+$M$.
+\end{proof}
+
+The Lean companion records the coherence theorem in the equivalent form used
+by Mathlib: the free monoidal category over a type is thin.
+\lean{CategoriesBook.Ch11.monoidal_coherence_free}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Free.Coherence
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+theorem monoidal_coherence_free {A : Type u} {X Y : FreeMonoidalCategory A}
+    (f g : X ⟶ Y) : f = g :=
+  Subsingleton.elim f g
+\end{leancode}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:11.1}
+Show that for any category $\mathcal{C}$, the functor category
+$\mathcal{C}^{\mathcal{C}}$ is a strict monoidal category. Its tensor
+product is composition, and its unit is the identity functor.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:11.2}
+In Exercise~\ref{ex:11.1}, let $\mathcal{C}=M$ be a monoidal category. Show
+that there is a strong monoidal functor
+$(T,T_2,T_0)\colon M\to M^M$ with
+\[
+  T(a)=a\otimes -,
+  \qquad
+  T_2(a,b)_c=\alpha_{a,b,c},
+  \qquad
+  (T_0)_a=\lambda_a^{-1}.
+\]
+The conditions for $T$ are exactly the axioms of a monoidal category.
+\end{exercise}
+
+\begin{exercise}
+\label{ex:11.3}
+Use the results above to prove Theorem~\ref{thm:11-strictification} without
+the coherence theorem. This also gives an independent proof of coherence, as
+in Theorem~\ref{thm:11-coherence-strict}.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{ex:11.1}: composition of functors is strictly associative, and
+        the identity functor is a strict unit. The tensor product on natural
+        transformations is horizontal composition. By definition, it is
+        strictly associative and has the identity natural transformations as
+        strict units.
+  \item \ref{ex:11.2}: define $T$ on a morphism $f\colon a\to b$ as the
+        natural transformation $T(f)\colon a\otimes -\to b\otimes -$ with
+        component $f\otimes1_c$ at $c$. Define $T_2$ and $T_0$ as in the
+        display. The pentagon and unit axioms of $M$ become the
+        associativity and unit conditions for $T$.
+  \item \ref{ex:11.3}: apply Exercise~\ref{ex:11.2} to the monoidal
+        category $M$. The functor $T\colon M\to M^M$ is strong monoidal and
+        faithful. If $T(f)=T(g)$ for $f,g\colon a\to b$, then their
+        components at $e$ satisfy $f\otimes1_e=g\otimes1_e$. Composing with
+        $\rho$ and using naturality of $\rho$ gives $f=g$. By
+        Exercise~\ref{ex:11.1}, the functor category $M^M$ with composition
+        is strict monoidal. Let $\eta,\eta'\colon v\to w$ be two composites
+        of associativity maps in $M$. Consider the commutative square of
+        \S 11.2 that relates $T_v$, $T_w$, and $T\eta$. The transformation
+        $\eta$, evaluated using the structural maps of $M^M$, is an
+        identity, because those maps are identities. The square therefore
+        gives $T\eta=T_w\circ T_v^{-1}$, and the same formula holds for
+        $\eta'$. Hence $T\eta=T\eta'$, and faithfulness of $T$ gives
+        $\eta=\eta'$. This proves coherence for associativity without the
+        coherence theorem, as in Theorem~\ref{thm:11-coherence-strict}.
+\end{itemize}
+
+\section{The Braid Groups $B_n$ and the Braid Category}
+\label{sec:11.4}
+
+This section follows \cite[XI.4]{MacLane1998}. A braid on three strings is a
+twisting of the strings around each other in space. We do not cut the
+strings and we do not tie them. We multiply two braids by joining the
+right-hand ends of the first braid to the left-hand ends of the second braid.
+Two braids are equal when one can be deformed continuously into the other
+without cutting or crossing the strings.
+
+Let $\sigma_1$ and $\sigma_2$ be the braids that cross two adjacent strings
+once. A simple deformation gives the relation
+\[
+  \sigma_1\sigma_2\sigma_1=\sigma_2\sigma_1\sigma_2.
+\]
+Multiplication is associative, and its unit is the three strings with no twists.
+Every braid has an inverse. Thus $\sigma_1$ and $\sigma_2$ generate the
+braid group $B_3$, and this is its only relation.
+
+More formally, let $P$ be the Euclidean plane. Let $T_n$ be the space of
+lists of $n$ distinct points of $P$, with its usual topology. The symmetric
+group $S_n$ acts on $T_n$ by permuting the entries. Then $B_n$ is the
+fundamental group (the group of continuous loops up to deformation) of the
+quotient space $T_n/S_n$ of sets of $n$ distinct points.
+
+\begin{remark}[Correction to the original]
+The original text defines $B_n$ as the fundamental group of $T_n$ itself.
+The group $\pi_1(T_n)$ is the pure braid group $P_n$. The covering
+$T_n\to T_n/S_n$ identifies $P_n$ with the kernel of the homomorphism
+$B_n\to S_n$ from Proposition~\ref{prop:11-braid-permutation}. For example,
+$\pi_1(T_2)\cong\mathbb{Z}$ is generated by $\sigma_1^2$ and has index $2$
+in $B_2\cong\mathbb{Z}$. The braid group $B_n$ is the fundamental group of
+the quotient $T_n/S_n$.
+\end{remark}
+
+For $n$ strings, the braid group $B_n$ has $n-1$ generators
+$\sigma_1,\dots,\sigma_{n-1}$. The generator $\sigma_i$ twists the $i$-th
+string once under the $(i+1)$-st string. The relations that define it are
+\begin{align}
+  \sigma_i\sigma_{i+1}\sigma_i
+  &= \sigma_{i+1}\sigma_i\sigma_{i+1}
+     \qquad (1\le i\le n-2), \label{eq:11-braid-relation}\\
+  \sigma_i\sigma_j &= \sigma_j\sigma_i
+     \qquad (|i-j|\ne 1). \label{eq:11-braid-commute}
+\end{align}
+
+\begin{remark}[Correction to the original]
+The original text (2) gives the range $i=1,\dots,n-1$ for the braid
+relation. Since $\sigma_{i+1}$ must be one of the generators, the correct
+range is $1\le i\le n-2$, as displayed.
+\end{remark}
+
+The group $B_2$ is the infinite cyclic group generated by $\sigma_1$. The
+group $B_1$ is trivial.
+
+\begin{definition}[Artin braid group]
+\label{def:11-braid-group}
+The \emph{braid group} $B_n$ on $n$ strings is the group with generators
+$\sigma_1,\dots,\sigma_{n-1}$ and relations
+\eqref{eq:11-braid-relation} and \eqref{eq:11-braid-commute}.
+\end{definition}
+\lean{CategoriesBook.Ch11.BraidGroup}
+\lean{CategoriesBook.Ch11.braidRelations}
+\begin{leancode}
+import Mathlib.GroupTheory.PresentedGroup
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+def braidRelations (n : ℕ) : Set (FreeGroup (Fin n)) :=
+  Set.range (fun i : {i : Fin n // i.val + 1 < n} =>
+      let a : FreeGroup (Fin n) := FreeGroup.of i.1
+      let b : FreeGroup (Fin n) := FreeGroup.of ⟨i.1.val + 1, i.2⟩
+      (a * b * a) * (b * a * b)⁻¹)
+  ∪ Set.range (fun p : {p : Fin n × Fin n // p.1.val + 1 < p.2.val} =>
+      let a : FreeGroup (Fin n) := FreeGroup.of p.1.1
+      let b : FreeGroup (Fin n) := FreeGroup.of p.1.2
+      (a * b) * (b * a)⁻¹)
+  ∪ Set.range (fun i : {i : Fin n // i.val + 1 = n} => FreeGroup.of i.1)
+
+abbrev BraidGroup (n : ℕ) : Type :=
+  PresentedGroup (braidRelations n)
+\end{leancode}
+
+Each braid on $n$ strings determines a permutation of the $n$ end-points.
+This gives a surjective homomorphism $B_n\to S_n$ onto the symmetric group.
+
+\begin{proposition}
+\label{prop:11-braid-permutation}
+There is a surjective homomorphism $B_n\to S_n$ that sends $\sigma_i$ to the
+swap $\tau_i=(i,i+1)$.
+\end{proposition}
+
+\begin{proof}
+The symmetric group $S_n$ is generated by the swaps
+$\tau_i=(i,i+1)$ for $1\le i\le n-1$. These generators satisfy
+\[
+  \tau_i^2=1\ (1\le i\le n-1),\qquad
+  \tau_i\tau_j=\tau_j\tau_i\ (1\le i<j-1\le n-2),\qquad
+  \tau_i\tau_{i+1}\tau_i=\tau_{i+1}\tau_i\tau_{i+1}\ (1\le i\le n-2).
+\]
+Thus the map $\sigma_i\mapsto\tau_i$ preserves the defining relations of
+$B_n$. It sends the generators of $B_n$ to generators of $S_n$, so it is
+surjective.
+\end{proof}
+
+\begin{remark}[Correction to the original]
+The original text (5) gives the range $i=1,\dots,n-1$ for the third
+relation among the swaps. Since $\tau_{i+1}$ is defined only for
+$i\le n-2$, the range is $1\le i\le n-2$.
+\end{remark}
+
+\begin{definition}[Adjacent transposition]
+\label{def:11-adjacent-transposition}
+For $n\ge 1$ and $1\le i\le n-1$, let $\tau_i=(i,i+1)$ be the swap
+that exchanges $i$ and $i+1$ in $S_n$.
+\end{definition}
+\lean{CategoriesBook.Ch11.adjacentTransposition}
+\begin{leancode}
+import Mathlib.GroupTheory.Perm.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+def adjacentTransposition (n : ℕ) (i : Fin n) : Equiv.Perm (Fin n) :=
+  if h : i.val + 1 < n then Equiv.swap i ⟨i.val + 1, h⟩ else 1
+\end{leancode}
+
+Now we combine all braid groups into one category.
+
+\begin{definition}[Braid category]
+\label{def:11-braid-category}
+The \emph{braid category} $\mathbf{B}$ has the natural numbers
+$0,1,2,\dots$ as objects. The morphisms $n\to n$ are the braids in $B_n$.
+There are no morphisms $n\to m$ for $n\ne m$. The only morphism $0\to 0$ is
+the identity. The tensor product on objects is addition. The tensor product
+of two morphisms places them side by side. The empty braid on $0$ is the
+unit.
+\end{definition}
+\lean{CategoriesBook.Ch11.BraidCategory}
+\begin{leancode}
+import Mathlib.GroupTheory.PresentedGroup
+import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+def braidRelations (n : ℕ) : Set (FreeGroup (Fin n)) :=
+  Set.range (fun i : {i : Fin n // i.val + 1 < n} =>
+      let a : FreeGroup (Fin n) := FreeGroup.of i.1
+      let b : FreeGroup (Fin n) := FreeGroup.of ⟨i.1.val + 1, i.2⟩
+      (a * b * a) * (b * a * b)⁻¹)
+  ∪ Set.range (fun p : {p : Fin n × Fin n // p.1.val + 1 < p.2.val} =>
+      let a : FreeGroup (Fin n) := FreeGroup.of p.1.1
+      let b : FreeGroup (Fin n) := FreeGroup.of p.1.2
+      (a * b) * (b * a)⁻¹)
+  ∪ Set.range (fun i : {i : Fin n // i.val + 1 = n} => FreeGroup.of i.1)
+
+abbrev BraidGroup (n : ℕ) : Type :=
+  PresentedGroup (braidRelations n)
+
+inductive BraidHom : ℕ → ℕ → Type
+  | mk (n : ℕ) (g : BraidGroup n) : BraidHom n n
+
+def BraidCategory : Type := ℕ
+
+instance braidCategory : Category BraidCategory where
+  Hom m n := BraidHom m n
+  id n := BraidHom.mk n 1
+  comp {a b c} f g := by
+    cases f with
+    | mk x =>
+      cases g with
+      | mk y => exact BraidHom.mk a (x * y)
+  id_comp f := by
+    cases f with
+    | mk x => exact congrArg (BraidHom.mk _) (one_mul x)
+  comp_id f := by
+    cases f with
+    | mk x => exact congrArg (BraidHom.mk _) (mul_one x)
+  assoc f g h := by
+    cases f with
+    | mk x =>
+      cases g with
+      | mk y =>
+        cases h with
+        | mk z => exact congrArg (BraidHom.mk _) (mul_assoc x y z)
+\end{leancode}
+
+The Lean companion records the category structure of $\mathbf{B}$. It does
+not construct the monoidal or braided structure on $\mathbf{B}$.
+
+Addition of objects is strictly associative, and the empty braid is a strict
+unit. Thus $\mathbf{B}$ is a strict monoidal category. It is almost a
+symmetric monoidal category, but its symmetry condition fails.
+
+Define a morphism
+\[
+  \gamma_{m,n}\colon m+n\longrightarrow n+m
+\]
+by crossing $m$ strings over $n$ strings. This morphism is natural in $m$ and
+$n$: sliding a braid past the block of crossings gives the same braid. The
+two hexagons hold because we can slide crossings past one another. However,
+the symmetry equation $\gamma_{n,m}\circ\gamma_{m,n}=1_{m+n}$ fails. For
+example, $\gamma_{1,1}=\sigma_1$ in $B_2$, and $\sigma_1^2\ne 1$ because
+$B_2$ is infinite cyclic. Thus $\mathbf{B}$ is a braided monoidal category
+that is not symmetric.
+
+\begin{remark}
+A braid is a picture of twisted strings. This suggests that braided
+categories are useful in string theory in theoretical physics. See
+\cite[XI.4]{MacLane1998}.
+\end{remark}
+
+\section{Braided Coherence}
+\label{sec:11.5}
+
+This section follows \cite[XI.5]{MacLane1998}. In a symmetric monoidal
+category, all formal diagrams built from $\alpha$ and $\gamma$ commute. This
+can fail in a braided monoidal category. Let $M$ be a braided monoidal
+category and let $a,b$ be objects of $M$. Write $\gamma^2$ for the composite
+$\gamma_{b,a}\circ\gamma_{a,b}$ on $a\otimes b$. The morphisms
+\[
+  1,\ \gamma^2,\ \gamma^4,\ \dots,\ \gamma^{-2},\ \gamma^{-4},\ \dots
+  \colon a\otimes b\longrightarrow a\otimes b
+\]
+are canonical. They form an action of a subgroup of the braid group $B_2$.
+Thus the diagrams built from $\gamma$ need not all commute.
+
+\begin{example}[Canonical automorphisms of a tensor product]
+\label{ex:11-braided-automorphisms}
+In the braid category $\mathbf{B}$, take $a=b=1$. Then
+$\gamma^2=\sigma_1^2$, and the morphisms $\gamma^{2k}=\sigma_1^{2k}$ are
+distinct for $k\in\mathbb{Z}$, because $B_2$ is infinite cyclic. Hence not
+all diagrams built from $\gamma$ commute in a braided monoidal category.
+\end{example}
+
+The next theorem is the coherence theorem of Joyal and Street. It describes
+all strong braided monoidal functors from the braid category to a braided
+monoidal category.
+
+\begin{theorem}[Joyal--Street]
+\label{thm:11-joyal-street}
+Let $\mathbf{B}$ be the braid category and let $M$ be a braided monoidal
+category. Let $M_0$ be the underlying ordinary category of $M$. Then there is
+an equivalence of categories
+\[
+  \operatorname{hom}_{\mathrm{BMC}}(\mathbf{B},M)
+  \simeq M_0,
+\]
+where $\operatorname{hom}_{\mathrm{BMC}}(\mathbf{B},M)$ is the category of
+strong braided monoidal functors $F\colon\mathbf{B}\to M$. The equivalence
+sends each functor $F$ to its value $F(1)$ at the object $1$ of $\mathbf{B}$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:11-strictification}, there is a strong monoidal functor
+$G\colon M\to S$ to a strict monoidal category $S$, and this functor is part
+of an equivalence of categories. The braiding of $M$ transfers across this
+equivalence to a braiding of $S$, so $G$ is a strong braided monoidal
+functor. Postcomposition with $G$ gives an equivalence between the
+categories of strong braided monoidal functors from $\mathbf{B}$. Thus it is
+enough to prove the theorem when $M=S$ is strict.
+
+\begin{remark}[Correction to the original]
+The original proof goes directly from strong functors to strict functors.
+That step needs a short argument. Let $H\colon\mathbf{B}\to S$ be a strong
+braided monoidal functor, and write $a=H(1)$. Since $S$ is strict, define
+isomorphisms $\theta_n\colon a^n\to H(n)$ by $\theta_0=H_0$ and
+$\theta_{n+1}=H_2(n,1)\circ(\theta_n\otimes 1_a)$. Associativity of $H_2$
+gives $\theta_{m+n}=H_2(m,n)\circ(\theta_m\otimes\theta_n)$. Conjugating
+$H$ by the isomorphisms $\theta_n$ gives a strict braided monoidal functor
+$G\colon\mathbf{B}\to S$. Moreover, $\theta$ is a monoidal natural
+isomorphism from $G$ to $H$. Thus every strong functor is isomorphic to a
+strict one. Therefore the categories of strong and strict braided monoidal
+functors are equivalent.
+\end{remark}
+
+We construct an isomorphism of categories
+\[
+  \operatorname{hom}_{\mathrm{BMS}}(\mathbf{B},S)\cong S_0,
+\]
+where $\operatorname{hom}_{\mathrm{BMS}}(\mathbf{B},S)$ has strict braided
+monoidal functors as objects and monoidal natural transformations as
+morphisms. The map is evaluation at $1\in\mathbf{B}$.
+
+Let $F$ be a strict braided monoidal functor. The object $F(1)$ is an object
+of $S$. Conversely, take an object $a$ of $S$. We construct a strict braided
+monoidal functor $F_a\colon\mathbf{B}\to S$ with $F_a(1)=a$. Since $F_a$ is
+strict, it preserves the product, so $F_a(n)=a^n$. The morphisms $n\to n$
+in $\mathbf{B}$ form the braid group $B_n$, generated by
+$\sigma_1,\dots,\sigma_{n-1}$. Set
+\[
+  F_a(\sigma_1)=\gamma_{a,a}\colon a^2\longrightarrow a^2,
+\]
+and, for $1\le i\le n-1$,
+\[
+  F_a(\sigma_i)=1_{a^{i-1}}\otimes\gamma_{a,a}\otimes1_{a^{n-i-1}}
+  \colon a^n\longrightarrow a^n.
+\]
+The products and inverses of the generators determine $F_a$ on all braids.
+We check the defining relations of $B_n$. The relation
+$\sigma_i\sigma_j=\sigma_j\sigma_i$ for $|i-j|>1$ holds because the two
+copies of $\gamma_{a,a}$ act on different tensor factors. For the braid
+relation, write $\gamma=\gamma_{a,a}$. Since $S$ is strict, the two hexagons
+read
+\[
+  \gamma_{x\otimes y,z}=(\gamma_{x,z}\otimes1_y)\circ(1_x\otimes\gamma_{y,z}),
+  \qquad
+  \gamma_{x,y\otimes z}=(1_y\otimes\gamma_{x,z})\circ(\gamma_{x,y}\otimes1_z).
+\]
+Take $x=y=z=a$. Naturality of $\gamma$ for the morphism
+$\gamma\colon a^2\to a^2$ in the first variable and the identity $1_a$ in
+the second variable gives
+\[
+  (\gamma\otimes1_a)\circ(1_a\otimes\gamma)\circ(\gamma\otimes1_a)
+  =(1_a\otimes\gamma)\circ(\gamma\otimes1_a)\circ(1_a\otimes\gamma).
+\]
+This is the relation
+$\sigma_1\sigma_2\sigma_1=\sigma_2\sigma_1\sigma_2$. Other values of $i$
+follow by inserting identity morphisms on the remaining tensor factors.
+
+For the monoidal structure, set $F_2(m,n)$ equal to the identity
+\[
+  F_a(m)\otimes F_a(n)=a^m\otimes a^n\longrightarrow a^{m+n}=F_a(m+n),
+\]
+because placing braids side by side adds their lengths. Set $F_0$ to be the
+identity on the unit object. With these choices, $F_a$ is strict.
+
+Finally, we show that evaluation at $1$ is full and faithful. Let $F,G$ be
+two strict braided monoidal functors and let $f\colon F(1)\to G(1)$ be a
+morphism in $S_0$. We look for a monoidal natural transformation
+$\theta\colon F\to G$ with $\theta_1=f$. For each $n$, fix a word $w_n$ in
+$n$ letters. Since $F$ and $G$ are strict, they are strong. Thus the natural
+transformations $F_{w_n}$ and $G_{w_n}$ of \S 11.2 are isomorphisms
+\[
+  F_{w_n}\colon F(1)^n\longrightarrow F(n),
+  \qquad
+  G_{w_n}\colon G(1)^n\longrightarrow G(n).
+\]
+Define
+\[
+  \theta_n=G_{w_n}\circ f^{\otimes n}\circ F_{w_n}^{-1}.
+\]
+For $n=1$ this gives $\theta_1=f$. Because $F$ and $G$ are strict, the
+morphisms $F_{w_n}$ and $G_{w_n}$ are identities, and $\theta_n$ is the
+$n$-fold tensor power $f^{\otimes n}$.
+
+We check that $\theta$ is natural. It is enough to check this on the
+generators $\sigma_i$ of $B_n$, because both sides are homomorphisms in the
+braid. Naturality of $\gamma$ for $f$ says
+$(f\otimes f)\circ\gamma_{F(1),F(1)}
+=\gamma_{G(1),G(1)}\circ(f\otimes f)$. Tensoring this identity with identity
+morphisms on the other factors gives
+$\theta_n\circ F(\sigma_i)=G(\sigma_i)\circ\theta_n$. Hence $\theta$ is
+natural. The relation $\theta_{m+n}=\theta_m\otimes\theta_n$ holds because
+$f^{\otimes(m+n)}=f^{\otimes m}\otimes f^{\otimes n}$ and the associativity
+constraints are identities in the strict category $S$. The unit condition
+also holds because $\theta_0$ is an identity. Thus $\theta$ is monoidal. The
+formula also shows that a lift of $f$ is unique, so evaluation is full and
+faithful. It is bijective on objects. Every $a$ is $F_a(1)$. Also, $F_a$
+is determined on objects by $F_a(n)=a^n$ and on morphisms by its values on
+the generators. Thus $F_a=F_b$ forces $a=b$. Therefore evaluation at $1$ is
+an isomorphism of categories.
+\end{proof}
+
+\begin{remark}
+The proof above follows an argument of Joyal and Street from a preprint of
+1986. Their published paper of 1993 does not contain this argument. See
+\cite[XI.5]{MacLane1998}.
+\end{remark}
+
+The result still has the form of a coherence theorem. It describes all
+composites of the morphisms $\alpha$, $\lambda$, $\rho$, and $\gamma$, and
+all endomorphisms they generate on an iterated tensor product. For each of
+these morphisms we can draw an underlying braid. Thus a composite of these
+morphisms carries an underlying braid. The coherence theorem has an informal
+form: two composites of $\alpha$, $\lambda$, $\rho$, and $\gamma$ are equal
+when they have the same underlying braid.
+
+\begin{theorem}[Braided coherence]
+\label{thm:11-braided-coherence}
+Each composite of the canonical maps on an $n$-fold tensor product in a
+braided monoidal category $M$ determines an element of the braid group $B_n$.
+Two such composites are equal for all $M$ if and only if they give the same
+element of $B_n$.
+\end{theorem}
+
+\begin{remark}[Correction to the original]
+The original statement says that each composite induces a braiding (an
+element in the braid group). A braiding is the family $\gamma_{a,b}$ of
+Definition~\ref{def:11-braided}, and an element of $B_n$ is a braid. The
+statement above calls it a braid.
+\end{remark}
+
+The Lean companion records the braid relation as the Yang--Baxter equation
+for the braiding.
+\lean{CategoriesBook.Ch11.braiding_yang_baxter}
+\begin{leancode}
+import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+
+namespace CategoriesBook.Ch11
+
+universe u v
+
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+def braiding {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    [BraidedCategory C] (a b : C) : a ⊗ b ≅ b ⊗ a :=
+  BraidedCategory.braiding a b
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C] [BraidedCategory C]
+
+theorem braiding_yang_baxter (X Y Z : C) :
+    (α_ X Y Z).inv ≫ (braiding X Y).hom ▷ Z ≫ (α_ Y X Z).hom ≫
+    Y ◁ (braiding X Z).hom ≫ (α_ Y Z X).inv ≫ (braiding Y Z).hom ▷ X ≫
+      (α_ Z Y X).hom =
+      X ◁ (braiding Y Z).hom ≫ (α_ X Z Y).inv ≫ (braiding X Z).hom ▷ Y ≫
+        (α_ Z X Y).hom ≫ Z ◁ (braiding X Y).hom :=
+  BraidedCategory.yang_baxter X Y Z
+\end{leancode}
+
+\section{Perspectives}
+\label{sec:11.6}
+
+Braided categories connect to several other fields. In physics, the paths of
+elementary particles can form braids. In a Feynman diagram, two strings may
+join or separate. We can replace a string by a tube with a circular cross
+section. An array of finitely many tubes then gives morphisms of a braided
+category. We can put a conformal structure on the tubes and on their
+collisions. These constructions also play a role in Tannaka duality for
+compact topological groups, as in the work of Doplicher and Roberts. See
+\cite[XI.6]{MacLane1998}.
+
+In another direction, replace each string by a ribbon. A ribbon can carry one
+or more twists in either direction. This gives ribbon
+categories, as in the work of Shum. They have many connections with knot
+theory and with the work of Kauffman. We can also replace a string of a braid
+by a tangle. In a tangle, a string starts at the bottom line, winds around
+other strings, and returns to another point on the bottom line. See
+\cite[XI.6]{MacLane1998}.
+
+The subject also has strong connections with Hopf algebras and with quantum
+groups, which are generalized Hopf algebras. Mac Lane's chapter cites a
+detailed monograph of Schnider and Sternberg for a bibliography of these
+topics. See \cite[XI.6]{MacLane1998}.
