@@ -35,27 +35,41 @@ The object $e$ is a left unit and a right unit:
 \end{equation}
 \end{definition}
 \lean{CategoriesBook.Ch7.StrictMonoidalCategory}
+\leancaption{Lean definition: strict monoidal category (Definition~\ref{def:7.1-strict})}
 \begin{leancode}
+-- Lean definition: strict monoidal category.
 import Mathlib.CategoryTheory.Monoidal.Category
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u v
+/-- A strict monoidal category in the sense of Mac Lane. The tensor product
+is a bifunctor, the unit object is strict on both sides, and associativity
+and the unit laws are equalities both on objects and on arrows. -/
 structure StrictMonoidalCategory (C : Type u) [Category.{v} C] where
+  -- The tensor product bifunctor.
   tensor : C × C ⥤ C
+  -- The unit object.
   unit : C
+  -- Associativity holds on objects.
   assoc_obj : ∀ (a b c : C),
     tensor.obj (tensor.obj (a, b), c) = tensor.obj (a, tensor.obj (b, c))
+  -- The left unit law holds on objects.
   unit_left : ∀ (c : C), tensor.obj (unit, c) = c
+  -- The right unit law holds on objects.
   unit_right : ∀ (c : C), tensor.obj (c, unit) = c
+  -- Naturality of the associator on arrows.
   assoc_hom : ∀ {a b c a' b' c' : C} (f : a ⟶ a') (g : b ⟶ b') (h : c ⟶ c'),
     tensor.map (tensor.map (f, g), h) ≫ eqToHom (assoc_obj a' b' c') =
       eqToHom (assoc_obj a b c) ≫ tensor.map (f, tensor.map (g, h))
+  -- Naturality of the left unitor on arrows.
   unit_left_hom : ∀ {a a' : C} (f : a ⟶ a'),
     tensor.map (𝟙 unit, f) ≫ eqToHom (unit_left a') =
       eqToHom (unit_left a) ≫ f
+  -- Naturality of the right unitor on arrows.
   unit_right_hom : ∀ {a a' : C} (f : a ⟶ a'),
     tensor.map (f, 𝟙 unit) ≫ eqToHom (unit_right a') =
       eqToHom (unit_right a) ≫ f
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -146,12 +160,19 @@ commutes for all $a,c\in\mathbf{B}$, and
 \end{equation}
 \end{definition}
 \lean{CategoriesBook.Ch7.monoidalCategory}
+\leancaption{Lean definition: monoidal category (Definition~\ref{def:7.1-monoidal})}
 \begin{leancode}
+-- Lean definition: monoidal category.
 import Mathlib.CategoryTheory.Monoidal.Category
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u v
-abbrev monoidalCategory (C : Type u) [Category.{v} C] := MonoidalCategory.{v} C
+/-- A (relaxed) monoidal category in the sense of Mac Lane: a category with a
+bifunctor, a unit object, and natural associativity and unit isomorphisms
+satisfying the pentagon and triangle axioms. -/
+abbrev monoidalCategory (C : Type u) [Category.{v} C] :=
+  MonoidalCategory.{v} C
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -164,15 +185,21 @@ Equation \eqref{eq:7.1-unitequal} compares the two unit isomorphisms at the
 unit object. The Lean companion records it as a consequence of the monoidal
 axioms.
 \lean{CategoriesBook.Ch7.unitors_equal}
+\leancaption{Lean proof of equation~(\ref{eq:7.1-unitequal})}
 \begin{leancode}
+-- Lean proof: the two unitors of the unit object agree.
 import Mathlib.CategoryTheory.Monoidal.Mon
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u v
+/-- A consequence of the coherence theorem: the two unitors of the unit object
+agree. (The full free-monoidal-category statement of Theorem 2.1 is not
+formalized here; this is a faithful consequence.) -/
 theorem unitors_equal {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C] :
     (λ_ (𝟙_ C)).hom = (ρ_ (𝟙_ C)).hom :=
   MonoidalCategory.unitors_equal
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -248,33 +275,48 @@ $X\tensor Y=X\times Y$, and the tensor unit is a one-point type. The
 associator and the unitors are the usual canonical isomorphisms of products.
 \end{example}
 \lean{CategoriesBook.Ch7.typesMonoidalCategory}
+\leancaption{Lean example: the category of types is monoidal (Example~\ref{ex:7.1-types})}
 \begin{leancode}
+-- Lean example: the category of types is monoidal.
 import Mathlib.CategoryTheory.Monoidal.Types.Basic
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u
+/-- Example 1: the category of types with the cartesian product is monoidal. -/
 @[instance_reducible]
-def typesMonoidalCategory : MonoidalCategory (Type u) := inferInstance
+def typesMonoidalCategory : MonoidalCategory (Type u) :=
+  inferInstance
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.types_tensor_prod}
+\leancaption{Lean example: tensor product of types (Example~\ref{ex:7.1-types})}
 \begin{leancode}
+-- Lean example: tensor product of types.
 import Mathlib.CategoryTheory.Monoidal.Types.Basic
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u
-theorem types_tensor_prod (X Y : Type u) : (X ⊗ Y) = (X × Y) := rfl
+/-- On types, the tensor product is the cartesian product. -/
+theorem types_tensor_prod (X Y : Type u) : (X ⊗ Y) = (X × Y) :=
+  rfl
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.types_tensor_unit}
+\leancaption{Lean example: tensor unit of types (Example~\ref{ex:7.1-types})}
 \begin{leancode}
+-- Lean example: tensor unit of types.
 import Mathlib.CategoryTheory.Monoidal.Types.Basic
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u
-theorem types_tensor_unit : (𝟙_ (Type u)) = PUnit.{u + 1} := rfl
+/-- On types, the tensor unit is a one-point type. -/
+theorem types_tensor_unit : (𝟙_ (Type u)) = PUnit.{u + 1} :=
+  rfl
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -286,15 +328,20 @@ strict, and the identity functor is the unit. The Lean companion uses
 Mathlib's monoidal structure on endofunctors.
 \end{example}
 \lean{CategoriesBook.Ch7.endofunctorMonoidal}
+\leancaption{Lean example: endofunctors form a monoidal category (Example~\ref{ex:7.1-endofunctors})}
 \begin{leancode}
+-- Lean example: endofunctors form a monoidal category.
 import Mathlib.CategoryTheory.Monoidal.End
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u v
+/-- Example 2 (End(X)): endofunctors of a category form a strict monoidal
+category under composition, presented here as the Mathlib monoidal structure. -/
 @[instance_reducible]
 def endofunctorMonoidal (C : Type u) [Category.{v} C] :
     MonoidalCategory (C ⥤ C) :=
   endofunctorMonoidalCategory C
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -469,8 +516,12 @@ For example, $((- \tensor -)\tensor e_0)\tensor -$ is a binary word of length
 $3$.
 \end{definition}
 \lean{CategoriesBook.Ch7.binaryWordLength}
+\leancaption{Lean definition: binary words (Definition~\ref{def:7.2-words})}
 \begin{leancode}
+-- Lean definition: binary words.
 namespace CategoriesBook.Ch7
+/-- Binary words of Mac Lane's coherence theorem: length zero word `e₀`,
+length one word `(-)`, and the product `v □ w`. -/
 inductive BinaryWord : Type
   | e0 : BinaryWord
   | var : BinaryWord
@@ -481,11 +532,16 @@ def binaryWordLength : BinaryWord → Nat
   | BinaryWord.e0 => 0
   | BinaryWord.var => 1
   | BinaryWord.mul x y => binaryWordLength x + binaryWordLength y
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.binaryWordLength_var}
+\leancaption{Lean proof: the variable binary word has length one (Definition~\ref{def:7.2-words})}
 \begin{leancode}
+-- Lean proof: the variable binary word has length one.
 namespace CategoriesBook.Ch7
+/-- Binary words of Mac Lane's coherence theorem: length zero word `e₀`,
+length one word `(-)`, and the product `v □ w`. -/
 inductive BinaryWord : Type
   | e0 : BinaryWord
   | var : BinaryWord
@@ -497,7 +553,10 @@ def binaryWordLength : BinaryWord → Nat
   | BinaryWord.var => 1
   | BinaryWord.mul x y => binaryWordLength x + binaryWordLength y
 
-theorem binaryWordLength_var : binaryWordLength BinaryWord.var = 1 := rfl
+/-- The variable word has length one. -/
+theorem binaryWordLength_var : binaryWordLength BinaryWord.var = 1 :=
+  rfl
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -795,18 +854,31 @@ c @= c @= c .
 \end{equation}
 \end{definition}
 \lean{CategoriesBook.Ch7.MonoidIn}
+\leancaption{Lean definition: monoid in a monoidal category (Definition~\ref{def:7.3-monoid})}
 \begin{leancode}
+-- Lean definition: monoid in a monoidal category.
 import Mathlib.CategoryTheory.Monoidal.Category
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u v
-structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+/-- A monoid in a monoidal category: an object `c` with multiplication
+`μ : c □ c → c` and unit `η : e → c`, satisfying Mac Lane's associativity and
+unit diagrams. The associator is used in Mac Lane's direction, as the inverse
+of the Mathlib associator. -/
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) where
+  -- The unit arrow of the monoid.
   η : 𝟙_ C ⟶ c
+  -- The multiplication arrow of the monoid.
   μ : c ⊗ c ⟶ c
+  -- Associativity of multiplication, with the associator in Mac Lane's direction.
   assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  -- The left unit law.
   unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  -- The right unit law.
   unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -835,24 +907,42 @@ of monoids in $\mathbf{B}$ is a morphism $f\colon c\to c'$ with
 $f\mu=\mu'(f\tensor f)$ and $f\eta=\eta'$.
 \end{definition}
 \lean{CategoriesBook.Ch7.MonoidInHom}
+\leancaption{Lean definition: morphism of monoids (Definition~\ref{def:7.3-morphism})}
 \begin{leancode}
+-- Lean definition: morphism of monoids.
 import Mathlib.CategoryTheory.Monoidal.Category
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u v
-structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+/-- A monoid in a monoidal category: an object `c` with multiplication
+`μ : c □ c → c` and unit `η : e → c`, satisfying Mac Lane's associativity and
+unit diagrams. The associator is used in Mac Lane's direction, as the inverse
+of the Mathlib associator. -/
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) where
+  -- The unit arrow of the monoid.
   η : 𝟙_ C ⟶ c
+  -- The multiplication arrow of the monoid.
   μ : c ⊗ c ⟶ c
+  -- Associativity of multiplication, with the associator in Mac Lane's direction.
   assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  -- The left unit law.
   unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  -- The right unit law.
   unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
 
-structure MonoidInHom {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+/-- A morphism of monoids in a monoidal category, in the sense of Mac Lane. -/
+structure MonoidInHom
+    {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
     {c c' : C} (M : MonoidIn C c) (M' : MonoidIn C c') where
+  -- The underlying arrow between the carriers.
   hom : c ⟶ c'
+  -- The arrow preserves multiplication.
   comm_mul : M.μ ≫ hom = (hom ⊗ₘ hom) ≫ M'.μ
+  -- The arrow preserves the unit.
   comm_one : M.η ≫ hom = M'.η
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -863,177 +953,281 @@ gives a Mathlib monoid object, and every Mathlib monoid object gives such a
 monoid. The two constructions are inverse on the data.
 \end{proposition}
 \lean{CategoriesBook.Ch7.monoidInToMonObj}
+\leancaption{Lean definition: monoid to Mathlib monoid object (Proposition~\ref{prop:7.3-monobj})}
 \begin{leancode}
+-- Lean definition: monoid to Mathlib monoid object.
 import Mathlib.CategoryTheory.Monoidal.Mon
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u v
-structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+/-- A monoid in a monoidal category: an object `c` with multiplication
+`μ : c □ c → c` and unit `η : e → c`, satisfying Mac Lane's associativity and
+unit diagrams. The associator is used in Mac Lane's direction, as the inverse
+of the Mathlib associator. -/
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) where
+  -- The unit arrow of the monoid.
   η : 𝟙_ C ⟶ c
+  -- The multiplication arrow of the monoid.
   μ : c ⊗ c ⟶ c
+  -- Associativity of multiplication, with the associator in Mac Lane's direction.
   assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  -- The left unit law.
   unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  -- The right unit law.
   unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
 
+/-- Turn a monoid in the book's direction into a Mathlib monoid object. -/
 @[instance_reducible]
-def monoidInToMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
-    {c : C} (M : MonoidIn C c) : MonObj c where
+def monoidInToMonObj
+    {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonoidIn C c) :
+    MonObj c where
   one := M.η
   mul := M.μ
   one_mul := M.unit_left
   mul_one := M.unit_right
   mul_assoc := by
+    -- Rewrite the associativity law with the associator on the left.
     have h := M.assoc
     show (M.μ ▷ c) ≫ M.μ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ
+    -- Insert the inverse associator, cancel it, then use the book's law.
     calc (M.μ ▷ c) ≫ M.μ
         = (α_ c c c).hom ≫ ((α_ c c c).inv ≫ (M.μ ▷ c) ≫ M.μ) := by
             rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
-        _ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ := by rw [h]
+        _ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ := by
+            rw [h]
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.monoidInOfMonObj}
+\leancaption{Lean definition: Mathlib monoid object to monoid (Proposition~\ref{prop:7.3-monobj})}
 \begin{leancode}
+-- Lean definition: Mathlib monoid object to monoid.
 import Mathlib.CategoryTheory.Monoidal.Mon
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u v
-structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+/-- A monoid in a monoidal category: an object `c` with multiplication
+`μ : c □ c → c` and unit `η : e → c`, satisfying Mac Lane's associativity and
+unit diagrams. The associator is used in Mac Lane's direction, as the inverse
+of the Mathlib associator. -/
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) where
+  -- The unit arrow of the monoid.
   η : 𝟙_ C ⟶ c
+  -- The multiplication arrow of the monoid.
   μ : c ⊗ c ⟶ c
+  -- Associativity of multiplication, with the associator in Mac Lane's direction.
   assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  -- The left unit law.
   unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  -- The right unit law.
   unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
 
-def monoidInOfMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
-    {c : C} (M : MonObj c) : MonoidIn C c where
+/-- Turn a Mathlib monoid object into a monoid in the book's direction. -/
+def monoidInOfMonObj
+    {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonObj c) :
+    MonoidIn C c where
   η := M.one
   μ := M.mul
   assoc := by
+    -- Rewrite the associativity law with the associator on the left.
     have h := M.mul_assoc
     show (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul = (c ◁ M.mul) ≫ M.mul
+    -- Insert the associator, cancel it, then use Mathlib's law.
     calc (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul
-        = (α_ c c c).inv ≫ ((α_ c c c).hom ≫ (c ◁ M.mul) ≫ M.mul) := by rw [h]
+        = (α_ c c c).inv ≫ ((α_ c c c).hom ≫ (c ◁ M.mul) ≫ M.mul) := by
+            rw [h]
         _ = ((α_ c c c).inv ≫ (α_ c c c).hom) ≫ (c ◁ M.mul) ≫ M.mul := by
             rw [← Category.assoc]
-        _ = (c ◁ M.mul) ≫ M.mul := by rw [Iso.inv_hom_id, Category.id_comp]
+        _ = (c ◁ M.mul) ≫ M.mul := by
+            rw [Iso.inv_hom_id, Category.id_comp]
   unit_left := by
+    -- The left unit law is Mathlib's `one_mul`.
     show (M.one ▷ c) ≫ M.mul = (λ_ c).hom
     exact M.one_mul
   unit_right := by
+    -- The right unit law is Mathlib's `mul_one`.
     show (c ◁ M.one) ≫ M.mul = (ρ_ c).hom
     exact M.mul_one
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.monoidInOfMonObj_toMonObj}
+\leancaption{Lean proof of Proposition~\ref{prop:7.3-monobj} (first inverse law)}
 \begin{leancode}
+-- Lean proof of the monoid object proposition (first inverse law).
 import Mathlib.CategoryTheory.Monoidal.Mon
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u v
-structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+/-- A monoid in a monoidal category: an object `c` with multiplication
+`μ : c □ c → c` and unit `η : e → c`, satisfying Mac Lane's associativity and
+unit diagrams. The associator is used in Mac Lane's direction, as the inverse
+of the Mathlib associator. -/
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) where
+  -- The unit arrow of the monoid.
   η : 𝟙_ C ⟶ c
+  -- The multiplication arrow of the monoid.
   μ : c ⊗ c ⟶ c
+  -- Associativity of multiplication, with the associator in Mac Lane's direction.
   assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  -- The left unit law.
   unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  -- The right unit law.
   unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
 
+/-- Turn a monoid in the book's direction into a Mathlib monoid object. -/
 @[instance_reducible]
-def monoidInToMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
-    {c : C} (M : MonoidIn C c) : MonObj c where
+def monoidInToMonObj
+    {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonoidIn C c) :
+    MonObj c where
   one := M.η
   mul := M.μ
   one_mul := M.unit_left
   mul_one := M.unit_right
   mul_assoc := by
+    -- Rewrite the associativity law with the associator on the left.
     have h := M.assoc
     show (M.μ ▷ c) ≫ M.μ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ
+    -- Insert the inverse associator, cancel it, then use the book's law.
     calc (M.μ ▷ c) ≫ M.μ
         = (α_ c c c).hom ≫ ((α_ c c c).inv ≫ (M.μ ▷ c) ≫ M.μ) := by
             rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
-        _ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ := by rw [h]
+        _ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ := by
+            rw [h]
 
-def monoidInOfMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
-    {c : C} (M : MonObj c) : MonoidIn C c where
+/-- Turn a Mathlib monoid object into a monoid in the book's direction. -/
+def monoidInOfMonObj
+    {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonObj c) :
+    MonoidIn C c where
   η := M.one
   μ := M.mul
   assoc := by
+    -- Rewrite the associativity law with the associator on the left.
     have h := M.mul_assoc
     show (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul = (c ◁ M.mul) ≫ M.mul
+    -- Insert the associator, cancel it, then use Mathlib's law.
     calc (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul
-        = (α_ c c c).inv ≫ ((α_ c c c).hom ≫ (c ◁ M.mul) ≫ M.mul) := by rw [h]
+        = (α_ c c c).inv ≫ ((α_ c c c).hom ≫ (c ◁ M.mul) ≫ M.mul) := by
+            rw [h]
         _ = ((α_ c c c).inv ≫ (α_ c c c).hom) ≫ (c ◁ M.mul) ≫ M.mul := by
             rw [← Category.assoc]
-        _ = (c ◁ M.mul) ≫ M.mul := by rw [Iso.inv_hom_id, Category.id_comp]
+        _ = (c ◁ M.mul) ≫ M.mul := by
+            rw [Iso.inv_hom_id, Category.id_comp]
   unit_left := by
+    -- The left unit law is Mathlib's `one_mul`.
     show (M.one ▷ c) ≫ M.mul = (λ_ c).hom
     exact M.one_mul
   unit_right := by
+    -- The right unit law is Mathlib's `mul_one`.
     show (c ◁ M.one) ≫ M.mul = (ρ_ c).hom
     exact M.mul_one
 
-theorem monoidInOfMonObj_toMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+/-- The two constructions between monoids in the book's sense and Mathlib
+monoid objects are inverse on the data. -/
+theorem monoidInOfMonObj_toMonObj
+    {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
     {c : C} (M : MonoidIn C c) :
     monoidInOfMonObj (monoidInToMonObj M) = M := by
+  -- Unfold the structure and check equality by reflexivity.
   cases M
   rfl
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.monoidInToMonObj_ofMonObj}
+\leancaption{Lean proof of Proposition~\ref{prop:7.3-monobj} (second inverse law)}
 \begin{leancode}
+-- Lean proof of the monoid object proposition (second inverse law).
 import Mathlib.CategoryTheory.Monoidal.Mon
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u v
-structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+/-- A monoid in a monoidal category: an object `c` with multiplication
+`μ : c □ c → c` and unit `η : e → c`, satisfying Mac Lane's associativity and
+unit diagrams. The associator is used in Mac Lane's direction, as the inverse
+of the Mathlib associator. -/
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) where
+  -- The unit arrow of the monoid.
   η : 𝟙_ C ⟶ c
+  -- The multiplication arrow of the monoid.
   μ : c ⊗ c ⟶ c
+  -- Associativity of multiplication, with the associator in Mac Lane's direction.
   assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  -- The left unit law.
   unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  -- The right unit law.
   unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
 
+/-- Turn a monoid in the book's direction into a Mathlib monoid object. -/
 @[instance_reducible]
-def monoidInToMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
-    {c : C} (M : MonoidIn C c) : MonObj c where
+def monoidInToMonObj
+    {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonoidIn C c) :
+    MonObj c where
   one := M.η
   mul := M.μ
   one_mul := M.unit_left
   mul_one := M.unit_right
   mul_assoc := by
+    -- Rewrite the associativity law with the associator on the left.
     have h := M.assoc
     show (M.μ ▷ c) ≫ M.μ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ
+    -- Insert the inverse associator, cancel it, then use the book's law.
     calc (M.μ ▷ c) ≫ M.μ
         = (α_ c c c).hom ≫ ((α_ c c c).inv ≫ (M.μ ▷ c) ≫ M.μ) := by
             rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
-        _ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ := by rw [h]
+        _ = (α_ c c c).hom ≫ (c ◁ M.μ) ≫ M.μ := by
+            rw [h]
 
-def monoidInOfMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
-    {c : C} (M : MonObj c) : MonoidIn C c where
+/-- Turn a Mathlib monoid object into a monoid in the book's direction. -/
+def monoidInOfMonObj
+    {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    {c : C} (M : MonObj c) :
+    MonoidIn C c where
   η := M.one
   μ := M.mul
   assoc := by
+    -- Rewrite the associativity law with the associator on the left.
     have h := M.mul_assoc
     show (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul = (c ◁ M.mul) ≫ M.mul
+    -- Insert the associator, cancel it, then use Mathlib's law.
     calc (α_ c c c).inv ≫ (M.mul ▷ c) ≫ M.mul
-        = (α_ c c c).inv ≫ ((α_ c c c).hom ≫ (c ◁ M.mul) ≫ M.mul) := by rw [h]
+        = (α_ c c c).inv ≫ ((α_ c c c).hom ≫ (c ◁ M.mul) ≫ M.mul) := by
+            rw [h]
         _ = ((α_ c c c).inv ≫ (α_ c c c).hom) ≫ (c ◁ M.mul) ≫ M.mul := by
             rw [← Category.assoc]
-        _ = (c ◁ M.mul) ≫ M.mul := by rw [Iso.inv_hom_id, Category.id_comp]
+        _ = (c ◁ M.mul) ≫ M.mul := by
+            rw [Iso.inv_hom_id, Category.id_comp]
   unit_left := by
+    -- The left unit law is Mathlib's `one_mul`.
     show (M.one ▷ c) ≫ M.mul = (λ_ c).hom
     exact M.one_mul
   unit_right := by
+    -- The right unit law is Mathlib's `mul_one`.
     show (c ◁ M.one) ≫ M.mul = (ρ_ c).hom
     exact M.mul_one
 
-theorem monoidInToMonObj_ofMonObj {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+/-- The two constructions are inverse on Mathlib monoid objects. -/
+theorem monoidInToMonObj_ofMonObj
+    {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
     {c : C} (M : MonObj c) :
     monoidInToMonObj (monoidInOfMonObj M) = M := by
+  -- Unfold the structure and check equality by reflexivity.
   cases M
   rfl
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -1074,69 +1268,118 @@ the usual laws of a monoid. Conversely, every monoid in
 $(\Set,\times,1)$ is an ordinary monoid.
 \end{example}
 \lean{CategoriesBook.Ch7.monoidInTypesOfMonoid}
+\leancaption{Lean example: ordinary monoids as monoids in types (Example~\ref{ex:7.3-ordinary})}
 \begin{leancode}
+-- Lean example: ordinary monoids as monoids in types.
 import Mathlib.CategoryTheory.Monoidal.Types.Basic
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u
-structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+/-- A monoid in a monoidal category: an object `c` with multiplication
+`μ : c □ c → c` and unit `η : e → c`, satisfying Mac Lane's associativity and
+unit diagrams. The associator is used in Mac Lane's direction, as the inverse
+of the Mathlib associator. -/
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) where
+  -- The unit arrow of the monoid.
   η : 𝟙_ C ⟶ c
+  -- The multiplication arrow of the monoid.
   μ : c ⊗ c ⟶ c
+  -- Associativity of multiplication, with the associator in Mac Lane's direction.
   assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  -- The left unit law.
   unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  -- The right unit law.
   unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
 
-def monoidInTypesOfMonoid (M : Type u) [Monoid M] : MonoidIn (Type u) M where
+/-- Example: every ordinary monoid is a monoid in `(Type, ×, 1)`. -/
+def monoidInTypesOfMonoid (M : Type u) [Monoid M] :
+    MonoidIn (Type u) M where
+  -- The unit sends the point to the identity of the monoid.
   η := TypeCat.ofHom (fun _ : PUnit.{u + 1} => (1 : M))
+  -- The multiplication is the ordinary product of the monoid.
   μ := TypeCat.ofHom (fun p : M × M => p.1 * p.2)
+  -- Associativity is the associativity of the ordinary monoid.
   assoc := by
+    -- Check the law on pairs of elements.
     ext p
     change (p.1 * p.2.1) * p.2.2 = p.1 * (p.2.1 * p.2.2)
     exact mul_assoc p.1 p.2.1 p.2.2
+  -- The left unit law is the left unit law of the ordinary monoid.
   unit_left := by
+    -- Check the law on pairs of elements.
     ext p
     change (1 : M) * p.2 = p.2
     exact one_mul p.2
+  -- The right unit law is the right unit law of the ordinary monoid.
   unit_right := by
+    -- Check the law on pairs of elements.
     ext p
     change p.1 * (1 : M) = p.1
     exact mul_one p.1
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.monoidOfMonoidInTypes}
+\leancaption{Lean example: monoids in types are ordinary monoids (Example~\ref{ex:7.3-ordinary})}
 \begin{leancode}
+-- Lean example: monoids in types are ordinary monoids.
 import Mathlib.CategoryTheory.Monoidal.Types.Basic
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u
-structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] (c : C) where
+/-- A monoid in a monoidal category: an object `c` with multiplication
+`μ : c □ c → c` and unit `η : e → c`, satisfying Mac Lane's associativity and
+unit diagrams. The associator is used in Mac Lane's direction, as the inverse
+of the Mathlib associator. -/
+structure MonoidIn (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) where
+  -- The unit arrow of the monoid.
   η : 𝟙_ C ⟶ c
+  -- The multiplication arrow of the monoid.
   μ : c ⊗ c ⟶ c
+  -- Associativity of multiplication, with the associator in Mac Lane's direction.
   assoc : (α_ c c c).inv ≫ (μ ▷ c) ≫ μ = (c ◁ μ) ≫ μ
+  -- The left unit law.
   unit_left : (η ▷ c) ≫ μ = (λ_ c).hom
+  -- The right unit law.
   unit_right : (c ◁ η) ≫ μ = (ρ_ c).hom
 
+/-- Conversely, every monoid in `(Type, ×, 1)` is an ordinary monoid. -/
 @[instance_reducible]
-def monoidOfMonoidInTypes (M : Type u) (M' : MonoidIn (Type u) M) : Monoid M where
+def monoidOfMonoidInTypes (M : Type u) (M' : MonoidIn (Type u) M) :
+    Monoid M where
+  -- Multiplication is the multiplication arrow of the monoid object.
   mul x y := M'.μ (x, y)
+  -- The unit is the unit arrow applied to the unique point.
   one := M'.η PUnit.unit
+  -- Associativity follows from the associativity law of the monoid object.
   mul_assoc x y z := by
-    have h := congrArg (fun f : M ⊗ (M ⊗ M) ⟶ M => f (x, (y, z))) M'.assoc
-    simp only [types_comp_apply, types_tensorObj_def, whiskerRight_apply, whiskerLeft_apply,
-      associator_inv_apply] at h
+    have h :=
+      congrArg (fun f : M ⊗ (M ⊗ M) ⟶ M => f (x, (y, z))) M'.assoc
+    -- Simplify the composed arrows on pairs of elements.
+    simp only [types_comp_apply, types_tensorObj_def, whiskerRight_apply,
+      whiskerLeft_apply, associator_inv_apply] at h
     exact h
+  -- The left unit law follows from the left unit law of the monoid object.
   one_mul x := by
-    have h := congrArg (fun f : 𝟙_ (Type u) ⊗ M ⟶ M => f (PUnit.unit, x)) M'.unit_left
+    have h :=
+      congrArg (fun f : 𝟙_ (Type u) ⊗ M ⟶ M => f (PUnit.unit, x)) M'.unit_left
+    -- Simplify the composed arrows on pairs of elements.
     simp only [types_comp_apply, types_tensorObj_def, types_tensorUnit_def,
       whiskerRight_apply, leftUnitor_hom_apply] at h
     exact h
+  -- The right unit law follows from the right unit law of the monoid object.
   mul_one x := by
-    have h := congrArg (fun f : M ⊗ 𝟙_ (Type u) ⟶ M => f (x, PUnit.unit)) M'.unit_right
+    have h :=
+      congrArg (fun f : M ⊗ 𝟙_ (Type u) ⟶ M => f (x, PUnit.unit)) M'.unit_right
+    -- Simplify the composed arrows on pairs of elements.
     simp only [types_comp_apply, types_tensorObj_def, types_tensorUnit_def,
       whiskerLeft_apply, rightUnitor_hom_apply] at h
     exact h
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -1385,12 +1628,20 @@ tensor algebra $\bigoplus_n A^n$ on the $K$-module $A$. The same construction
 gives differential graded tensor algebras and free topological monoids.
 
 \lean{CategoriesBook.Ch7.freeMonoidAdjunction}
+\leancaption{Lean proof of Theorem~\ref{thm:7.3-free} (case of types)}
 \begin{leancode}
+-- Lean proof of the free monoid theorem (case of types).
 import Mathlib.Algebra.Category.MonCat.Adjunctions
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u
-def freeMonoidAdjunction : MonCat.free ⊣ forget MonCat.{u} := MonCat.adj
+/-- Theorem 3.2 in the case `B = Set`: the free monoid functor on types is
+left adjoint to the forgetful functor to monoids. The general statement for
+any monoidal category with distributive denumerable coproducts is not
+formalized here (weakened form). -/
+def freeMonoidAdjunction : MonCat.free ⊣ forget MonCat.{u} :=
+  MonCat.adj
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -1464,17 +1715,26 @@ a @= a
 commute.
 \end{definition}
 \lean{CategoriesBook.Ch7.LeftAction}
+\leancaption{Lean definition: left action (Definition~\ref{def:7.4-action})}
 \begin{leancode}
+-- Lean definition: left action.
 import Mathlib.CategoryTheory.Monoidal.Mon
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u v
+/-- A left action of a monoid `c` on an object `a`: an arrow
+`ν : c □ a → a` satisfying the associativity and unit diagrams. -/
 structure LeftAction {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
     (c : C) [MonObj c] (a : C) where
+  -- The action arrow.
   act : c ⊗ a ⟶ a
+  -- The unit law for the action.
   unit : (MonObj.one (X := c) ▷ a) ≫ act = (λ_ a).hom
-  assoc : (α_ c c a).inv ≫ (MonObj.mul (X := c) ▷ a) ≫ act = (c ◁ act) ≫ act
+  -- The associativity law for the action.
+  assoc :
+    (α_ c c a).inv ≫ (MonObj.mul (X := c) ▷ a) ≫ act = (c ◁ act) ≫ act
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -1495,23 +1755,36 @@ $\mu(\mu\tensor 1_c)\alpha_{c,c,c}=\mu(1_c\tensor\mu)$. Both are the
 monoid axioms.
 \end{example}
 \lean{CategoriesBook.Ch7.regularAction}
+\leancaption{Lean example: the left regular representation (Example~\ref{ex:7.4-regular})}
 \begin{leancode}
+-- Lean example: the left regular representation.
 import Mathlib.CategoryTheory.Monoidal.Mon
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u v
+/-- A left action of a monoid `c` on an object `a`: an arrow
+`ν : c □ a → a` satisfying the associativity and unit diagrams. -/
 structure LeftAction {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
     (c : C) [MonObj c] (a : C) where
+  -- The action arrow.
   act : c ⊗ a ⟶ a
+  -- The unit law for the action.
   unit : (MonObj.one (X := c) ▷ a) ≫ act = (λ_ a).hom
-  assoc : (α_ c c a).inv ≫ (MonObj.mul (X := c) ▷ a) ≫ act = (c ◁ act) ≫ act
+  -- The associativity law for the action.
+  assoc :
+    (α_ c c a).inv ≫ (MonObj.mul (X := c) ▷ a) ≫ act = (c ◁ act) ≫ act
 
+/-- The left regular representation: a monoid `c` acts on itself by `μ`. -/
 def regularAction {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
     (c : C) [MonObj c] : LeftAction c c where
+  -- The action is multiplication.
   act := MonObj.mul (X := c)
+  -- The unit law is the left unit law of the monoid.
   unit := MonObj.one_mul c
+  -- The associativity law is the flipped associativity law of the monoid.
   assoc := (MonObj.mul_assoc_flip c).symm
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -1524,22 +1797,37 @@ $a'$ is a morphism $f\colon a\to a'$ in $\mathbf{B}$ such that
 \]
 \end{definition}
 \lean{CategoriesBook.Ch7.LeftActionHom}
+\leancaption{Lean definition: morphism of left actions (Definition~\ref{def:7.4-morphism})}
 \begin{leancode}
+-- Lean definition: morphism of left actions.
 import Mathlib.CategoryTheory.Monoidal.Mon
 open CategoryTheory
 open scoped CategoryTheory.MonoidalCategory
 namespace CategoriesBook.Ch7
 universe u v
+/-- A left action of a monoid `c` on an object `a`: an arrow
+`ν : c □ a → a` satisfying the associativity and unit diagrams. -/
 structure LeftAction {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
     (c : C) [MonObj c] (a : C) where
+  -- The action arrow.
   act : c ⊗ a ⟶ a
+  -- The unit law for the action.
   unit : (MonObj.one (X := c) ▷ a) ≫ act = (λ_ a).hom
-  assoc : (α_ c c a).inv ≫ (MonObj.mul (X := c) ▷ a) ≫ act = (c ◁ act) ≫ act
+  -- The associativity law for the action.
+  assoc :
+    (α_ c c a).inv ≫ (MonObj.mul (X := c) ▷ a) ≫ act = (c ◁ act) ≫ act
 
-structure LeftActionHom {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
-    (c : C) [MonObj c] {a a' : C} (A : LeftAction c a) (A' : LeftAction c a') where
+/-- A morphism of left actions: an arrow `f : a → a'` compatible with the
+actions. -/
+structure LeftActionHom
+    {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
+    (c : C) [MonObj c] {a a' : C}
+    (A : LeftAction c a) (A' : LeftAction c a') where
+  -- The underlying arrow.
   hom : a ⟶ a'
+  -- The arrow commutes with the actions.
   comm : (c ◁ hom) ≫ A'.act = A.act ≫ hom
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -1671,10 +1959,17 @@ model, the object written $\langle n\rangle$ has $n+1$ points, one more than
 Mac Lane's ordinal $n$. So Mathlib's category corresponds to $\Delta^+$, the
 full subcategory of positive ordinals, and omits the empty ordinal $0$.
 \lean{CategoriesBook.Ch7.DeltaCategory}
+\leancaption{Lean definition: the simplicial category (Definition~\ref{def:7.5-delta})}
 \begin{leancode}
+-- Lean definition: the simplicial category.
 import Mathlib.AlgebraicTopology.SimplexCategory.Basic
 namespace CategoriesBook.Ch7
+/-- Mathlib's model of the simplex category. Mathlib writes `⦋n⦌` for the
+ordinal with `n + 1` points and monotone maps between `Fin (n + 1)`; Mac
+Lane's ordinal `n` has `n` points, so the indices differ by one. Thus this
+models `Δ⁺`, the positive ordinals, and omits the empty ordinal `0`. -/
 abbrev DeltaCategory := SimplexCategory
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -1881,25 +2176,36 @@ form of the given morphism. Therefore the relations present $\Delta$.
 
 The Lean companion records two of these simplicial identities.
 \lean{CategoriesBook.Ch7.delta_comp_delta}
+\leancaption{Lean proof of the face-face identity (\ref{eq:7.5-id11})}
 \begin{leancode}
+-- Lean proof: the face-face simplicial identity.
 import Mathlib.AlgebraicTopology.SimplexCategory.Basic
 open CategoryTheory
 namespace CategoriesBook.Ch7
-theorem delta_comp_delta {n : Nat} {i j : Fin (n + 2)} (h : i ≤ j) :
+/-- The first simplicial identity in the form stated by Mathlib:
+`δ i ≫ δ j.succ = δ j ≫ δ i.castSucc` for `i ≤ j`. -/
+theorem delta_comp_delta
+    {n : Nat} {i j : Fin (n + 2)} (h : i ≤ j) :
     SimplexCategory.δ i ≫ SimplexCategory.δ j.succ =
       SimplexCategory.δ j ≫ SimplexCategory.δ i.castSucc :=
   SimplexCategory.δ_comp_δ h
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.delta_comp_sigma_self}
+\leancaption{Lean proof of the middle case of the mixed identity (\ref{eq:7.5-id13})}
 \begin{leancode}
+-- Lean proof: the mixed simplicial identity (face then degeneracy).
 import Mathlib.AlgebraicTopology.SimplexCategory.Basic
 open CategoryTheory
 namespace CategoriesBook.Ch7
-theorem delta_comp_sigma_self {n : Nat} {i : Fin (n + 1)} :
+/-- A face map followed by the matching degeneracy map is the identity. -/
+theorem delta_comp_sigma_self
+    {n : Nat} {i : Fin (n + 1)} :
     SimplexCategory.δ i.castSucc ≫ SimplexCategory.σ i =
       𝟙 (SimplexCategory.mk n) :=
   SimplexCategory.δ_comp_σ_self
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -1977,24 +2283,35 @@ $S'(\delta_0^0)=\varepsilon$. The morphism $\varepsilon$ is an augmentation.
 The Lean companion defines simplicial objects through Mathlib's functor
 category and records the face-face identity.
 \lean{CategoriesBook.Ch7.simplicialObjectIn}
+\leancaption{Lean definition: simplicial object}
 \begin{leancode}
+-- Lean definition: simplicial object.
 import Mathlib.AlgebraicTopology.SimplicialObject.Basic
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u v
-abbrev simplicialObjectIn (X : Type u) [Category.{v} X] := SimplicialObject X
+/-- A simplicial object in a category `X` is a contravariant functor from
+the simplex category to `X`. -/
+abbrev simplicialObjectIn (X : Type u) [Category.{v} X] :=
+  SimplicialObject X
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.simplicialObject_delta_comp_delta}
+\leancaption{Lean proof of the face-face identity for simplicial objects (\ref{eq:7.5-faceids})}
 \begin{leancode}
+-- Lean proof: the face-face identity for simplicial objects.
 import Mathlib.AlgebraicTopology.SimplicialObject.Basic
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u v
-theorem simplicialObject_delta_comp_delta {X : Type u} [Category.{v} X]
+/-- The face-face simplicial identity for a simplicial object. -/
+theorem simplicialObject_delta_comp_delta
+    {X : Type u} [Category.{v} X]
     (S : SimplicialObject X) {n : Nat} {i j : Fin (n + 2)} (h : i ≤ j) :
     S.δ j.succ ≫ S.δ i = S.δ i.castSucc ≫ S.δ j :=
   SimplicialObject.δ_comp_δ S h
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -2145,12 +2462,17 @@ $\delta\colon L\to L^2$, such that
 \end{equation}
 \end{definition}
 \lean{CategoriesBook.Ch7.comonadOn}
+\leancaption{Lean definition: comonad (Definition~\ref{def:7.6-comonad})}
 \begin{leancode}
+-- Lean definition: comonad.
 import Mathlib.CategoryTheory.Monad.Basic
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u v
-abbrev comonadOn (A : Type u) [Category.{v} A] := Comonad A
+/-- A comonad on a category `A`, in Mac Lane's notation `⟨L, ε, δ⟩`. -/
+abbrev comonadOn (A : Type u) [Category.{v} A] :=
+  Comonad A
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -2160,36 +2482,52 @@ strict monoidal category $\mathcal{A}^{\mathcal{A}}$ of endofunctors of
 $\mathcal{A}$. The monoidal product there is composition. The Lean companion
 records the three comonad laws.
 \lean{CategoriesBook.Ch7.comonad_coassoc}
+\leancaption{Lean proof of coassociativity of a comonad (\ref{eq:7.6-comonad})}
 \begin{leancode}
+-- Lean proof: coassociativity of a comonad.
 import Mathlib.CategoryTheory.Monad.Basic
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u v
-theorem comonad_coassoc {A : Type u} [Category.{v} A] (L : Comonad A) (X : A) :
-    L.δ.app X ≫ L.map (L.δ.app X) = L.δ.app X ≫ L.δ.app (L.obj X) :=
+/-- Coassociativity of a comonad. -/
+theorem comonad_coassoc
+    {A : Type u} [Category.{v} A] (L : Comonad A) (X : A) :
+    L.δ.app X ≫ L.map (L.δ.app X) =
+      L.δ.app X ≫ L.δ.app (L.obj X) :=
   L.coassoc X
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.comonad_left_counit}
+\leancaption{Lean proof of the left counit law of a comonad (\ref{eq:7.6-comonad})}
 \begin{leancode}
+-- Lean proof: the left counit law of a comonad.
 import Mathlib.CategoryTheory.Monad.Basic
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u v
-theorem comonad_left_counit {A : Type u} [Category.{v} A] (L : Comonad A) (X : A) :
+/-- The left counit law of a comonad. -/
+theorem comonad_left_counit
+    {A : Type u} [Category.{v} A] (L : Comonad A) (X : A) :
     L.δ.app X ≫ L.ε.app (L.obj X) = 𝟙 (L.obj X) :=
   L.left_counit X
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.comonad_right_counit}
+\leancaption{Lean proof of the right counit law of a comonad (\ref{eq:7.6-comonad})}
 \begin{leancode}
+-- Lean proof: the right counit law of a comonad.
 import Mathlib.CategoryTheory.Monad.Basic
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u v
-theorem comonad_right_counit {A : Type u} [Category.{v} A] (L : Comonad A) (X : A) :
+/-- The right counit law of a comonad. -/
+theorem comonad_right_counit
+    {A : Type u} [Category.{v} A] (L : Comonad A) (X : A) :
     L.δ.app X ≫ L.map (L.ε.app X) = 𝟙 (L.obj X) :=
   L.right_counit X
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -2424,23 +2762,34 @@ $\Set$ and $\Cat$ are closed in this sense. The functor $(-)^b$ is an
 internal hom functor. The Lean companion records that the category of types
 is symmetric and closed.
 \lean{CategoriesBook.Ch7.typesSymmetric}
+\leancaption{Lean definition: types as a symmetric monoidal category (Definition~\ref{def:7.7-symmetric})}
 \begin{leancode}
+-- Lean definition: types as a symmetric monoidal category.
 import Mathlib.CategoryTheory.Monoidal.Types.Basic
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u
+/-- The category of types is a symmetric monoidal category. -/
 @[instance_reducible]
-def typesSymmetric : SymmetricCategory (Type u) := inferInstance
+def typesSymmetric : SymmetricCategory (Type u) :=
+  inferInstance
+
 end CategoriesBook.Ch7
 \end{leancode}
 \lean{CategoriesBook.Ch7.typesMonoidalClosed}
+\leancaption{Lean definition: types as a closed category (Definition~\ref{def:7.7-closed})}
 \begin{leancode}
+-- Lean definition: types as a closed category.
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
 open CategoryTheory
 namespace CategoriesBook.Ch7
 universe u
+/-- The category of types is closed monoidal: the cartesian product is a left
+adjoint to the internal hom functor. -/
 @[instance_reducible]
-def typesMonoidalClosed : MonoidalClosed (Type u) := inferInstance
+def typesMonoidalClosed : MonoidalClosed (Type u) :=
+  inferInstance
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -2514,12 +2863,19 @@ are all continuous maps between them.
 The Lean companion records this condition using Mathlib's compact-generation
 predicate together with the Hausdorff condition.
 \lean{CategoriesBook.Ch7.IsCompactlyGeneratedHausdorff}
+\leancaption{Lean definition: compactly generated Hausdorff space (Definition~\ref{def:7.8-cg})}
 \begin{leancode}
+-- Lean definition: compactly generated Hausdorff space.
 import Mathlib.Topology.Category.CompactlyGenerated
 namespace CategoriesBook.Ch7
 universe u
-def IsCompactlyGeneratedHausdorff (X : Type u) [TopologicalSpace X] : Prop :=
+/-- A compactly generated Hausdorff space, matching the objects of Mac Lane's
+`CGHaus`. Mathlib states compact generation as being coinduced by compact
+Hausdorff spaces, which is equivalent to Mac Lane's closed-set definition. -/
+def IsCompactlyGeneratedHausdorff (X : Type u) [TopologicalSpace X] :
+    Prop :=
   UCompactlyGeneratedSpace.{u} X ∧ T2Space X
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -2527,11 +2883,18 @@ Mathlib also has a category of compactly generated spaces without the
 Hausdorff condition. The Lean companion uses it as a weaker substitute for
 $\mathbf{CGHaus}$.
 \lean{CategoriesBook.Ch7.compactlyGeneratedSpaces}
+\leancaption{Lean definition: Mathlib's category of compactly generated spaces}
 \begin{leancode}
+-- Lean definition: Mathlib's category of compactly generated spaces.
 import Mathlib.Topology.Category.CompactlyGenerated
 namespace CategoriesBook.Ch7
 universe u
-abbrev compactlyGeneratedSpaces : Type (u + 1) := CompactlyGenerated.{u, u}
+/-- The type of objects of Mathlib's category of compactly generated spaces.
+That category does not carry the Hausdorff condition, so this is a weakened
+stand-in for `CGHaus`. -/
+abbrev compactlyGeneratedSpaces : Type (u + 1) :=
+  CompactlyGenerated.{u, u}
+
 end CategoriesBook.Ch7
 \end{leancode}
 
@@ -2827,11 +3190,18 @@ The Lean companion records the loop space as the space of paths from the
 base point to itself. This is a weaker form: it does not record the
 compactly generated function-space topology.
 \lean{CategoriesBook.Ch7.loopSpace}
+\leancaption{Lean definition: loop space}
 \begin{leancode}
+-- Lean definition: loop space.
 import Mathlib.Topology.Homotopy.HomotopyGroup
 namespace CategoriesBook.Ch7
 universe u
-abbrev loopSpace (X : Type u) [TopologicalSpace X] (x : X) := LoopSpace X x
+/-- The loop space of a pointed topological space: paths from the base point
+to itself. This matches the points of Mac Lane's `ΩX`, without the compactly
+generated function-space topology (weakened form). -/
+abbrev loopSpace (X : Type u) [TopologicalSpace X] (x : X) :=
+  LoopSpace X x
+
 end CategoriesBook.Ch7
 \end{leancode}
 

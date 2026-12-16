@@ -19,7 +19,9 @@ We write $g=f^{-1}$. Two objects are \emph{isomorphic} when there is an
 invertible morphism between them; we write $a\cong b$.
 \end{definition}
 \lean{CategoriesBook.Ch1.inverse_unique}
+\leancaption{Lean proof of Definition~\ref{def:iso} (uniqueness of the inverse)}
 \begin{leancode}
+-- Lean proof of Definition def:iso (uniqueness of the inverse).
 import Mathlib.CategoryTheory.Category.Basic
 
 open CategoryTheory
@@ -32,10 +34,17 @@ variable {C : Type u} [CategoryTheory.Category.{v} C]
 variable {X Y Z : C}
 
 /-- Two inverses of the same arrow are equal. -/
-theorem inverse_unique {f : X ⟶ Y} {g h : Y ⟶ X}
-    (hg : f ≫ g = 𝟙 X) (hg' : g ≫ f = 𝟙 Y)
-    (hh : f ≫ h = 𝟙 X) (hh' : h ≫ f = 𝟙 Y) : g = h := by
-  calc g = g ≫ 𝟙 X := (Category.comp_id g).symm
+theorem inverse_unique
+    {f : X ⟶ Y}
+    {g h : Y ⟶ X}
+    (hg : f ≫ g = 𝟙 X)
+    (hg' : g ≫ f = 𝟙 Y)
+    (hh : f ≫ h = 𝟙 X)
+    (hh' : h ≫ f = 𝟙 Y) :
+    g = h := by
+  -- Expand 𝟙 X with hh, regroup, then use hg' to get g ≫ f = 𝟙 Y.
+  calc
+    g = g ≫ 𝟙 X := (Category.comp_id g).symm
     _ = g ≫ (f ≫ h) := by rw [hh]
     _ = (g ≫ f) ≫ h := (Category.assoc g f h).symm
     _ = 𝟙 Y ≫ h := by rw [hg']
@@ -99,7 +108,9 @@ $(g\circ f)\circ u=(g\circ f)\circ v$. Since $g\circ f$ is monic, $u=v$.
 Thus $f$ is monic.
 \end{proof}
 \lean{CategoriesBook.Ch1.mono_comp}
+\leancaption{Lean proof of Proposition~\ref{prop:mono-epi-composite} (composite of two monics)}
 \begin{leancode}
+-- Lean proof of Proposition prop:mono-epi-composite (composite of two monics).
 import Mathlib.CategoryTheory.Category.Basic
 
 open CategoryTheory
@@ -112,18 +123,28 @@ variable {C : Type u} [CategoryTheory.Category.{v} C]
 variable {X Y Z : C}
 
 /-- The composite of two monics is monic (the Mac Lane Exercise 2, mono part). -/
-theorem mono_comp {f : X ⟶ Y} {g : Y ⟶ Z} [Mono f] [Mono g] : Mono (f ≫ g) where
+theorem mono_comp
+    {f : X ⟶ Y}
+    {g : Y ⟶ Z}
+    [Mono f]
+    [Mono g] :
+    Mono (f ≫ g) where
   right_cancellation {W} a b hab := by
+    -- Regroup a ≫ (f ≫ g) and b ≫ (f ≫ g), then cancel g.
     have h1 : (a ≫ f) ≫ g = (b ≫ f) ≫ g := by
       rw [Category.assoc, Category.assoc]
       exact hab
-    have h2 : a ≫ f = b ≫ f := Mono.right_cancellation (a ≫ f) (b ≫ f) h1
+    -- Cancel f to finish.
+    have h2 : a ≫ f = b ≫ f :=
+      Mono.right_cancellation (a ≫ f) (b ≫ f) h1
     exact Mono.right_cancellation a b h2
 
 end CategoriesBook.Ch1
 \end{leancode}
 \lean{CategoriesBook.Ch1.mono_of_comp_mono}
+\leancaption{Lean proof of Proposition~\ref{prop:mono-epi-composite} (first factor of a monic composite is monic)}
 \begin{leancode}
+-- Lean proof of Proposition prop:mono-epi-composite (first factor of a monic composite is monic).
 import Mathlib.CategoryTheory.Category.Basic
 
 open CategoryTheory
@@ -136,10 +157,17 @@ variable {C : Type u} [CategoryTheory.Category.{v} C]
 variable {X Y Z : C}
 
 /-- If a composite `f ≫ g` is monic, then `f` is monic (Exercise 3). -/
-theorem mono_of_comp_mono {f : X ⟶ Y} {g : Y ⟶ Z} [Mono (f ≫ g)] : Mono f where
+theorem mono_of_comp_mono
+    {f : X ⟶ Y}
+    {g : Y ⟶ Z}
+    [Mono (f ≫ g)] :
+    Mono f where
   right_cancellation {W} a b hab := by
+    -- It is enough to prove the goal for the composite f ≫ g.
     apply Mono.right_cancellation (f := f ≫ g) a b
-    calc a ≫ (f ≫ g) = (a ≫ f) ≫ g := (Category.assoc a f g).symm
+    -- Regroup both sides and apply the equality a ≫ f = b ≫ f.
+    calc
+      a ≫ (f ≫ g) = (a ≫ f) ≫ g := (Category.assoc a f g).symm
       _ = (b ≫ f) ≫ g := by rw [hab]
       _ = b ≫ (f ≫ g) := Category.assoc b f g
 
@@ -195,7 +223,9 @@ $f\circ s=1_b$. Let $u,v\colon b\to c$ satisfy $u\circ f=v\circ f$. Then
 Hence $f$ is epi.
 \end{proof}
 \lean{CategoriesBook.Ch1.mono_of_retraction}
+\leancaption{Lean proof of Proposition~\ref{prop:section-retraction} (left inverse gives monic)}
 \begin{leancode}
+-- Lean proof of Proposition prop:section-retraction (left inverse gives monic).
 import Mathlib.CategoryTheory.Category.Basic
 
 open CategoryTheory
@@ -208,9 +238,15 @@ variable {C : Type u} [CategoryTheory.Category.{v} C]
 variable {X Y Z : C}
 
 /-- An arrow with a left inverse (a retraction) is monic. -/
-theorem mono_of_retraction {f : X ⟶ Y} {g : Y ⟶ X} (h : f ≫ g = 𝟙 X) : Mono f where
+theorem mono_of_retraction
+    {f : X ⟶ Y}
+    {g : Y ⟶ X}
+    (h : f ≫ g = 𝟙 X) :
+    Mono f where
   right_cancellation {W} u v huv := by
-    calc u = u ≫ 𝟙 X := (Category.comp_id u).symm
+    -- Insert 𝟙 X and the left inverse f ≫ g, then cancel.
+    calc
+      u = u ≫ 𝟙 X := (Category.comp_id u).symm
       _ = u ≫ (f ≫ g) := by rw [h]
       _ = (u ≫ f) ≫ g := (Category.assoc u f g).symm
       _ = (v ≫ f) ≫ g := by rw [huv]
@@ -221,7 +257,9 @@ theorem mono_of_retraction {f : X ⟶ Y} {g : Y ⟶ X} (h : f ≫ g = 𝟙 X) : 
 end CategoriesBook.Ch1
 \end{leancode}
 \lean{CategoriesBook.Ch1.epi_of_section}
+\leancaption{Lean proof of Proposition~\ref{prop:section-retraction} (right inverse gives epi)}
 \begin{leancode}
+-- Lean proof of Proposition prop:section-retraction (right inverse gives epi).
 import Mathlib.CategoryTheory.Category.Basic
 
 open CategoryTheory
@@ -234,9 +272,15 @@ variable {C : Type u} [CategoryTheory.Category.{v} C]
 variable {X Y Z : C}
 
 /-- An arrow with a right inverse (a section) is epi. -/
-theorem epi_of_section {f : X ⟶ Y} {s : Y ⟶ X} (h : s ≫ f = 𝟙 Y) : Epi f where
+theorem epi_of_section
+    {f : X ⟶ Y}
+    {s : Y ⟶ X}
+    (h : s ≫ f = 𝟙 Y) :
+    Epi f where
   left_cancellation {Z} a b hab := by
-    calc a = 𝟙 Y ≫ a := (Category.id_comp a).symm
+    -- Insert 𝟙 Y and the right inverse s ≫ f, then cancel.
+    calc
+      a = 𝟙 Y ≫ a := (Category.id_comp a).symm
       _ = (s ≫ f) ≫ a := by rw [h]
       _ = s ≫ (f ≫ a) := Category.assoc s f a
       _ = s ≫ (f ≫ b) := by rw [hab]

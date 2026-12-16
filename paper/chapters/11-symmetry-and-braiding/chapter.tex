@@ -51,7 +51,9 @@ $\alpha_{a,b,c}$, $\lambda_a$, and $\rho_a$ as above. These morphisms satisfy
 the pentagon identity and the two unit conditions.
 \end{definition}
 \lean{CategoriesBook.Ch11.MonoidalCategoryData}
+\leancaption{Lean definition: monoidal category (\ref{def:11-monoidal})}
 \begin{leancode}
+-- Lean definition: monoidal category.
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
 namespace CategoriesBook.Ch11
@@ -63,7 +65,12 @@ open CategoryTheory.MonoidalCategory
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 
-abbrev MonoidalCategoryData (C : Type u) [Category.{v} C] :=
+/-- A monoidal category (Mac Lane XI.1): a category with a tensor product, a
+unit object, and natural isomorphisms for associativity and the two unit laws,
+satisfying the pentagon and triangle axioms. -/
+abbrev MonoidalCategoryData
+    (C : Type u)
+    [Category.{v} C] :=
   CategoryTheory.MonoidalCategory.{v} C
 \end{leancode}
 
@@ -137,7 +144,9 @@ and the two hexagonal identities
 We call $\gamma$ a \emph{braiding}.
 \end{definition}
 \lean{CategoriesBook.Ch11.BraidedMonoidalCategory}
+\leancaption{Lean definition: braided monoidal category (\ref{def:11-braided})}
 \begin{leancode}
+-- Lean definition: braided monoidal category.
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
 namespace CategoriesBook.Ch11
@@ -149,7 +158,11 @@ open CategoryTheory.MonoidalCategory
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 
-abbrev BraidedMonoidalCategory (C : Type u) [Category.{v} C]
+/-- A braided monoidal category (Mac Lane XI.1): a monoidal category equipped
+with a braiding satisfying the two hexagon identities. -/
+abbrev BraidedMonoidalCategory
+    (C : Type u)
+    [Category.{v} C]
     [MonoidalCategory.{v} C] :=
   BraidedCategory C
 \end{leancode}
@@ -167,7 +180,9 @@ $\gamma_{a,b}\colon a\otimes b\cong b\otimes a$, natural in both variables,
 that satisfies the unit condition and both hexagons above.
 \end{definition}
 \lean{CategoriesBook.Ch11.braiding}
+\leancaption{Lean definition: braiding (\ref{def:11-braiding})}
 \begin{leancode}
+-- Lean definition: braiding.
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
 namespace CategoriesBook.Ch11
@@ -179,7 +194,12 @@ open CategoryTheory.MonoidalCategory
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 
-def braiding [BraidedCategory C] (a b : C) : a ⊗ b ≅ b ⊗ a :=
+/-- The braiding isomorphism `γ_{a,b} : a ⊗ b ≅ b ⊗ a` of a braided
+monoidal category. -/
+def braiding
+    [BraidedCategory C]
+    (a b : C) :
+    a ⊗ b ≅ b ⊗ a :=
   BraidedCategory.braiding a b
 \end{leancode}
 
@@ -211,7 +231,9 @@ Coherence for monoidal categories reduces the general case to the strict
 case. Hence $\delta=\gamma^{-1}$ is a braiding for $M$.
 \end{proof}
 \lean{CategoriesBook.Ch11.inverseBraiding}
+\leancaption{Lean proof of Proposition~\ref{prop:11-inverse-braiding}}
 \begin{leancode}
+-- Lean proof of Proposition 11.7 (inverse of a braiding).
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
 namespace CategoriesBook.Ch11
@@ -223,7 +245,12 @@ open CategoryTheory.MonoidalCategory
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 
-def inverseBraiding [BraidedCategory C] : BraidedCategory C :=
+/-- The inverse of a braiding is again a braiding. -/
+@[instance_reducible]
+def inverseBraiding
+    [BraidedCategory C] :
+    BraidedCategory C :=
+  -- The reverse braiding swaps the two arguments of the braiding.
   CategoryTheory.reverseBraiding C
 \end{leancode}
 
@@ -237,7 +264,9 @@ for all objects $a,b$ of $M$. This is the notion already defined in
 \S VII.7. In this case, either hexagon implies the other.
 \end{definition}
 \lean{CategoriesBook.Ch11.SymmetricMonoidalCategory}
+\leancaption{Lean definition: symmetric monoidal category (\ref{def:11-symmetric})}
 \begin{leancode}
+-- Lean definition: symmetric monoidal category.
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
 namespace CategoriesBook.Ch11
@@ -249,7 +278,11 @@ open CategoryTheory.MonoidalCategory
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 
-abbrev SymmetricMonoidalCategory (C : Type u) [Category.{v} C]
+/-- A symmetric monoidal category (Mac Lane XI.1 (8)): a braided monoidal
+category in which the braiding is its own inverse. -/
+abbrev SymmetricMonoidalCategory
+    (C : Type u)
+    [Category.{v} C]
     [MonoidalCategory.{v} C] :=
   SymmetricCategory C
 \end{leancode}
@@ -271,7 +304,9 @@ $\gamma_{a,b}^{-1}$ gives the second.
 \end{proof}
 \lean{CategoriesBook.Ch11.symmetric_braiding_comp}
 \lean{CategoriesBook.Ch11.symmetric_braiding_swap_eq_inv}
+\leancaption{Lean proof of Proposition~\ref{prop:11-symmetric-identities} (both identities)}
 \begin{leancode}
+-- Lean proof of Proposition 11.9 (both identities).
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
 namespace CategoriesBook.Ch11
@@ -283,14 +318,26 @@ open CategoryTheory.MonoidalCategory
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 
-def braiding [BraidedCategory C] (a b : C) : a ⊗ b ≅ b ⊗ a :=
+/-- The braiding isomorphism `γ_{a,b} : a ⊗ b ≅ b ⊗ a` of a braided
+monoidal category. -/
+def braiding
+    [BraidedCategory C]
+    (a b : C) :
+    a ⊗ b ≅ b ⊗ a :=
   BraidedCategory.braiding a b
 
-theorem symmetric_braiding_comp [SymmetricCategory C] (a b : C) :
+/-- In a symmetric monoidal category the braiding is its own inverse. -/
+theorem symmetric_braiding_comp
+    [SymmetricCategory C]
+    (a b : C) :
     (braiding a b).hom ≫ (braiding b a).hom = 𝟙 (a ⊗ b) :=
   SymmetricCategory.symmetry a b
 
-theorem symmetric_braiding_swap_eq_inv [SymmetricCategory C] (a b : C) :
+/-- In a symmetric monoidal category the reverse braiding is the inverse of
+the braiding. -/
+theorem symmetric_braiding_swap_eq_inv
+    [SymmetricCategory C]
+    (a b : C) :
     (braiding b a).hom = (braiding a b).inv :=
   SymmetricCategory.braiding_swap_eq_inv_braiding a b
 \end{leancode}
@@ -360,7 +407,9 @@ condition as \texttt{symmetric\_coherence\_basic}. It does not cover the
 full statement of Theorem~\ref{thm:11-symmetric-coherence} for all permuted
 words.
 \lean{CategoriesBook.Ch11.symmetric_coherence_basic}
+\leancaption{Lean proof of Theorem~\ref{thm:11-symmetric-coherence} (involution and unit parts)}
 \begin{leancode}
+-- Lean proof of Theorem 11.10 (involution and unit parts).
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
 namespace CategoriesBook.Ch11
@@ -372,12 +421,22 @@ open CategoryTheory.MonoidalCategory
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 
-def braiding [BraidedCategory C] (a b : C) : a ⊗ b ≅ b ⊗ a :=
+/-- The braiding isomorphism `γ_{a,b} : a ⊗ b ≅ b ⊗ a` of a braided
+monoidal category. -/
+def braiding
+    [BraidedCategory C]
+    (a b : C) :
+    a ⊗ b ≅ b ⊗ a :=
   BraidedCategory.braiding a b
 
-theorem symmetric_coherence_basic [SymmetricCategory C] (a b : C) :
+/-- The involution and unit parts of symmetric coherence (Mac Lane XI.1,
+Theorem 1), the part formalized here. -/
+theorem symmetric_coherence_basic
+    [SymmetricCategory C]
+    (a b : C) :
     (braiding a b).hom ≫ (braiding b a).hom = 𝟙 (a ⊗ b) ∧
       (braiding a (𝟙_ C)).hom ≫ (λ_ a).hom = (ρ_ a).hom :=
+  -- The two parts are the symmetry and the left unitor of the braiding.
   ⟨SymmetricCategory.symmetry a b, braiding_leftUnitor a⟩
 \end{leancode}
 
@@ -429,7 +488,9 @@ and the two unit conditions
 \]
 \end{definition}
 \lean{CategoriesBook.Ch11.MonoidalFunctorData}
+\leancaption{Lean definition: monoidal functor (\ref{def:11-monoidal-functor})}
 \begin{leancode}
+-- Lean definition: monoidal functor.
 import Mathlib.CategoryTheory.Monoidal.Functor
 
 namespace CategoriesBook.Ch11
@@ -442,7 +503,12 @@ open CategoryTheory.MonoidalCategory
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 variable {D : Type u} [Category.{v} D] [MonoidalCategory.{v} D]
 
-abbrev MonoidalFunctorData {F : C ⥤ D} := F.LaxMonoidal
+/-- The data of a monoidal functor `(F, F₂, F₀)` of Mac Lane XI.2. The fields
+are the unit map `ε : e' ⟶ F e` and the tensor map
+`μ a b : F a ⊗ F b ⟶ F(a ⊗ b)`. -/
+abbrev MonoidalFunctorData
+    {F : C ⥤ D} :=
+  F.LaxMonoidal
 \end{leancode}
 
 The three conditions are diagrams (3) and (4) of
@@ -471,7 +537,9 @@ conditions follow in the same way. The calculation uses the naturality of
 $G_2$. Thus $G\circ F$ is monoidal.
 \end{proof}
 \lean{CategoriesBook.Ch11.monoidalFunctorComp}
+\leancaption{Lean proof of Proposition~\ref{prop:11-monoidal-composite}}
 \begin{leancode}
+-- Lean proof of Proposition 11.13 (composite of monoidal functors).
 import Mathlib.CategoryTheory.Monoidal.Functor
 
 namespace CategoriesBook.Ch11
@@ -484,10 +552,18 @@ open CategoryTheory.MonoidalCategory
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 variable {D : Type u} [Category.{v} D] [MonoidalCategory.{v} D]
 
-def monoidalFunctorComp {E : Type u} [Category.{v} E]
+/-- The composite of two monoidal functors is monoidal. -/
+@[instance_reducible]
+def monoidalFunctorComp
+    {E : Type u}
+    [Category.{v} E]
     [MonoidalCategory.{v} E]
-    (F : C ⥤ D) (G : D ⥤ E) [F.LaxMonoidal] [G.LaxMonoidal] :
+    (F : C ⥤ D)
+    (G : D ⥤ E)
+    [F.LaxMonoidal]
+    [G.LaxMonoidal] :
     (F ⋙ G).LaxMonoidal :=
+  -- The monoidal structure of the composite comes from the instances.
   inferInstance
 \end{leancode}
 
@@ -499,7 +575,9 @@ $F_2(a,b)$ are identity morphisms. A monoidal category is \emph{strict} when
 $\alpha$, $\lambda$, and $\rho$ are identity morphisms.
 \end{definition}
 \lean{CategoriesBook.Ch11.StrongMonoidalFunctor}
+\leancaption{Lean definition: strong monoidal functor (\ref{def:11-strong})}
 \begin{leancode}
+-- Lean definition: strong monoidal functor.
 import Mathlib.CategoryTheory.Monoidal.Functor
 
 namespace CategoriesBook.Ch11
@@ -512,7 +590,10 @@ open CategoryTheory.MonoidalCategory
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 variable {D : Type u} [Category.{v} D] [MonoidalCategory.{v} D]
 
-abbrev StrongMonoidalFunctor {F : C ⥤ D} := F.Monoidal
+/-- A strong monoidal functor has invertible unit and tensor maps. -/
+abbrev StrongMonoidalFunctor
+    {F : C ⥤ D} :=
+  F.Monoidal
 \end{leancode}
 
 \begin{definition}[Monoidal natural transformation]
@@ -531,7 +612,9 @@ for all objects $a,b$ of $M$, and
 \]
 \end{definition}
 \lean{CategoriesBook.Ch11.MonoidalNaturalTransformation}
+\leancaption{Lean definition: monoidal natural transformation (\ref{def:11-monoidal-nat})}
 \begin{leancode}
+-- Lean definition: monoidal natural transformation.
 import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
 
 namespace CategoriesBook.Ch11
@@ -544,8 +627,13 @@ open CategoryTheory.MonoidalCategory
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 variable {D : Type u} [Category.{v} D] [MonoidalCategory.{v} D]
 
-abbrev MonoidalNaturalTransformation {F G : C ⥤ D} [F.LaxMonoidal] [G.LaxMonoidal]
-    (θ : F ⟶ G) := NatTrans.IsMonoidal θ
+/-- A monoidal natural transformation between two monoidal functors. -/
+abbrev MonoidalNaturalTransformation
+    {F G : C ⥤ D}
+    [F.LaxMonoidal]
+    [G.LaxMonoidal]
+    (θ : F ⟶ G) :=
+  NatTrans.IsMonoidal θ
 \end{leancode}
 
 The composite of two monoidal natural transformations is again monoidal.
@@ -597,7 +685,9 @@ category of braided monoidal categories.
 \end{definition}
 \lean{CategoriesBook.Ch11.BraidedMonoidalFunctor}
 \lean{CategoriesBook.Ch11.braidedFunctor_commutes_braiding}
+\leancaption{Lean definition: braided monoidal functor (\ref{def:11-braided-functor})}
 \begin{leancode}
+-- Lean definition: braided monoidal functor.
 import Mathlib.CategoryTheory.Monoidal.Functor
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
@@ -611,18 +701,41 @@ open CategoryTheory.MonoidalCategory
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 variable {D : Type u} [Category.{v} D] [MonoidalCategory.{v} D]
 
-def braiding [BraidedCategory C] (a b : C) : a ⊗ b ≅ b ⊗ a :=
+/-- The braiding isomorphism `γ_{a,b} : a ⊗ b ≅ b ⊗ a` of a braided
+monoidal category. -/
+def braiding
+    [BraidedCategory C]
+    (a b : C) :
+    a ⊗ b ≅ b ⊗ a :=
   BraidedCategory.braiding a b
 
-abbrev BraidedMonoidalFunctor {C D : Type u} [Category.{v} C] [Category.{v} D]
-    [MonoidalCategory.{v} C] [MonoidalCategory.{v} D]
-    [BraidedCategory C] [BraidedCategory D] (F : C ⥤ D) := F.LaxBraided
+/-- A braided monoidal functor is a monoidal functor that preserves the
+braidings (Mac Lane XI.2 (10)). -/
+abbrev BraidedMonoidalFunctor
+    {C D : Type u}
+    [Category.{v} C]
+    [Category.{v} D]
+    [MonoidalCategory.{v} C]
+    [MonoidalCategory.{v} D]
+    [BraidedCategory C]
+    [BraidedCategory D]
+    (F : C ⥤ D) :=
+  F.LaxBraided
 
-theorem braidedFunctor_commutes_braiding {E : Type u} [Category.{v} E]
-    [MonoidalCategory.{v} E] [BraidedCategory C] [BraidedCategory E]
-    (F : C ⥤ E) [F.LaxBraided] (a b : C) :
+/-- A braided monoidal functor commutes with the braidings, Mac Lane XI.2
+(10). -/
+theorem braidedFunctor_commutes_braiding
+    {E : Type u}
+    [Category.{v} E]
+    [MonoidalCategory.{v} E]
+    [BraidedCategory C]
+    [BraidedCategory E]
+    (F : C ⥤ E)
+    [F.LaxBraided]
+    (a b : C) :
     Functor.LaxMonoidal.μ F a b ≫ F.map (braiding a b).hom =
-      (braiding (F.obj a) (F.obj b)).hom ≫ Functor.LaxMonoidal.μ F b a :=
+      (braiding (F.obj a) (F.obj b)).hom ≫
+        Functor.LaxMonoidal.μ F b a :=
   Functor.LaxBraided.braided (F := F) a b
 \end{leancode}
 
@@ -649,7 +762,9 @@ left unit isomorphism $\lambda$. A braiding $\gamma$ belongs to a braided
 monoidal category.
 \end{remark}
 \lean{CategoriesBook.Ch11.StrictMonoidalCategory}
+\leancaption{Lean definition: strict monoidal category (\ref{def:11-strict})}
 \begin{leancode}
+-- Lean definition: strict monoidal category.
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
 namespace CategoriesBook.Ch11
@@ -661,13 +776,25 @@ open CategoryTheory.MonoidalCategory
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
 
-class StrictMonoidalCategory (C : Type u) [Category.{v} C]
+/-- A strict monoidal category: the tensor product is strictly associative and
+strictly unital on objects, and the structure isomorphisms are the canonical
+equality morphisms. -/
+class StrictMonoidalCategory
+    (C : Type u)
+    [Category.{v} C]
     [MonoidalCategory.{v} C] : Prop where
+  /-- The tensor product is strictly associative on objects. -/
   assoc_obj : ∀ X Y Z : C, (X ⊗ Y) ⊗ Z = X ⊗ (Y ⊗ Z)
-  associator_eq : ∀ X Y Z : C, (α_ X Y Z).hom = eqToHom (assoc_obj X Y Z)
+  /-- The associator is the canonical morphism for the object equality. -/
+  associator_eq :
+    ∀ X Y Z : C, (α_ X Y Z).hom = eqToHom (assoc_obj X Y Z)
+  /-- The unit object is a strict left unit on objects. -/
   left_unit_obj : ∀ X : C, 𝟙_ C ⊗ X = X
+  /-- The left unitor is the canonical morphism for the object equality. -/
   leftUnitor_eq : ∀ X : C, (λ_ X).hom = eqToHom (left_unit_obj X)
+  /-- The unit object is a strict right unit on objects. -/
   right_unit_obj : ∀ X : C, X ⊗ 𝟙_ C = X
+  /-- The right unitor is the canonical morphism for the object equality. -/
   rightUnitor_eq : ∀ X : C, (ρ_ X).hom = eqToHom (right_unit_obj X)
 \end{leancode}
 
@@ -790,7 +917,9 @@ $M$.
 The Lean companion records the coherence theorem in the equivalent form used
 by Mathlib: the free monoidal category over a type is thin.
 \lean{CategoriesBook.Ch11.monoidal_coherence_free}
+\leancaption{Lean proof of Theorem~\ref{thm:11-coherence-strict} (free monoidal category form)}
 \begin{leancode}
+-- Lean proof of Theorem 11.20 (free monoidal category form).
 import Mathlib.CategoryTheory.Monoidal.Free.Coherence
 
 namespace CategoriesBook.Ch11
@@ -800,8 +929,14 @@ universe u v
 open CategoryTheory
 open CategoryTheory.MonoidalCategory
 
-theorem monoidal_coherence_free {A : Type u} {X Y : FreeMonoidalCategory A}
-    (f g : X ⟶ Y) : f = g :=
+/-- The monoidal coherence theorem in the form used by Mathlib: the free
+monoidal category over a type is thin. This is the weak version we prove for
+Mac Lane XI.3, Theorem 2. -/
+theorem monoidal_coherence_free
+    {A : Type u}
+    {X Y : FreeMonoidalCategory A}
+    (f g : X ⟶ Y) :
+    f = g :=
   Subsingleton.elim f g
 \end{leancode}
 
@@ -929,25 +1064,40 @@ $\sigma_1,\dots,\sigma_{n-1}$ and relations
 \end{definition}
 \lean{CategoriesBook.Ch11.BraidGroup}
 \lean{CategoriesBook.Ch11.braidRelations}
+\leancaption{Lean definition: Artin braid group (\ref{def:11-braid-group})}
 \begin{leancode}
+-- Lean definition: Artin braid group.
 import Mathlib.GroupTheory.PresentedGroup
 
 namespace CategoriesBook.Ch11
 
 universe u v
 
-def braidRelations (n : ℕ) : Set (FreeGroup (Fin n)) :=
+/-- The defining relations of the Artin braid group `B_n`, on the `n`
+generators `σ_0, ..., σ_{n-1}`: the braid relation for adjacent generators,
+the commutation relation for non-adjacent generators, and the relation
+`σ_{n-1} = 1` which removes the last generator. Compare Mac Lane XI.4 (2)-(3). -/
+def braidRelations
+    (n : ℕ) :
+    Set (FreeGroup (Fin n)) :=
+  -- Adjacent generators satisfy the braid relation.
   Set.range (fun i : {i : Fin n // i.val + 1 < n} =>
       let a : FreeGroup (Fin n) := FreeGroup.of i.1
       let b : FreeGroup (Fin n) := FreeGroup.of ⟨i.1.val + 1, i.2⟩
       (a * b * a) * (b * a * b)⁻¹)
+  -- Non-adjacent generators commute.
   ∪ Set.range (fun p : {p : Fin n × Fin n // p.1.val + 1 < p.2.val} =>
       let a : FreeGroup (Fin n) := FreeGroup.of p.1.1
       let b : FreeGroup (Fin n) := FreeGroup.of p.1.2
       (a * b) * (b * a)⁻¹)
+  -- The last generator is the identity.
   ∪ Set.range (fun i : {i : Fin n // i.val + 1 = n} => FreeGroup.of i.1)
 
-abbrev BraidGroup (n : ℕ) : Type :=
+/-- The Artin braid group `B_n` on `n` strings, presented by generators and
+relations. -/
+abbrev BraidGroup
+    (n : ℕ) :
+    Type :=
   PresentedGroup (braidRelations n)
 \end{leancode}
 
@@ -985,15 +1135,26 @@ For $n\ge 1$ and $1\le i\le n-1$, let $\tau_i=(i,i+1)$ be the swap
 that exchanges $i$ and $i+1$ in $S_n$.
 \end{definition}
 \lean{CategoriesBook.Ch11.adjacentTransposition}
+\leancaption{Lean definition: adjacent transposition (\ref{def:11-adjacent-transposition})}
 \begin{leancode}
+-- Lean definition: adjacent transposition.
 import Mathlib.GroupTheory.Perm.Basic
 
 namespace CategoriesBook.Ch11
 
 universe u v
 
-def adjacentTransposition (n : ℕ) (i : Fin n) : Equiv.Perm (Fin n) :=
-  if h : i.val + 1 < n then Equiv.swap i ⟨i.val + 1, h⟩ else 1
+/-- The adjacent transposition `τ_i = (i, i + 1)` of the symmetric group on
+`n` letters; for the last index it is the identity. -/
+def adjacentTransposition
+    (n : ℕ)
+    (i : Fin n) :
+    Equiv.Perm (Fin n) :=
+  -- Swap i with the next index when it exists.
+  if h : i.val + 1 < n then
+    Equiv.swap i ⟨i.val + 1, h⟩
+  else
+    1
 \end{leancode}
 
 Now we combine all braid groups into one category.
@@ -1008,7 +1169,9 @@ of two morphisms places them side by side. The empty braid on $0$ is the
 unit.
 \end{definition}
 \lean{CategoriesBook.Ch11.BraidCategory}
+\leancaption{Lean definition: braid category (\ref{def:11-braid-category})}
 \begin{leancode}
+-- Lean definition: braid category.
 import Mathlib.GroupTheory.PresentedGroup
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
@@ -1019,40 +1182,64 @@ universe u v
 open CategoryTheory
 open CategoryTheory.MonoidalCategory
 
-def braidRelations (n : ℕ) : Set (FreeGroup (Fin n)) :=
+/-- The defining relations of the Artin braid group `B_n`, on the `n`
+generators `σ_0, ..., σ_{n-1}`: the braid relation for adjacent generators,
+the commutation relation for non-adjacent generators, and the relation
+`σ_{n-1} = 1` which removes the last generator. Compare Mac Lane XI.4 (2)-(3). -/
+def braidRelations
+    (n : ℕ) :
+    Set (FreeGroup (Fin n)) :=
+  -- Adjacent generators satisfy the braid relation.
   Set.range (fun i : {i : Fin n // i.val + 1 < n} =>
       let a : FreeGroup (Fin n) := FreeGroup.of i.1
       let b : FreeGroup (Fin n) := FreeGroup.of ⟨i.1.val + 1, i.2⟩
       (a * b * a) * (b * a * b)⁻¹)
+  -- Non-adjacent generators commute.
   ∪ Set.range (fun p : {p : Fin n × Fin n // p.1.val + 1 < p.2.val} =>
       let a : FreeGroup (Fin n) := FreeGroup.of p.1.1
       let b : FreeGroup (Fin n) := FreeGroup.of p.1.2
       (a * b) * (b * a)⁻¹)
+  -- The last generator is the identity.
   ∪ Set.range (fun i : {i : Fin n // i.val + 1 = n} => FreeGroup.of i.1)
 
-abbrev BraidGroup (n : ℕ) : Type :=
+/-- The Artin braid group `B_n` on `n` strings, presented by generators and
+relations. -/
+abbrev BraidGroup
+    (n : ℕ) :
+    Type :=
   PresentedGroup (braidRelations n)
 
+/-- Morphisms of the braid category: a morphism `m → n` is a braid in `B_m`
+when `m = n`, and there are no morphisms for `m ≠ n`. -/
 inductive BraidHom : ℕ → ℕ → Type
   | mk (n : ℕ) (g : BraidGroup n) : BraidHom n n
 
-def BraidCategory : Type := ℕ
+/-- The braid category `B`: objects are natural numbers, and the endomorphisms
+of `n` are the elements of `B_n` (Mac Lane, XI.4). -/
+def BraidCategory : Type :=
+  ℕ
 
+/-- The category structure on the braid category: composition is
+multiplication in the braid group. -/
 instance braidCategory : Category BraidCategory where
   Hom m n := BraidHom m n
   id n := BraidHom.mk n 1
   comp {a b c} f g := by
+    -- Every morphism is an endomorphism, so both cases have the same index.
     cases f with
     | mk x =>
       cases g with
       | mk y => exact BraidHom.mk a (x * y)
   id_comp f := by
+    -- The left unit law follows from 1 * x = x in the braid group.
     cases f with
     | mk x => exact congrArg (BraidHom.mk _) (one_mul x)
   comp_id f := by
+    -- The right unit law follows from x * 1 = x in the braid group.
     cases f with
     | mk x => exact congrArg (BraidHom.mk _) (mul_one x)
   assoc f g h := by
+    -- Associativity follows from associativity of multiplication.
     cases f with
     | mk x =>
       cases g with
@@ -1270,7 +1457,9 @@ statement above calls it a braid.
 The Lean companion records the braid relation as the Yang--Baxter equation
 for the braiding.
 \lean{CategoriesBook.Ch11.braiding_yang_baxter}
+\leancaption{Lean proof of Theorem~\ref{thm:11-braided-coherence} (Yang--Baxter form)}
 \begin{leancode}
+-- Lean proof of Theorem 11.33 (Yang--Baxter form).
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
 namespace CategoriesBook.Ch11
@@ -1280,18 +1469,30 @@ universe u v
 open CategoryTheory
 open CategoryTheory.MonoidalCategory
 
-def braiding {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C]
-    [BraidedCategory C] (a b : C) : a ⊗ b ≅ b ⊗ a :=
+/-- The braiding isomorphism `γ_{a,b} : a ⊗ b ≅ b ⊗ a` of a braided
+monoidal category. -/
+def braiding
+    {C : Type u}
+    [Category.{v} C]
+    [MonoidalCategory.{v} C]
+    [BraidedCategory C]
+    (a b : C) :
+    a ⊗ b ≅ b ⊗ a :=
   BraidedCategory.braiding a b
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C] [BraidedCategory C]
 
-theorem braiding_yang_baxter (X Y Z : C) :
+/-- The Yang--Baxter equation, that is, the braid relation for the braiding on
+a triple tensor product. It is the formal core of the braid relation in
+Mac Lane XI.4 (2) and XI.5. -/
+theorem braiding_yang_baxter
+    (X Y Z : C) :
     (α_ X Y Z).inv ≫ (braiding X Y).hom ▷ Z ≫ (α_ Y X Z).hom ≫
-    Y ◁ (braiding X Z).hom ≫ (α_ Y Z X).inv ≫ (braiding Y Z).hom ▷ X ≫
-      (α_ Z Y X).hom =
-      X ◁ (braiding Y Z).hom ≫ (α_ X Z Y).inv ≫ (braiding X Z).hom ▷ Y ≫
-        (α_ Z X Y).hom ≫ Z ◁ (braiding X Y).hom :=
+        Y ◁ (braiding X Z).hom ≫ (α_ Y Z X).inv ≫
+          (braiding Y Z).hom ▷ X ≫ (α_ Z Y X).hom =
+      X ◁ (braiding Y Z).hom ≫ (α_ X Z Y).inv ≫
+          (braiding X Z).hom ▷ Y ≫ (α_ Z X Y).hom ≫
+            Z ◁ (braiding X Y).hom :=
   BraidedCategory.yang_baxter X Y Z
 \end{leancode}
 

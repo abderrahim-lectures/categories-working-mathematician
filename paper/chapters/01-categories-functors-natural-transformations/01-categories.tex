@@ -208,7 +208,9 @@ category $\mathcal{C}$ and object $a\in\mathcal{C}$, the set
 $\operatorname{hom}(a,a)$ of all morphisms $a\to a$ is a monoid.
 \end{example}
 \lean{CategoriesBook.Ch1.monoidCategory}
+\leancaption{Lean example: monoids (Example~\ref{ex:monoid-category})}
 \begin{leancode}
+-- Lean example: monoids.
 import Mathlib.CategoryTheory.SingleObj
 
 open CategoryTheory
@@ -217,8 +219,12 @@ namespace CategoriesBook.Ch1
 
 universe u
 
+-- The single object carries the elements of the monoid as its arrows.
 /-- Example (monoid). A monoid is a category with one object. -/
-def monoidCategory (M : Type u) [Monoid M] : CategoryTheory.Category (CategoryTheory.SingleObj M) :=
+def monoidCategory
+    (M : Type u)
+    [Monoid M] :
+    CategoryTheory.Category (CategoryTheory.SingleObj M) :=
   inferInstance
 
 end CategoriesBook.Ch1
@@ -252,7 +258,9 @@ $x\in X$,
 \]
 \end{example}
 \lean{CategoriesBook.Ch1.setCategory}
+\leancaption{Lean example: sets and functions (Example~\ref{ex:set-category})}
 \begin{leancode}
+-- Lean example: sets and functions.
 import Mathlib.CategoryTheory.Types.Basic
 
 open CategoryTheory
@@ -261,8 +269,11 @@ namespace CategoriesBook.Ch1
 
 universe u
 
+-- Mathlib already has this instance; the name makes it easy to cite.
 /-- Example (Set). The category of types and functions. -/
-def setCategory : CategoryTheory.Category (Type u) := inferInstance
+def setCategory :
+    CategoryTheory.Category (Type u) :=
+  inferInstance
 
 end CategoriesBook.Ch1
 \end{leancode}
@@ -281,7 +292,9 @@ ordered pairs $\langle p,p'\rangle$ with $p\le p'$. Transitivity gives a
 unique composition, and reflexivity gives the necessary identity morphisms.
 \end{example}
 \lean{CategoriesBook.Ch1.preorderCategory}
+\leancaption{Lean example: preorders (Example~\ref{ex:preorder-category})}
 \begin{leancode}
+-- Lean example: preorders.
 import Mathlib.CategoryTheory.Category.Preorder
 
 open CategoryTheory
@@ -290,8 +303,13 @@ namespace CategoriesBook.Ch1
 
 universe u
 
+-- A preorder gives the only possible instance on that type.
 /-- Example (preorder). A preorder, viewed as a category. -/
-def preorderCategory (P : Type u) [Preorder P] : CategoryTheory.Category P := inferInstance
+def preorderCategory
+    (P : Type u)
+    [Preorder P] :
+    CategoryTheory.Category P :=
+  inferInstance
 
 end CategoriesBook.Ch1
 \end{leancode}

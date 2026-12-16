@@ -64,6 +64,9 @@
 
 % The Lean companion: \lean{Name} names the declaration in the book's Lean package.
 \newcommand{\lean}[1]{\par\smallskip\noindent{\footnotesize\color{gray}Lean: \texttt{\detokenize{#1}}}}
+% Caption above a Lean listing: says whether the block is a Lean definition,
+% example or proof and names the statement it formalizes.
+\newcommand{\leancaption}[1]{\par\smallskip\noindent{\footnotesize\bfseries\color{blue!45!black}#1}\par\nobreak\vspace{1pt}}
 \newcommand{\Cat}{\mathbf{Cat}}
 \newcommand{\Set}{\mathbf{Set}}
 \newcommand{\Grp}{\mathbf{Grp}}

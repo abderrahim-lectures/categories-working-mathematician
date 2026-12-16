@@ -23,14 +23,20 @@ $F\colon J\to\mathcal{C}$ from a small category $J$ has a limit in
 $\mathcal{C}$.
 \end{definition}
 \lean{CategoriesBook.Ch5.SmallComplete}
+\leancaption{Lean definition: small-complete category (Definition~\ref{def:5.1.1})}
 \begin{leancode}
+-- Lean definition: small-complete category (Definition 5.1).
 import Mathlib.CategoryTheory.Limits.SmallComplete
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def SmallComplete (C : Type u) [Category.{v} C] : Prop :=
+/-- A category is small-complete when every small diagram in it has a limit. -/
+def SmallComplete
+    (C : Type u)
+    [Category.{v} C] :
+    Prop :=
   HasLimits C
 
 end CategoriesBook.Ch5
@@ -84,18 +90,28 @@ $x$ the cone $h'(x)$ has components $\tau_j(x)=\sigma^x_j$. Hence
 $h'(x)=\sigma^x=h(x)$, so $h'=h$. Therefore $\nu$ is a limiting cone.
 \end{proof}
 \lean{CategoriesBook.Ch5.set_complete}
+\leancaption{Lean proof of Theorem~\ref{thm:5.1.1} (completeness of sets)}
 \begin{leancode}
+-- Lean proof of Theorem 5.2 (completeness of sets).
 import Mathlib.CategoryTheory.Limits.Types.Limits
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def SmallComplete (C : Type u) [Category.{v} C] : Prop :=
+/-- A category is small-complete when every small diagram in it has a limit. -/
+def SmallComplete
+    (C : Type u)
+    [Category.{v} C] :
+    Prop :=
   HasLimits C
 
-theorem set_complete : SmallComplete (Type u) := by
+/-- Theorem 1 (Completeness of Set): the category of types has all small limits. -/
+theorem set_complete :
+    SmallComplete (Type u) := by
+  -- Unfold the definition to the universe level expected by Mathlib.
   change HasLimitsOfSize.{u, u} (Type u)
+  -- Mathlib already knows that `Type u` has small limits.
   infer_instance
 
 end CategoriesBook.Ch5
@@ -189,15 +205,27 @@ in the cones. The phrase ``$V$ creates limits'' means that $V$ creates limits fo
 each functor $F$ whose composite $VF$ has a limit.
 \end{definition}
 \lean{CategoriesBook.Ch5.CreatesLimitsFor}
+\leancaption{Lean definition: creates limits (Definition~\ref{def:5.1.2})}
 \begin{leancode}
+-- Lean definition: creates limits (Definition 5.4).
 import Mathlib.CategoryTheory.Limits.Creates
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def CreatesLimitsFor {A X : Type u} [Category.{v} A] [Category.{v} X]
-    {J : Type u} [Category.{v} J] (F : Functor J A) (V : Functor A X) :=
+/-- A functor `V : A -> X` creates limits for a diagram `F : J -> A` when
+every limiting cone of `F` composed with `V` lifts uniquely to a limiting cone
+of `F`. -/
+def CreatesLimitsFor
+    {A X : Type u}
+    [Category.{v} A]
+    [Category.{v} X]
+    {J : Type u}
+    [Category.{v} J]
+    (F : Functor J A)
+    (V : Functor A X) :=
+  -- Mathlib's `CreatesLimit` is the same notion.
   CategoryTheory.CreatesLimit F V
 
 end CategoriesBook.Ch5
@@ -219,16 +247,21 @@ $V\sigma=\tau$ is $a=x$ with this group structure and $\sigma=\tau$. This
 pair satisfies both conditions of Definition~\ref{def:5.1.2}.
 \end{proof}
 \lean{CategoriesBook.Ch5.grp_forget_creates_limits}
+\leancaption{Lean proof of Theorem~\ref{thm:5.1.3} (the forgetful functor from groups creates limits)}
 \begin{leancode}
+-- Lean proof of Theorem 5.5 (the forgetful functor from groups creates limits).
 import Mathlib.Algebra.Category.Grp.Limits
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
+/-- Theorem 3: the forgetful functor from groups to types creates limits. -/
 @[instance_reducible]
-noncomputable def grp_forget_creates_limits :
+noncomputable
+def grp_forget_creates_limits :
     CategoryTheory.CreatesLimits (forget GrpCat.{u}) := by
+  -- Mathlib proves this instance directly.
   infer_instance
 
 end CategoriesBook.Ch5
@@ -405,15 +438,23 @@ $e h''=h$, so $h''=h'$ by uniqueness. Therefore $d$ with $\mu$ is a limit of
 $F$.
 \end{proof}
 \lean{CategoriesBook.Ch5.limits_from_products_and_equalizers}
+\leancaption{Lean proof of Theorem~\ref{thm:5.2.1} (limits from products and equalizers)}
 \begin{leancode}
+-- Lean proof of Theorem 5.8 (limits from products and equalizers).
 import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-theorem limits_from_products_and_equalizers {C : Type u} [Category.{v} C]
-    [HasProducts.{w} C] [HasEqualizers C] : HasLimitsOfSize.{w, w} C :=
+/-- Theorem 1: a category with products and equalizers has all small limits. -/
+theorem limits_from_products_and_equalizers
+    {C : Type u}
+    [Category.{v} C]
+    [HasProducts.{w} C]
+    [HasEqualizers C] :
+    HasLimitsOfSize.{w, w} C :=
+  -- Products give the shapes and equalizers enforce the compatibility laws.
   CategoryTheory.Limits.has_limits_of_hasEqualizers_and_products
 
 end CategoriesBook.Ch5
@@ -437,15 +478,24 @@ morphisms, and products of all pairs of objects, then $\mathcal{C}$ has all fini
 limits.
 \end{corollary}
 \lean{CategoriesBook.Ch5.finite_limits_from_products_and_equalizers}
+\leancaption{Lean proof of Corollary~\ref{cor:5.2.1} (finite limits from products and equalizers)}
 \begin{leancode}
+-- Lean proof of Corollary 5.10 (finite limits from products and equalizers).
 import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-theorem finite_limits_from_products_and_equalizers {C : Type u} [Category.{v} C]
-    [HasFiniteProducts C] [HasEqualizers C] : HasFiniteLimits C :=
+/-- Corollary 1: a category with finite products and equalizers has all finite
+limits. -/
+theorem finite_limits_from_products_and_equalizers
+    {C : Type u}
+    [Category.{v} C]
+    [HasFiniteProducts C]
+    [HasEqualizers C] :
+    HasFiniteLimits C :=
+  -- The same construction works with finite products.
   CategoryTheory.Limits.hasFiniteLimits_of_hasEqualizers_and_finite_products
 
 end CategoriesBook.Ch5
@@ -485,15 +535,23 @@ Therefore $\mathcal{C}$ is a preorder. Products in a preorder are greatest
 lower bounds.
 \end{proof}
 \lean{CategoriesBook.Ch5.small_complete_is_thin}
+\leancaption{Lean proof of Proposition~\ref{prop:5.2.3} (a small-complete small category is a preorder)}
 \begin{leancode}
+-- Lean proof of Proposition 5.12 (a small-complete small category is a preorder).
 import Mathlib.CategoryTheory.Limits.SmallComplete
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-theorem small_complete_is_thin {C : Type u} [SmallCategory C] [HasLimits C] :
+/-- Proposition 3 (Freyd): a small-complete small category is a preorder
+(the greatest-lower-bound part is the product part of `HasLimits C`). -/
+theorem small_complete_is_thin
+    {C : Type u}
+    [SmallCategory C]
+    [HasLimits C] :
     Quiver.IsThin C := by
+  -- Mathlib derives the thinness instance from completeness.
   infer_instance
 
 end CategoriesBook.Ch5
@@ -678,17 +736,29 @@ $\alpha_p$ gives $\alpha'_p=\alpha_p$, so $\alpha'=\alpha$. Therefore $\tau$
 is a limiting cone.
 \end{proof}
 \lean{CategoriesBook.Ch5.limits_with_parameters}
+\leancaption{Lean proof of Theorem~\ref{thm:5.3.1} (limits with parameters)}
 \begin{leancode}
+-- Lean proof of Theorem 5.13 (limits with parameters).
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def limits_with_parameters {X : Type u} [Category.{v} X] {P : Type v} [Category.{v} P]
-    {J : Type v} [Category.{v} J] (S : Functor J (Functor P X))
+/-- Theorem 1 (limits with parameters): if each evaluation `E_p S` has a limit
+cone `L p`, then stitching these cones together gives a limit cone for `S` in
+the functor category. -/
+def limits_with_parameters
+    {X : Type u}
+    [Category.{v} X]
+    {P : Type v}
+    [Category.{v} P]
+    {J : Type v}
+    [Category.{v} J]
+    (S : Functor J (Functor P X))
     (L : ∀ p : P, LimitCone (S.flip.obj p)) :
     IsLimit (combineCones S L) :=
+  -- Mathlib builds the limit from the family of pointwise limit cones.
   combinedIsLimit S L
 
 end CategoriesBook.Ch5
@@ -707,20 +777,34 @@ If $\mathcal{X}$ is small-complete, then every functor category
 $\mathcal{X}^P$ is small-complete.
 \end{corollary}
 \lean{CategoriesBook.Ch5.functor_category_smallComplete}
+\leancaption{Lean proof of Corollary~\ref{cor:5.3.1} (small-complete functor categories)}
 \begin{leancode}
+-- Lean proof of Corollary 5.14 (small-complete functor categories).
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def SmallComplete (C : Type u) [Category.{v} C] : Prop :=
+/-- A category is small-complete when every small diagram in it has a limit. -/
+def SmallComplete
+    (C : Type u)
+    [Category.{v} C] :
+    Prop :=
   HasLimits C
 
-theorem functor_category_smallComplete {X : Type u} [Category.{v} X]
-    {P : Type v} [Category.{v} P] (hX : SmallComplete X) :
+/-- Corollary of Theorem 1: if `X` is small-complete, so is every functor
+category `P -> X`; limits are computed pointwise. -/
+theorem functor_category_smallComplete
+    {X : Type u}
+    [Category.{v} X]
+    {P : Type v}
+    [Category.{v} P]
+    (hX : SmallComplete X) :
     SmallComplete (Functor P X) := by
+  -- Unpack the hypothesis into Mathlib's `HasLimits`.
   have : HasLimits X := hX
+  -- Move to the universe level required by the functor category instance.
   change HasLimitsOfSize.{v, v} (Functor P X)
   infer_instance
 
@@ -756,15 +840,24 @@ limiting cone of $HF$. The functor $H$ is \emph{continuous} when it preserves
 all small limits.
 \end{definition}
 \lean{CategoriesBook.Ch5.ContinuousFunctor}
+\leancaption{Lean definition: continuous functor (Definition~\ref{def:5.4.1})}
 \begin{leancode}
+-- Lean definition: continuous functor (Definition 5.16).
 import Mathlib.CategoryTheory.Limits.Preserves.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def ContinuousFunctor {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
-    (H : Functor C D) : Prop :=
+/-- A continuous functor preserves all small limits. -/
+def ContinuousFunctor
+    {C : Type u}
+    [Category.{v} C]
+    {D : Type u}
+    [Category.{v} D]
+    (H : Functor C D) :
+    Prop :=
+  -- `PreservesLimits` is Mathlib's name for continuity.
   PreservesLimits H
 
 end CategoriesBook.Ch5
@@ -789,16 +882,24 @@ $\nu_{*i}k=\tau_i$ for all $i$. The function $k$ is unique with this property.
 Thus $\nu_*$ is a limiting cone in $\Set$.
 \end{proof}
 \lean{CategoriesBook.Ch5.hom_functor_preserves_limits}
+\leancaption{Lean proof of Theorem~\ref{thm:5.4.1} (hom-functors preserve limits)}
 \begin{leancode}
+-- Lean proof of Theorem 5.17 (hom-functors preserve limits).
 import Mathlib.CategoryTheory.Limits.Yoneda
 universe u v w
 open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace CategoriesBook.Ch5
 
-theorem hom_functor_preserves_limits {C : Type u} [Category.{v} C] (c : C) :
+/-- Theorem 1: each covariant hom-functor `C(c, -)` preserves all limits. -/
+theorem hom_functor_preserves_limits
+    {C : Type u}
+    [Category.{v} C]
+    (c : C) :
     PreservesLimits (coyoneda.obj (op c) : Functor C (Type v)) := by
+  -- Work at the universe level where `C` is small.
   change PreservesLimitsOfSize.{v, v} (coyoneda.obj (op c))
+  -- Mathlib has the instance for representable functors.
   infer_instance
 
 end CategoriesBook.Ch5
@@ -877,16 +978,29 @@ $h$ gives $V\theta^{-1}k=h$, or $k=V\theta h$. Thus $V\tau$ is a limiting
 cone, and $V$ preserves the limit of $F$.
 \end{proof}
 \lean{CategoriesBook.Ch5.preserves_limit_of_creates}
+\leancaption{Lean proof of Theorem~\ref{thm:5.4.2} (preservation from creation)}
 \begin{leancode}
+-- Lean proof of Theorem 5.18 (preservation from creation).
 import Mathlib.CategoryTheory.Limits.Creates
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-theorem preserves_limit_of_creates {A X : Type u} [Category.{v} A] [Category.{v} X]
-    {J : Type u} [Category.{v} J] {F : Functor J A} {V : Functor A X}
-    [CreatesLimit F V] [HasLimit (Functor.comp F V)] : PreservesLimit F V :=
+/-- Theorem 2: if `V` creates the limits of `F` and `F` composed with `V` has
+a limit, then `V` preserves the limit of `F`. -/
+theorem preserves_limit_of_creates
+    {A X : Type u}
+    [Category.{v} A]
+    [Category.{v} X]
+    {J : Type u}
+    [Category.{v} J]
+    {F : Functor J A}
+    {V : Functor A X}
+    [CreatesLimit F V]
+    [HasLimit (Functor.comp F V)] :
+    PreservesLimit F V :=
+  -- A created limit is preserved by the creating functor.
   CategoryTheory.preservesLimit_of_createsLimit_and_hasLimit F V
 
 end CategoriesBook.Ch5
@@ -902,14 +1016,23 @@ morphism $h\colon p\to c$ factors through every epi $g\colon b\to c$. That is,
 there is a morphism $h'\colon p\to b$ with $g h'=h$.
 \end{definition}
 \lean{CategoriesBook.Ch5.IsProjective}
+\leancaption{Lean definition: projective object (Definition~\ref{def:5.4.2})}
 \begin{leancode}
+-- Lean definition: projective object (Definition 5.19).
 import Mathlib.CategoryTheory.Limits.Preserves.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def IsProjective {C : Type u} [Category.{v} C] (p : C) : Prop :=
+/-- An object `p` is projective when every arrow from `p` factors through
+every epi. -/
+def IsProjective
+    {C : Type u}
+    [Category.{v} C]
+    (p : C) :
+    Prop :=
+  -- For every epi `g : b -> c`, every arrow `p -> c` lifts to `b`.
   forall {b c : C} (g : Quiver.Hom b c) [Epi g] (h : Quiver.Hom p c),
     exists (h' : Quiver.Hom p b), CategoryStruct.comp h' g = h
 
@@ -931,14 +1054,23 @@ $h\colon a\to q$ factors through every mono $m\colon a\to b$. That is, there
 is a morphism $h'\colon b\to q$ with $h' m=h$.
 \end{definition}
 \lean{CategoriesBook.Ch5.IsInjective}
+\leancaption{Lean definition: injective object (Definition~\ref{def:5.4.3})}
 \begin{leancode}
+-- Lean definition: injective object (Definition 5.20).
 import Mathlib.CategoryTheory.Limits.Preserves.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def IsInjective {C : Type u} [Category.{v} C] (q : C) : Prop :=
+/-- An object `q` is injective when every arrow to `q` factors through
+every mono. -/
+def IsInjective
+    {C : Type u}
+    [Category.{v} C]
+    (q : C) :
+    Prop :=
+  -- For every mono `m : a -> b`, every arrow `a -> q` extends to `b`.
   forall {a b : C} (m : Quiver.Hom a b) [Mono m] (h : Quiver.Hom a q),
     exists (h' : Quiver.Hom b q), CategoryStruct.comp m h' = h
 
@@ -1035,39 +1167,72 @@ $G\tau\circ k=\sigma$, then $\tau\circ k^\flat=(G\tau\circ k)^\flat
 Therefore $G\tau$ is a limiting cone.
 \end{proof}
 \lean{CategoriesBook.Ch5.right_adjoint_preserves_limits}
+\leancaption{Lean proof of Theorem~\ref{thm:5.5.1} (right adjoints preserve limits)}
 \begin{leancode}
+-- Lean proof of Theorem 5.21 (right adjoints preserve limits).
 import Mathlib.CategoryTheory.Adjunction.Limits
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-theorem right_adjoint_preserves_limits {C D : Type u} [Category.{v} C] [Category.{v} D]
-    {F : Functor C D} {G : Functor D C} (adj : Adjunction F G) :
+/-- Theorem 1: a right adjoint preserves limits. -/
+theorem right_adjoint_preserves_limits
+    {C D : Type u}
+    [Category.{v} C]
+    [Category.{v} D]
+    {F : Functor C D}
+    {G : Functor D C}
+    (adj : Adjunction F G) :
     PreservesLimits G := by
+  -- Reduce to preservation at the universe level of the categories.
   change PreservesLimitsOfSize.{v, v} G
+  -- This is Mathlib's adjunction instance.
   exact adj.rightAdjoint_preservesLimits
 
 end CategoriesBook.Ch5
 \end{leancode}
 \lean{CategoriesBook.Ch5.right_adjoint_preserves_limit_cone}
+\leancaption{Lean proof of Theorem~\ref{thm:5.5.1} (cone form)}
 \begin{leancode}
+-- Lean proof of Theorem 5.21 (cone form).
 import Mathlib.CategoryTheory.Adjunction.Limits
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-theorem right_adjoint_preserves_limits {C D : Type u} [Category.{v} C] [Category.{v} D]
-    {F : Functor C D} {G : Functor D C} (adj : Adjunction F G) :
+/-- Theorem 1: a right adjoint preserves limits. -/
+theorem right_adjoint_preserves_limits
+    {C D : Type u}
+    [Category.{v} C]
+    [Category.{v} D]
+    {F : Functor C D}
+    {G : Functor D C}
+    (adj : Adjunction F G) :
     PreservesLimits G := by
+  -- Reduce to preservation at the universe level of the categories.
   change PreservesLimitsOfSize.{v, v} G
+  -- This is Mathlib's adjunction instance.
   exact adj.rightAdjoint_preservesLimits
 
-noncomputable def right_adjoint_preserves_limit_cone {C D : Type u} [Category.{v} C] [Category.{v} D]
-    {F : Functor C D} {G : Functor D C} (adj : Adjunction F G)
-    {J : Type v} [Category.{v} J] {T : Functor J D}
-    (tau : Cone T) (h : IsLimit tau) : IsLimit (G.mapCone tau) := by
+/-- Theorem 1, cone form: a right adjoint sends limiting cones to limiting
+cones. -/
+noncomputable
+def right_adjoint_preserves_limit_cone
+    {C D : Type u}
+    [Category.{v} C]
+    [Category.{v} D]
+    {F : Functor C D}
+    {G : Functor D C}
+    (adj : Adjunction F G)
+    {J : Type v}
+    [Category.{v} J]
+    {T : Functor J D}
+    (tau : Cone T)
+    (h : IsLimit tau) :
+    IsLimit (G.mapCone tau) := by
+  -- The theorem above gives the preservation instance needed here.
   haveI : PreservesLimits G := right_adjoint_preserves_limits adj
   exact isLimitOfPreserves G h
 
@@ -1219,15 +1384,25 @@ The condition is that every morphism $h\colon x\to Ga$ can be written as
 $h=Gt\circ f_i$ for some index $i$ and some morphism $t\colon a_i\to a$.
 \end{definition}
 \lean{CategoriesBook.Ch5.SolutionSetCondition}
+\leancaption{Lean definition: solution set condition (Definition~\ref{def:5.6.2})}
 \begin{leancode}
+-- Lean definition: solution set condition (Definition 5.24).
 import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def SolutionSetCondition {C D : Type u} [Category.{v} C] [Category.{v} D]
-    (G : Functor D C) : Prop :=
+/-- The solution set condition for a functor `G : D -> C`: for every object `A`
+of `C`, a small family of arrows `A -> G(B_i)` such that every arrow
+`A -> G(X)` factors through one of them. -/
+def SolutionSetCondition
+    {C D : Type u}
+    [Category.{v} C]
+    [Category.{v} D]
+    (G : Functor D C) :
+    Prop :=
+  -- This is Mathlib's solution set condition, at universe level `v`.
   CategoryTheory.SolutionSetCondition.{v} G
 
 end CategoriesBook.Ch5
@@ -1336,25 +1511,49 @@ $x\in\mathcal{X}$. The pointwise construction of adjoints now gives a left
 adjoint to $G$.
 \end{proof}
 \lean{CategoriesBook.Ch5.freyd_adjoint_functor_theorem}
+\leancaption{Lean proof of Theorem~\ref{thm:5.6.2} (Freyd adjoint functor theorem)}
 \begin{leancode}
+-- Lean proof of Theorem 5.25 (Freyd adjoint functor theorem).
 import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def SolutionSetCondition {C D : Type u} [Category.{v} C] [Category.{v} D]
-    (G : Functor D C) : Prop :=
+/-- The solution set condition for a functor `G : D -> C`: for every object `A`
+of `C`, a small family of arrows `A -> G(B_i)` such that every arrow
+`A -> G(X)` factors through one of them. -/
+def SolutionSetCondition
+    {C D : Type u}
+    [Category.{v} C]
+    [Category.{v} D]
+    (G : Functor D C) :
+    Prop :=
+  -- This is Mathlib's solution set condition, at universe level `v`.
   CategoryTheory.SolutionSetCondition.{v} G
 
-theorem freyd_adjoint_functor_theorem {C D : Type u} [Category.{v} C] [Category.{v} D]
-    [HasLimits D] [LocallySmall.{v} D] (G : Functor D C) :
+/-- Theorem 2 (Freyd adjoint functor theorem): if `D` is small-complete with
+small hom-sets, then `G : D -> C` has a left adjoint if and only if it preserves
+all small limits and satisfies the solution set condition. -/
+theorem freyd_adjoint_functor_theorem
+    {C D : Type u}
+    [Category.{v} C]
+    [Category.{v} D]
+    [HasLimits D]
+    [LocallySmall.{v} D]
+    (G : Functor D C) :
     G.IsRightAdjoint ↔ PreservesLimits G ∧ SolutionSetCondition G := by
   constructor
-  · intro h
-    exact ⟨inferInstance, CategoryTheory.solutionSetCondition_of_isRightAdjoint G⟩
-  · rintro ⟨hP, hS⟩
-    exact CategoryTheory.isRightAdjoint_of_preservesLimits_of_solutionSetCondition G hS
+  · -- Forward direction: a right adjoint preserves limits and satisfies the
+    -- solution set condition.
+    intro h
+    exact ⟨inferInstance,
+      CategoryTheory.solutionSetCondition_of_isRightAdjoint G⟩
+  · -- Backward direction: preservation and the solution set condition give
+    -- the right adjoint.
+    rintro ⟨hP, hS⟩
+    exact CategoryTheory.isRightAdjoint_of_preservesLimits_of_solutionSetCondition
+      G hS
 
 end CategoriesBook.Ch5
 \end{leancode}
@@ -1600,14 +1799,24 @@ $\mathcal{A}$ is \emph{co-well-powered} when the quotient objects of each
 object can be indexed by a small set.
 \end{definition}
 \lean{CategoriesBook.Ch5.WellPoweredCategory}
+\leancaption{Lean definition: well-powered category (Definition~\ref{def:5.8.1})}
 \begin{leancode}
+-- Lean definition: well-powered category (Definition 5.31).
 import Mathlib.CategoryTheory.Subobject.WellPowered
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def WellPoweredCategory (C : Type u) [Category.{v} C] [LocallySmall.{v} C] : Prop :=
+/-- A category is well-powered when the subobjects of each object form a small
+set. -/
+def WellPoweredCategory
+    (C : Type u)
+    [Category.{v} C]
+    [LocallySmall.{v} C] :
+    Prop :=
+  -- Mathlib's `WellPowered` needs small hom-sets, so `LocallySmall` is a
+  -- binder of this definition.
   WellPowered.{v} C
 
 end CategoriesBook.Ch5
@@ -1630,16 +1839,27 @@ gives $h=k$. Therefore $f'$ is monic. Interchanging $f$ and $g$ shows that
 $g'$ is monic when $g$ is monic.
 \end{proof}
 \lean{CategoriesBook.Ch5.mono_pullback_fst}
+\leancaption{Lean proof of Lemma~\ref{lem:5.7.1} (pullbacks of monics are monic)}
 \begin{leancode}
+-- Lean proof of Lemma 5.32 (pullbacks of monics are monic).
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Mono
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-theorem mono_pullback_fst {C : Type u} [Category.{v} C] {X Y Z : C}
-    {f : Quiver.Hom X Z} {g : Quiver.Hom Y Z} [HasPullback f g] [Mono g] :
+/-- Lemma: pullbacks of monics are monic (here the projection of the
+pullback). -/
+theorem mono_pullback_fst
+    {C : Type u}
+    [Category.{v} C]
+    {X Y Z : C}
+    {f : Quiver.Hom X Z}
+    {g : Quiver.Hom Y Z}
+    [HasPullback f g]
+    [Mono g] :
     Mono (pullback.fst f g) :=
+  -- Mathlib has this instance for the first pullback projection.
   inferInstance
 
 end CategoriesBook.Ch5
@@ -1668,14 +1888,23 @@ for all parallel morphisms $f,g\colon X\to Y$ with $f\ne g$, there is a morphism
 $h\colon S\to X$ with $fh\ne gh$.
 \end{definition}
 \lean{CategoriesBook.Ch5.IsGenerator}
+\leancaption{Lean definition: generator (Definition~\ref{def:5.7.2})}
 \begin{leancode}
+-- Lean definition: generator (Definition 5.33).
 import Mathlib.CategoryTheory.Generator.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def IsGenerator {C : Type u} [Category.{v} C] (S : C) : Prop :=
+/-- Definition (generator): an object `S` generates a category when two
+parallel arrows that agree after every arrow from `S` are equal. -/
+def IsGenerator
+    {C : Type u}
+    [Category.{v} C]
+    (S : C) :
+    Prop :=
+  -- If `f ≠ g`, some arrow `S -> X` separates them.
   forall {X Y : C} (f g : Quiver.Hom X Y), Not (f = g) ->
     exists (h : Quiver.Hom S X),
       Not (CategoryStruct.comp h f = CategoryStruct.comp h g)
@@ -1690,14 +1919,23 @@ when for all parallel morphisms $f,g\colon X\to Y$ with $f\ne g$, there is an
 morphism $h\colon Y\to Q$ with $hf\ne hg$.
 \end{definition}
 \lean{CategoriesBook.Ch5.IsCogenerator}
+\leancaption{Lean definition: cogenerator (Definition~\ref{def:5.7.3})}
 \begin{leancode}
+-- Lean definition: cogenerator (Definition 5.34).
 import Mathlib.CategoryTheory.Generator.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def IsCogenerator {C : Type u} [Category.{v} C] (Q : C) : Prop :=
+/-- Definition (cogenerator): an object `Q` cogenerates a category when two
+parallel arrows that agree before every arrow to `Q` are equal. -/
+def IsCogenerator
+    {C : Type u}
+    [Category.{v} C]
+    (Q : C) :
+    Prop :=
+  -- If `f ≠ g`, some arrow `Y -> Q` separates them.
   forall {X Y : C} (f g : Quiver.Hom X Y), Not (f = g) ->
     exists (h : Quiver.Hom Y Q),
       Not (CategoryStruct.comp f h = CategoryStruct.comp g h)
@@ -1711,25 +1949,42 @@ cogenerator is a \emph{coseparator}. The following two declarations show that
 the definitions agree.
 \end{remark}
 \lean{CategoriesBook.Ch5.isGenerator_iff_isSeparator}
+\leancaption{Lean proof of Remark 5.35 (generator is separator)}
 \begin{leancode}
+-- Lean proof of Remark 5.35 (generator is separator).
 import Mathlib.CategoryTheory.Generator.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def IsGenerator {C : Type u} [Category.{v} C] (S : C) : Prop :=
+/-- Definition (generator): an object `S` generates a category when two
+parallel arrows that agree after every arrow from `S` are equal. -/
+def IsGenerator
+    {C : Type u}
+    [Category.{v} C]
+    (S : C) :
+    Prop :=
+  -- If `f ≠ g`, some arrow `S -> X` separates them.
   forall {X Y : C} (f g : Quiver.Hom X Y), Not (f = g) ->
     exists (h : Quiver.Hom S X),
       Not (CategoryStruct.comp h f = CategoryStruct.comp h g)
 
-theorem isGenerator_iff_isSeparator {C : Type u} [Category.{v} C] (S : C) :
+/-- The Mac Lane notion of generator is Mathlib's separator. -/
+theorem isGenerator_iff_isSeparator
+    {C : Type u}
+    [Category.{v} C]
+    (S : C) :
     Iff (IsGenerator S) (IsSeparator S) := by
+  -- Expand Mathlib's separator definition.
   rw [isSeparator_def]
+  -- Build both implications by contradiction.
   exact Iff.intro
+    -- Generator implies separator: choose the arrow that separates `f ≠ g`.
     (fun h X Y f g hfg =>
       Classical.byContradiction fun hne =>
         Exists.elim (h f g hne) fun k hk => hk (hfg k))
+    -- Separator implies generator: a separating arrow cannot miss `f ≠ g`.
     (fun h X Y f g hne =>
       Classical.byContradiction fun hmiss =>
         hne (h f g fun k =>
@@ -1738,25 +1993,42 @@ theorem isGenerator_iff_isSeparator {C : Type u} [Category.{v} C] (S : C) :
 end CategoriesBook.Ch5
 \end{leancode}
 \lean{CategoriesBook.Ch5.isCogenerator_iff_isCoseparator}
+\leancaption{Lean proof of Remark 5.35 (cogenerator is coseparator)}
 \begin{leancode}
+-- Lean proof of Remark 5.35 (cogenerator is coseparator).
 import Mathlib.CategoryTheory.Generator.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def IsCogenerator {C : Type u} [Category.{v} C] (Q : C) : Prop :=
+/-- Definition (cogenerator): an object `Q` cogenerates a category when two
+parallel arrows that agree before every arrow to `Q` are equal. -/
+def IsCogenerator
+    {C : Type u}
+    [Category.{v} C]
+    (Q : C) :
+    Prop :=
+  -- If `f ≠ g`, some arrow `Y -> Q` separates them.
   forall {X Y : C} (f g : Quiver.Hom X Y), Not (f = g) ->
     exists (h : Quiver.Hom Y Q),
       Not (CategoryStruct.comp f h = CategoryStruct.comp g h)
 
-theorem isCogenerator_iff_isCoseparator {C : Type u} [Category.{v} C] (Q : C) :
+/-- The Mac Lane notion of cogenerator is Mathlib's coseparator. -/
+theorem isCogenerator_iff_isCoseparator
+    {C : Type u}
+    [Category.{v} C]
+    (Q : C) :
     Iff (IsCogenerator Q) (IsCoseparator Q) := by
+  -- Expand Mathlib's coseparator definition.
   rw [isCoseparator_def]
+  -- Build both implications by contradiction.
   exact Iff.intro
+    -- Cogenerator implies coseparator: choose the arrow that separates `f ≠ g`.
     (fun h X Y f g hfg =>
       Classical.byContradiction fun hne =>
         Exists.elim (h f g hne) fun k hk => hk (hfg k))
+    -- Coseparator implies cogenerator: a separating arrow cannot miss `f ≠ g`.
     (fun h X Y f g hne =>
       Classical.byContradiction fun hmiss =>
         hne (h f g fun k =>
@@ -1777,15 +2049,27 @@ $u\colon s\to a$ that is not an isomorphism, there is no morphism
 $h\colon x\to Gs$ with $(Gu)h=f$.
 \end{definition}
 \lean{CategoriesBook.Ch5.Spans}
+\leancaption{Lean definition: spanning arrow (Definition~\ref{def:5.7.4})}
 \begin{leancode}
+-- Lean definition: spanning arrow (Definition 5.36).
 import Mathlib.CategoryTheory.Generator.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-def Spans {A X : Type u} [Category.{v} A] [Category.{v} X] (G : Functor A X)
-    {x : X} {a : A} (f : Quiver.Hom x (G.obj a)) : Prop :=
+/-- Definition: an arrow `f : x -> G a` spans `a` when it does not factor
+through the image under `G` of a proper monomorphism into `a`. -/
+def Spans
+    {A X : Type u}
+    [Category.{v} A]
+    [Category.{v} X]
+    (G : Functor A X)
+    {x : X}
+    {a : A}
+    (f : Quiver.Hom x (G.obj a)) :
+    Prop :=
+  -- No proper mono `u : s -> a` can carry `f` through `G`.
   forall (s : A) (u : Quiver.Hom s a), Mono u -> Not (IsIso u) ->
     Not (exists (h : Quiver.Hom x (G.obj s)),
       CategoryStruct.comp h (G.map u) = f)
@@ -1972,16 +2256,28 @@ hom-sets. The set $\{0\}$ is a small cogenerating set. However,
 $\mathcal{D}$ has no initial object.
 \end{remark}
 \lean{CategoriesBook.Ch5.special_initial_object_theorem}
+\leancaption{Lean proof of Theorem~\ref{thm:5.8.1} (special initial-object theorem)}
 \begin{leancode}
+-- Lean proof of Theorem 5.39 (special initial-object theorem).
 import Mathlib.CategoryTheory.Generator.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-theorem special_initial_object_theorem {C : Type u} [Category.{v} C] [LocallySmall.{v} C]
-    [WellPowered.{v} C] [HasLimits C] {P : ObjectProperty C} [ObjectProperty.Small.{v} P]
-    (hP : P.IsCoseparating) : HasInitial C :=
+/-- Theorem 1 (special initial-object theorem): a small-complete category with
+small hom-sets and a small cogenerating set has an initial object. -/
+theorem special_initial_object_theorem
+    {C : Type u}
+    [Category.{v} C]
+    [LocallySmall.{v} C]
+    [WellPowered.{v} C]
+    [HasLimits C]
+    {P : ObjectProperty C}
+    [ObjectProperty.Small.{v} P]
+    (hP : P.IsCoseparating) :
+    HasInitial C :=
+  -- The coseparating family supplies the initial object.
   CategoryTheory.hasInitial_of_isCoseparating hP
 
 end CategoriesBook.Ch5
@@ -2098,22 +2394,39 @@ Theorem~\ref{thm:5.8.1} to $(x\downarrow G)$. This category is well-powered
 because $\mathcal{A}$ is well-powered and $\mathcal{X}$ has small hom-sets.
 \end{remark}
 \lean{CategoriesBook.Ch5.special_adjoint_functor_theorem}
+\leancaption{Lean proof of Theorem~\ref{thm:5.8.2} (special adjoint functor theorem)}
 \begin{leancode}
+-- Lean proof of Theorem 5.41 (special adjoint functor theorem).
 import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-theorem special_adjoint_functor_theorem {A X : Type u} [Category.{v} A] [Category.{v} X]
-    [HasLimits A] [LocallySmall.{v} A] [LocallySmall.{v} X] [WellPowered.{v} A]
-    {P : ObjectProperty A} [ObjectProperty.Small.{v} P] (hP : P.IsCoseparating)
-    (G : Functor A X) : G.IsRightAdjoint ↔ PreservesLimits G := by
+/-- Theorem 2 (special adjoint functor theorem): a functor from a small-complete,
+well-powered category with small hom-sets and a small cogenerating set has a
+left adjoint exactly when it preserves small limits. -/
+theorem special_adjoint_functor_theorem
+    {A X : Type u}
+    [Category.{v} A]
+    [Category.{v} X]
+    [HasLimits A]
+    [LocallySmall.{v} A]
+    [LocallySmall.{v} X]
+    [WellPowered.{v} A]
+    {P : ObjectProperty A}
+    [ObjectProperty.Small.{v} P]
+    (hP : P.IsCoseparating)
+    (G : Functor A X) :
+    G.IsRightAdjoint ↔ PreservesLimits G := by
   constructor
-  · intro h
+  · -- A right adjoint automatically preserves limits.
+    intro h
     infer_instance
-  · intro h
-    exact CategoryTheory.isRightAdjoint_of_preservesLimits_of_isCoseparating hP G
+  · -- The special adjoint functor theorem supplies the right adjoint.
+    intro h
+    exact
+      CategoryTheory.isRightAdjoint_of_preservesLimits_of_isCoseparating hP G
 
 end CategoriesBook.Ch5
 \end{leancode}
@@ -2253,29 +2566,39 @@ Dually, the coproduct of spaces is formed by putting a topology on the
 disjoint union of the underlying sets.
 
 \lean{CategoriesBook.Ch5.top_forget_has_left_adjoint}
+\leancaption{Lean proof: the forgetful functor $\Top\to\Set$ has a left adjoint (discrete topology)}
 \begin{leancode}
+-- Lean proof: the forgetful functor Top -> Set has a left adjoint (discrete topology).
 import Mathlib.Topology.Category.TopCat.Adjunctions
 universe u v w
 open CategoryTheory
 
 namespace CategoriesBook.Ch5
 
+/-- The forgetful functor `Top -> Set` has a left adjoint, the discrete
+topology. -/
 theorem top_forget_has_left_adjoint :
     (forget TopCat.{u}).IsRightAdjoint :=
+  -- Mathlib provides the discrete topology adjunction.
   inferInstance
 
 end CategoriesBook.Ch5
 \end{leancode}
 \lean{CategoriesBook.Ch5.top_forget_has_right_adjoint}
+\leancaption{Lean proof: the forgetful functor $\Top\to\Set$ has a right adjoint (indiscrete topology)}
 \begin{leancode}
+-- Lean proof: the forgetful functor Top -> Set has a right adjoint (indiscrete topology).
 import Mathlib.Topology.Category.TopCat.Adjunctions
 universe u v w
 open CategoryTheory
 
 namespace CategoriesBook.Ch5
 
+/-- The forgetful functor `Top -> Set` has a right adjoint, the indiscrete
+topology. -/
 theorem top_forget_has_right_adjoint :
     (forget TopCat.{u}).IsLeftAdjoint :=
+  -- Mathlib provides the indiscrete topology adjunction.
   inferInstance
 
 end CategoriesBook.Ch5
@@ -2347,14 +2670,19 @@ Now $\Top$ is complete. It has equalizers by Proposition~\ref{prop:5.9.1} and
 small products by the construction above. Theorem~\ref{thm:5.2.1} gives all
 small limits.
 \lean{CategoriesBook.Ch5.top_complete}
+\leancaption{Lean proof: the category $\Top$ is complete}
 \begin{leancode}
+-- Lean proof: the category Top is complete.
 import Mathlib.Topology.Category.TopCat.Limits.Basic
 universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 namespace CategoriesBook.Ch5
 
-theorem top_complete : HasLimits TopCat.{u} :=
+/-- The category of topological spaces is complete. -/
+theorem top_complete :
+    HasLimits TopCat.{u} :=
+  -- Mathlib has the limit instance for `TopCat`.
   inferInstance
 
 end CategoriesBook.Ch5

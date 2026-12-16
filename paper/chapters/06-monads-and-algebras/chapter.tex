@@ -54,7 +54,9 @@ Set $T = G F$.
 Then $T = \langle G F, \eta, G \varepsilon F \rangle$ is a monad in $X$.
 \end{theorem}
 \lean{CategoriesBook.Ch6.monadOfAdjunction}
+\leancaption{Lean proof of Theorem~\ref{thm:6.1}}
 \begin{leancode}
+-- Lean proof of Theorem 6.3 (every adjunction defines a monad).
 import Mathlib.CategoryTheory.Monad.Adjunction
 
 open CategoryTheory
@@ -62,8 +64,13 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- Every adjunction `F ⊣ G` defines a monad on the source category. -/
-def monadOfAdjunction {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
-    {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G) : Monad C :=
+def monadOfAdjunction
+    {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C}
+    (h : F ⊣ G) :
+    Monad C :=
+  -- The monad is already part of the adjunction structure.
   h.toMonad
 
 end CategoriesBook.Ch6
@@ -101,7 +108,9 @@ Thus $\langle G F, \eta, G \varepsilon F \rangle$ is a monad.
 The Lean companion records the three laws of a monad as separate theorems.
 \end{remark}
 \lean{CategoriesBook.Ch6.monadAssocLaw}
+\leancaption{Lean proof of Remark~\ref{rem:6.2} (the associative law)}
 \begin{leancode}
+-- Lean proof of Remark 6.4 (the associative law of a monad).
 import Mathlib.CategoryTheory.Monad.Basic
 
 open CategoryTheory
@@ -109,14 +118,20 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- The associative law for the multiplication of a monad. -/
-theorem monadAssocLaw {C : Type u} [Category.{v} C] (T : Monad C) (X : C) :
-    T.map (T.μ.app X) ≫ T.μ.app X = T.μ.app (T.obj X) ≫ T.μ.app X :=
+theorem monadAssocLaw
+    {C : Type u} [Category.{v} C]
+    (T : Monad C) (X : C) :
+    T.map (T.μ.app X) ≫ T.μ.app X =
+      T.μ.app (T.obj X) ≫ T.μ.app X :=
+  -- This is the associativity field of the monad.
   T.assoc X
 
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.monadUnitLawLeft}
+\leancaption{Lean proof of Remark~\ref{rem:6.2} (the left unit law)}
 \begin{leancode}
+-- Lean proof of Remark 6.4 (the left unit law of a monad).
 import Mathlib.CategoryTheory.Monad.Basic
 
 open CategoryTheory
@@ -124,14 +139,19 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- The left unit law for a monad: `η` after `T` is the identity. -/
-theorem monadUnitLawLeft {C : Type u} [Category.{v} C] (T : Monad C) (X : C) :
+theorem monadUnitLawLeft
+    {C : Type u} [Category.{v} C]
+    (T : Monad C) (X : C) :
     T.η.app (T.obj X) ≫ T.μ.app X = 𝟙 (T.obj X) :=
+  -- This is the left unit field of the monad.
   T.left_unit X
 
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.monadUnitLawRight}
+\leancaption{Lean proof of Remark~\ref{rem:6.2} (the right unit law)}
 \begin{leancode}
+-- Lean proof of Remark 6.4 (the right unit law of a monad).
 import Mathlib.CategoryTheory.Monad.Basic
 
 open CategoryTheory
@@ -139,8 +159,11 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- The right unit law for a monad: `T` after `η` is the identity. -/
-theorem monadUnitLawRight {C : Type u} [Category.{v} C] (T : Monad C) (X : C) :
+theorem monadUnitLawRight
+    {C : Type u} [Category.{v} C]
+    (T : Monad C) (X : C) :
     T.map (T.η.app X) ≫ T.μ.app X = 𝟙 (T.obj X) :=
+  -- This is the right unit field of the monad.
   T.right_unit X
 
 end CategoriesBook.Ch6
@@ -165,7 +188,9 @@ Every adjunction $\langle F, G, \eta, \varepsilon \rangle \colon X \to A$ define
 $\langle F G, \varepsilon, F \eta G \rangle$ in $A$.
 \end{proposition}
 \lean{CategoriesBook.Ch6.comonadOfAdjunction}
+\leancaption{Lean proof of Proposition~\ref{prop:6.1}}
 \begin{leancode}
+-- Lean proof of Proposition 6.6 (adjunctions define comonads).
 import Mathlib.CategoryTheory.Monad.Adjunction
 
 open CategoryTheory
@@ -173,8 +198,13 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- Every adjunction defines a comonad on its target category. -/
-def comonadOfAdjunction {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
-    {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G) : Comonad D :=
+def comonadOfAdjunction
+    {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C}
+    (h : F ⊣ G) :
+    Comonad D :=
+  -- The comonad is already part of the adjunction structure.
   h.toComonad
 
 end CategoriesBook.Ch6
@@ -227,7 +257,9 @@ $f \colon x \to x'$ in $X$ such that
 \]
 \end{definition}
 \lean{CategoriesBook.Ch6.algebraHomCommutes}
+\leancaption{Lean definition: morphism of $T$-algebras (Definition~\ref{def:6.4})}
 \begin{leancode}
+-- Lean definition: morphism of T-algebras (Definition 6.10).
 import Mathlib.CategoryTheory.Monad.Algebra
 
 open CategoryTheory
@@ -235,8 +267,11 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- A morphism of `T`-algebras commutes with the structure maps. -/
-theorem algebraHomCommutes {C : Type u} [Category.{v} C] {T : Monad C}
-    {A B : T.Algebra} (f : A ⟶ B) : T.map f.f ≫ B.a = A.a ≫ f.f :=
+theorem algebraHomCommutes
+    {C : Type u} [Category.{v} C] {T : Monad C}
+    {A B : T.Algebra} (f : A ⟶ B) :
+    T.map f.f ≫ B.a = A.a ≫ f.f :=
+  -- The commuting square is the defining field of the algebra morphism.
   f.h
 
 end CategoriesBook.Ch6
@@ -251,15 +286,22 @@ For each object $x$ of $X$, the \emph{free $T$-algebra} on $x$ is the pair
 $\langle T x, \mu_x \rangle$, with structure map $\mu_x \colon T^2 x \to T x$.
 \end{definition}
 \lean{CategoriesBook.Ch6.freeAlgebra}
+\leancaption{Lean definition: free $T$-algebra (Definition~\ref{def:6.5})}
 \begin{leancode}
+-- Lean definition: free T-algebra (Definition 6.11).
 import Mathlib.CategoryTheory.Monad.Algebra
 
 open CategoryTheory
 
 namespace CategoriesBook.Ch6
 
-/-- The free `T`-algebra on an object `X`: underlying object `T X` with structure map `μ_X`. -/
-def freeAlgebra {C : Type u} [Category.{v} C] (T : Monad C) (X : C) : T.Algebra :=
+/-- The free `T`-algebra on an object `X`: underlying object `T X` with
+structure map `μ_X`. -/
+def freeAlgebra
+    {C : Type u} [Category.{v} C]
+    (T : Monad C) (X : C) :
+    T.Algebra :=
+  -- The free algebra functor sends `X` to its image under `Monad.free`.
   (Monad.free T).obj X
 
 end CategoriesBook.Ch6
@@ -274,7 +316,9 @@ Let $\langle x, h \rangle$ be a $T$-algebra.
 Then $h$ is a morphism $\langle T x, \mu_x \rangle \to \langle x, h \rangle$ of $T$-algebras.
 \end{proposition}
 \lean{CategoriesBook.Ch6.algebraStructureHom}
+\leancaption{Lean proof of Proposition~\ref{prop:6.2}}
 \begin{leancode}
+-- Lean proof of Proposition 6.12 (the structure map from the free algebra).
 import Mathlib.CategoryTheory.Monad.Algebra
 
 open CategoryTheory
@@ -283,9 +327,13 @@ namespace CategoriesBook.Ch6
 
 /-- The structure map `h : T x → x` of a `T`-algebra is a morphism from the free algebra
 `⟨T x, μ_x⟩` to `⟨x, h⟩`. -/
-def algebraStructureHom {C : Type u} [Category.{v} C] (T : Monad C) (A : T.Algebra) :
+def algebraStructureHom
+    {C : Type u} [Category.{v} C]
+    (T : Monad C) (A : T.Algebra) :
     (Monad.free T).obj A.A ⟶ A where
+  -- The underlying morphism is the structure map of `A`.
   f := A.a
+  -- The algebra law says this map is a morphism of algebras.
   h := A.assoc.symm
 
 end CategoriesBook.Ch6
@@ -305,7 +353,9 @@ The counit at $\langle x, h \rangle$ is $\varepsilon^T_{\langle x, h \rangle} = 
 The monad defined in $X$ by this adjunction is the given monad $T$.
 \end{theorem}
 \lean{CategoriesBook.Ch6.eilenbergMooreAdjunction}
+\leancaption{Lean proof of Theorem~\ref{thm:6.2} (the adjunction)}
 \begin{leancode}
+-- Lean proof of Theorem 6.13 (the adjunction).
 import Mathlib.CategoryTheory.Monad.Algebra
 
 open CategoryTheory
@@ -313,14 +363,19 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- Theorem 1: the free and forgetful functors for `T`-algebras form an adjunction. -/
-def eilenbergMooreAdjunction {C : Type u} [Category.{v} C] (T : Monad C) :
+def eilenbergMooreAdjunction
+    {C : Type u} [Category.{v} C]
+    (T : Monad C) :
     T.free ⊣ T.forget :=
+  -- Mathlib stores this adjunction as `T.adj`.
   T.adj
 
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.eilenbergMooreMonad}
+\leancaption{Lean proof of Theorem~\ref{thm:6.2} (the monad)}
 \begin{leancode}
+-- Lean proof of Theorem 6.13 (the monad).
 import Mathlib.CategoryTheory.Monad.Adjunction
 
 open CategoryTheory
@@ -328,8 +383,11 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- The monad defined in `X` by the `T`-algebra adjunction is the given monad. -/
-def eilenbergMooreMonad {C : Type u} [Category.{v} C] (T : Monad C) :
+def eilenbergMooreMonad
+    {C : Type u} [Category.{v} C]
+    (T : Monad C) :
     T.adj.toMonad ≅ T :=
+  -- Mathlib gives the isomorphism between the two monads.
   Adjunction.adjToMonadIso T
 
 end CategoriesBook.Ch6
@@ -477,7 +535,9 @@ Then there is a unique functor $K \colon A \to X^T$ with
 \]
 \end{theorem}
 \lean{CategoriesBook.Ch6.comparisonFunctor}
+\leancaption{Lean proof of Theorem~\ref{thm:6.3} (the comparison functor)}
 \begin{leancode}
+-- Lean proof of Theorem 6.17 (the comparison functor).
 import Mathlib.CategoryTheory.Monad.Adjunction
 
 open CategoryTheory
@@ -485,30 +545,44 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- Theorem 1: the comparison functor from an adjunction to the category of algebras. -/
-def comparisonFunctor {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
-    {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G) : D ⥤ h.toMonad.Algebra :=
+def comparisonFunctor
+    {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C}
+    (h : F ⊣ G) :
+    D ⥤ h.toMonad.Algebra :=
+  -- The comparison functor is `Monad.comparison` applied to `h`.
   Monad.comparison h
 
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.comparisonForget}
+\leancaption{Lean proof of Theorem~\ref{thm:6.3} (the forgetful functor)}
 \begin{leancode}
+-- Lean proof of Theorem 6.17 (the forgetful functor).
 import Mathlib.CategoryTheory.Monad.Adjunction
 
 open CategoryTheory
 
 namespace CategoriesBook.Ch6
 
-/-- The comparison functor followed by the forgetful functor is the original right adjoint. -/
-theorem comparisonForget {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
-    {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G) :
+/-- The comparison functor followed by the forgetful functor is the original
+right adjoint. -/
+theorem comparisonForget
+    {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C}
+    (h : F ⊣ G) :
     Monad.comparison h ⋙ h.toMonad.forget = G :=
+  -- The two functors are definitionally equal.
   rfl
 
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.comparisonFree}
+\leancaption{Lean proof of Theorem~\ref{thm:6.3} (the free functor)}
 \begin{leancode}
+-- Lean proof of Theorem 6.17 (the free functor).
 import Mathlib.CategoryTheory.Monad.Adjunction
 
 open CategoryTheory
@@ -516,9 +590,13 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- The comparison functor followed by the free functor is the original left adjoint. -/
-theorem comparisonFree {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
-    {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G) :
+theorem comparisonFree
+    {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C}
+    (h : F ⊣ G) :
     F ⋙ Monad.comparison h = h.toMonad.free :=
+  -- This is Mathlib's left comparison lemma.
   Monad.left_comparison h
 
 end CategoriesBook.Ch6
@@ -640,7 +718,9 @@ In full,
 for every positive integer $k$, all positive integers $n_1, \dots, n_k$, and all $x_{ij} \in X$.
 \end{proposition}
 \lean{CategoriesBook.Ch6.wordMonad}
+\leancaption{Lean proof of Proposition~\ref{prop:6.3}}
 \begin{leancode}
+-- Lean proof of Proposition 6.20 (the word monad).
 import Mathlib.Algebra.Free
 import Mathlib.CategoryTheory.Monad.Types
 
@@ -650,7 +730,9 @@ namespace CategoriesBook.Ch6
 
 /-- The word monad `W` on `Type`: `W X` is the free semigroup on `X`, whose elements are
 nonempty words.  It is Mathlib's `FreeSemigroup` monad. -/
-abbrev wordMonad : Monad (Type u) := CategoryTheory.ofTypeMonad FreeSemigroup.{u}
+abbrev wordMonad : Monad (Type u) :=
+  -- Mathlib constructs the monad of the free semigroup on a type.
+  CategoryTheory.ofTypeMonad FreeSemigroup.{u}
 
 end CategoriesBook.Ch6
 \end{leancode}
@@ -741,7 +823,9 @@ Write $x \cdot y = a(\langle x\rangle\langle y\rangle)$ for the value of the str
 of length two.
 \end{definition}
 \lean{CategoriesBook.Ch6.wordAlgebraOp}
+\leancaption{Lean definition: the derived binary operation (Definition~\ref{def:6.7})}
 \begin{leancode}
+-- Lean definition: the derived binary operation (Definition 6.23).
 import Mathlib.Algebra.Free
 import Mathlib.CategoryTheory.Types.Basic
 import Mathlib.CategoryTheory.Monad.Algebra
@@ -753,16 +837,23 @@ namespace CategoriesBook.Ch6
 
 /-- The word monad `W` on `Type`: `W X` is the free semigroup on `X`, whose elements are
 nonempty words.  It is Mathlib's `FreeSemigroup` monad. -/
-abbrev wordMonad : Monad (Type u) := CategoryTheory.ofTypeMonad FreeSemigroup.{u}
+abbrev wordMonad : Monad (Type u) :=
+  -- Mathlib constructs the monad of the free semigroup on a type.
+  CategoryTheory.ofTypeMonad FreeSemigroup.{u}
 
 /-- The binary operation on a `W`-algebra given by the word of length two. -/
-def wordAlgebraOp {A : wordMonad.Algebra} (x y : A.A) : A.A :=
+def wordAlgebraOp
+    {A : wordMonad.Algebra} (x y : A.A) :
+    A.A :=
+  -- Apply the structure map of `A` to the word `[x, y]`.
   (ConcreteCategory.hom A.a) (FreeSemigroup.of x * FreeSemigroup.of y)
 
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.wordAlgebra_unit_point}
+\leancaption{Lean proof of Corollary~\ref{cor:6.1} (the unit law)}
 \begin{leancode}
+-- Lean proof of Corollary 6.22 (the unit law for W-algebras).
 import Mathlib.Algebra.Free
 import Mathlib.CategoryTheory.Types.Basic
 import Mathlib.CategoryTheory.Monad.Algebra
@@ -774,20 +865,28 @@ namespace CategoriesBook.Ch6
 
 /-- The word monad `W` on `Type`: `W X` is the free semigroup on `X`, whose elements are
 nonempty words.  It is Mathlib's `FreeSemigroup` monad. -/
-abbrev wordMonad : Monad (Type u) := CategoryTheory.ofTypeMonad FreeSemigroup.{u}
+abbrev wordMonad : Monad (Type u) :=
+  -- Mathlib constructs the monad of the free semigroup on a type.
+  CategoryTheory.ofTypeMonad FreeSemigroup.{u}
 
 /-- The unit law says the derived unary operation of a `W`-algebra is the identity. -/
-theorem wordAlgebra_unit_point {A : wordMonad.Algebra} (z : A.A) :
+theorem wordAlgebra_unit_point
+    {A : wordMonad.Algebra} (z : A.A) :
     (ConcreteCategory.hom A.a) (FreeSemigroup.of z) = z := by
+  -- Start from the unit law of the algebra.
   have h := ConcreteCategory.congr_hom A.unit z
-  change (ConcreteCategory.hom A.a) ((ConcreteCategory.hom (wordMonad.η.app A.A)) z) = z at h
+  -- Rewrite the unit morphism as the free semigroup singleton.
+  change (ConcreteCategory.hom A.a)
+      ((ConcreteCategory.hom (wordMonad.η.app A.A)) z) = z at h
   change (ConcreteCategory.hom A.a) (FreeSemigroup.of z) = z at h
   exact h
 
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.wordAlgebraOp_assoc}
+\leancaption{Lean proof of Corollary~\ref{cor:6.1} (associativity)}
 \begin{leancode}
+-- Lean proof of Corollary 6.22 (associativity for W-algebras).
 import Mathlib.Algebra.Free
 import Mathlib.CategoryTheory.Types.Basic
 import Mathlib.CategoryTheory.Monad.Algebra
@@ -799,53 +898,79 @@ namespace CategoriesBook.Ch6
 
 /-- The word monad `W` on `Type`: `W X` is the free semigroup on `X`, whose elements are
 nonempty words.  It is Mathlib's `FreeSemigroup` monad. -/
-abbrev wordMonad : Monad (Type u) := CategoryTheory.ofTypeMonad FreeSemigroup.{u}
+abbrev wordMonad : Monad (Type u) :=
+  -- Mathlib constructs the monad of the free semigroup on a type.
+  CategoryTheory.ofTypeMonad FreeSemigroup.{u}
 
 /-- The binary operation on a `W`-algebra given by the word of length two. -/
-def wordAlgebraOp {A : wordMonad.Algebra} (x y : A.A) : A.A :=
+def wordAlgebraOp
+    {A : wordMonad.Algebra} (x y : A.A) :
+    A.A :=
+  -- Apply the structure map of `A` to the word `[x, y]`.
   (ConcreteCategory.hom A.a) (FreeSemigroup.of x * FreeSemigroup.of y)
 
 /-- The unit law says the derived unary operation of a `W`-algebra is the identity. -/
-theorem wordAlgebra_unit_point {A : wordMonad.Algebra} (z : A.A) :
+theorem wordAlgebra_unit_point
+    {A : wordMonad.Algebra} (z : A.A) :
     (ConcreteCategory.hom A.a) (FreeSemigroup.of z) = z := by
+  -- Start from the unit law of the algebra.
   have h := ConcreteCategory.congr_hom A.unit z
-  change (ConcreteCategory.hom A.a) ((ConcreteCategory.hom (wordMonad.η.app A.A)) z) = z at h
+  -- Rewrite the unit morphism as the free semigroup singleton.
+  change (ConcreteCategory.hom A.a)
+      ((ConcreteCategory.hom (wordMonad.η.app A.A)) z) = z at h
   change (ConcreteCategory.hom A.a) (FreeSemigroup.of z) = z at h
   exact h
 
-private lemma wordAlgebra_assoc_point {A : wordMonad.Algebra}
+/-- The associativity law of `A` tested on a word of words. -/
+private lemma wordAlgebra_assoc_point
+    {A : wordMonad.Algebra}
     (w : FreeSemigroup (FreeSemigroup A.A)) :
     (ConcreteCategory.hom A.a) (joinM (m := FreeSemigroup) w) =
       (ConcreteCategory.hom A.a)
-        (FreeSemigroup.map (fun u : FreeSemigroup A.A => (ConcreteCategory.hom A.a) u) w) := by
+        (FreeSemigroup.map
+          (fun u : FreeSemigroup A.A => (ConcreteCategory.hom A.a) u) w) := by
+  -- Start from the associativity law of the algebra.
   have h := ConcreteCategory.congr_hom A.assoc w
-  change (ConcreteCategory.hom A.a) ((ConcreteCategory.hom (wordMonad.μ.app A.A)) w) =
-    (ConcreteCategory.hom A.a) ((ConcreteCategory.hom (wordMonad.map A.a)) w) at h
-  change (ConcreteCategory.hom A.a) (joinM (m := FreeSemigroup) w) =
-    (ConcreteCategory.hom A.a) ((ConcreteCategory.hom (wordMonad.map A.a)) w) at h
+  -- Rewrite the multiplication and the action of the monad functor.
+  change (ConcreteCategory.hom A.a)
+      ((ConcreteCategory.hom (wordMonad.μ.app A.A)) w) =
+    (ConcreteCategory.hom A.a)
+      ((ConcreteCategory.hom (wordMonad.map A.a)) w) at h
   change (ConcreteCategory.hom A.a) (joinM (m := FreeSemigroup) w) =
     (ConcreteCategory.hom A.a)
-      (FreeSemigroup.map (fun u : FreeSemigroup A.A => (ConcreteCategory.hom A.a) u) w) at h
+      ((ConcreteCategory.hom (wordMonad.map A.a)) w) at h
+  change (ConcreteCategory.hom A.a) (joinM (m := FreeSemigroup) w) =
+    (ConcreteCategory.hom A.a)
+      (FreeSemigroup.map
+        (fun u : FreeSemigroup A.A => (ConcreteCategory.hom A.a) u) w) at h
   exact h
 
-private lemma freeSemigroup_map_mul_apply {α β : Type u} (f : α → β)
+/-- A map of free semigroups sends a product to the product of the images. -/
+private lemma freeSemigroup_map_mul_apply
+    {α β : Type u} (f : α → β)
     (a b : FreeSemigroup α) :
-    FreeSemigroup.map f (a * b) = FreeSemigroup.map f a * FreeSemigroup.map f b :=
+    FreeSemigroup.map f (a * b) =
+      FreeSemigroup.map f a * FreeSemigroup.map f b :=
+  -- This is already a lemma in Mathlib.
   FreeSemigroup.map_mul' f a b
 
 /-- The binary operation of a `W`-algebra is associative. -/
-theorem wordAlgebraOp_assoc {A : wordMonad.Algebra} (x y z : A.A) :
+theorem wordAlgebraOp_assoc
+    {A : wordMonad.Algebra} (x y z : A.A) :
     wordAlgebraOp (wordAlgebraOp x y) z = wordAlgebraOp x (wordAlgebraOp y z) := by
+  -- Unfold the binary operation on both sides of the goal.
   have ha : (ConcreteCategory.hom A.a) (FreeSemigroup.of x * FreeSemigroup.of y) =
       wordAlgebraOp x y := rfl
   have hb : (ConcreteCategory.hom A.a) (FreeSemigroup.of y * FreeSemigroup.of z) =
       wordAlgebraOp y z := rfl
+  -- Apply the associativity law to the triple `[x, y, z]`.
   have h1 := wordAlgebra_assoc_point (A := A)
     (FreeSemigroup.of (FreeSemigroup.of x * FreeSemigroup.of y) *
       FreeSemigroup.of (FreeSemigroup.of z))
   have h2 := wordAlgebra_assoc_point (A := A)
     (FreeSemigroup.of (FreeSemigroup.of x) *
       FreeSemigroup.of (FreeSemigroup.of y * FreeSemigroup.of z))
+  -- Rewrite the first application using the unit law.
   have h1' :
       (ConcreteCategory.hom A.a)
         ((FreeSemigroup.of x * FreeSemigroup.of y) * FreeSemigroup.of z) =
@@ -856,7 +981,8 @@ theorem wordAlgebraOp_assoc {A : wordMonad.Algebra} (x y z : A.A) :
         (FreeSemigroup.of (FreeSemigroup.of x * FreeSemigroup.of y) *
           FreeSemigroup.of (FreeSemigroup.of z)) =
         (FreeSemigroup.of x * FreeSemigroup.of y) * FreeSemigroup.of z := rfl
-    have hr : FreeSemigroup.map (fun w : FreeSemigroup A.A => (ConcreteCategory.hom A.a) w)
+    have hr : FreeSemigroup.map
+        (fun w : FreeSemigroup A.A => (ConcreteCategory.hom A.a) w)
         (FreeSemigroup.of (FreeSemigroup.of x * FreeSemigroup.of y) *
           FreeSemigroup.of (FreeSemigroup.of z)) =
         FreeSemigroup.of ((ConcreteCategory.hom A.a)
@@ -865,6 +991,7 @@ theorem wordAlgebraOp_assoc {A : wordMonad.Algebra} (x y z : A.A) :
       rw [freeSemigroup_map_mul_apply, FreeSemigroup.map_of, FreeSemigroup.map_of]
     rw [hl, hr, wordAlgebra_unit_point] at h1
     exact h1
+  -- Rewrite the second application using the unit law.
   have h2' :
       (ConcreteCategory.hom A.a)
         (FreeSemigroup.of x * (FreeSemigroup.of y * FreeSemigroup.of z)) =
@@ -875,7 +1002,8 @@ theorem wordAlgebraOp_assoc {A : wordMonad.Algebra} (x y z : A.A) :
         (FreeSemigroup.of (FreeSemigroup.of x) *
           FreeSemigroup.of (FreeSemigroup.of y * FreeSemigroup.of z)) =
         FreeSemigroup.of x * (FreeSemigroup.of y * FreeSemigroup.of z) := rfl
-    have hr : FreeSemigroup.map (fun w : FreeSemigroup A.A => (ConcreteCategory.hom A.a) w)
+    have hr : FreeSemigroup.map
+        (fun w : FreeSemigroup A.A => (ConcreteCategory.hom A.a) w)
         (FreeSemigroup.of (FreeSemigroup.of x) *
           FreeSemigroup.of (FreeSemigroup.of y * FreeSemigroup.of z)) =
         FreeSemigroup.of ((ConcreteCategory.hom A.a) (FreeSemigroup.of x)) *
@@ -884,6 +1012,7 @@ theorem wordAlgebraOp_assoc {A : wordMonad.Algebra} (x y z : A.A) :
       rw [freeSemigroup_map_mul_apply, FreeSemigroup.map_of, FreeSemigroup.map_of]
     rw [hl, hr, wordAlgebra_unit_point] at h2
     exact h2
+  -- Reduce the goal to associativity of multiplication in `FreeSemigroup`.
   change (ConcreteCategory.hom A.a)
       (FreeSemigroup.of (wordAlgebraOp x y) * FreeSemigroup.of z) =
     (ConcreteCategory.hom A.a)
@@ -1002,7 +1131,9 @@ $\langle F_T, G_T, \varphi_T \rangle \colon X \to X_T$.
 This adjunction defines the given monad $T$ in $X$.
 \end{theorem}
 \lean{CategoriesBook.Ch6.kleisliComp_of}
+\leancaption{Lean proof of Theorem~\ref{thm:6.4} (Kleisli composition)}
 \begin{leancode}
+-- Lean proof of Theorem 6.24 (Kleisli composition).
 import Mathlib.CategoryTheory.Monad.Kleisli
 
 open CategoryTheory
@@ -1010,15 +1141,19 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- The composite in the Kleisli category, in terms of the underlying morphisms. -/
-theorem kleisliComp_of {C : Type u} [Category.{v} C] {T : Monad C}
+theorem kleisliComp_of
+    {C : Type u} [Category.{v} C] {T : Monad C}
     {x y z : Kleisli T} (f : x ⟶ y) (g : y ⟶ z) :
     (f ≫ g).of = f.of ≫ T.map g.of ≫ T.μ.app z.of :=
+  -- This holds by definition of composition in the Kleisli category.
   rfl
 
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.kleisliAdjunction}
+\leancaption{Lean proof of Theorem~\ref{thm:6.4} (the Kleisli adjunction)}
 \begin{leancode}
+-- Lean proof of Theorem 6.24 (the Kleisli adjunction).
 import Mathlib.CategoryTheory.Monad.Kleisli
 
 open CategoryTheory
@@ -1026,14 +1161,19 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- Theorem 1 (Kleisli): the Kleisli adjunction of a monad `T`. -/
-def kleisliAdjunction {C : Type u} [Category.{v} C] (T : Monad C) :
+def kleisliAdjunction
+    {C : Type u} [Category.{v} C]
+    (T : Monad C) :
     Kleisli.Adjunction.toKleisli T ⊣ Kleisli.Adjunction.fromKleisli T :=
+  -- Mathlib stores this adjunction as `Kleisli.Adjunction.adj`.
   Kleisli.Adjunction.adj T
 
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.kleisliComposite}
+\leancaption{Lean proof of Theorem~\ref{thm:6.4} (the composite functors)}
 \begin{leancode}
+-- Lean proof of Theorem 6.24 (the composite functors).
 import Mathlib.CategoryTheory.Monad.Kleisli
 
 open CategoryTheory
@@ -1041,15 +1181,21 @@ open CategoryTheory
 namespace CategoriesBook.Ch6
 
 /-- The composite of the Kleisli adjunction's functors is the original endofunctor. -/
-theorem kleisliComposite {C : Type u} [Category.{v} C] (T : Monad C) :
-    Kleisli.Adjunction.toKleisli T ⋙ Kleisli.Adjunction.fromKleisli T = T.toFunctor := by
+theorem kleisliComposite
+    {C : Type u} [Category.{v} C]
+    (T : Monad C) :
+    Kleisli.Adjunction.toKleisli T ⋙ Kleisli.Adjunction.fromKleisli T =
+      T.toFunctor := by
+  -- Compare the two functors on objects and on morphisms.
   refine CategoryTheory.Functor.ext ?_ ?_
-  · intro X
+  · -- On objects, both functors are the identity.
+    intro X
     rfl
-  · intro X Y f
+  · -- On morphisms, unfold the Kleisli composition.
+    intro X Y f
     dsimp [Kleisli.Adjunction.toKleisli, Kleisli.Adjunction.fromKleisli]
-    rw [Category.id_comp, Category.comp_id, Functor.map_comp, Category.assoc, T.right_unit,
-      Category.comp_id]
+    rw [Category.id_comp, Category.comp_id, Functor.map_comp,
+      Category.assoc, T.right_unit, Category.comp_id]
 
 end CategoriesBook.Ch6
 \end{leancode}
@@ -1260,7 +1406,9 @@ A \emph{split coequalizer} of $\partial_0$ and $\partial_1$ is the morphism $e$ 
 on $\partial_0$ and $\partial_1$.
 \end{definition}
 \lean{CategoriesBook.Ch6.SplitFork}
+\leancaption{Lean definition: split fork (Definition~\ref{def:6.8})}
 \begin{leancode}
+-- Lean definition: split fork (Definition 6.27).
 import Mathlib.CategoryTheory.Types.Basic
 
 open CategoryTheory
@@ -1269,13 +1417,20 @@ namespace CategoriesBook.Ch6
 
 /-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
 splitting it. -/
-structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+structure SplitFork
+    {C : Type u} [Category.{v} C] {a b c : C}
     (f g : a ⟶ b) (e : b ⟶ c) where
+  -- The fork condition `f ≫ e = g ≫ e`.
   condition : f ≫ e = g ≫ e
+  -- A section of `e`.
   s : c ⟶ b
+  -- A splitting of `f` along the fork.
   t : b ⟶ a
+  -- The section `s` is a right inverse of `e`.
   split_e : s ≫ e = 𝟙 c
+  -- The splitting `t` is a left inverse of `f`.
   split_f : t ≫ f = 𝟙 b
+  -- The splitting and the section satisfy `t ≫ g = e ≫ s`.
   split_g : t ≫ g = e ≫ s
 
 end CategoriesBook.Ch6
@@ -1286,7 +1441,9 @@ end CategoriesBook.Ch6
 In every split fork, $e$ is the coequalizer of $\partial_0$ and $\partial_1$.
 \end{lemma}
 \lean{CategoriesBook.Ch6.splitFork_isCoequalizer}
+\leancaption{Lean proof of Lemma~\ref{lem:6.1}}
 \begin{leancode}
+-- Lean proof of Lemma 6.28 (the coequalizer of a split fork).
 import Mathlib.CategoryTheory.Limits.Shapes.SplitCoequalizer
 
 open CategoryTheory Limits
@@ -1295,31 +1452,45 @@ namespace CategoriesBook.Ch6
 
 /-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
 splitting it. -/
-structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+structure SplitFork
+    {C : Type u} [Category.{v} C] {a b c : C}
     (f g : a ⟶ b) (e : b ⟶ c) where
+  -- The fork condition `f ≫ e = g ≫ e`.
   condition : f ≫ e = g ≫ e
+  -- A section of `e`.
   s : c ⟶ b
+  -- A splitting of `f` along the fork.
   t : b ⟶ a
+  -- The section `s` is a right inverse of `e`.
   split_e : s ≫ e = 𝟙 c
+  -- The splitting `t` is a left inverse of `f`.
   split_f : t ≫ f = 𝟙 b
+  -- The splitting and the section satisfy `t ≫ g = e ≫ s`.
   split_g : t ≫ g = e ≫ s
 
 /-- The lemma: in a split fork, `e` is a coequalizer of `f` and `g`. -/
-def splitFork_isCoequalizer {C : Type u} [Category.{v} C]
+def splitFork_isCoequalizer
+    {C : Type u} [Category.{v} C]
     {a b c : C} {f g : a ⟶ b} {e : b ⟶ c}
-    (h : SplitFork f g e) : Limits.IsColimit (Cofork.ofπ e h.condition) := by
+    (h : SplitFork f g e) :
+    Limits.IsColimit (Cofork.ofπ e h.condition) := by
+  -- Build the cocone morphism from the section `s` and the given cocone.
   refine Limits.Cofork.IsColimit.mk' _ fun s => ?_
   refine ⟨h.s ≫ s.π, ?_, ?_⟩
-  · calc e ≫ (h.s ≫ s.π) = (e ≫ h.s) ≫ s.π := (Category.assoc e h.s s.π).symm
+  · -- Check that the candidate morphism is a cofork.
+    calc
+      e ≫ (h.s ≫ s.π) = (e ≫ h.s) ≫ s.π := (Category.assoc e h.s s.π).symm
       _ = (h.t ≫ g) ≫ s.π := by rw [h.split_g]
       _ = h.t ≫ (g ≫ s.π) := Category.assoc h.t g s.π
       _ = h.t ≫ (f ≫ s.π) := by rw [s.condition]
       _ = (h.t ≫ f) ≫ s.π := (Category.assoc h.t f s.π).symm
       _ = 𝟙 b ≫ s.π := by rw [h.split_f]
       _ = s.π := Category.id_comp s.π
-  · intro m hm
+  · -- Check uniqueness: any other morphism equals the candidate.
+    intro m hm
     change e ≫ m = s.π at hm
-    calc m = 𝟙 c ≫ m := (Category.id_comp m).symm
+    calc
+      m = 𝟙 c ≫ m := (Category.id_comp m).symm
       _ = (h.s ≫ e) ≫ m := by rw [h.split_e]
       _ = h.s ≫ (e ≫ m) := Category.assoc h.s e m
       _ = h.s ≫ s.π := by rw [hm]
@@ -1350,7 +1521,9 @@ Let $F \colon C \to D$ be a functor.
 Then $F$ carries a split fork to a split fork with splitting maps $F s$ and $F t$.
 \end{proposition}
 \lean{CategoriesBook.Ch6.SplitFork.map}
+\leancaption{Lean proof of Proposition~\ref{prop:6.5}}
 \begin{leancode}
+-- Lean proof of Proposition 6.29 (every functor preserves split forks).
 import Mathlib.CategoryTheory.Types.Basic
 
 open CategoryTheory
@@ -1359,24 +1532,37 @@ namespace CategoriesBook.Ch6
 
 /-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
 splitting it. -/
-structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+structure SplitFork
+    {C : Type u} [Category.{v} C] {a b c : C}
     (f g : a ⟶ b) (e : b ⟶ c) where
+  -- The fork condition `f ≫ e = g ≫ e`.
   condition : f ≫ e = g ≫ e
+  -- A section of `e`.
   s : c ⟶ b
+  -- A splitting of `f` along the fork.
   t : b ⟶ a
+  -- The section `s` is a right inverse of `e`.
   split_e : s ≫ e = 𝟙 c
+  -- The splitting `t` is a left inverse of `f`.
   split_f : t ≫ f = 𝟙 b
+  -- The splitting and the section satisfy `t ≫ g = e ≫ s`.
   split_g : t ≫ g = e ≫ s
 
 namespace SplitFork
 
 /-- Every functor carries a split fork to a split fork. -/
-def map {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+def map
+    {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D]
     {a b c : C} {f g : a ⟶ b} {e : b ⟶ c}
-    (h : SplitFork f g e) (F : C ⥤ D) : SplitFork (F.map f) (F.map g) (F.map e) where
+    (h : SplitFork f g e) (F : C ⥤ D) :
+    SplitFork (F.map f) (F.map g) (F.map e) where
+  -- The fork condition follows from functoriality.
   condition := by rw [← F.map_comp, ← F.map_comp, h.condition]
+  -- Apply the functor to the section and the splittings.
   s := F.map h.s
   t := F.map h.t
+  -- Each splitting equation follows from functoriality.
   split_e := by rw [← F.map_comp, h.split_e, F.map_id]
   split_f := by rw [← F.map_comp, h.split_f, F.map_id]
   split_g := by rw [← F.map_comp, ← F.map_comp, h.split_g]
@@ -1391,7 +1577,9 @@ end CategoriesBook.Ch6
 In every split fork, $e$ is an absolute coequalizer of $\partial_0$ and $\partial_1$.
 \end{corollary}
 \lean{CategoriesBook.Ch6.splitFork_absolute}
+\leancaption{Lean proof of Corollary~\ref{cor:6.2}}
 \begin{leancode}
+-- Lean proof of Corollary 6.30 (split coequalizers are absolute).
 import Mathlib.CategoryTheory.Limits.Shapes.SplitCoequalizer
 
 open CategoryTheory Limits
@@ -1400,31 +1588,45 @@ namespace CategoriesBook.Ch6
 
 /-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
 splitting it. -/
-structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+structure SplitFork
+    {C : Type u} [Category.{v} C] {a b c : C}
     (f g : a ⟶ b) (e : b ⟶ c) where
+  -- The fork condition `f ≫ e = g ≫ e`.
   condition : f ≫ e = g ≫ e
+  -- A section of `e`.
   s : c ⟶ b
+  -- A splitting of `f` along the fork.
   t : b ⟶ a
+  -- The section `s` is a right inverse of `e`.
   split_e : s ≫ e = 𝟙 c
+  -- The splitting `t` is a left inverse of `f`.
   split_f : t ≫ f = 𝟙 b
+  -- The splitting and the section satisfy `t ≫ g = e ≫ s`.
   split_g : t ≫ g = e ≫ s
 
 /-- The lemma: in a split fork, `e` is a coequalizer of `f` and `g`. -/
-def splitFork_isCoequalizer {C : Type u} [Category.{v} C]
+def splitFork_isCoequalizer
+    {C : Type u} [Category.{v} C]
     {a b c : C} {f g : a ⟶ b} {e : b ⟶ c}
-    (h : SplitFork f g e) : Limits.IsColimit (Cofork.ofπ e h.condition) := by
+    (h : SplitFork f g e) :
+    Limits.IsColimit (Cofork.ofπ e h.condition) := by
+  -- Build the cocone morphism from the section `s` and the given cocone.
   refine Limits.Cofork.IsColimit.mk' _ fun s => ?_
   refine ⟨h.s ≫ s.π, ?_, ?_⟩
-  · calc e ≫ (h.s ≫ s.π) = (e ≫ h.s) ≫ s.π := (Category.assoc e h.s s.π).symm
+  · -- Check that the candidate morphism is a cofork.
+    calc
+      e ≫ (h.s ≫ s.π) = (e ≫ h.s) ≫ s.π := (Category.assoc e h.s s.π).symm
       _ = (h.t ≫ g) ≫ s.π := by rw [h.split_g]
       _ = h.t ≫ (g ≫ s.π) := Category.assoc h.t g s.π
       _ = h.t ≫ (f ≫ s.π) := by rw [s.condition]
       _ = (h.t ≫ f) ≫ s.π := (Category.assoc h.t f s.π).symm
       _ = 𝟙 b ≫ s.π := by rw [h.split_f]
       _ = s.π := Category.id_comp s.π
-  · intro m hm
+  · -- Check uniqueness: any other morphism equals the candidate.
+    intro m hm
     change e ≫ m = s.π at hm
-    calc m = 𝟙 c ≫ m := (Category.id_comp m).symm
+    calc
+      m = 𝟙 c ≫ m := (Category.id_comp m).symm
       _ = (h.s ≫ e) ≫ m := by rw [h.split_e]
       _ = h.s ≫ (e ≫ m) := Category.assoc h.s e m
       _ = h.s ≫ s.π := by rw [hm]
@@ -1432,12 +1634,18 @@ def splitFork_isCoequalizer {C : Type u} [Category.{v} C]
 namespace SplitFork
 
 /-- Every functor carries a split fork to a split fork. -/
-def map {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+def map
+    {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D]
     {a b c : C} {f g : a ⟶ b} {e : b ⟶ c}
-    (h : SplitFork f g e) (F : C ⥤ D) : SplitFork (F.map f) (F.map g) (F.map e) where
+    (h : SplitFork f g e) (F : C ⥤ D) :
+    SplitFork (F.map f) (F.map g) (F.map e) where
+  -- The fork condition follows from functoriality.
   condition := by rw [← F.map_comp, ← F.map_comp, h.condition]
+  -- Apply the functor to the section and the splittings.
   s := F.map h.s
   t := F.map h.t
+  -- Each splitting equation follows from functoriality.
   split_e := by rw [← F.map_comp, h.split_e, F.map_id]
   split_f := by rw [← F.map_comp, h.split_f, F.map_id]
   split_g := by rw [← F.map_comp, ← F.map_comp, h.split_g]
@@ -1445,10 +1653,13 @@ def map {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
 end SplitFork
 
 /-- Corollary: the coequalizer of a split fork is absolute. -/
-def splitFork_absolute {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
+def splitFork_absolute
+    {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D]
     (F : C ⥤ D) {a b c : C} {f g : a ⟶ b} {e : b ⟶ c}
     (h : SplitFork f g e) :
     Limits.IsColimit (Cofork.ofπ (F.map e) (h.map F).condition) :=
+  -- Apply the previous lemma to the image fork.
   splitFork_isCoequalizer (h.map F)
 
 end CategoriesBook.Ch6
@@ -1551,7 +1762,9 @@ The following conditions are equivalent.
 \end{enumerate}
 \end{theorem}
 \lean{CategoriesBook.Ch6.comparisonEquivalenceOfCreatesSplitCoequalizers}
+\leancaption{Lean proof of Theorem~\ref{thm:6.7} (one direction)}
 \begin{leancode}
+-- Lean proof of Theorem 6.33 (one direction).
 import Mathlib.CategoryTheory.Monad.Monadicity
 
 open CategoryTheory
@@ -1561,16 +1774,22 @@ namespace CategoriesBook.Ch6
 /-- Beck's theorem, equivalence form: if `G` creates coequalizers of `G`-split pairs
 (in Mathlib's sense, up to isomorphism of lifted cocones), the comparison functor is an
 equivalence. -/
-theorem comparisonEquivalenceOfCreatesSplitCoequalizers {C : Type u} [Category.{v} C]
-    {D : Type u} [Category.{v} D] {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G)
+theorem comparisonEquivalenceOfCreatesSplitCoequalizers
+    {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C}
+    (h : F ⊣ G)
     [Monad.CreatesColimitOfIsSplitPair G] :
     (Monad.comparison h).IsEquivalence :=
+  -- Mathlib's monadicity theorem gives the equivalence.
   (Monad.monadicOfCreatesGSplitCoequalizers h).eqv
 
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.createsSplitCoequalizersOfComparisonEquivalence}
+\leancaption{Lean proof of Theorem~\ref{thm:6.7} (the converse)}
 \begin{leancode}
+-- Lean proof of Theorem 6.33 (the converse).
 import Mathlib.CategoryTheory.Monad.Monadicity
 
 open CategoryTheory
@@ -1582,11 +1801,16 @@ noncomputable section
 /-- Beck's theorem, converse of the equivalence form: if the comparison functor is an
 equivalence, `G` creates coequalizers of `G`-split pairs (up to isomorphism of lifted
 cocones). -/
-def createsSplitCoequalizersOfComparisonEquivalence {C : Type u} [Category.{v} C]
-    {D : Type u} [Category.{v} D] {F : C ⥤ D} {G : D ⥤ C} (h : F ⊣ G)
+def createsSplitCoequalizersOfComparisonEquivalence
+    {C : Type u} [Category.{v} C]
+    {D : Type u} [Category.{v} D]
+    {F : C ⥤ D} {G : D ⥤ C}
+    (h : F ⊣ G)
     (hK : (Monad.comparison h).IsEquivalence) :
     Monad.CreatesColimitOfIsSplitPair G := by
+  -- Package `F ⊣ G` and `h` as a monadic right adjoint.
   letI : MonadicRightAdjoint G := ⟨F, h, hK⟩
+  -- Then Mathlib supplies the creation of split coequalizers.
   exact ⟨fun f g _ => Monad.createsGSplitCoequalizersOfMonadic G f g⟩
 
 end
@@ -2072,7 +2296,9 @@ Since $e(s u) = u$ for each $u \in X$,
 So $m_X' = m_X$.
 \end{proof}
 \lean{CategoriesBook.Ch6.lift_binary_operation}
+\leancaption{Lean proof of Proposition~\ref{prop:6.6} (existence)}
 \begin{leancode}
+-- Lean proof of Proposition 6.37 (existence).
 import Mathlib.CategoryTheory.Types.Basic
 
 open CategoryTheory
@@ -2081,62 +2307,94 @@ namespace CategoriesBook.Ch6
 
 /-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
 splitting it. -/
-structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+structure SplitFork
+    {C : Type u} [Category.{v} C] {a b c : C}
     (f g : a ⟶ b) (e : b ⟶ c) where
+  -- The fork condition `f ≫ e = g ≫ e`.
   condition : f ≫ e = g ≫ e
+  -- A section of `e`.
   s : c ⟶ b
+  -- A splitting of `f` along the fork.
   t : b ⟶ a
+  -- The section `s` is a right inverse of `e`.
   split_e : s ≫ e = 𝟙 c
+  -- The splitting `t` is a left inverse of `f`.
   split_f : t ≫ f = 𝟙 b
+  -- The splitting and the section satisfy `t ≫ g = e ≫ s`.
   split_g : t ≫ g = e ≫ s
 
-private lemma splitFork_comp_apply {A B C : Type u} (p : A ⟶ B) (q : B ⟶ C) (a : A) :
+/-- Composition in `Type` applies the second map after the first. -/
+private lemma splitFork_comp_apply
+    {A B C : Type u} (p : A ⟶ B) (q : B ⟶ C) (a : A) :
     (ConcreteCategory.hom (p ≫ q)) a =
       (ConcreteCategory.hom q) ((ConcreteCategory.hom p) a) :=
+  -- This is Mathlib's lemma for composition of maps of types.
   CategoryTheory.comp_apply p q a
 
 namespace SplitFork
 
-lemma split_e_apply {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
-    (h : SplitFork f g e) (u : X) : e (h.s u) = u := by
+/-- The section `s` is a right inverse of `e` at the level of elements. -/
+lemma split_e_apply
+    {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (u : X) :
+    e (h.s u) = u := by
+  -- Rewrite the equation of morphisms as an equation of functions.
   have hh := ConcreteCategory.congr_hom h.split_e u
   rw [splitFork_comp_apply, CategoryTheory.id_apply] at hh
   exact hh
 
-lemma split_f_apply {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
-    (h : SplitFork f g e) (x : B) : f (h.t x) = x := by
+/-- The splitting `t` is a left inverse of `f` at the level of elements. -/
+lemma split_f_apply
+    {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (x : B) :
+    f (h.t x) = x := by
+  -- Rewrite the equation of morphisms as an equation of functions.
   have hh := ConcreteCategory.congr_hom h.split_f x
   rw [CategoryTheory.comp_apply, CategoryTheory.id_apply] at hh
   exact hh
 
-lemma split_g_apply {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
-    (h : SplitFork f g e) (x : B) : g (h.t x) = h.s (e x) := by
+/-- The relation `t ≫ g = e ≫ s` holds at the level of elements. -/
+lemma split_g_apply
+    {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (x : B) :
+    g (h.t x) = h.s (e x) := by
+  -- Rewrite the equation of morphisms as an equation of functions.
   have hh := ConcreteCategory.congr_hom h.split_g x
   rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply] at hh
   exact hh
 
-lemma condition_apply {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
-    (h : SplitFork f g e) (a : A) : e (f a) = e (g a) := by
+/-- The fork condition holds at the level of elements. -/
+lemma condition_apply
+    {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (a : A) :
+    e (f a) = e (g a) := by
+  -- Rewrite the equation of morphisms as an equation of functions.
   have hh := ConcreteCategory.congr_hom h.condition a
   rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply] at hh
   exact hh
 
 end SplitFork
 
-/-- One binary operation lifts across a split coequalizer in `Type`.  This is the calculation
-of Theorem 1 for a single binary operator. -/
-theorem lift_binary_operation {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+/-- One binary operation lifts across a split coequalizer in `Type`.  This is the
+calculation of Theorem 1 for a single binary operator. -/
+theorem lift_binary_operation
+    {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
     (h : SplitFork f g e) (mA : A → A → A) (mB : B → B → B)
     (hf : ∀ x y : A, f (mA x y) = mB (f x) (f y))
     (hg : ∀ x y : A, g (mA x y) = mB (g x) (g y)) :
     ∃ mX : X → X → X, ∀ x y : B, e (mB x y) = mX (e x) (e y) := by
+  -- Define the operation on `X` through the section `s`.
   refine ⟨fun u v => e (mB (h.s u) (h.s v)), ?_⟩
   intro x y
+  -- Write `x` and `y` as images under `f`.
   have hfx : f (h.t x) = x := h.split_f_apply x
   have hfy : f (h.t y) = y := h.split_f_apply y
+  -- Write `g (h.t x)` and `g (h.t y)` as images under `s`.
   have hgx : g (h.t x) = h.s (e x) := h.split_g_apply x
   have hgy : g (h.t y) = h.s (e y) := h.split_g_apply y
-  calc e (mB x y) = e (mB (f (h.t x)) (f (h.t y))) := by rw [hfx, hfy]
+  -- Chain the equations using equivariance and the fork condition.
+  calc
+    e (mB x y) = e (mB (f (h.t x)) (f (h.t y))) := by rw [hfx, hfy]
     _ = e (f (mA (h.t x) (h.t y))) := by rw [hf]
     _ = e (g (mA (h.t x) (h.t y))) := h.condition_apply _
     _ = e (mB (g (h.t x)) (g (h.t y))) := by rw [hg]
@@ -2145,7 +2403,9 @@ theorem lift_binary_operation {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.lift_binary_operation_unique}
+\leancaption{Lean proof of Proposition~\ref{prop:6.6} (uniqueness)}
 \begin{leancode}
+-- Lean proof of Proposition 6.37 (uniqueness).
 import Mathlib.CategoryTheory.Types.Basic
 
 open CategoryTheory
@@ -2154,24 +2414,38 @@ namespace CategoriesBook.Ch6
 
 /-- A split fork: a fork `a ⇉ b → c` together with `s : c → b` and `t : b → a`
 splitting it. -/
-structure SplitFork {C : Type u} [Category.{v} C] {a b c : C}
+structure SplitFork
+    {C : Type u} [Category.{v} C] {a b c : C}
     (f g : a ⟶ b) (e : b ⟶ c) where
+  -- The fork condition `f ≫ e = g ≫ e`.
   condition : f ≫ e = g ≫ e
+  -- A section of `e`.
   s : c ⟶ b
+  -- A splitting of `f` along the fork.
   t : b ⟶ a
+  -- The section `s` is a right inverse of `e`.
   split_e : s ≫ e = 𝟙 c
+  -- The splitting `t` is a left inverse of `f`.
   split_f : t ≫ f = 𝟙 b
+  -- The splitting and the section satisfy `t ≫ g = e ≫ s`.
   split_g : t ≫ g = e ≫ s
 
-private lemma splitFork_comp_apply {A B C : Type u} (p : A ⟶ B) (q : B ⟶ C) (a : A) :
+/-- Composition in `Type` applies the second map after the first. -/
+private lemma splitFork_comp_apply
+    {A B C : Type u} (p : A ⟶ B) (q : B ⟶ C) (a : A) :
     (ConcreteCategory.hom (p ≫ q)) a =
       (ConcreteCategory.hom q) ((ConcreteCategory.hom p) a) :=
+  -- This is Mathlib's lemma for composition of maps of types.
   CategoryTheory.comp_apply p q a
 
 namespace SplitFork
 
-lemma split_e_apply {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
-    (h : SplitFork f g e) (u : X) : e (h.s u) = u := by
+/-- The section `s` is a right inverse of `e` at the level of elements. -/
+lemma split_e_apply
+    {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+    (h : SplitFork f g e) (u : X) :
+    e (h.s u) = u := by
+  -- Rewrite the equation of morphisms as an equation of functions.
   have hh := ConcreteCategory.congr_hom h.split_e u
   rw [splitFork_comp_apply, CategoryTheory.id_apply] at hh
   exact hh
@@ -2179,14 +2453,17 @@ lemma split_e_apply {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
 end SplitFork
 
 /-- The lifted binary operation is unique. -/
-theorem lift_binary_operation_unique {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
+theorem lift_binary_operation_unique
+    {A B X : Type u} {f g : A ⟶ B} {e : B ⟶ X}
     (h : SplitFork f g e) (mB : B → B → B) (mX : X → X → X)
     (hm : ∀ x y : B, e (mB x y) = mX (e x) (e y)) :
     mX = fun u v => e (mB (h.s u) (h.s v)) := by
+  -- Check the equality of the two binary operations pointwise.
   funext u v
   have hu : e (h.s u) = u := h.split_e_apply u
   have hv : e (h.s v) = v := h.split_e_apply v
-  calc mX u v = mX (e (h.s u)) (e (h.s v)) := by rw [hu, hv]
+  calc
+    mX u v = mX (e (h.s u)) (e (h.s v)) := by rw [hu, hv]
     _ = e (mB (h.s u) (h.s v)) := (hm (h.s u) (h.s v)).symm
 
 end CategoriesBook.Ch6
@@ -2254,20 +2531,24 @@ $G \colon \mathbf{Cmpt\,Haus} \to \Set$ is monadic.
 It sends each small compact Hausdorff space to its underlying set.
 \end{theorem}
 \lean{CategoriesBook.Ch6.compactum_forget_monadic}
+\leancaption{Lean proof of Theorem~\ref{thm:6.9} (the comparison functor)}
 \begin{leancode}
+-- Lean proof of Theorem 6.38 (the comparison functor).
 import Mathlib.Topology.Category.Compactum
 
 open CategoryTheory
 
 namespace CategoriesBook.Ch6
 
-/-- The compare functor for the forgetful functor from compacta (algebras for the ultrafilter
-monad) to `Type` is an isomorphism of categories.  Compacta are equivalent to compact Hausdorff
-spaces. -/
+/-- The compare functor for the forgetful functor from compacta (algebras for the
+ultrafilter monad) to `Type` is an isomorphism of categories.  Compacta are equivalent
+to compact Hausdorff spaces. -/
 theorem compactum_forget_monadic :
     Functor.IsIso (Monad.comparison Compactum.adj) where
+  -- The functor is faithful and full on morphisms.
   faithful := { map_injective := fun {_ _} _ _ h => h }
   full := { map_surjective := fun {_ _} f => ⟨f, rfl⟩ }
+  -- Check the condition on the objects.
   bijective_obj := by
     constructor
     · intro _ _ h
@@ -2278,7 +2559,9 @@ theorem compactum_forget_monadic :
 end CategoriesBook.Ch6
 \end{leancode}
 \lean{CategoriesBook.Ch6.compactum_equiv_compHaus}
+\leancaption{Lean proof of Theorem~\ref{thm:6.9} (the equivalence)}
 \begin{leancode}
+-- Lean proof of Theorem 6.38 (the equivalence).
 import Mathlib.Topology.Category.Compactum
 
 open CategoryTheory
@@ -2288,6 +2571,7 @@ namespace CategoriesBook.Ch6
 /-- Compacta are equivalent to compact Hausdorff spaces. -/
 theorem compactum_equiv_compHaus :
     compactumToCompHaus.IsEquivalence :=
+  -- This is the equivalence supplied by Mathlib.
   compactumToCompHaus.isEquivalence
 
 end CategoriesBook.Ch6
