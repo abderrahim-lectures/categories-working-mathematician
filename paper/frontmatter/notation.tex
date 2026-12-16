@@ -139,13 +139,20 @@ pasted from its Unicode code point.
 
 \subsection*{Arrows, composition and category theory}
 
-\begin{center}
+\begingroup
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llllp{2.45in}@{}}
+\begin{longtable}{@{}llllp{2.45in}@{}}
 \hline
 Symbol & LaTeX & Unicode & Lean input & Meaning \\
 \hline
+\endfirsthead
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
 \texttt{⟶} & \verb|\longrightarrow| & U+27F6 & \verb|\hom| & the type of morphisms $X \longrightarrow Y$ \\
 \texttt{→} & \verb|\to| & U+2192 & --- & function type or implication \\
 \texttt{←} & \verb|\leftarrow| & U+2190 & --- & arrow in the opposite direction \\
@@ -189,18 +196,25 @@ Symbol & LaTeX & Unicode & Lean input & Meaning \\
 \texttt{ℕ} & \verb|\mathbb{N}| & U+2115 & --- & the natural numbers \\
 \texttt{Δ} & \verb|\Delta| & U+0394 & \verb|\Delta| & the simplex category or the diagonal functor \\
 \hline
-\end{tabular}
-\end{center}
+\end{longtable}
+\endgroup
 
 \subsection*{Logic and relations}
 
-\begin{center}
+\begingroup
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llllp{2.45in}@{}}
+\begin{longtable}{@{}llllp{2.45in}@{}}
 \hline
 Symbol & LaTeX & Unicode & Lean input & Meaning \\
 \hline
+\endfirsthead
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
 \texttt{∀} & \verb|\forall| & U+2200 & \verb|\forall| & for all \\
 \texttt{∃} & \verb|\exists| & U+2203 & \verb|\exists| & there exists \\
 \texttt{∧} & \verb|\wedge| & U+2227 & --- & and \\
@@ -211,18 +225,25 @@ Symbol & LaTeX & Unicode & Lean input & Meaning \\
 \texttt{∪} & \verb|\cup| & U+222A & --- & union \\
 \texttt{×} & \verb|\times| & U+00D7 & --- & product of types or sets \\
 \hline
-\end{tabular}
-\end{center}
+\end{longtable}
+\endgroup
 
 \subsection*{Greek letters}
 
-\begin{center}
+\begingroup
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lllll@{}}
+\begin{longtable}{@{}lllll@{}}
 \hline
 Symbol & LaTeX & Lean input & Unicode & Name \\
 \hline
+\endfirsthead
+\hline
+Symbol & LaTeX & Lean input & Unicode & Name \\
+\hline
+\endhead
+\hline
+\endfoot
 \texttt{α} & \verb|\alpha| & \verb|\alpha| & U+03B1 & alpha \\
 \texttt{β} & \verb|\beta| & \verb|\beta| & U+03B2 & beta \\
 \texttt{γ} & \verb|\gamma| & \verb|\gamma| & U+03B3 & gamma \\
@@ -247,18 +268,25 @@ Symbol & LaTeX & Lean input & Unicode & Name \\
 \texttt{Φ} & \verb|\Phi| & \verb|\Phi| & U+03A6 & Phi \\
 \texttt{Ω} & \verb|\Omega| & \verb|\Omega| & U+03A9 & Omega \\
 \hline
-\end{tabular}
-\end{center}
+\end{longtable}
+\endgroup
 
 \subsection*{ASCII syntax}
 
-\begin{center}
+\begingroup
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lp{4.8in}@{}}
+\begin{longtable}{@{}lp{4.8in}@{}}
 \hline
 Syntax & Meaning \\
 \hline
+\endfirsthead
+\hline
+Syntax & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
 \texttt{:=} & defines a value, a function or a theorem \\
 \texttt{=>} & function arrow in \texttt{fun x => e} and in match arms \\
 \texttt{by} & starts a tactic proof \\
@@ -270,5 +298,5 @@ Syntax & Meaning \\
 \texttt{/- ... -/} & block comment \\
 \texttt{\#check} & asks Lean for the type of a term \\
 \hline
-\end{tabular}
-\end{center}
+\end{longtable}
+\endgroup
