@@ -4,7 +4,7 @@
 
 Author: Abderrahim Adrabi, Faculty of Sciences and Faculty of Educational Sciences, Mohammed V University in Rabat, Morocco.  
 Current version: **v0.6**.  
-PDF: [`pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf`](pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf)
+PDF: [`Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf)
 
 Supported by [Open Math OS](https://www.openmathmodel.org/).
 
@@ -14,7 +14,7 @@ Mac Lane's book is the standard introduction to category theory, and it is famou
 
 The book uses modern mathematical language in clear B2 US English. Sentences are short and technical terms are defined where they first appear. Every theorem, proposition, lemma, example and proof has a matching Lean 4 declaration in the companion package. Each code block is captioned as a Lean definition, example or proof, and starts with a comment saying what it formalizes. The Lean code carries the imports and opens it needs and line numbers, so a reader can copy a block into a file and check it.
 
-The rewrite also corrects the errors found in Mac Lane's original text. Each correction is marked by a remark in the book and listed in [`CORRECTIONS.md`](CORRECTIONS.md).
+The rewrite also corrects the errors found in Mac Lane's original text. Each correction is marked by a remark in the book and listed in [`CORRECTIONS.md`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/CORRECTIONS.md).
 
 ## Contents
 
@@ -35,26 +35,42 @@ The rewrite also corrects the errors found in Mac Lane's original text. Each cor
 
 | Path | Content |
 |---|---|
-| `paper/` | LaTeX source: `book.tex`, `style/bookstyle.sty`, `frontmatter/`, `chapters/`, `cover/` (three.js + KaTeX front and back covers), `build.sh` |
-| `pdf/` | the PDF of the current version |
-| `lean/` | Lean 4 companion: `CategoriesBook/Chapter1..12/Basic.lean` |
-| `CORRECTIONS.md` | errors found in Mac Lane's original text and corrected in this rewrite |
-| `CONTRIBUTING.md` | how to report errors and contribute LaTeX or Lean changes |
-| `LICENSE`, `LICENSE-CODE` | licenses for the book text and for the code |
+| [`paper`](https://github.com/abderrahim-lectures/categories-working-mathematician/tree/main/paper) | LaTeX source: [`book.tex`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/paper/book.tex), [`style/bookstyle.sty`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/paper/style/bookstyle.sty), `frontmatter/`, `chapters/`, `cover/` (three.js + KaTeX front and back covers), [`build.sh`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/paper/build.sh) |
+| [`pdf`](https://github.com/abderrahim-lectures/categories-working-mathematician/tree/main/pdf) | the [PDF of the current version](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf) |
+| [`lean`](https://github.com/abderrahim-lectures/categories-working-mathematician/tree/main/lean) | Lean 4 companion: [`CategoriesBook.lean`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/lean/CategoriesBook.lean) and `CategoriesBook/Chapter1..12/Basic.lean` |
+| [`CORRECTIONS.md`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/CORRECTIONS.md) | errors found in Mac Lane's original text and corrected in this rewrite |
+| [`CONTRIBUTING.md`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/CONTRIBUTING.md) | how to report errors and contribute LaTeX or Lean changes |
+| [`LICENSE`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/LICENSE), [`LICENSE-CODE`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/LICENSE-CODE) | licenses for the book text and for the code |
 
 ## Building
 
-**PDF.** In `paper/`: `bash build.sh` (needs LuaLaTeX, Chrome/Chromium with WebGL for the three.js cover, and `pdfunite`). It renders `cover/cover.html` and `cover/back.html` to PDF, compiles `book.tex` twice with LuaLaTeX and merges front cover, book and back cover into `paper/pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf`; the released copy is in `pdf/`.
+**PDF.** Clone the repository and build the source in [`paper`](https://github.com/abderrahim-lectures/categories-working-mathematician/tree/main/paper):
 
-**Lean.** In `lean/`: `lake build` (Lean 4 v4.36.0 with Mathlib v4.36.0; `lake-manifest.json` pins the revisions). Every declaration is stated at the full strength of the prose statement, with no `sorry` and no new axioms.
+```
+git clone https://github.com/abderrahim-lectures/categories-working-mathematician.git
+cd categories-working-mathematician/paper
+bash build.sh
+```
+
+`bash build.sh` needs LuaLaTeX, Chrome/Chromium with WebGL for the three.js cover, and `pdfunite`. It renders [`cover/cover.html`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/paper/cover/cover.html) and [`cover/back.html`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/paper/cover/back.html) to PDF, compiles [`book.tex`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/paper/book.tex) twice with LuaLaTeX and merges front cover, book and back cover into `paper/pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf`; the released copy is at [`pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf).
+
+**Lean.** In [`lean`](https://github.com/abderrahim-lectures/categories-working-mathematician/tree/main/lean):
+
+```
+git clone https://github.com/abderrahim-lectures/categories-working-mathematician.git
+cd categories-working-mathematician/lean
+lake build
+```
+
+This uses Lean 4 v4.36.0 with Mathlib v4.36.0; [`lake-manifest.json`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/lean/lake-manifest.json) pins the revisions. Every declaration is stated at the full strength of the prose statement, with no `sorry` and no new axioms.
 
 ## Corrections to the original
 
-The audit against the 1998 second edition of Mac Lane's book found errors in the original statements, proofs and notation (for example a missing well-powered hypothesis in Theorems V.8.1 and V.8.2, and wrong arrow directions in XII.6). The rewrite fixes each one in place with a remark and collects them all in [`CORRECTIONS.md`](CORRECTIONS.md).
+The audit against the 1998 second edition of Mac Lane's book found errors in the original statements, proofs and notation (for example a missing well-powered hypothesis in Theorems V.8.1 and V.8.2, and wrong arrow directions in XII.6). The rewrite fixes each one in place with a remark and collects them all in [`CORRECTIONS.md`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/CORRECTIONS.md).
 
 ## Contributing
 
-Corrections, LaTeX changes and Lean contributions are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md): open an issue with the page and the correction, or fork the repository and open a pull request after building the PDF and the Lean package.
+Corrections, LaTeX changes and Lean contributions are welcome. See [`CONTRIBUTING.md`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/CONTRIBUTING.md): open an issue with the page and the correction, or fork the repository and open a pull request after building the PDF and the Lean package.
 
 ## Citing this book
 
@@ -71,7 +87,7 @@ Corrections, LaTeX changes and Lean contributions are welcome. See [`CONTRIBUTIN
 
 ## License
 
-The book text, figures and covers are licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0); see [`LICENSE`](LICENSE). The Lean companion code and scripts are licensed under the Apache License 2.0; see [`LICENSE-CODE`](LICENSE-CODE).
+The book text, figures and covers are licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0); see [`LICENSE`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/LICENSE). The Lean companion code and scripts are licensed under the Apache License 2.0; see [`LICENSE-CODE`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/LICENSE-CODE).
 
 This is an independent rewrite. It is not affiliated with or endorsed by Springer. Mac Lane's original book, *Categories for the Working Mathematician* (2nd ed., Springer, 1998), remains under Springer's copyright.
 
