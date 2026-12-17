@@ -5,7 +5,7 @@ This chapter introduces adjoint functors, following Mac Lane in \cite[IV]{MacLan
 An adjunction is a natural bijection between two hom-sets. Free constructions,
 limits, products and quantifiers all arise as adjunctions. We keep Mac Lane's
 definitions, examples and exercises. Each main definition and theorem has a Lean
-companion in \texttt{CategoriesBook/Chapter4/Basic.lean}.
+companion in \texttt{CategoriesBook/Chapter4/}, split into topic files.
 
 \section{Adjunctions}
 \label{sec:4.1}
@@ -1394,10 +1394,11 @@ $T$ is a left-adjoint-right-inverse of $S$.
 \begin{exercise}
 \label{ex:4.4.9}
 Given $G \colon \mathcal{A} \to \mathcal{X}$, prove that the following
-conditions are equivalent: (a) $G$ has a left-adjoint-left-inverse; (b) $G$
-has a left adjoint and is full, faithful and injective on objects; (c) there is
-a full reflective subcategory $\mathcal{Y}$ of $\mathcal{X}$ and an
-isomorphism $H \colon \mathcal{A} \cong \mathcal{Y}$ such that $G = KH$.
+two statements are equivalent. First, (a) $G$ has a left-adjoint-left-inverse,
+and (b) $G$ has a left adjoint and is full, faithful and injective on objects.
+Second, (c) there is a full reflective subcategory $\mathcal{Y}$ of
+$\mathcal{X}$ and an isomorphism $H \colon \mathcal{A} \cong \mathcal{Y}$ such
+that $G = KH$.
 \end{exercise}
 \begin{exercise}
 \label{ex:4.4.10}

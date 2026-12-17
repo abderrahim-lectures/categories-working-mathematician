@@ -8,3 +8,5 @@ LaTeX source (`book.tex`, chapters under `chapters/`) and the Lean 4 companion
 with `lake build` in `lean/` (this needs the shared `.lake` symlink).
 
 Corrections to Mac Lane's original text are listed in `CORRECTIONS.md`.
+
+Contributing: see `CONTRIBUTING.md` for error reports, LaTeX changes and Lean contributions.

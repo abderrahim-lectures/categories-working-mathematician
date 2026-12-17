@@ -21,6 +21,7 @@ kill "$SRV" 2>/dev/null || true
 trap - EXIT
 lualatex -interaction=nonstopmode -halt-on-error -output-directory=build book.tex >/dev/null
 lualatex -interaction=nonstopmode -halt-on-error -output-directory=build book.tex >/dev/null
+lualatex -interaction=nonstopmode -halt-on-error -output-directory=build book.tex >/dev/null
 OUT="$HERE/pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf"
 pdfunite "$HERE/cover/cover.pdf" "$HERE/build/book.pdf" "$HERE/cover/back.pdf" "$OUT"
 echo "$OUT"
