@@ -1,5 +1,7 @@
 # Categories for the Working Mathematician — An Undergraduate Rewrite
 
+![Front cover](https://github.com/abderrahim-lectures/categories-working-mathematician/raw/main/paper/cover/cover.png)
+
 **A complete undergraduate rewrite of Saunders Mac Lane's *Categories for the Working Mathematician*, in the style and rigor of Rotman's *An Introduction to Homological Algebra*, with a Lean 4 companion for every chapter.**
 
 Author: Abderrahim Adrabi, Faculty of Sciences and Faculty of Educational Sciences, Mohammed V University in Rabat, Morocco.  
