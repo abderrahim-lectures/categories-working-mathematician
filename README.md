@@ -3,7 +3,7 @@
 **A complete undergraduate rewrite of Saunders Mac Lane's *Categories for the Working Mathematician*, in the style and rigor of Rotman's *An Introduction to Homological Algebra*, with a Lean 4 companion for every chapter.**
 
 Author: Abderrahim Adrabi, Faculty of Sciences and Faculty of Educational Sciences, Mohammed V University in Rabat, Morocco.  
-Current version: **v0.10**.  
+Current version: **v0.11**.  
 PDF: [`Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf`](https://github.com/abderrahim-lectures/categories-working-mathematician/blob/main/pdf/Categories-for-the-Working-Mathematician-An-Undergraduate-Rewrite.pdf)
 
 Supported by [Open Math OS](https://www.openmathmodel.org/).
@@ -80,7 +80,7 @@ Corrections, LaTeX changes and Lean contributions are welcome. See [`CONTRIBUTIN
   title     = {Categories for the Working Mathematician: An Undergraduate Rewrite},
   publisher = {GitHub},
   year      = {2026},
-  version   = {v0.10},
+  version   = {v0.11},
   url       = {https://github.com/abderrahim-lectures/categories-working-mathematician}
 }
 ```
@@ -95,6 +95,7 @@ This is an independent rewrite. It is not affiliated with or endorsed by Springe
 
 One entry per released version, newest first. Each version is also a tag of this repository.
 
+- **v0.11** (2026-12-17): complete notation chapter (Conventions, Core symbols, Standard categories, Lean symbols tables covering every leancode symbol)
 - **v0.10** (2026-12-17): Lean companion split into 64 significantly named files (no Basic.lean), line-by-line with comments; Chapter 4 prose updated; PDF rebuilt
 - **v0.9** (2026-12-16): Lean symbols tables on `longtable` with repeated headers; page xiii whitespace fixed
 - **v0.8** (2026-12-16): complete Lean symbols tables in the Notation chapter (LaTeX, Unicode, Lean input, meaning)
