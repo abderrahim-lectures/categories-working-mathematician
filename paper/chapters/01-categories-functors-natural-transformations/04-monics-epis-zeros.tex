@@ -84,6 +84,36 @@ In $\Set$ and in $\Grp$ the monic morphisms are exactly the injections
 (monomorphisms) in the usual sense. These are the functions that are
 one-to-one. In $\Set$ the epi morphisms are exactly the surjections
 (epimorphisms) in the usual sense. These are the functions that are onto.
+Figure~\ref{fig:monic-epi-cancellation} draws the two cancellation
+conditions of Definition~\ref{def:monic-epi}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % (a) monic
+  \node (d) at (0,0.9) {$d$};
+  \node (a) at (2.3,0.9) {$a$};
+  \node (b) at (4.3,0.9) {$b$};
+  \draw[->, thick] (d) to[bend left=18] node[above] {$f_1$} (a);
+  \draw[->, thick] (d) to[bend right=18] node[below] {$f_2$} (a);
+  \draw[->, thick] (a) -- node[above] {$m$} (b);
+  \node at (2.15,2.0) {(a) $m$ is monic};
+  \node at (2.15,-0.65) {$m\circ f_1=m\circ f_2\ \Rightarrow\ f_1=f_2$};
+  % (b) epi
+  \begin{scope}[xshift=7.6cm]
+  \node (a2) at (0,0.9) {$a$};
+  \node (b2) at (2.0,0.9) {$b$};
+  \node (c2) at (4.1,0.9) {$c$};
+  \draw[->, thick] (a2) -- node[above] {$h$} (b2);
+  \draw[->, thick] (b2) to[bend left=18] node[above] {$g_1$} (c2);
+  \draw[->, thick] (b2) to[bend right=18] node[below] {$g_2$} (c2);
+  \node at (2.05,2.0) {(b) $h$ is epi};
+  \node at (2.05,-0.65) {$g_1\circ h=g_2\circ h\ \Rightarrow\ g_1=g_2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Monic and epi morphisms: (a) $m$ is monic when it can be canceled on the left, and (b) $h$ is epi when it can be canceled on the right.}
+\label{fig:monic-epi-cancellation}
+\end{figure}
 
 \begin{proposition}[Composites of monics and epis]
 \label{prop:mono-epi-composite}

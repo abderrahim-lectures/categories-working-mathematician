@@ -140,6 +140,33 @@ end CategoriesBook.Ch9
 
 Condition (a) says that the discrete diagram $\{j,j'\}$ is the base of a cone with vertex $k$.
 Condition (b) says that the parallel pair $u,v\colon i\to j$ is the base of a cone with vertex $k$.
+Figure~\ref{fig:filtered-category} draws the two conditions of
+Definition~\ref{def:9.1.2}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % (a) upper bound
+  \node (j) at (0,1.35) {$j$};
+  \node (jp) at (1.8,1.35) {$j'$};
+  \node (k) at (0.9,0) {$k$};
+  \draw[->, thick] (j) -- (k);
+  \draw[->, thick] (jp) -- (k);
+  \node at (0.9,-0.65) {(a)};
+  % (b) parallel pair
+  \begin{scope}[xshift=3.4cm]
+  \node (i) at (0,1.25) {$i$};
+  \node (j2) at (2.2,1.25) {$j$};
+  \node (k2) at (4.4,1.25) {$k$};
+  \draw[->, thick] (i) to[bend left=18] node[above] {$u$} (j2);
+  \draw[->, thick] (i) to[bend right=18] node[below] {$v$} (j2);
+  \draw[->, thick] (j2) -- node[above] {$w$} (k2);
+  \node at (2.2,-0.65) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two conditions of a filtered category: (a) any two objects map to a common object $k$, and (b) any parallel pair $u,v:i\to j$ is equalized by some $w:j\to k$.}
+\label{fig:filtered-category}
+\end{figure}
 
 \begin{proposition}
 \label{prop:9.1.3}
@@ -993,6 +1020,28 @@ end CategoriesBook.Ch9
 
 The contravariance of $S$ and $T$ in the first variable produces the morphisms $S(f,1)$ and $T(f,1)$ in the hexagon.
 Every natural transformation $\tau\colon S\to T$ gives a dinatural transformation with components $\alpha_c=\tau_{c,c}$.
+Figure~\ref{fig:dinatural-hexagon} draws the hexagon condition for an arrow
+$f\colon c\to c'$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \node (Scc) at (1.6,1.35) {$S(c,c)$};
+  \node (Tcc) at (3.6,1.35) {$T(c,c)$};
+  \node (Tccp) at (5.4,0) {$T(c,c')$};
+  \node (Tcp) at (3.6,-1.35) {$T(c',c')$};
+  \node (Scp) at (1.6,-1.35) {$S(c',c')$};
+  \node (Scpc) at (0,0) {$S(c',c)$};
+  \draw[->, thick] (Scpc) -- node[above left] {$S(f,1_c)$} (Scc);
+  \draw[->, thick] (Scc) -- node[above] {$\alpha_c$} (Tcc);
+  \draw[->, thick] (Tcc) -- node[above right] {$T(1_c,f)$} (Tccp);
+  \draw[->, thick] (Scpc) -- node[below left] {$S(1_{c'},f)$} (Scp);
+  \draw[->, thick] (Scp) -- node[below] {$\alpha_{c'}$} (Tcp);
+  \draw[->, thick] (Tcp) -- node[below right] {$T(f,1_{c'})$} (Tccp);
+\end{tikzpicture}
+\caption{The hexagon condition for a dinatural transformation $\alpha$ at an arrow $f:c\to c'$: the two composites from $S(c',c)$ to $T(c,c')$ are equal.}
+\label{fig:dinatural-hexagon}
+\end{figure}
 
 \begin{lemma}[Diagonal of a natural transformation]
 \label{lem:9.4.2}

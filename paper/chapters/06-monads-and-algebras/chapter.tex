@@ -250,6 +250,36 @@ It satisfies
 The first equation is the associative law, and the second is the unit law.
 \end{definition}
 
+Figure~\ref{fig:t-algebra-laws} draws the two laws of a $T$-algebra.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % (a) unit triangle
+  \node (x1) at (0,0) {$x$};
+  \node (Tx) at (1.7,1.5) {$Tx$};
+  \node (x2) at (3.4,0) {$x$};
+  \draw[->, thick] (x1) -- node[above left] {$\eta_x$} (Tx);
+  \draw[->, thick] (Tx) -- node[above right] {$h$} (x2);
+  \draw[->, thick] (x1) -- node[below] {$1_x$} (x2);
+  \node at (1.7,-0.55) {(a) $h\circ\eta_x=1_x$};
+  % (b) associativity square
+  \begin{scope}[xshift=5.4cm]
+  \node (T2x) at (0,2.0) {$T^2x$};
+  \node (Tx2) at (3.2,2.0) {$Tx$};
+  \node (Tx3) at (0,0) {$Tx$};
+  \node (x3) at (3.2,0) {$x$};
+  \draw[->, thick] (T2x) -- node[above] {$\mu_x$} (Tx2);
+  \draw[->, thick] (Tx2) -- node[right] {$h$} (x3);
+  \draw[->, thick] (T2x) -- node[left] {$Th$} (Tx3);
+  \draw[->, thick] (Tx3) -- node[below] {$h$} (x3);
+  \node at (1.6,-0.55) {(b) $h\circ\mu_x=h\circ Th$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The laws of a $T$-algebra: (a) $h\circ\eta_x=1_x$, and (b) $h\circ\mu_x=h\circ Th$.}
+\label{fig:t-algebra-laws}
+\end{figure}
+
 \begin{definition}[Morphism of $T$-algebras]
 \label{def:6.4}
 Let $\langle x, h \rangle$ and $\langle x', h' \rangle$ be $T$-algebras.

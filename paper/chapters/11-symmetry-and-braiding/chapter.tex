@@ -288,6 +288,41 @@ abbrev SymmetricMonoidalCategory
   SymmetricCategory C
 \end{leancode}
 
+Figure~\ref{fig:symmetric-crossing} draws the braiding and the symmetry law
+of Definition~\ref{def:11-symmetric}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[line cap=round, font=\small]
+  % (a) braiding
+  \draw (0,2.15)--(0,1.9); \draw (1,2.15)--(1,1.9);
+  \draw (0,1.9)--(1,0.3);
+  \draw[line width=2.5pt, white] (1,1.9)--(0,0.3);
+  \draw (1,1.9)--(0,0.3);
+  \draw (0,0.3)--(0,0.05); \draw (1,0.3)--(1,0.05);
+  \node at (0,2.4) {$a$}; \node at (1,2.4) {$b$};
+  \node at (0,-0.05) {$b$}; \node at (1,-0.05) {$a$};
+  \node at (0.5,-0.55) {(a)};
+  % (b) double crossing
+  \begin{scope}[xshift=3.6cm]
+  \draw (0,2.15)--(0,1.9); \draw (1,2.15)--(1,1.9);
+  \draw (0,1.9)--(1,1.3);
+  \draw[line width=2.5pt, white] (1,1.9)--(0,1.3);
+  \draw (1,1.9)--(0,1.3);
+  \draw (0,1.3)--(0,1.1); \draw (1,1.3)--(1,1.1);
+  \draw (1,1.1)--(0,0.5);
+  \draw[line width=2.5pt, white] (0,1.1)--(1,0.5);
+  \draw (0,1.1)--(1,0.5);
+  \draw (0,0.5)--(0,0.05); \draw (1,0.5)--(1,0.05);
+  \node at (0,2.4) {$a$}; \node at (1,2.4) {$b$};
+  \node at (0,-0.05) {$a$}; \node at (1,-0.05) {$b$};
+  \node at (0.5,-0.55) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) The braiding $\gamma_{a,b}:a\otimes b\to b\otimes a$ swaps the two factors. (b) The symmetry law $\gamma_{b,a}\circ\gamma_{a,b}=1_{a\otimes b}$ says that two crossings cancel.}
+\label{fig:symmetric-crossing}
+\end{figure}
+
 \begin{proposition}
 \label{prop:11-symmetric-identities}
 Let $M$ be a symmetric monoidal category. For all objects $a,b$ of $M$ we have

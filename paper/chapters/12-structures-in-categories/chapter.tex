@@ -126,6 +126,26 @@ The Lean code gives the same data and equations. The type \texttt{P} is the
 pullback object, and \texttt{IsPullback} states that the square is a
 pullback. The composition morphism is written \texttt{γ}. The helper
 \texttt{InternalCategory.comp} applies \texttt{γ} to a composable pair.
+Figure~\ref{fig:internal-category} draws the objects and structure maps of
+an internal category.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \node (P) at (0,2.2) {$P=C_1\times_{C_0}C_1$};
+  \node (C1a) at (4.2,2.2) {$C_1$};
+  \node (C1b) at (0,0) {$C_1$};
+  \node (C0) at (4.2,0) {$C_0$};
+  \draw[->, thick] (P) -- node[above] {$\pi_2$} (C1a);
+  \draw[->, thick] (P) -- node[left] {$\pi_1$} (C1b);
+  \draw[->, thick] (C1a) -- node[right] {$d_0$} (C0);
+  \draw[->, thick] (C1b) -- node[below] {$d_1$} (C0);
+  \draw[->, thick, bend right=28, blue!70!black] (P) to node[left] {$\gamma$} (C1b);
+  \draw[->, thick, bend left=22, orange!80!black] (C0) to node[below] {$i$} (C1b);
+\end{tikzpicture}
+\caption{An internal category in a category $\mathcal{E}$: the square is the pullback of $d_1$ and $d_0$, composition is $\gamma:P\to C_1$, and $i:C_0\to C_1$ picks the identities.}
+\label{fig:internal-category}
+\end{figure}
 
 \begin{example}[Categories in $\Set$]
 \label{ex:12.1}
@@ -646,6 +666,35 @@ abbrev TwoCategory
 
 end CategoriesBook.Ch12
 \end{leancode}
+
+Figure~\ref{fig:two-cell-data} draws a 2-cell and the vertical composition
+of two 2-cells.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % (a) a 2-cell
+  \node (a) at (0,0) {$a$};
+  \node (b) at (3.0,0) {$b$};
+  \draw[->, thick] (a) to[bend left=22] node[above] {$f$} (b);
+  \draw[->, thick] (a) to[bend right=22] node[below] {$g$} (b);
+  \draw[double, ->, thick] (1.45,0.32) -- node[right] {$\alpha$} (1.45,-0.32);
+  \node at (1.5,-1.1) {(a)};
+  % (b) vertical composition
+  \begin{scope}[xshift=4.4cm]
+  \node (a2) at (0,0) {$a$};
+  \node (b2) at (3.0,0) {$b$};
+  \draw[->, thick] (a2) to[bend left=55] node[above] {$f$} (b2);
+  \draw[->, thick] (a2) -- node[above] {$g$} (b2);
+  \draw[->, thick] (a2) to[bend right=55] node[below] {$h$} (b2);
+  \draw[double, ->, thick] (0.9,0.55) -- node[left] {$\alpha$} (0.9,0.05);
+  \draw[double, ->, thick] (2.1,-0.05) -- node[right] {$\beta$} (2.1,-0.55);
+  \node at (1.5,-1.1) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The data of a 2-category: (a) a 2-cell $\alpha:f\Rightarrow g$ between parallel 1-cells $a\to b$; (b) vertical composition $\beta\bullet\alpha:f\Rightarrow h$ of 2-cells.}
+\label{fig:two-cell-data}
+\end{figure}
 
 We can compose a 2-cell with a 1-cell on either side. This is called
 whiskering. For $f' \colon b \to c$ and $\alpha \colon f \Rightarrow g$ with

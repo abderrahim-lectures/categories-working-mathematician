@@ -77,7 +77,33 @@ factors through the universal arrow $u$. Equivalently, the pair
 $\langle r, u \rangle$ is an initial object in the comma category
 $(c \downarrow S)$ of Section~II.6 \cite[II.6]{MacLane1998}. As for any
 initial object, the pair $\langle r, u \rangle$ is unique up to a unique
-isomorphism.
+isomorphism. Figure~\ref{fig:universal-arrow} draws the factorization in
+Definition~\ref{def:3.1.1}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % top row in C
+  \node (c) at (0,2.2) {$c$};
+  \node (Sr) at (2.8,2.2) {$Sr$};
+  \node (Sd) at (5.6,2.2) {$Sd$};
+  \draw[->, thick] (c) -- node[above] {$u$} (Sr);
+  \draw[->, thick] (Sr) -- node[above] {$Sf'$} (Sd);
+  \draw[->, thick, bend left=25] (c) to node[above] {$f$} (Sd);
+  % bottom row in D
+  \node (r) at (2.8,0) {$r$};
+  \node (d) at (5.6,0) {$d$};
+  \draw[->, thick] (r) -- node[below] {$f'$} (d);
+  % vertical maps
+  \draw[->, dashed, thick] (r) -- node[left] {$S$} (Sr);
+  \draw[->, dashed, thick] (d) -- (Sd);
+  \node[blue!60!black] at (-0.8,2.4) {$\mathcal{C}$};
+  \node[orange!70!black] at (-0.8,-0.1) {$\mathcal{D}$};
+  \node at (4.2,0.55) {unique $f'$};
+\end{tikzpicture}
+\caption{A universal arrow $u:c\to Sr$ from $c$ to $S$: every arrow $f:c\to Sd$ factors uniquely as $f=Sf'\circ u$ through an arrow $f':r\to d$.}
+\label{fig:universal-arrow}
+\end{figure}
 
 \begin{proposition}[Uniqueness of universal arrows]
 \label{prop:3.1-unique}

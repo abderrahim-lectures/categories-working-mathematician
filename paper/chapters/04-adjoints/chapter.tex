@@ -247,6 +247,35 @@ theorem adjunction_leftAdjunct_eq_counit_comp
 end CategoriesBook.Ch4
 \end{leancode}
 
+Figure~\ref{fig:adjunction-triangles} draws the two triangle identities of
+Theorem~\ref{thm:4.1.4}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % (a) F triangle
+  \node (F1) at (0,0.9) {$F$};
+  \node (FGF) at (2.5,2.0) {$FGF$};
+  \node (F2) at (5.0,0.9) {$F$};
+  \draw[->, thick] (F1) -- node[above left] {$F\eta$} (FGF);
+  \draw[->, thick] (FGF) -- node[above right] {$\varepsilon F$} (F2);
+  \draw[->, thick] (F1) -- node[below] {$1_F$} (F2);
+  \node at (2.5,0.15) {(a)};
+  % (b) G triangle
+  \begin{scope}[xshift=6.4cm]
+  \node (G1) at (0,0.9) {$G$};
+  \node (GFG) at (2.5,2.0) {$GFG$};
+  \node (G2) at (5.0,0.9) {$G$};
+  \draw[->, thick] (G1) -- node[above left] {$\eta G$} (GFG);
+  \draw[->, thick] (GFG) -- node[above right] {$G\varepsilon$} (G2);
+  \draw[->, thick] (G1) -- node[below] {$1_G$} (G2);
+  \node at (2.5,0.15) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The triangle identities of an adjunction: (a) $\varepsilon F\circ F\eta=1_F$, and (b) $G\varepsilon\circ\eta G=1_G$.}
+\label{fig:adjunction-triangles}
+\end{figure}
+
 \begin{theorem}
 \label{thm:4.1.5}
 Each adjunction $\langle F,G,\varphi \rangle \colon \mathcal{X} \to \mathcal{A}$
@@ -1456,6 +1485,27 @@ to $R$. For all $p$ and $q$, we have $p \le RLp$ and $LRq \ge q$. Hence
   Lp \ge LRLp \ge Lp, \qquad Rq \le RLRq \le Rq. \tag{2}
 \]
 \end{theorem}
+
+Figure~\ref{fig:galois-connection} draws the two equivalent inequalities of
+Theorem~\ref{thm:4.5.1}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \node[blue!60!black] at (0,3.0) {$P$};
+  \node[orange!70!black] at (4.6,3.0) {$Q$};
+  \node (p) at (0,0) {$p$};
+  \node (Rq) at (0,2.2) {$Rq$};
+  \node (q) at (4.6,0) {$q$};
+  \node (Lp) at (4.6,2.2) {$Lp$};
+  \draw[->, thick] (p) -- node[left] {$p\le Rq$} (Rq);
+  \draw[->, thick] (q) -- node[right] {$q\le Lp$} (Lp);
+  \draw[->, dashed, thick, blue!70!black] (p) -- node[pos=0.28, below right] {$L$} (Lp);
+  \draw[->, dashed, thick, orange!80!black] (q) -- node[pos=0.28, above left] {$R$} (Rq);
+\end{tikzpicture}
+\caption{A Galois connection between preorders: the inequality $q\le Lp$ in $Q$ holds exactly when the inequality $p\le Rq$ in $P$ holds.}
+\label{fig:galois-connection}
+\end{figure}
 
 \begin{proof}
 A preorder $P$ is a category in which every hom-set has at most one element.

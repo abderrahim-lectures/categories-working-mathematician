@@ -232,6 +232,40 @@ end CategoriesBook.Ch8
 Example~\ref{ex:8.1-groups} shows that every kernel is monic, and that some
 monic morphisms are not kernels. In $\Grp$, an epimorphism is determined up to
 isomorphism by its kernel. In $\Set_*$ and in $\Top_*$ this fails.
+Figure~\ref{fig:kernel-cokernel} draws the universal properties of the
+kernel and the cokernel.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % (a) kernel
+  \node (d) at (0,1.7) {$d$};
+  \node (a) at (2.6,1.7) {$a$};
+  \node (b) at (5.0,1.7) {$b$};
+  \node (s) at (2.6,0) {$s$};
+  \draw[->, thick] (d) -- node[above] {$h$} (a);
+  \draw[->, thick] (a) -- node[above] {$f$} (b);
+  \draw[->, thick] (s) -- node[left] {$k$} (a);
+  \draw[->, dashed, thick, blue!70!black] (d) -- node[left] {$h'$} (s);
+  \node at (2.5,2.45) {(a) kernel of $f$};
+  \node at (4.25,0.75) {$f\circ k=0$};
+  % (b) cokernel
+  \begin{scope}[xshift=7.2cm]
+  \node (a2) at (0,1.7) {$a$};
+  \node (b2) at (2.3,1.7) {$b$};
+  \node (q) at (4.7,1.7) {$q$};
+  \node (d2) at (4.0,0) {$d$};
+  \draw[->, thick] (a2) -- node[above] {$f$} (b2);
+  \draw[->, thick] (b2) -- node[above] {$c$} (q);
+  \draw[->, thick] (b2) -- node[below right] {$h$} (d2);
+  \draw[->, dashed, thick, orange!80!black] (q) -- node[right] {$h'$} (d2);
+  \node at (2.4,2.45) {(b) cokernel of $f$};
+  \node at (1.2,0.85) {$c\circ f=0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Universal properties of kernels and cokernels. (a) Every $h:d\to a$ with $f\circ h=0$ factors uniquely through $k:s\to a$. (b) Every $h:b\to d$ with $h\circ f=0$ factors uniquely through $c:b\to q$.}
+\label{fig:kernel-cokernel}
+\end{figure}
 
 In any Ab-category (Section~\ref{sec:8.2}) all equalizers are kernels. Each
 hom-set $\mathcal{C}(b,c)$ is an abelian group. For a parallel pair $f, g \colon b \to c$
@@ -2572,6 +2606,33 @@ $\operatorname{Co} f$ is the codomain of $\operatorname{coker} f$, and
 similarly for $g$ and $h$. The morphisms $m_0$ and $e_0$ are induced by $m$
 and $e$, and $m_1$ and $e_1$ are induced by $m'$ and $e'$.
 \end{lemma}
+
+Figure~\ref{fig:snake-lemma} draws the exact sequence of the snake lemma.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \node (z1) at (0,1.8) {$0$};
+  \node (kerf) at (1.3,1.8) {$\operatorname{Ke} f$};
+  \node (kerg) at (3.75,1.8) {$\operatorname{Ke} g$};
+  \node (kerh) at (6.2,1.8) {$\operatorname{Ke} h$};
+  \node (Cof) at (1.3,0) {$\operatorname{Co} f$};
+  \node (Cog) at (3.75,0) {$\operatorname{Co} g$};
+  \node (Coh) at (6.2,0) {$\operatorname{Co} h$};
+  \node (z2) at (7.7,0) {$0$};
+  \draw[->, thick] (z1) -- (kerf);
+  \draw[->, thick] (kerf) -- node[above] {$m_0$} (kerg);
+  \draw[->, thick] (kerg) -- node[above] {$e_0$} (kerh);
+  \draw[->, thick] (Cof) -- node[below] {$m_1$} (Cog);
+  \draw[->, thick] (Cog) -- node[below] {$e_1$} (Coh);
+  \draw[->, thick] (Coh) -- (z2);
+  \draw[->, dashed, thick, blue!70!black] (kerh)
+    .. controls (7.4,-1.25) and (1.35,-1.25) .. (Cof);
+  \node[blue!70!black] at (4.2,-1.1) {$\delta$};
+\end{tikzpicture}
+\caption{The snake lemma: the connecting morphism $\delta:\operatorname{Ke} h\to\operatorname{Co} f$ joins the exact kernel sequence to the exact cokernel sequence.}
+\label{fig:snake-lemma}
+\end{figure}
 
 \begin{proof}
 From the morphism of short exact sequences we build a different diagram.

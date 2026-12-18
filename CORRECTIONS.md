@@ -85,6 +85,24 @@ These entries record corrections to the rewrite, not to Mac Lane's text.
 - Chapter XII: explained "over $C_0$" in the internal diagram definition and cited group actions for crossed modules.
 - Added eight TikZ figures in Chapters I, II, III, IV, V, VI, XI and XII; every figure is referenced in the text. Added nine references: Eilenberg–Mac Lane 1945, Awodey 2010, Riehl 2016, Agore 2023, Roman 2017, Borceux 1994, Freyd 1964, Bradley–Bryson–Terilla 2020, and Dummit–Foote 2004.
 
+## v0.13: additional intuitive figures
+
+These entries record additions to the rewrite, not corrections to Mac Lane's text.
+
+- Chapter I: added `fig:monic-epi-cancellation`, a two-panel drawing of left cancellation for monics and right cancellation for epis.
+- Chapter II: added `fig:opposite-category`, a category beside its opposite with all arrows reversed, and `fig:comma-category`, an object and a morphism of the comma category $(T\downarrow S)$.
+- Chapter III: added `fig:universal-arrow`, the factorization through a universal arrow from an object to a functor.
+- Chapter IV: added `fig:adjunction-triangles`, the two triangle identities of an adjunction, and `fig:galois-connection`, the two equivalent inequalities of a Galois connection between preorders.
+- Chapter V: added `fig:creates-limits`, the unique lift of a limiting cone under a functor that creates limits.
+- Chapter VI: added `fig:t-algebra-laws`, the unit triangle and associativity square of a $T$-algebra.
+- Chapter VII: added `fig:simplicial-face-degeneracy`, the face maps $\delta_i^2$ and degeneracy maps $\sigma_i^2$ drawn as maps of finite sets.
+- Chapter VIII: added `fig:kernel-cokernel`, the universal properties of kernels and cokernels, and `fig:snake-lemma`, the exact sequence of the snake lemma with its connecting morphism.
+- Chapter IX: added `fig:filtered-category`, the two conditions of a filtered category, and `fig:dinatural-hexagon`, the hexagon condition for a dinatural transformation.
+- Chapter X: added `fig:kan-extension-universal`, the data and universal factorization of a right Kan extension, and `fig:pointwise-kan-comma`, the comma category whose limit gives the pointwise right Kan extension.
+- Chapter XI: added `fig:symmetric-crossing`, the braiding as a crossing and the symmetry law as two canceling crossings.
+- Chapter XII: added `fig:internal-category`, the pullback square and structure maps of an internal category, and `fig:two-cell-data`, a 2-cell and its vertical composition.
+- Every new figure is referenced in the surrounding text with `Figure~\ref{...}` and has a sentence that explains it. Total figure count: 26 (8 existing, 18 new).
+
 ## cross-chapter
 
 

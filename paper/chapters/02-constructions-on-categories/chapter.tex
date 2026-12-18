@@ -199,7 +199,36 @@ $\mathcal{C}$ if and only if the dual statement $\Sigma^*$ is true for
 $f\op,g\op,\dots$ in $\mathcal{C}\op$. In particular, a sentence $\Sigma$
 is true in $\mathcal{C}\op$ if and only if $\Sigma^*$ is true in
 $\mathcal{C}$. Thus we can read the dual of a property as that property
-applied to the opposite category.
+applied to the opposite category. Figure~\ref{fig:opposite-category} draws
+a small category beside its opposite, where every arrow points the other way.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % C
+  \draw[rounded corners, fill=blue!5] (-0.45,-0.45) rectangle (4.45,2.45);
+  \node[blue!60!black] at (2.0,2.05) {$\mathcal{C}$};
+  \node (a) at (0.4,1.35) {$a$};
+  \node (b) at (2.0,1.35) {$b$};
+  \node (c) at (3.6,1.35) {$c$};
+  \draw[->, thick] (a) -- node[above] {$f$} (b);
+  \draw[->, thick] (b) -- node[above] {$g$} (c);
+  \draw[->, thick, bend right=25] (a) to node[below] {$g\circ f$} (c);
+  % C^op
+  \draw[rounded corners, fill=orange!8] (5.85,-0.45) rectangle (10.75,2.45);
+  \node[orange!70!black] at (8.3,2.05) {$\mathcal{C}^{\mathrm{op}}$};
+  \node (a2) at (6.7,1.35) {$a$};
+  \node (b2) at (8.3,1.35) {$b$};
+  \node (c2) at (9.9,1.35) {$c$};
+  \draw[->, thick] (b2) -- node[above] {$f^{\mathrm{op}}$} (a2);
+  \draw[->, thick] (c2) -- node[above] {$g^{\mathrm{op}}$} (b2);
+  \draw[->, thick, bend left=25] (c2) to node[below] {$(g\circ f)^{\mathrm{op}}$} (a2);
+  % arrow between panels
+  \draw[->, dashed, thick] (4.65,1.0) -- node[above] {reverse} (5.65,1.0);
+\end{tikzpicture}
+\caption{A small category $\mathcal{C}$ and its opposite $\mathcal{C}^{\mathrm{op}}$: the objects are the same and every arrow is reversed.}
+\label{fig:opposite-category}
+\end{figure}
 
 \begin{definition}[Opposite functor]
 \label{def:opposite-functor}
@@ -2104,6 +2133,34 @@ $(\mathcal{C}\downarrow\mathcal{C})$ of all morphisms of $\mathcal{C}$, which
 is $\mathcal{C}^{\mathbf{2}}$. Taking $S$ to be $a$ and $T$ to be $b$ gives
 $(b\downarrow a)$, the discrete category $\operatorname{hom}(b,a)$. This
 last case explains the name ``comma category'' and the notation $(T,S)$.
+Figure~\ref{fig:comma-category} draws an object of $(T\downarrow S)$ and a
+morphism between two such objects.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % (a) object
+  \node (Te) at (0,1.3) {$Te$};
+  \node (Sd) at (3.0,1.3) {$Sd$};
+  \draw[->, thick] (Te) -- node[above] {$f$} (Sd);
+  \node at (1.5,0.55) {(a)};
+  \node at (1.5,0.05) {object $\langle e,d,f\rangle$};
+  % (b) morphism
+  \begin{scope}[xshift=5.6cm]
+  \node (Te2) at (0,2.0) {$Te$};
+  \node (Sd2) at (3.2,2.0) {$Sd$};
+  \node (Te3) at (0,0) {$Te'$};
+  \node (Sd3) at (3.2,0) {$Sd'$};
+  \draw[->, thick] (Te2) -- node[above] {$f$} (Sd2);
+  \draw[->, thick] (Te3) -- node[below] {$f'$} (Sd3);
+  \draw[->, thick] (Te2) -- node[left] {$Tk$} (Te3);
+  \draw[->, thick] (Sd2) -- node[right] {$Sh$} (Sd3);
+  \node at (1.6,-0.95) {(b) morphism $\langle k,h\rangle$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Objects and morphisms of the comma category $(T\downarrow S)$: (a) an object is an arrow $f:Te\to Sd$, and (b) a morphism is a commuting square.}
+\label{fig:comma-category}
+\end{figure}
 
 Let $d_0,d_1\colon\mathbf{1}\to\mathbf{2}$ be the two functors selecting
 the objects $0$ and $1$ of $\mathbf{2}$. The functor category
