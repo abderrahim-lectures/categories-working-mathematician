@@ -11,9 +11,10 @@ apply them to topology.
 \section{Creation of Limits}
 \label{sec:5.1}
 
-We follow Mac Lane \cite[V.1]{MacLane1998}. A small diagram in a category
-$\mathcal{C}$ is a functor $F\colon J\to\mathcal{C}$ from a small category
-$J$. We say that $\mathcal{C}$ is \emph{small-complete}, or simply
+We follow Mac Lane \cite[V.1]{MacLane1998}. See also
+\cite[Chapter 3]{Riehl2016} and \cite[\S2.6]{Borceux1994}. A small
+diagram in a category $\mathcal{C}$ is a functor
+$F\colon J\to\mathcal{C}$ from a small category $J$. We say that $\mathcal{C}$ is \emph{small-complete}, or simply
 \emph{complete}, when every small diagram in $\mathcal{C}$ has a limit.
 
 \begin{definition}[Small-complete category]
@@ -270,7 +271,8 @@ end CategoriesBook.Ch5
 \begin{example}[The $p$-adic integers]
 \label{ex:5.1-padic}
 Let $p$ be a prime. Let $F\colon\omega^{\mathrm{op}}\to\Rng$ have
-$F_n=\mathbf{Z}/p^n\mathbf{Z}$. Let $F_{n+1}\to F_n$ be the canonical
+$F_n=\mathbf{Z}/p^n\mathbf{Z}$, the quotient ring of
+\prereq. Let $F_{n+1}\to F_n$ be the canonical
 projection. Then $\operatorname{Lim}F$ exists by the same argument as for
 groups. An element $\lambda$ of
 $\operatorname{Lim}F$ is a cone from $*$ to $F$. It is a sequence
@@ -295,8 +297,10 @@ Formal power series rings also arise as limits
 
 \begin{example}[The $p$-adic solenoid]
 \label{ex:5.1-solenoid}
-In $\Top$ let $F_n=S^1$ be the circle. Let $f_n\colon S^1\to S^1$ wrap the
-circle uniformly $p$ times around its codomain. The same limit set $L$
+In $\Top$ let $F_n=S^1$ be the circle $\{z\in\mathbf{C}\mid |z|=1\}$
+\cite[\S0.1]{BradleyBrysonTerilla2020}. Let $f_n\colon S^1\to S^1$ wrap
+the circle uniformly $p$ times around its codomain, so $f_n(z)=z^p$. The
+same limit set $L$
 becomes a topological space when we put on $L$ the smallest topology that
 makes all projections $\mu_n\colon L\to S^1$ continuous. This $L$ is the
 limit in $\Top$. It is called the $p$-adic solenoid.
@@ -469,7 +473,22 @@ The limit of $F\colon J\to\mathcal{C}$ is the equalizer $e$ of the two maps
 \]
 where $p_u f=p_{\operatorname{cod}u}$ and
 $p_u g=F_u p_{\operatorname{dom}u}$. The limiting cone is $\mu_j=p_j e$.
+Figure~\ref{fig:limit-equalizer} draws the equalizer $e$.
 \end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node (d) at (-2.4,0) {$d$};
+  \node (P) at (0,0) {$\prod_i F_i$};
+  \node (Q) at (4.4,0) {$\prod_{u\in\operatorname{arr}J}F_{\operatorname{cod}u}$};
+  \draw[->] (d) -- node[above] {$e$} (P);
+  \draw[->] (P) -- node[above] {$f$} (Q);
+  \draw[->] (P) -- node[below] {$g$} (Q);
+\end{tikzpicture}
+\caption{The limit of $F:J\to\mathcal{C}$ as the equalizer $e$ of two maps $f$ and $g$ between products.}
+\label{fig:limit-equalizer}
+\end{figure}
 
 \begin{corollary}
 \label{cor:5.2.1}

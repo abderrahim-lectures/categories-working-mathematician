@@ -104,7 +104,8 @@ removed. This is the corollary of Mac Lane's Theorem VII.2.1 in
 
 \begin{example}[Vector spaces]
 \label{ex:11-vector-spaces}
-Let $F$ be a field and let $M$ be the category of vector spaces over $F$ with
+Let $F$ be a field (\prereq) and let $M$ be the
+category of vector spaces over $F$ with
 linear maps. The usual tensor product $\otimes_F$ makes $M$ a monoidal
 category. The unit object is the one-dimensional space $F$. The canonical
 isomorphisms between tensor products give $\alpha$, $\lambda$, and $\rho$.
@@ -1023,7 +1024,55 @@ once. A simple deformation gives the relation
 \[
   \sigma_1\sigma_2\sigma_1=\sigma_2\sigma_1\sigma_2.
 \]
+Figure~\ref{fig:braid-relation} draws the two sides of this relation.
 Multiplication is associative, and its unit is the three strings with no twists.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[line cap=round]
+  % left braid: sigma_1 sigma_2 sigma_1
+  \draw (0,3.7)--(0,3.5); \draw (0.9,3.7)--(0.9,3.5); \draw (1.8,3.7)--(1.8,3.5);
+  \draw (0.9,3.5)--(0,2.9);
+  \draw[line width=2.5pt, white] (0,3.5)--(0.9,2.9);
+  \draw (0,3.5)--(0.9,2.9);
+  \draw (1.8,3.5)--(1.8,2.9);
+  \draw (0,2.9)--(0,2.8); \draw (0.9,2.9)--(0.9,2.8); \draw (1.8,2.9)--(1.8,2.8);
+  \draw (1.8,2.8)--(0.9,2.2);
+  \draw[line width=2.5pt, white] (0.9,2.8)--(1.8,2.2);
+  \draw (0.9,2.8)--(1.8,2.2);
+  \draw (0,2.8)--(0,2.2);
+  \draw (0,2.2)--(0,2.1); \draw (0.9,2.2)--(0.9,2.1); \draw (1.8,2.2)--(1.8,2.1);
+  \draw (0.9,2.1)--(0,1.5);
+  \draw[line width=2.5pt, white] (0,2.1)--(0.9,1.5);
+  \draw (0,2.1)--(0.9,1.5);
+  \draw (1.8,2.1)--(1.8,1.5);
+  \draw (0,1.5)--(0,1.3); \draw (0.9,1.5)--(0.9,1.3); \draw (1.8,1.5)--(1.8,1.3);
+  \node at (0.9,0.9) {$\sigma_1\sigma_2\sigma_1$};
+  \node at (2.85,2.3) {$=$};
+  % right braid: sigma_2 sigma_1 sigma_2
+  \begin{scope}[xshift=3.6cm]
+  \draw (0,3.7)--(0,3.5); \draw (0.9,3.7)--(0.9,3.5); \draw (1.8,3.7)--(1.8,3.5);
+  \draw (1.8,3.5)--(0.9,2.9);
+  \draw[line width=2.5pt, white] (0.9,3.5)--(1.8,2.9);
+  \draw (0.9,3.5)--(1.8,2.9);
+  \draw (0,3.5)--(0,2.9);
+  \draw (0,2.9)--(0,2.8); \draw (0.9,2.9)--(0.9,2.8); \draw (1.8,2.9)--(1.8,2.8);
+  \draw (0.9,2.8)--(0,2.2);
+  \draw[line width=2.5pt, white] (0,2.8)--(0.9,2.2);
+  \draw (0,2.8)--(0.9,2.2);
+  \draw (1.8,2.8)--(1.8,2.2);
+  \draw (0,2.2)--(0,2.1); \draw (0.9,2.2)--(0.9,2.1); \draw (1.8,2.2)--(1.8,2.1);
+  \draw (1.8,2.1)--(0.9,1.5);
+  \draw[line width=2.5pt, white] (0.9,2.1)--(1.8,1.5);
+  \draw (0.9,2.1)--(1.8,1.5);
+  \draw (0,2.1)--(0,1.5);
+  \draw (0,1.5)--(0,1.3); \draw (0.9,1.5)--(0.9,1.3); \draw (1.8,1.5)--(1.8,1.3);
+  \node at (0.9,0.9) {$\sigma_2\sigma_1\sigma_2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The braid relation $\sigma_1\sigma_2\sigma_1=\sigma_2\sigma_1\sigma_2$ for three strands.}
+\label{fig:braid-relation}
+\end{figure}
 Every braid has an inverse. Thus $\sigma_1$ and $\sigma_2$ generate the
 braid group $B_3$, and this is its only relation.
 

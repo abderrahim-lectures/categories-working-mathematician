@@ -280,7 +280,8 @@ internal diagram.
 \label{def:12.3}
 Let $C$ be an internal category in $\mathcal{E}$. A \emph{left $C_0$-object}
 or \emph{internal diagram} on $C$ is an object $\pi \colon H \to C_0$ over
-$C_0$, together with an action morphism
+$C_0$ (that is, a morphism with codomain $C_0$), together with an action
+morphism
 \[
   \mu \colon C_1 \times_{C_0} H \to H .
 \]
@@ -355,7 +356,23 @@ $i(a)$. For $n \ge 1$,
   (f_1, \ldots, f_j, i_{d_1 f_j}, f_{j+1}, \ldots, f_n)
 \]
 for $1 \le j \le n$, and $s_0$ inserts $i_{d_0 f_1}$ at the front.
+Figure~\ref{fig:nerve} draws the $2$-simplex of a composable pair.
 \end{definition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \fill[gray!15] (0,0) -- (2.4,0) -- (1.1,1.8) -- cycle;
+  \node (a) at (0,0) [below left] {$a$};
+  \node (b) at (2.4,0) [below right] {$b$};
+  \node (c) at (1.1,1.8) [above] {$c$};
+  \draw[->] (a) -- node[below] {$f$} (b);
+  \draw[->] (b) -- node[right] {$g$} (c);
+  \draw[->] (a) -- node[left] {$g\circ f$} (c);
+\end{tikzpicture}
+\caption{A 2-simplex of the nerve of a category: the edges are $f:a\to b$, $g:b\to c$ and $g\circ f:a\to c$.}
+\label{fig:nerve}
+\end{figure}
 \lean{CategoriesBook.Ch12.nerveSimplex}
 \leancaption{Lean definition: simplices of the nerve (Definition~\ref{def:12.4})}
 \begin{leancode}
@@ -1365,8 +1382,9 @@ spans in a category with pullbacks. Use the universal property of pullbacks.
 \section{Crossed Modules and Categories in Grp}
 \label{sec:12.8}
 
-We now return to categories internal to $\Grp$. Let $H$ and $P$ be groups.
-Suppose that $P$ acts on $H$. We write $h^p$ for the action of
+We now return to categories internal to $\Grp$. Let $H$ and $P$ be groups
+(\prereq). Suppose that $P$ acts on $H$
+\cite[\S1.7]{DummitFoote2004}. We write $h^p$ for the action of
 $p \in P$ on $h \in H$. Thus we have
 \[
   h^1 = h, \qquad (h^p)^q = h^{qp}, \qquad (hk)^p = h^p k^p

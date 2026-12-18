@@ -11,9 +11,9 @@ monoidal categories and the monoids inside them. We follow Mac Lane
 \section{Monoidal Categories}
 \label{sec:7.1}
 
-A category is \emph{monoidal} when it has a product of this kind: a direct
-product, a direct sum, or a tensor product. We write this product as $\tensor$
-in all cases. We follow Mac Lane \cite[VII.1]{MacLane1998}.
+A monoidal category has a product of this kind: a direct product, a direct
+sum, or a tensor product. We write this product as $\tensor$ in all cases.
+We follow Mac Lane \cite[VII.1]{MacLane1998}.
 
 \begin{definition}[Strict monoidal category]
 \label{def:7.1-strict}
@@ -227,8 +227,9 @@ coproduct and an initial object as unit.
 
 \begin{example}[Tensor product of abelian groups]
 \label{ex:7.1-abelian}
-For abelian groups $A,B$, let $A\otimes B$ be the tensor product. The
-universal bilinear map $A\times B\to A\otimes B$ sends $\langle a,b\rangle$ to
+For abelian groups $A,B$, let $A\otimes B$ be the tensor product
+(\prereq). The universal bilinear map
+$A\times B\to A\otimes B$ sends $\langle a,b\rangle$ to
 $a\otimes b$. Iterating it gives a universal trilinear map
 $A\times(B\times C)\to A\otimes(B\otimes C)$. By uniqueness of the universal
 object, there is a unique natural isomorphism
@@ -250,8 +251,9 @@ associativity.
 
 \begin{example}[Other monoidal categories]
 \label{ex:7.1-other}
-Let $K$ be a commutative ring. Then $\langle K\text{-}\mathbf{Mod},
-\otimes_K, K\rangle$ is monoidal. The same holds for graded $K$-modules and
+Let $K$ be a commutative ring (\prereq). Then
+$\langle K\text{-}\mathbf{Mod}, \otimes_K, K\rangle$ is monoidal
+\cite[\S10.4]{DummitFoote2004}. The same holds for graded $K$-modules and
 for differential graded $K$-modules, which are chain complexes of $K$-modules,
 with the usual tensor product. The category of all $K$-algebras is monoidal
 under the tensor product of algebras. The category of differential graded
@@ -2828,7 +2830,7 @@ standard argument shows that $f\mapsto f^\sharp$ restricts to an adjunction
 \Top(X\times Y,Z)\cong\Top(X,\operatorname{Cop}(Y,Z)),
 \label{eq:7.8-topadj}
 \end{equation}
-when $Y$ is locally compact Hausdorff.
+when $Y$ is locally compact Hausdorff (\prereq).
 
 For more general spaces $Y$, we can change the topology on the function
 space or on the product. The best approach restricts the category of spaces

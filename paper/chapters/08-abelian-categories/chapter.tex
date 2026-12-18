@@ -120,7 +120,8 @@ $a$. By a subobject we mean an equivalence class of monic morphisms $s \to a$.
 In $\Grp$, the group with one element is a null object. For groups $G$ and $H$,
 the zero map sends every element of $G$ to the identity of $H$. The kernel of
 a homomorphism $f \colon G \to H$ is the inclusion $N \to G$ of the normal
-subgroup $N = \{x \in G : f(x) = 1\}$. The subgroup $N$ is normal. In contrast,
+subgroup $N = \{x \in G : f(x) = 1\}$ (\prereq).
+The subgroup $N$ is normal. In contrast,
 a monic morphism in $\Grp$ is the inclusion of any subgroup. Thus every kernel
 in $\Grp$ is monic, and some monic morphisms are not kernels. In the category
 $\Set_*$ of pointed sets, the one-point set is a null object. The zero map
@@ -1096,6 +1097,8 @@ This exercise constructs the free additive category.
 \section{Abelian Categories}\label{sec:8.3}
 
 Here an arrow (morphism) means a morphism in the category under study.
+The axioms below are developed in \cite[\S1.9, \S2.1--2.2]{Freyd1964} and
+\cite[\S1.7--1.8]{Borceux1994}.
 
 \begin{definition}[Abelian category]\label{def:8.3-abelian}
 \cite[VIII.3]{MacLane1998}
@@ -1280,7 +1283,8 @@ end CategoriesBook.Ch8
 
 \begin{example}[Modules and abelian groups]\label{ex:8.3-abelian}
 The category $R\text{-}\mathbf{Mod}$, the category $\mathbf{Mod}\text{-}R$ and
-the category $\Ab$ are all abelian categories. Kernels, cokernels, finite
+the category $\Ab$ are all abelian categories
+(\prereq). Kernels, cokernels, finite
 products and finite coproducts are the usual ones. Every monic morphism is the
 inclusion of a submodule, and it is the kernel of the quotient map. Every epi
 morphism is the quotient map to a quotient module, and it is the cokernel of

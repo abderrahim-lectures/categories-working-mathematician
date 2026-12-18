@@ -35,16 +35,17 @@ They satisfy three laws:
 The transformation $\eta$ is the \emph{unit}, and $\mu$ is the \emph{multiplication}.
 \end{definition}
 
-The first law is the associative law, and the other two are the left and right unit laws.
-A monad in $X$ is a monoid in the category of endofunctors of $X$.
-The product of this monoid is composition of endofunctors.
-Its unit is the identity endofunctor.
+The first law is the associative law, and the other two are the left and
+right unit laws. These laws resemble the axioms of a monoid: composition of
+endofunctors plays the role of multiplication, and the identity endofunctor
+plays the role of the unit. Chapter~VII makes this precise with monoids in
+monoidal categories.
 
 \begin{remark}[Terminology]
 \label{rem:6.1}
 These objects also appear in the literature as dual standard constructions, triples,
-monoids, and triads \cite[VI.1]{MacLane1998}.
-Following Mac Lane, we use the word monad.
+monoids, and triads \cite[VI.1]{MacLane1998}. See also
+\cite[Chapter 5]{Riehl2016}. Following Mac Lane, we use the word monad.
 \end{remark}
 
 \begin{theorem}[Every adjunction defines a monad]
@@ -212,9 +213,11 @@ end CategoriesBook.Ch6
 
 \begin{example}[Free group monad]
 \label{ex:6.1}
-Let $F \colon \Set \to \Grp$ be the free group functor, and let $G \colon \Grp \to \Set$ be the
-forgetful functor.
-The adjunction $\langle F, G, \eta, \varepsilon \rangle$ defines the free group monad in $\Set$.
+Let $F \colon \Set \to \Grp$ be the free group functor
+\cite[\S6.3]{DummitFoote2004}, and let $G \colon \Grp \to \Set$ be the
+forgetful functor. The adjunction
+$\langle F, G, \eta, \varepsilon \rangle$ defines the free group monad in
+$\Set$.
 \end{example}
 
 \begin{example}[Closure operations]
@@ -456,7 +459,9 @@ Let $\mu_X \langle g_1, \langle g_2, x \rangle \rangle = \langle g_1 g_2, x \ran
 These definitions form a monad on $\Set$.
 A $T$-algebra is a set $X$ with a map $h \colon G \times X \to X$ satisfying
 $h(g_1 g_2, x) = h(g_1, h(g_2, x))$ and $h(u, x) = x$.
-Writing $g \cdot x$ for $h(g, x)$, these are the usual conditions for an action of $G$ on $X$.
+Writing $g \cdot x$ for $h(g, x)$, these are the usual conditions for an
+action of $G$ on $X$ (\prereq)
+\cite[\S1.7]{DummitFoote2004}.
 \end{example}
 
 \begin{example}[Modules]
@@ -465,8 +470,9 @@ Let $R$ be a small ring.
 On the category $\Ab$ of abelian groups, set $T A = R \otimes A$.
 Let $\eta_A(a) = 1 \otimes a$.
 Let $\mu_A(r_1 \otimes (r_2 \otimes a)) = r_1 r_2 \otimes a$.
-These definitions form a monad on $\Ab$.
-Its algebras are the left $R$-modules.
+These definitions form a monad on $\Ab$. Its algebras are the left
+$R$-modules of \prereq, with tensor product as in
+\cite[\S10.4]{DummitFoote2004}.
 \end{example}
 
 \begin{exercise}
@@ -716,7 +722,19 @@ In full,
   \langle x_{k1}\rangle \cdots \langle x_{kn_k}\rangle
 \]
 for every positive integer $k$, all positive integers $n_1, \dots, n_k$, and all $x_{ij} \in X$.
+Figure~\ref{fig:word-monad} shows one application of $\mu_X$.
 \end{proposition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node (in) at (0,0) {$\langle\,\langle a\rangle\langle b\rangle\,\rangle\ \langle\,\langle c\rangle\,\rangle$};
+  \node (out) at (6.6,0) {$\langle a\rangle\langle b\rangle\langle c\rangle$};
+  \draw[->] (in) -- node[above] {$\mu_X$} (out);
+\end{tikzpicture}
+\caption{The multiplication $\mu_X$ of the word monad removes the outer brackets from a word of words.}
+\label{fig:word-monad}
+\end{figure}
 \lean{CategoriesBook.Ch6.wordMonad}
 \leancaption{Lean proof of Proposition~\ref{prop:6.3}}
 \begin{leancode}
@@ -2578,8 +2596,9 @@ theorem compactum_equiv_compHaus :
 end CategoriesBook.Ch6
 \end{leancode}
 
-The Lean statement uses the ultrafilter monad.
-The category \texttt{Compactum} of algebras for the ultrafilter monad is equivalent to
+The Lean statement uses the ultrafilter monad
+(\prereq). The category \texttt{Compactum} of
+algebras for the ultrafilter monad is equivalent to
 $\mathbf{Cmpt\,Haus}$.
 The comparison functor for \texttt{Compactum.forget} is an isomorphism of categories.
 So it is monadic in the strict sense of Definition~\ref{def:6.6}.
@@ -2587,8 +2606,8 @@ Thus the theorem has the same content as Mac Lane's statement.
 
 \begin{proof}
 The functor $G$ has a left adjoint $F$.
-For a set $X$, take $F X$ to be the Stone-\v{C}ech compactification of $X$ with the discrete
-topology.
+For a set $X$, take $F X$ to be the Stone-\v{C}ech compactification of $X$
+with the discrete topology \cite[\S1.5]{Agore2023}.
 We describe a topological space as a pair $(X, (-)_X)$ with a closure operation on subsets.
 The closure operation satisfies
 \[

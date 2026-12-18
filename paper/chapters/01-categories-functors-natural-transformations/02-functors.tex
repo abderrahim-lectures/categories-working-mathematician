@@ -3,7 +3,8 @@
 
 We follow Mac Lane \cite[I.3]{MacLane1998}. A functor is a morphism of
 categories. It sends objects to objects and morphisms to morphisms. It
-preserves identities and composition.
+preserves identities and composition. See also \cite[Definition 1.2]{Awodey2010}
+and \cite[\S1.5]{Agore2023}.
 
 \begin{definition}[Functor]
 \label{def:functor}
@@ -64,9 +65,11 @@ between them.
 
 \begin{example}[The general linear group]
 \label{ex:gln}
-Let $K$ be a commutative ring. The general linear group is the set
-$\operatorname{GL}_n(K)$ of non-singular $n\times n$ matrices with entries
-in $K$. A ring homomorphism $f\colon K\to K'$ sends each entry of a matrix
+Let $K$ be a commutative ring (\prereq). The
+general linear group is the set $\operatorname{GL}_n(K)$ of non-singular
+$n\times n$ matrices with entries in $K$
+\cite[\S11.4]{DummitFoote2004}. A ring homomorphism $f\colon K\to K'$
+sends each entry of a matrix
 to its image and so gives a group homomorphism
 $\operatorname{GL}_n(K)\to\operatorname{GL}_n(K')$. For each natural number
 $n$, these maps define a functor
@@ -75,13 +78,16 @@ $\operatorname{GL}_n\colon\mathbf{CRng}\to\Grp$.
 
 \begin{example}[Commutator subgroups and centers]
 \label{ex:commutator}
-For a group $G$, the set of products of commutators $xyx^{-1}y^{-1}$ with
-$x,y\in G$ is a normal subgroup $[G,G]$, the commutator subgroup. Since a
-group homomorphism carries commutators to commutators, $G\mapsto[G,G]$ is a
-functor $\Grp\to\Grp$. The assignment $G\mapsto G/[G,G]$ is the
-factor-commutator functor $\Grp\to\Ab$. The center $Z(G)$ of $G$ does not
-give a functor $\Grp\to\Grp$ in a natural way. A homomorphism $G\to H$ can
-send an element of $Z(G)$ to an element outside $Z(H)$.
+Let $G$ be a group. The commutator of $x,y\in G$ is $xyx^{-1}y^{-1}$
+(\prereq). The commutator subgroup $[G,G]$ is the
+set of all finite products of commutators; it is a normal subgroup of $G$.
+A group homomorphism $\varphi\colon G\to G'$ carries commutators to
+commutators and maps $[G,G]$ into $[G',G']$. Thus $G\mapsto[G,G]$ is a
+functor $\Grp\to\Grp$ \cite[\S2.1, \S3.1]{DummitFoote2004}. The
+assignment $G\mapsto G/[G,G]$ is the factor-commutator functor
+$\Grp\to\Ab$. The center $Z(G)$ of $G$ does not give a functor
+$\Grp\to\Grp$ in a natural way. A homomorphism $G\to H$ can send an
+element of $Z(G)$ to an element outside $Z(H)$.
 \end{example}
 
 \begin{example}[Forgetful functors]

@@ -3,7 +3,206 @@
 
 This chapter collects the notation used in the book. Following Mac Lane, an
 arrow (morphism) is a map from one object to another. Each symbol is defined
-where it first appears, and this list serves as an index for the reader.
+where it first appears, and this list serves as an index for the reader. The
+first section recalls the basic notions assumed from set theory, algebra and
+topology, with references.
+
+\section*{Prerequisites and conventions}
+\label{sec:prerequisites}
+
+The book uses the language of sets and functions, the integers
+$\mathbf{Z}$, and the real numbers $\mathbf{R}$. We also use the standard
+objects of algebra and topology listed below. Each definition is short and
+follows a standard source, so every later definition uses only notions
+already stated. We follow \cite[Preliminaries, \S0.1]{DummitFoote2004}
+for sets and functions.
+
+\begin{description}[leftmargin=7em, labelsep=0.5em, itemsep=2pt]
+  \item[Sets] A \emph{function} $f\colon X\to Y$ assigns to each
+        $x\in X$ one element $f(x)\in Y$. The set $X$ is its domain and
+        $Y$ is its codomain. For $A\subset X$, the \emph{image} is
+        $f(A)=\{f(x)\mid x\in A\}$. For $B\subset Y$, the \emph{preimage}
+        is $f^{-1}(B)=\{x\in X\mid f(x)\in B\}$. The function is
+        \emph{injective} when $f(x)=f(x')$ implies $x=x'$. It is
+        \emph{surjective} when every $y\in Y$ equals $f(x)$ for some $x$.
+        It is a \emph{bijection} when it is both. The \emph{power set}
+        $\mathcal{P}(X)$ is the set of all subsets of $X$. The
+        \emph{Cartesian product} $X\times Y$ is the set of ordered pairs
+        $\langle x,y\rangle$ with $x\in X$ and $y\in Y$. The composite
+        $g\circ f$ sends $x$ to $g(f(x))$. A finite set $X$ has a
+        \emph{cardinality} $\#X$, the number of its elements. The
+        \emph{natural numbers} are $\mathbf{N}=\{0,1,2,\dots\}$, the
+        \emph{integers} are $\mathbf{Z}$, the \emph{rationals} are
+        $\mathbf{Q}$, and the \emph{real numbers} are $\mathbf{R}$. The
+        finite ordinals are $n=\{0,1,\dots,n-1\}$, and
+        $\omega=\{0,1,2,\dots\}$.
+        \cite[Preliminaries, \S0.1--0.2]{DummitFoote2004}
+  \item[Orders] A \emph{relation} on a set $X$ is a subset
+        $R\subset X\times X$. We write $xRy$ when $\langle x,y\rangle\in R$.
+        The relation is \emph{reflexive} when $xRx$ for all $x\in X$,
+        \emph{symmetric} when $xRy$ implies $yRx$, and \emph{transitive}
+        when $xRy$ and $yRz$ imply $xRz$. An \emph{equivalence relation}
+        is reflexive, symmetric, and transitive. Its \emph{equivalence
+        classes} are the sets $[x]=\{y\in X\mid xRy\}$. The \emph{quotient
+        set} $X/R$ is the set of these classes. A \emph{preorder} is a
+        reflexive and transitive relation. A \emph{partial order} is a
+        preorder with $x\le y$ and $y\le x$ implying $x=y$. A
+        \emph{linear order} is a partial order in which $x\le y$ or
+        $y\le x$ for all $x,y$. A function $f\colon P\to Q$ between
+        preorders is \emph{order-preserving} when $x\le y$ implies
+        $f(x)\le f(y)$.
+        \cite[\S0.1]{DummitFoote2004}, \cite[\S1.4]{Awodey2010}
+  \item[Groups] A \emph{binary operation} on a set $S$ is a function
+        $S\times S\to S$. A \emph{monoid} is a set $M$ with an associative
+        binary operation and an element $1$ such that $1x=x=x1$ for all
+        $x\in M$. A \emph{group} is a set $G$ with an associative binary
+        operation and an element $1\in G$ such that $1x=x1=x$ for all
+        $x\in G$. Each $x\in G$ has an \emph{inverse} $x^{-1}\in G$ with
+        $xx^{-1}=x^{-1}x=1$. A group is \emph{abelian} when $xy=yx$ for
+        all $x,y\in G$. A \emph{homomorphism} $\varphi\colon G\to H$
+        satisfies $\varphi(xy)=\varphi(x)\varphi(y)$. A \emph{subgroup}
+        is a subset $H\subset G$ that contains $1$, is closed under
+        products, and contains $x^{-1}$ when it contains $x$. A subgroup
+        $N$ is \emph{normal} when $gng^{-1}\in N$ for all $g\in G$ and
+        $n\in N$. The \emph{coset} $gN$ is $\{gn\mid n\in N\}$. The
+        \emph{quotient group} $G/N$ is the set of cosets with
+        multiplication $(gN)(hN)=(gh)N$. The \emph{center} is
+        $Z(G)=\{x\in G\mid xg=gx\text{ for all }g\in G\}$. The
+        \emph{commutator} of $x,y$ is $xyx^{-1}y^{-1}$. The
+        \emph{commutator subgroup} $[G,G]$ is the set of all finite
+        products of commutators. The \emph{direct product} $G\times H$
+        has the componentwise operation on $G\times H$. A group is
+        \emph{cyclic} when it has an element $g$ such that every element
+        is $g^n$ for some integer $n$. A \emph{left action} of $G$ on a
+        set $X$ is a function $G\times X\to X$, $(g,x)\mapsto g\cdot x$,
+        with $1\cdot x=x$ and $(gh)\cdot x=g\cdot(h\cdot x)$. A
+        \emph{permutation} of a set $X$ is a bijection $X\to X$.
+        \cite[\S1.1, \S1.6, \S2.1, \S3.1]{DummitFoote2004}
+  \item[Rings] A \emph{ring} is a set $R$ with binary operations $+$ and
+        $\cdot$ such that $\langle R,+\rangle$ is an abelian group,
+        multiplication is associative with identity $1$, and
+        $x(y+z)=xy+xz$ and $(x+y)z=xz+yz$ for all $x,y,z\in R$. A ring
+        is \emph{commutative} when $xy=yx$ for all $x,y\in R$. A
+        \emph{ring homomorphism} $f\colon R\to R'$ satisfies
+        $f(x+y)=f(x)+f(y)$, $f(xy)=f(x)f(y)$, and $f(1)=1$. An
+        \emph{automorphism} of a ring is a bijective ring homomorphism
+        from the ring to itself. A \emph{unit} of $R$ is an element
+        $u\in R$ with $uv=vu=1$ for some $v\in R$. The units form the
+        group $R^\times$. An \emph{integral domain} is a commutative ring
+        with $1\ne0$ such that $xy=0$ implies $x=0$ or $y=0$. A
+        \emph{field} is a commutative ring with $1\ne0$ in which every
+        nonzero element is a unit. The \emph{field of quotients} $Q(D)$
+        of an integral domain $D$ is the set of fractions $a/b$ with
+        $a,b\in D$ and $b\ne0$. Two fractions $a/b$ and $c/d$ are equal
+        when $ad=bc$, and
+        $a/b+c/d=(ad+bc)/(bd)$, $(a/b)(c/d)=(ac)/(bd)$. An \emph{ideal}
+        $I\subset R$ contains $0$, is closed under addition, and has
+        $rx\in I$ and $xr\in I$ for all $x\in I$ and $r\in R$. The
+        \emph{quotient ring} $R/I$ is the set of cosets $r+I$ with
+        $(r+I)+(s+I)=(r+s)+I$ and $(r+I)(s+I)=rs+I$. The
+        \emph{polynomial ring} $K[x]$ over a commutative ring $K$ is the
+        set of sums $a_0+a_1x+\cdots+a_nx^n$ with $a_i\in K$, with the
+        usual addition and multiplication.
+        \cite[\S7.1, \S7.3--7.5, \S9.1, \S13.1]{DummitFoote2004}
+  \item[Modules] Let $R$ be a ring. A \emph{left $R$-module} is an
+        abelian group $A$ with a function $R\times A\to A$,
+        $(r,a)\mapsto ra$, such that $r(a+b)=ra+rb$, $(r+s)a=ra+sa$,
+        $(rs)a=r(sa)$, and $1a=a$. A \emph{right $R$-module} has a
+        function $A\times R\to A$ that satisfies the corresponding laws.
+        An $R$-linear map $f\colon A\to B$ satisfies
+        $f(a+a')=f(a)+f(a')$ and $f(ra)=rf(a)$. A subset $B\subset A$
+        is a \emph{submodule} when it is a subgroup and closed under
+        multiplication by $R$. The \emph{quotient module} $A/B$ is the
+        quotient group with $r(a+B)=ra+B$. A \emph{vector space} over a
+        field $K$ is a left $K$-module, and a \emph{linear map} is a
+        $K$-linear map. A \emph{basis} is a set of vectors such that every
+        vector is a unique finite sum $\sum a_i v_i$. A vector space is
+        \emph{finite-dimensional} when it has a finite basis. The
+        \emph{dual space} is $V^*=\operatorname{Hom}_K(V,K)$, the set of
+        linear maps $V\to K$.
+        \cite[\S10.1--10.2, \S11.1, \S11.3]{DummitFoote2004}
+  \item[Matrices] The \emph{symmetric group} $S_n$ is the set of all
+        permutations of $\{1,\dots,n\}$ under composition. An
+        $m\times n$ \emph{matrix} over a ring $K$ is an array of entries
+        $a_{ij}\in K$ with $1\le i\le m$ and $1\le j\le n$. The product
+        $AB$ of an $m\times n$ matrix $A$ and an $n\times p$ matrix $B$
+        has entries $(AB)_{ij}=\sum_{k=1}^n a_{ik}b_{kj}$. The
+        \emph{determinant} of an $n\times n$ matrix over a commutative
+        ring is
+        $\det M=\sum_{\sigma\in S_n}\operatorname{sgn}(\sigma)\,
+        \prod_{i=1}^n a_{i,\sigma(i)}$, where
+        $\operatorname{sgn}(\sigma)=1$ for an even permutation and
+        $\operatorname{sgn}(\sigma)=-1$ for an odd permutation. A matrix
+        is \emph{non-singular} when it has a two-sided inverse under
+        multiplication. The \emph{general linear group}
+        $\operatorname{GL}_n(K)$ is the set of non-singular $n\times n$
+        matrices over $K$.
+        \cite[\S1.3, \S11.2, \S11.4]{DummitFoote2004}
+  \item[Topology] A \emph{topological space} is a pair $(X,\mathcal{T})$
+        where $X$ is a set and $\mathcal{T}$ is a set of subsets of $X$.
+        The family $\mathcal{T}$ contains $\emptyset$ and $X$, and is
+        closed under arbitrary unions and finite intersections. A set in
+        $\mathcal{T}$ is \emph{open}, and a set is \emph{closed} when
+        its complement is open. An open set that contains $x$ is an open
+        \emph{neighborhood} of $x$. A function $f\colon X\to Y$ between
+        topological spaces is \emph{continuous} when $f^{-1}(U)$ is open
+        in $X$ for every open $U\subset Y$. A \emph{homeomorphism} is a
+        continuous bijection with a continuous inverse. A space is
+        \emph{Hausdorff} when any two distinct points have disjoint open
+        neighborhoods. An \emph{open cover} of $X$ is a family of open
+        sets whose union is $X$. A space $X$ is \emph{compact} when
+        every open cover has a finite subcover. A space is \emph{locally
+        compact} when every point has a compact neighborhood. A
+        \emph{metric space} is a pair $(X,d)$ with a function
+        $d\colon X\times X\to\mathbf{R}$ such that $d(x,y)\ge0$,
+        $d(x,y)=0$ if and only if $x=y$, $d(x,y)=d(y,x)$, and
+        $d(x,z)\le d(x,y)+d(y,z)$ for all $x,y,z\in X$. A sequence
+        $(x_n)$ in $X$ is a function $\mathbf{N}\to X$. It is
+        \emph{Cauchy} when for every $\varepsilon>0$ there is $N$ with
+        $d(x_m,x_n)<\varepsilon$ for all $m,n\ge N$. It converges to $x$
+        when for every $\varepsilon>0$ there is $N$ with
+        $d(x_n,x)<\varepsilon$ for all $n\ge N$. A metric space is
+        \emph{complete} when every Cauchy sequence converges. A space is
+        \emph{metrizable} when its open sets are the unions of balls
+        $B(x,r)=\{y\in X\mid d(x,y)<r\}$ for some metric $d$. A space is
+        \emph{path connected} when any two points are joined by a path.
+        A \emph{filter} on a set $X$ is a nonempty family $\mathcal{F}$
+        of subsets of $X$ such that $A\subset B$ and $A\in\mathcal{F}$
+        imply $B\in\mathcal{F}$, and $A,B\in\mathcal{F}$ imply
+        $A\cap B\in\mathcal{F}$. It is proper when
+        $\emptyset\notin\mathcal{F}$. An \emph{ultrafilter} is a maximal
+        proper filter.
+        \cite[Definitions 0.1, 0.3, 2.1, 2.2, 2.4, 2.5, 2.7, 3.4, 3.7,
+        Examples 0.2, 0.5]{BradleyBrysonTerilla2020}
+  \item[Homotopy] A \emph{path} in a space $X$ is a continuous map
+        $f\colon[0,1]\to X$. The product topology on $X\times Y$ is
+        generated by the sets $U\times V$ with $U\subset X$ and
+        $V\subset Y$ open. Two paths $f,g$ from $x$ to $x'$ are
+        \emph{homotopic} when there is a continuous map
+        $F\colon[0,1]\times[0,1]\to X$ with $F(t,0)=f(t)$, $F(t,1)=g(t)$,
+        $F(0,s)=x$, and $F(1,s)=x'$. Two continuous maps
+        $f,g\colon X\to Y$ are homotopic when there is a continuous map
+        $h\colon X\times[0,1]\to Y$ with $h(x,0)=f(x)$ and $h(x,1)=g(x)$.
+        A \emph{homotopy class} is an equivalence class of maps under
+        this relation.
+        \cite[\S1.6]{BradleyBrysonTerilla2020}
+  \item[Tensors] Let $A$ and $B$ be abelian groups. A map
+        $\beta\colon A\times B\to C$ is \emph{bilinear} when
+        $\beta(a+a',b)=\beta(a,b)+\beta(a',b)$ and
+        $\beta(a,b+b')=\beta(a,b)+\beta(a,b')$. The \emph{tensor product}
+        $A\otimes B$ is an abelian group with a bilinear map
+        $\otimes\colon A\times B\to A\otimes B$ such that every bilinear
+        map $\beta$ has the form $\beta=h\circ\otimes$ for a unique
+        homomorphism $h\colon A\otimes B\to C$. For modules over a
+        commutative ring $K$, one takes $K$-bilinear maps, and the tensor
+        product is a $K$-module.
+        \cite[\S10.4]{DummitFoote2004}
+  \item[Pointed sets] A \emph{pointed set} is a set $P$ with a selected
+        element $*_P\in P$, called its base point. A map of pointed sets
+        preserves base points. The category $\Set_*$ has small pointed
+        sets as objects and these maps as morphisms.
+        \cite[I.7]{MacLane1998}
+\end{description}
 
 \section*{Conventions}
 

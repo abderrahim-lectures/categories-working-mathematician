@@ -3,7 +3,7 @@
 
 We follow Mac Lane \cite[I.4]{MacLane1998}. Functors compare categories.
 A natural transformation compares two functors with the same domain and
-codomain.
+codomain. See also \cite[\S1.7]{Agore2023} and \cite[\S7.4]{Awodey2010}.
 
 \begin{definition}[Natural transformation]
 \label{def:natural-transformation}
@@ -156,7 +156,8 @@ Let $\Ab$ be the category of all abelian groups. Let $\mathbf{R}/\mathbf{Z}$
 be the additive group of real numbers modulo $1$. For an abelian group $G$,
 let $D(G)=\operatorname{hom}(G,\mathbf{R}/\mathbf{Z})$ be its character
 group. It is the set of all homomorphisms $t\colon G\to\mathbf{R}/\mathbf{Z}$,
-with the usual group structure. Each morphism $f\colon G'\to G$ in $\Ab$
+with addition defined pointwise by $(t+t')(g)=t(g)+t'(g)$. Each morphism
+$f\colon G'\to G$ in $\Ab$
 determines a morphism $Df\colon D(G)\to D(G')$ in the opposite direction,
 with $(Df)t=t\circ f\colon G'\to\mathbf{R}/\mathbf{Z}$ for each $t$. For
 composable morphisms we have $D(g\circ f)=Df\circ Dg$. Because of this
@@ -187,7 +188,8 @@ finite abelian groups, then $\tau$ is a natural isomorphism.
 
 For each finite abelian group $G$ there is an isomorphism
 $\sigma_G\colon G\cong DG$ of $G$ to its character group. This isomorphism
-depends on a representation of $G$ as a direct product of cyclic groups.
+depends on a representation of $G$ as a direct product of cyclic groups
+(\prereq).
 Thus it cannot be natural. More explicitly, let $\Ab_{f,i}$ be the category
 with objects all finite abelian groups and morphisms all isomorphisms
 between them. Make $D$ into a covariant functor
@@ -198,9 +200,10 @@ not natural in the sense of our definition.
 
 \begin{example}[Double dual]
 \label{ex:double-dual}
-Let $F$ be a field. Let $\mathbf{Vect}_F$ be the category of
-finite-dimensional vector spaces over $F$. Let $D(V)=\operatorname{Hom}_F(V,F)$
-be the dual space. For a linear map $f\colon V\to W$, let
+Let $F$ be a field (\prereq). Let
+$\mathbf{Vect}_F$ be the category of finite-dimensional vector spaces over
+$F$. Let $D(V)=\operatorname{Hom}_F(V,F)$ be the dual space
+\cite[\S11.1, \S11.3]{DummitFoote2004}. For a linear map $f\colon V\to W$, let
 $Df\colon D(W)\to D(V)$ be the transpose $\varphi\mapsto\varphi\circ f$.
 The map $V\mapsto D(D(V))$ is a functor. The map
 $v\mapsto(\varphi\mapsto\varphi(v))$ is a natural isomorphism
@@ -245,9 +248,9 @@ $I_{\mathcal{C}}\cong T\circ S$ and $I_{\mathcal{D}}\cong S\circ T$.
 
 The Finord example shows how this notion compares categories that are
 ``alike'' but of very different ``sizes''. We examine equivalence in
-Section~IV.4. As Eilenberg and Mac Lane first observed, ``category'' was
-defined in order to define ``functor'', and ``functor'' was defined in
-order to define ``natural transformation''.
+Section~IV.4. As Eilenberg and Mac Lane first observed \cite{EilenbergMacLane1945},
+``category'' was defined in order to define ``functor'', and ``functor''
+was defined in order to define ``natural transformation''.
 
 \subsection*{Exercises}
 

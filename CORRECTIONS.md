@@ -68,6 +68,23 @@ Errors found in *Categories for the Working Mathematician* (2nd ed., Springer 19
 - Appendix Foundations, p. 290 | prints hom(a×b,c) ≅ (a,c^b), omitting the second hom | corrected to hom(a×b,c) ≅ hom(a,c^b) and added a Correction to the original remark
 - Appendix Foundations, p. 291 | axiom of choice right inverse printed as f∘τ = b instead of f∘τ = 1_b | corrected to 1_b and added a Correction to the original remark
 
+## v0.12: explicit definitions and figures
+
+These entries record corrections to the rewrite, not to Mac Lane's text.
+
+- `frontmatter/notation.tex`: added a "Prerequisites and conventions" section with explicit definitions of sets, functions, relations, groups, rings, fields, modules, vector spaces, matrices, determinants, topological spaces, continuous maps, compactness, Hausdorff spaces, homotopy, tensor products, pointed sets, filters and ultrafilters, each with a located reference.
+- Chapter I: defined monoids, groups, rings, modules, matrices and tensor products before use (Examples 1.8, 1.9, 1.10 and Sections 1.7, 1.8); removed the undefined term "semigroup" from Example 1.10; replaced "ringed spaces" by modules over a fixed ring; defined the character group addition pointwise.
+- Chapter II: fixed the free-monoid paragraph (removed the undefined $UM$ notation); cited Rotman Example 5.67 for presheaf and germ; recalled Definition 1.3 before restating a directed graph.
+- Chapter III: defined the free vector space $V_X$ and cited fields of quotients, complete metric spaces, tensor products and quotient groups.
+- Chapter IV: explained "free object" as $F(Ua)$ and cited the field automorphism in the Galois example.
+- Chapter V: cited the quotient object definition; cited $p$-adic example terms.
+- Chapter VI: removed the forward use of "monoid in a category of endofunctors"; cited free groups and ultrafilters.
+- Chapter VII: removed the circular opening sentence on monoidal categories; cited tensor products of abelian groups.
+- Chapter VIII: cited modules and quotient modules for the example; added cross-references to submodules.
+- Chapter XI: added the symmetric group definition in the Notation chapter.
+- Chapter XII: explained "over $C_0$" in the internal diagram definition and cited group actions for crossed modules.
+- Added eight TikZ figures in Chapters I, II, III, IV, V, VI, XI and XII; every figure is referenced in the text. Added nine references: Eilenberg–Mac Lane 1945, Awodey 2010, Riehl 2016, Agore 2023, Roman 2017, Borceux 1994, Freyd 1964, Bradley–Bryson–Terilla 2020, and Dummit–Foote 2004.
+
 ## cross-chapter
 
 

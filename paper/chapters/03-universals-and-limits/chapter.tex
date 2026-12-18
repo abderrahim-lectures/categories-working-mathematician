@@ -192,7 +192,9 @@ The notion of a universal arrow has many examples. Here are a few.
 \begin{example}[Bases of vector spaces]
 \label{ex:3.1-free-vector}
 Let $K$ be a field and let $X$ be a set. Let $V_X$ be the vector space of
-formal finite $K$-linear combinations of elements of $X$. Let
+finite sums $\sum_{x\in X} a_x x$ with $a_x\in K$ and only finitely many
+$a_x\ne0$ (\prereq). Addition and scalar
+multiplication are termwise. Let
 $U \colon \mathbf{Vct}_K \to \Set$ send a vector space to its underlying
 set. Let $j \colon X \to U(V_X)$ send each $x \in X$ to the basis vector
 $x$. Take any vector space $W$ and any function $f \colon X \to U(W)$.
@@ -215,8 +217,10 @@ polynomial algebras on sets of generators.
 
 \begin{example}[Fields of quotients]
 \label{ex:3.1-fields-quotients}
-Let $D$ be an integral domain. Its field of quotients $Q(D)$ comes with a
-monomorphism $j \colon D \to Q(D)$. Take any field $K$ and any
+Let $D$ be an integral domain (\prereq). Its field
+of quotients $Q(D)$ (\prereq) comes with a
+monomorphism $j \colon D \to Q(D)$ \cite[\S7.5]{DummitFoote2004}. Take any
+field $K$ and any
 monomorphism $f \colon D \to K$ of domains. There is a unique field
 monomorphism $f' \colon Q(D) \to K$ with $f' \circ j = f$. Hence
 $\langle Q(D), j \rangle$ is universal for the forgetful functor
@@ -232,10 +236,11 @@ from $\mathbf{Z}$.
 \begin{example}[Complete metric spaces]
 \label{ex:3.1-completions}
 Let $\mathbf{Met}$ be the category of metric spaces and metric-preserving
-maps. Metric-preserving maps are injective. The complete metric spaces form
-a full subcategory. The completion $\bar X$ of a metric space $X$ gives a
-morphism $X \to \bar X$ that is universal for the forgetful functor from
-complete metric spaces to metric spaces.
+maps (\prereq). Metric-preserving maps are
+injective. The complete metric spaces form a full subcategory
+\cite[Example 0.5]{BradleyBrysonTerilla2020}. The completion $\bar X$ of a
+metric space $X$ gives a morphism $X \to \bar X$ that is universal for the
+forgetful functor from complete metric spaces to metric spaces.
 \end{example}
 
 Next we express universality with elements.
@@ -291,8 +296,9 @@ $H$.
 
 \begin{example}[Quotient groups]
 \label{ex:3.1-quotient-group}
-Let $N$ be a normal subgroup of a group $G$. Let $p \colon G \to G/N$ send
-each $g$ to its coset $gN$. Let $H \colon \Grp \to \Set$ send a group $G'$
+Let $N$ be a normal subgroup of a group $G$
+(\prereq). Let $p \colon G \to G/N$ send each $g$
+to its coset $gN$. Let $H \colon \Grp \to \Set$ send a group $G'$
 to the set of homomorphisms $G \to G'$ that kill $N$. Every such
 homomorphism factors as $f = f' \circ p$ for a unique homomorphism
 $f' \colon G/N \to G'$. Hence $\langle G/N, p \rangle$ is a universal
@@ -303,10 +309,11 @@ element for $H$.
 \label{ex:3.1-tensor}
 Let $V$ and $V'$ be vector spaces over a field $K$. Let
 $H \colon \mathbf{Vct}_K \to \Set$ send a vector space $W$ to the set
-$\operatorname{Bilin}(V, V'; W)$ of bilinear maps $V \times V' \to W$. The
-tensor product $V \otimes V'$ and the bilinear map
-$\otimes \colon V \times V' \to V \otimes V'$ form a universal element for
-$H$. The same statement holds for modules over a commutative ring.
+$\operatorname{Bilin}(V, V'; W)$ of bilinear maps $V \times V' \to W$
+(\prereq). The tensor product $V \otimes V'$ and
+the bilinear map $\otimes \colon V \times V' \to V \otimes V'$ form a
+universal element for $H$ \cite[\S10.4]{DummitFoote2004}. The same
+statement holds for modules over a commutative ring.
 \end{example}
 
 Universal elements are a special case of universal arrows. Let $*$ be a
@@ -443,8 +450,9 @@ commutative ring $K$ is a universal construction.
 \section{The Yoneda Lemma}
 \label{sec:3.2}
 
-We follow Mac Lane \cite[III.2]{MacLane1998}. First we restate universality in
-terms of hom-sets.
+We follow Mac Lane \cite[III.2]{MacLane1998}. See also
+\cite[Chapter 2]{Riehl2016} and \cite[\S1.10]{Agore2023}. First we restate
+universality in terms of hom-sets.
 
 \begin{proposition}[Mac Lane, III.2, Proposition 1]
 \label{prop:3.2.1}
@@ -1396,8 +1404,10 @@ for a unique morphism $h' \colon e \to c$.
 \end{definition}
 
 In $\mathbf{Ab}$, the cokernel of $f \colon A \to B$ is the projection
-$B \to B/fA$. In many categories a cokernel is a suitable quotient object.
-Categories without a null object have no cokernels. For this reason we study
+$B \to B/fA$. In many categories a cokernel is a suitable quotient object,
+that is, an equivalence class of epimorphisms out of an object
+(Section~\ref{sec:5.7}). Categories without a null object have no
+cokernels. For this reason we study
 the more general coequalizers.
 
 \begin{definition}[Coequalizer diagram]
@@ -1780,10 +1790,11 @@ this statement.
 \section{Products and Limits}
 \label{sec:3.4}
 
-We follow Mac Lane \cite[III.4]{MacLane1998}. The notion of a limit is dual
-to the notion of a colimit. Let $\mathcal{C}$ and $\mathcal{J}$ be
-categories, with diagonal functor $\Delta \colon \mathcal{C} \to
-\mathcal{C}^{\mathcal{J}}$.
+We follow Mac Lane \cite[III.4]{MacLane1998}. See also
+\cite[Chapter 3]{Riehl2016} and \cite[\S2.6]{Borceux1994}. The notion of a
+limit is dual to the notion of a colimit. Let $\mathcal{C}$ and
+$\mathcal{J}$ be categories, with diagonal functor $\Delta \colon
+\mathcal{C} \to \mathcal{C}^{\mathcal{J}}$.
 
 \begin{definition}[Limit of a functor]
 \label{def:3.4.1}
@@ -1926,6 +1937,25 @@ write $h = (f, g)$ and call $h$ the morphism with components $f$ and $g$.
 The product of any two objects exists in $\Cat$, $\Grp$, $\Top$, and
 $\mathbf{Mon}$. In these cases, and in many others, it is called the direct
 product. In a preorder a product is a greatest lower bound.
+Figure~\ref{fig:product-diagram} draws the universal property of
+Definition~\ref{def:3.4.2}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node (d) at (1.8,2.2) {$d$};
+  \node (p) at (1.8,1.1) {$a\times b$};
+  \node (a) at (0,0) {$a$};
+  \node (b) at (3.6,0) {$b$};
+  \draw[->] (d) -- node[right] {$h$} (p);
+  \draw[->] (p) -- node[above left] {$p$} (a);
+  \draw[->] (p) -- node[above right] {$q$} (b);
+  \draw[->] (d) -- node[above left] {$f$} (a);
+  \draw[->] (d) -- node[above right] {$g$} (b);
+\end{tikzpicture}
+\caption{The universal property of the product $a\times b$: every pair of arrows $f:d\to a$ and $g:d\to b$ factors uniquely through $p$ and $q$ via $h$.}
+\label{fig:product-diagram}
+\end{figure}
 
 \begin{remark}[Lean check]
 \label{rem:3.4-product-lean}

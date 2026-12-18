@@ -86,8 +86,10 @@ functions as morphisms. The metacategory of all groups has all groups
 $G,H,K$ as objects. Its morphisms are all functions $f\colon G\to H$ that
 are homomorphisms of groups. There are many other metacategories. Examples
 are all topological spaces with continuous functions, all compact Hausdorff
-spaces with continuous functions, and all ringed spaces with their
-morphisms. Authors often call the morphisms of a metacategory its arrows.
+spaces with continuous functions, and all modules over a fixed ring with
+linear maps. These basic notions are defined in
+\prereq. Authors often call the morphisms of a
+metacategory its arrows.
 
 Since the objects of a metacategory correspond exactly to its identity
 morphisms, we can work with morphisms alone. The data for an
@@ -122,8 +124,10 @@ proof is an exercise.
 \label{sec:1.2}
 
 A \emph{category}, as opposed to a metacategory, is an interpretation of
-the category axioms inside set theory \cite[I.2]{MacLane1998}. We now give
-the details.
+the category axioms inside set theory \cite[I.2]{MacLane1998}. See also
+\cite[\S1.3]{Awodey2010}, \cite[Chapter 1]{Riehl2016},
+\cite[\S1.2]{Agore2023}, and \cite[Chapter 1]{Roman2017}. We now give the
+details.
 
 \begin{definition}[Directed graph]
 \label{def:directed-graph}
@@ -170,8 +174,10 @@ when $f$ is a morphism. We write
 \]
 for the set of morphisms from $b$ to $c$. We can also define categories by
 composition on these hom-sets. We do this in Section~\ref{sec:1.8}. Here we
-keep axioms, morphisms and diagrams in the foreground. The definition says
-that a category is a monoid for the product over $O$.
+keep axioms, morphisms and diagrams in the foreground. The definition says that a category is a monoid over $O$. When $O$ has one
+element, the data reduce to a set with an associative binary operation and
+an identity element. This is the notion of a monoid, treated in
+Example~\ref{ex:monoid-category} below.
 
 \begin{example}[Small finite categories]
 \label{ex:finite-categories}
@@ -186,8 +192,40 @@ The following categories have few objects and morphisms.
   \item $\downdownarrows$ has two objects $a,b$ and two parallel morphisms
         $a\rightrightarrows b$ that are not identities.
 \end{itemize}
-In each case there is only one possible definition of composition.
+In each case there is only one possible definition of composition. The
+non-identity morphisms of these four categories are drawn in
+Figure~\ref{fig:finite-categories}.
 \end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  % 1
+  \node[circle,draw] (a1) at (0,0) {$a$};
+  \node at (0,-1) {$\mathbf{1}$};
+  % 2
+  \node[circle,draw] (a2) at (2.2,0) {$a$};
+  \node[circle,draw] (b2) at (3.6,0) {$b$};
+  \draw[->] (a2) -- (b2);
+  \node at (2.9,-1) {$\mathbf{2}$};
+  % 3
+  \node[circle,draw] (a3) at (5.6,0) {$a$};
+  \node[circle,draw] (b3) at (6.8,0) {$b$};
+  \node[circle,draw] (c3) at (6.2,-0.85) {$c$};
+  \draw[->] (a3) -- (b3);
+  \draw[->] (b3) -- (c3);
+  \draw[->] (a3) -- (c3);
+  \node at (6.2,-1.5) {$\mathbf{3}$};
+  % parallel pair
+  \node[circle,draw] (a4) at (9.0,0) {$a$};
+  \node[circle,draw] (b4) at (10.4,0) {$b$};
+  \draw[->] (a4) to[bend left=18] (b4);
+  \draw[->] (a4) to[bend right=18] (b4);
+  \node at (9.7,-1) {$\downdownarrows$};
+\end{tikzpicture}
+\caption{The finite categories $\mathbf{1}$, $\mathbf{2}$, $\mathbf{3}$ and $\downdownarrows$; identity arrows are not drawn.}
+\label{fig:finite-categories}
+\end{figure}
 
 \begin{definition}[Discrete category]
 \label{def:discrete}
@@ -199,13 +237,15 @@ way by its set of objects. Thus discrete categories are sets.
 
 \begin{example}[Monoids]
 \label{ex:monoid-category}
-A monoid is a category with one object. A monoid is determined by its set
-of morphisms, its identity morphism, and its rule for composition. Any two
-morphisms have a composite. Thus a monoid can be described as a set $M$
-with an associative binary operation $M\times M\to M$ and an identity $1$,
-the unit. A monoid is exactly a semigroup with an identity element. For any
-category $\mathcal{C}$ and object $a\in\mathcal{C}$, the set
-$\operatorname{hom}(a,a)$ of all morphisms $a\to a$ is a monoid.
+A monoid is a category with one object. To see this, let $M$ be a set with
+an associative binary operation $M\times M\to M$ and an identity element
+$1$ (\prereq). Regard $M$ as the set of morphisms
+of a category with one object $*$. The composite of $x$ and $y$ is their
+product $xy$, and the identity morphism $1_*$ is $1$. Conversely, the
+morphisms of a category with one object form a monoid under composition.
+For any category $\mathcal{C}$ and object $a\in\mathcal{C}$, the hom-set
+$\operatorname{hom}(a,a)$ of all morphisms $a\to a$ is a monoid. Compare
+\cite[I.2]{MacLane1998} and \cite[\S1.1]{DummitFoote2004}.
 \end{example}
 \lean{CategoriesBook.Ch1.monoidCategory}
 \leancaption{Lean example: monoids (Example~\ref{ex:monoid-category})}
@@ -232,16 +272,24 @@ end CategoriesBook.Ch1
 
 \begin{example}[Groups]
 \label{ex:group-category}
-A group is a category with one object in which every morphism has a
-two-sided inverse under composition.
+A group is a category with one object in which every morphism is
+invertible. To see this, recall from \prereq that
+a group $G$ has an associative multiplication, an identity $1$, and
+inverses. Regard the elements of $G$ as the morphisms of a category with
+one object. The composite of $g$ and $h$ is $gh$, and $1$ is the identity
+morphism. Every morphism has a two-sided inverse. Conversely, these axioms
+define a group. Compare \cite[I.2]{MacLane1998} and
+\cite[\S1.1]{DummitFoote2004}.
 \end{example}
 
 \begin{example}[Matrices]
 \label{ex:matrices}
-Let $K$ be a commutative ring. Let $\mathbf{Matr}_K$ be the category of all
-rectangular matrices with entries in $K$. Its objects are the positive
-integers $m,n,\dots$. Each $m\times n$ matrix $A$ is viewed as a morphism
-$A\colon n\to m$. Composition is the usual matrix product.
+Let $K$ be a commutative ring (\prereq). Let
+$\mathbf{Matr}_K$ be the category of all rectangular matrices with
+entries in $K$. Its objects are the positive integers $m,n,\dots$. Each
+$m\times n$ matrix $A$ is viewed as a morphism $A\colon n\to m$.
+Composition is the usual matrix product
+\cite[\S11.2]{DummitFoote2004}.
 \end{example}
 
 \begin{example}[Sets and functions]
@@ -349,7 +397,8 @@ $\Set$ of all small sets. Assume that there is a big enough set $U$, the
 the category whose set of objects is $U$, the set of all small sets, and
 whose morphisms are all functions from one small set to another. With this
 device (details in Section~\ref{sec:1.6}) we construct other familiar large
-categories:
+categories. The algebraic and topological notions in this list are defined
+in \prereq.
 \begin{itemize}
   \item $\Set$: all small sets and all functions between them.
   \item $\Set_*$: small pointed sets and base-point-preserving functions.

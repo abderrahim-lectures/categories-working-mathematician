@@ -10,7 +10,9 @@ companion in \texttt{CategoriesBook/Chapter4/}, split into topic files.
 \section{Adjunctions}
 \label{sec:4.1}
 
-Let $K$ be a field. For a set $X$, let $V(X)$ be the vector space with basis $X$.
+Let $K$ be a field. For a set $X$, let $V(X)$ be the vector space with basis $X$
+(\prereq). See also \cite[Chapter 4]{Riehl2016} and
+\cite[\S3.1]{Agore2023}.
 For a vector space $W$, let $U(W)$ be its underlying set. Each function
 $g \colon X \to U(W)$ extends to a unique linear map $f \colon V(X) \to W$ with
 \[
@@ -800,9 +802,10 @@ $c \mapsto X \cdot c$ is left adjoint to $c \mapsto c^X$.
 
 For many forgetful functors in Section~\ref{sec:4.2}, the counit
 $\varepsilon \colon FU \to I_{\mathcal{A}}$ maps $a$ to the epimorphism
-$\varepsilon_a \colon F(Ua) \to a$. This map presents $a$ as a quotient of a
-free object. More generally, if a right adjoint $G$ is faithful, then every
-counit $\varepsilon_a$ is epi.
+$\varepsilon_a \colon F(Ua) \to a$. This map presents $a$ as a quotient of
+the free object $F(Ua)$ on the set $Ua$. Here $F(Ua)$ is the value of the
+left adjoint $F$ at the set $Ua$. More generally, if a right adjoint $G$ is
+faithful, then every counit $\varepsilon_a$ is epi.
 
 \begin{theorem}
 \label{thm:4.3.1}
@@ -1574,8 +1577,9 @@ end CategoriesBook.Ch4
 
 \begin{example}[Classical Galois theory]
 \label{ex:4.5.3}
-Let a group $G$ act on a set $U$. Put $P = \mathcal{P}(U)$ and
-$Q = \mathcal{P}(G)$, both ordered by inclusion. Define
+Let a group $G$ act on a set $U$ (\prereq). Put
+$P = \mathcal{P}(U)$ and $Q = \mathcal{P}(G)$, both ordered by inclusion.
+Define
 \[
   LX = \{\sigma \in G \mid x \in X \implies \sigma \cdot x = x\},
   \qquad
@@ -1584,9 +1588,9 @@ $Q = \mathcal{P}(G)$, both ordered by inclusion. Define
 Thus $LX$ is the subgroup of $G$ that fixes every point of $X$. Also, $RS$ is
 the set of points fixed by every element of $S$. Then $LX \ge S$ if and only if
 $\sigma \cdot x = x$ for all $\sigma \in S$ and all $x \in X$. This holds if
-and only if $X \le RS$. Thus $L$ and $R$ form a Galois connection. When $G$ is
-a group of automorphisms of a field $U$, this is the Galois connection of
-classical Galois theory.
+and only if $X \le RS$. Thus $L$ and $R$ form a Galois connection. When $G$ is a group of automorphisms of a field $U$
+(\prereq), this is the Galois connection of
+classical Galois theory \cite[\S14.1--14.2]{DummitFoote2004}.
 \end{example}
 
 For sets $U$ and $V$, let $f \colon U \to V$ be a function. The direct image
@@ -1594,7 +1598,30 @@ $f_*(X) = \{f(x) \mid x \in X\}$ is a functor $\mathcal{P}(U) \to
 \mathcal{P}(V)$. The inverse image $f^*(Y) = \{x \mid f(x) \in Y\}$ is a
 functor $\mathcal{P}(V) \to \mathcal{P}(U)$. Since
 $f_*(X) \subseteq Y$ if and only if $X \subseteq f^*(Y)$, the direct image is
-left adjoint to the inverse image.
+left adjoint to the inverse image. Figure~\ref{fig:direct-image} draws an
+example with $X=\{1,2\}$ and $Y=\{a\}$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \draw (0,0) ellipse (1.6 and 1.1);
+  \node at (0,1.35) {$U$};
+  \node[circle,draw,fill=gray!25] (n1) at (-0.7,0.3) {$1$};
+  \node[circle,draw,fill=gray!25] (n2) at (-0.2,0.35) {$2$};
+  \node[circle,draw] (n3) at (-0.4,-0.45) {$3$};
+  \draw (4,0) ellipse (1.2 and 0.9);
+  \node at (4,1.15) {$V$};
+  \node[circle,draw,fill=blue!20] (va) at (3.6,0.25) {$a$};
+  \node[circle,draw] (vb) at (4.2,-0.35) {$b$};
+  \draw[->] (n1) .. controls (1.2,0.8) .. (va);
+  \draw[->] (n2) .. controls (1.7,0.6) .. (va);
+  \draw[->] (n3) .. controls (1.7,-0.4) .. (vb);
+  \node at (0,-1.45) {$X=\{1,2\}$};
+  \node at (4,-1.15) {$Y=\{a\}$};
+\end{tikzpicture}
+\caption{For $f\colon U\to V$, the direct image $f_*$ is left adjoint to the inverse image $f^*$: $f_*(X)\subseteq Y$ if and only if $X\subseteq f^*(Y)$.}
+\label{fig:direct-image}
+\end{figure}
 \lean{CategoriesBook.Ch4.directImage_adjunction}
 \leancaption{Lean example: direct image is left adjoint to inverse image}
 \begin{leancode}
@@ -2757,6 +2784,11 @@ unique map making (2) a pullback.
 
 \section{Categories Like Sets}
 \label{sec:4.10}
+
+A category has \emph{all finite limits} when every functor
+$F\colon J\to\mathcal{E}$ from a finite category $J$ has a limit
+(Definition~\ref{def:3.4.1}). A category is finite when it has finitely
+many objects and finitely many morphisms.
 
 \begin{definition}[Elementary topos]
 \label{def:4.10.1}

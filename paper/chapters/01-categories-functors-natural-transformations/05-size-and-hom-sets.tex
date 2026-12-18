@@ -67,9 +67,11 @@ define the category $\Set$ of all small sets. Its set of objects is $U$,
 the set of all small sets, and its set of morphisms is $A$, the set of all
 small functions. From now on, $\Set$ denotes this category.
 
-A \emph{small group} is similarly a small set with a group structure. It is
-an ordered pair $\langle u,m\rangle$, where $u$ is a small set and
-$m\colon u\times u\to u$ is a function satisfying the usual group axioms.
+A \emph{small group} is similarly a small set with a group structure
+(\prereq). It is an ordered pair
+$\langle u,m\rangle$, where $u$ is a small set and
+$m\colon u\times u\to u$ is a function satisfying the group axioms of
+\prereq.
 Since any small group is an element of $U$, we may form the set of all
 small groups and the set of all homomorphisms between two small groups.
 They constitute the category $\Grp$ of all small groups. The same process
@@ -208,12 +210,14 @@ morphism $0$. They satisfy $pf=0=0f$. This contradicts the assumption that
 $f$ is epi. In $\Ab$, the zero group is both initial and terminal.
 
 A \emph{small ring} $R$ is a small set with binary operations of addition
-and multiplication satisfying the usual axioms for a ring. These include
-the existence of a two-sided identity $1$ for multiplication. Let $\Rng$
-denote the category of all small rings. Its objects are the small rings
-$R$, and its morphisms $f\colon R\to S$ are ring homomorphisms. A morphism
-of rings is assumed to carry the unit of $R$ to the unit of $S$. In this
-category the zero ring is terminal. The ring $\mathbf{Z}$ of integers is
+and multiplication satisfying the ring axioms of
+\prereq \cite[\S7.1]{DummitFoote2004}. These
+include the existence of a two-sided identity $1$ for multiplication. Let
+$\Rng$ denote the category of all small rings. Its objects are the small
+rings $R$, and its morphisms $f\colon R\to S$ are ring homomorphisms
+(\prereq). A morphism of rings is assumed to carry
+the unit of $R$ to the unit of $S$. In this category the zero ring is
+terminal. The ring $\mathbf{Z}$ of integers is
 initial, since $\mathbf{Z}\to R$ is the unique morphism that carries
 $1\in\mathbf{Z}$ to the unit of $R$. The monic morphisms are exactly the
 monomorphisms of rings. Every epimorphism of rings is epi as a morphism.
@@ -221,12 +225,14 @@ The inclusion $\mathbf{Z}\to\mathbf{Q}$ of $\mathbf{Z}$ in the field
 $\mathbf{Q}$ of rational numbers is epi, but it is not an epimorphism.
 
 If $R$ is any small ring, the category $R\text{-}\mathbf{Mod}$ has objects
-all small left $R$-modules $A,B,\dots$. Its morphisms $f\colon A\to B$ are
-all morphisms of $R$-modules, that is, $R$-linear maps. In this category
-monics are monomorphisms, epis are epimorphisms, and the zero module is
-initial and terminal. If $F$ is a field, the category
-$F\text{-}\mathbf{Mod}$, also written $\mathbf{Vect}_F$, is the category
-of all vector spaces (linear spaces) over $F$. By
+all small left $R$-modules $A,B,\dots$, as defined in
+\prereq \cite[\S10.1]{DummitFoote2004}. Its
+morphisms $f\colon A\to B$ are all morphisms of $R$-modules, that is,
+$R$-linear maps. In this category monics are monomorphisms, epis are
+epimorphisms, and the zero module is initial and terminal. If $F$ is a
+field, the category $F\text{-}\mathbf{Mod}$, also written
+$\mathbf{Vect}_F$, is the category of all vector spaces (linear spaces)
+over $F$ \cite[\S11.1]{DummitFoote2004}. By
 $\mathbf{Mod}\text{-}R$ we denote the category of all small right
 $R$-modules. If $R$ and $S$ are two rings, then
 $R\text{-}\mathbf{Mod}\text{-}S$ is the category of all small $R$-$S$-bimodules.
@@ -235,16 +241,18 @@ $r\in R$, $a\in A$ and $s\in S$. One can similarly construct categories
 of small algebraic objects of any given type.
 
 The category $\Top$ of topological spaces has objects all small
-topological spaces $X,Y,\dots$. Its morphisms are all continuous maps
-$f\colon X\to Y$. Again, the monics are the injections and the epis are
-the surjections. The one-point space is terminal, and the empty space is
-initial. Similarly, we may form the category of all small Hausdorff spaces
-or of all small compact Hausdorff spaces.
+topological spaces $X,Y,\dots$ (\prereq). Its
+morphisms are all continuous maps $f\colon X\to Y$. Again, the monics are
+the injections and the epis are the surjections. The one-point space is
+terminal, and the empty space is initial. Similarly, we may form the
+category of all small Hausdorff spaces or of all small compact Hausdorff
+spaces \cite[Definitions 0.1, 0.3, 2.4, 2.5]{BradleyBrysonTerilla2020}.
 
 The category $\mathbf{Toph}$ has objects all small topological spaces
 $X,Y,\dots$. A morphism $\alpha\colon X\to Y$ is a homotopy class of
-continuous maps $f\colon X\to Y$. In other words, two homotopic maps
-$f\simeq g\colon X\to Y$ determine the same morphism from $X$ to $Y$.
+continuous maps $f\colon X\to Y$
+\cite[\S1.6]{BradleyBrysonTerilla2020}. In other words, two homotopic
+maps $f\simeq g\colon X\to Y$ determine the same morphism from $X$ to $Y$.
 Composition of morphisms is the usual composition of homotopy classes of
 maps. In this category, the homotopy class of an injection need not be
 monic. For example, consider the inclusion of a circle into a disc as its
@@ -410,12 +418,14 @@ Thus $\Ab$, $R\text{-}\mathbf{Mod}$, $\mathbf{Mod}\text{-}R$ and similar
 categories are all Ab-categories.
 
 Because composition
-$\langle g,f\rangle\mapsto g\circ f$ is bilinear, the map
+$\langle g,f\rangle\mapsto g\circ f$ is bilinear
+(\prereq), the map
 \[
   \mathcal{A}(b,c)\times\mathcal{A}(a,b)\to\mathcal{A}(a,c)
 \]
 can also be written using the tensor product
-$\otimes=\otimes_{\mathbf{Z}}$ as a linear map
+$\otimes=\otimes_{\mathbf{Z}}$ of abelian groups
+\cite[\S10.4]{DummitFoote2004} as a linear map
 \[
   \mathcal{A}(b,c)\otimes\mathcal{A}(a,b)\to\mathcal{A}(a,c).
 \]
