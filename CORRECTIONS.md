@@ -104,5 +104,4 @@ These entries record additions to the rewrite, not corrections to Mac Lane's tex
 - Every new figure is referenced in the surrounding text with `Figure~\ref{...}` and has a sentence that explains it. Total figure count: 26 (8 existing, 18 new).
 
 ## cross-chapter
-
-
+- v0.14 (2026-12-19): fixed LaTeX listings Unicode ordering (non-ASCII symbols adjacent to ASCII characters were moved by listings under LuaLaTeX); added a newunicodechar/literate table for all Lean code symbols in style/bookstyle.sty.
